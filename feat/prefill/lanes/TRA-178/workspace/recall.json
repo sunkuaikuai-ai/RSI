@@ -1,0 +1,351 @@
+{
+  "complete": true,
+  "policy": "preflight/1",
+  "title": "[Bug][Prefill] 修复 BW1000 上 W4A8 MegaMoE 初始化短序列缓冲区时的 OOM",
+  "problem_key": "prefill.megamoe.gfx936_short_buffer_oom",
+  "stage": "prefill",
+  "terms": [
+    "MegaMoE"
+  ],
+  "replay": "TRA-178",
+  "public_topic": null,
+  "counts": [
+    119,
+    571
+  ],
+  "revisions": [
+    76,
+    33
+  ],
+  "issues": [
+    {
+      "id": "TRA-120",
+      "title": "[DSV4.1F][Prefill][通信] 合并步首 7 次小元数据 all_gather（原 _fixed_ht_gather_5120 随 MegaMoE 退出）",
+      "status": [
+        "Todo"
+      ],
+      "reasons": [
+        "title_terms"
+      ],
+      "events": 5,
+      "last": "2026-12-10T16:02:21.000+08:00"
+    },
+    {
+      "id": "TRA-123",
+      "title": "[DSV4.1F][Prefill][MoE] 启用 W4A8 MegaMoE（deep_gemm_mega_moe）3 档摸底及 Shared Expert 联动优化",
+      "status": [
+        "Todo"
+      ],
+      "reasons": [
+        "title_terms"
+      ],
+      "events": 6,
+      "last": "2026-12-10T16:24:52.000+08:00"
+    },
+    {
+      "id": "TRA-129",
+      "title": "[DSV4.1F][Prefill][DeepGEMM] W4A8 MegaMoE 核内深度优化（all-SM warmup pull、INT8 combine 压缩与核内 Shared 融合）",
+      "status": [
+        "Todo"
+      ],
+      "reasons": [
+        "title_terms"
+      ],
+      "events": 1,
+      "last": "2026-12-10T12:12:29.000+08:00"
+    },
+    {
+      "id": "TRA-92",
+      "title": "[DSV4.1F][Prefill][通信] 治理 PCP8 8 卡跨卡到达不齐（MegaMoE 与层间 NCCL rank skew）",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "title_terms"
+      ],
+      "events": 2,
+      "last": "2026-12-10T11:07:45.000+08:00"
+    },
+    {
+      "id": "TRA-108",
+      "title": "[DSV4.1F][Decode][通信/DBO] 已合入 aux 双流（a4e56b4）；推进 V2 FULL Graph DBO 双微批掩盖 combine 与 DeepEP 零拷贝（3.80 -> 0.35 ms）",
+      "status": [
+        "In Progress"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 10,
+      "last": "2026-12-09T07:23:31.000+08:00"
+    },
+    {
+      "id": "TRA-119",
+      "title": "[DSV4.1F][Prefill][LightOp] 原生单 HIP Kernel 融合 FP4 Indexer 掩码、TopK 选择与 Tie-break",
+      "status": [
+        "Todo"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 3,
+      "last": "2026-12-10T12:01:50.000+08:00"
+    },
+    {
+      "id": "TRA-122",
+      "title": "[DSV4.1F][Decode][DeepGEMM] W4A8 主核 W13 尾融合 SwiGLU-Clamp-Quant 与 48 专家动态负载均衡（19.29 -> 17.5 ms）",
+      "status": [
+        "Done"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 7,
+      "last": "2026-12-09T07:23:21.000+08:00"
+    },
+    {
+      "id": "TRA-125",
+      "title": "[DSV4.1F][Prefill][原生算子] GEMM Epilogue 融合激活与动态量化（含 LightOp#239 跟踪）",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 1,
+      "last": "2026-12-10T11:32:41.000+08:00"
+    },
+    {
+      "id": "TRA-126",
+      "title": "[DSV4.1F][Prefill][调度/图捕获] 压缩 2,300+ 碎小算子启动与 32K 局部图捕获（Piecewise CUDAGraph）",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 3,
+      "last": "2026-12-10T15:22:32.000+08:00"
+    },
+    {
+      "id": "TRA-127",
+      "title": "[DSV4.1F][Prefill][TC算子] Dense GEMM 与 FP4 Indexer MQA 调优及更低比特路径评估",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 1,
+      "last": "2026-12-10T11:32:44.000+08:00"
+    },
+    {
+      "id": "TRA-128",
+      "title": "[DSV4.1F][Prefill][DeepGEMM/LightOp] 重写 wo_a 分组 INT8 投影与配套量化（替换 Triton _grouped_int8，33.83 ms）",
+      "status": [
+        "Todo"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 3,
+      "last": "2026-12-10T15:22:29.000+08:00"
+    },
+    {
+      "id": "TRA-131",
+      "title": "[DSV4.1F][Prefill][LightOp] 融合 Dense RMSNorm+Quant（11.39 ms）与 Shared Expert SiLU+Clamp+Quant（6.71 ms）",
+      "status": [
+        "Todo"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 5,
+      "last": "2026-12-10T16:02:19.000+08:00"
+    },
+    {
+      "id": "TRA-132",
+      "title": "[DSV4.1F][Prefill][LightOp/RoPE] 独立推进 InvRoPE Token-Tiled 向量化（11.69 ms）与 QNorm+RoPE+KVInsert 合并（2.51 ms）",
+      "status": [
+        "Todo"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 4,
+      "last": "2026-12-10T15:22:30.000+08:00"
+    },
+    {
+      "id": "TRA-133",
+      "title": "[DSV4.1F][Prefill][DeepEP/FlashMLA] DeepEP intranode 残余路径融合与 FlashMLA FP8 稀疏注意力预研",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 1,
+      "last": "2026-12-10T12:12:36.000+08:00"
+    },
+    {
+      "id": "TRA-137",
+      "title": "[DSV4.1F][AgentX][Prefill][P0] 修复 PCP8 纯 Prefill 短 Query 触发 Q RoPE 回退及 BS16 显存溢出",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 1,
+      "last": "2026-12-12T23:49:49.000+08:00"
+    },
+    {
+      "id": "TRA-138",
+      "title": "[DSV4.1F][AgentX][Decode] DSpark Probabilistic Draft 采样优化及 TPOT 收益验证",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 1,
+      "last": "2026-12-13T01:06:50.000+08:00"
+    },
+    {
+      "id": "TRA-139",
+      "title": "[DSV4.1F][AgentX][Prefill] BS32 WQ_B OOM 后恢复 P 及 BS64 双机稳定性验收",
+      "status": [
+        "In Progress"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 16,
+      "last": "2026-12-13T09:15:57.000+08:00"
+    },
+    {
+      "id": "TRA-149",
+      "title": "[DSV4.1F][AgentX][Decode] 核对 72CU masked W4A8 路由与 adapt32 可用性",
+      "status": [
+        "In Progress"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 4,
+      "last": "2026-12-13T06:39:53.000+08:00"
+    },
+    {
+      "id": "TRA-164",
+      "title": "[DSV4.1F][AgentX] 第四版 W11 短回放：当前 TRA-160 版 P 端 PCP8 长续跑定向 Profile",
+      "status": [
+        "Done"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 5,
+      "last": "2026-12-13T19:58:41.000+08:00"
+    },
+    {
+      "id": "TRA-168",
+      "title": "[DSV4.1F][AgentX] 1213 七仓交付基线冻结及 P/D 统一 Wheel 隔离试合并",
+      "status": [
+        "In Progress"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 17,
+      "last": "2026-12-14T10:13:44.000+08:00"
+    },
+    {
+      "id": "TRA-89",
+      "title": "[DSV4.1F][Prefill][原生算子] 优化 mHC 全家桶（mega_mhc_main/reduce/head_reduce_store）合并与带宽利用",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 2,
+      "last": "2026-12-10T11:07:48.000+08:00"
+    },
+    {
+      "id": "TRA-91",
+      "title": "[DSV4.1F][Prefill][原生算子] 优化 FlashMLA mls_resident512_kernel 与 RoPE/InvRoPE 融合",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 4,
+      "last": "2026-12-10T11:07:49.000+08:00"
+    }
+  ],
+  "sources": {
+    "lanes": [
+      {
+        "path": "worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-175",
+        "terms": true,
+        "refs": {
+          "RESULT.md": "eb8568b332af2f6522c9c16b0624ad44ea01bb78659eb5f8527cf177862fa3fb",
+          "manifest.json": "9794755a3fe8a44a911027a174e4c0cffb067b78ab3ca57e225eb9e75e0fd4a0",
+          "ready.sha256": "59adb557b05ac80ccd6d0c28100ebebe54735402dba8649cb6c9fee1221f88b5"
+        }
+      }
+    ],
+    "vllm-hcu": {
+      "head": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "dirty_excluded": true,
+      "files_count": 38,
+      "files": [
+        "tests/vllm033/test_hy4_megamoe.py",
+        "tests/vllm033/test_dsv41_megamoe_cpu.py",
+        "tests/vllm033/test_w4a8_megamoe_cookbook.py",
+        "tests/vllm033/test_dsv41_w4a8_megamoe_cpu.py",
+        "tests/runtime_patch/test_deepseek_v4_megamoe.py",
+        "tests/vllm033/gfx938/test_dsv41_megamoe_staging.py",
+        "adapter_extension/src/hcu_vllm_das/moe/hy4_megamoe.py",
+        "adapter_extension/src/hcu_vllm_das/moe/dsv41_megamoe.py"
+      ],
+      "commits": [
+        "eb056ba perf(dsv4.1): Integrate the w4a8-MegaMoE hang fix, reduce mem usage and TTFT (#574)",
+        "44bfe6d feat(hy4): support EP16 MegaMoE and D576 MLS on vLLM 0.33 (#608)",
+        "5c2dbee Enable native PCP by default for DeepSeek V4.1 Flash PCP4 and PCP8 (#588)",
+        "f0cb4c4 fix(dsv4.1): Enable native DeepGEMM for W4A8 MegaMoE (#567)",
+        "ecee9c4 feat(dsv4.1): support dsv4.1 PCP4EP4 with w4a8-megamoe (#566)"
+      ]
+    },
+    "kernels/deepgemm": {
+      "head": "c1d743d44f6aa3617668d5be9539c9025365645f",
+      "dirty_excluded": false,
+      "files_count": 47,
+      "files": [
+        "csrc/megamoe/mega_moe.cu",
+        "deepgemm/mega/mega_moe.py",
+        "op_test/test_mega_moe_fp8.py",
+        "csrc/megamoe/kernels/comm.cuh",
+        "csrc/megamoe/kernels/params.h",
+        "csrc/megamoe/mega_moe_w4a8.cu",
+        "op_test/test_mega_moe_int8.py",
+        "op_test/test_mega_moe_w4a8.py"
+      ],
+      "commits": [
+        "1b0abc9 Merge branch 'feat/w4a8-megamoe-baseline' into 'develop'",
+        "0254d16 Merge develop into feat/w4a8-megamoe-baseline",
+        "ea14553 Merge branch 'integration/wfp4a8-megamoe' into 'develop'",
+        "69bf4c4 feat(megamoe): support generic W4A8 BM64 shapes",
+        "f8cb9c6 Merge branch 'megamoe_w8a8_combine_int8' into 'develop'"
+      ]
+    }
+  },
+  "excluded_empty_unlinked": 1,
+  "key": "a4aef400a161e5f09c464916df11a2e5acc2d7f92aac643d3cb5cf10333d6f2e",
+  "action": "review_reuse",
+  "route": {
+    "policy": "performance/1",
+    "action": "manual_review",
+    "reason": "仅支持性能优化工单"
+  }
+}

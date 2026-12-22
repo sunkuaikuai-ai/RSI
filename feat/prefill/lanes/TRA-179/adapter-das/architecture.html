@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hcu-sglang-adapter 架构图</title>
+<style>
+  :root{
+    --ink:#1c2333; --sub:#5a6478; --line:#d7dce6; --bg:#f5f7fb;
+    --up:#eef1f6; --upline:#c9d0dd;
+    --mine:#e8f0fe; --mineline:#7d9bfd; --mineink:#27408b;
+    --ops:#eafaf1; --opsline:#79c998; --opsink:#1e5c3f;
+    --run:#f4f0fa; --runline:#b9a5e3; --runink:#4b3583;
+    --hw:#f0f0f2; --hwline:#a8a8b3;
+    --warn:#fff6e8; --warnline:#e8b968; --warnink:#7a5310;
+    --gate:#e8f6f8; --gateline:#5eb6c8; --gateink:#155e6c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 28px 48px;font-family:"PingFang SC","Microsoft YaHei",
+    "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+  .page{max-width:1180px;margin:0 auto}
+  header h1{font-size:26px;margin:0 0 4px}
+  header .tag{color:var(--sub);font-size:14px;margin:0 0 6px}
+  header .north{font-size:15px;background:var(--mine);border:1px solid var(--mineline);
+    color:var(--mineink);border-radius:8px;padding:8px 14px;margin-top:12px}
+  h2{font-size:17px;margin:34px 0 12px;border-left:4px solid var(--mineline);padding-left:10px}
+  .grid{display:grid;grid-template-columns:1fr 292px;gap:22px;align-items:start}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+  /* ---- stack bands ---- */
+  .band{border:1.5px solid var(--upline);background:var(--up);border-radius:10px;
+    padding:10px 14px 12px}
+  .band .bt{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--sub);
+    text-transform:uppercase;margin-bottom:7px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--upline);background:#fff;border-radius:7px;
+    padding:5px 10px;font-size:13px}
+  .chip b{font-size:13px}
+  .chip small{display:block;color:var(--sub);font-size:11.5px;margin-top:1px}
+  .band.mine{border-color:var(--mineline);background:var(--mine)}
+  .band.mine .bt{color:var(--mineink)}
+  .band.mine .chip{border-color:#b9c9f5}
+  .band.ops{border-color:var(--opsline);background:var(--ops)}
+  .band.ops .bt{color:var(--opsink)}
+  .band.ops .chip{border-color:#b5ddc6}
+  .band.run{border-color:var(--runline);background:var(--run)}
+  .band.run .bt{color:var(--runink)}
+  .band.hw{border-color:var(--hwline);background:var(--hw)}
+  .arrow{display:flex;align-items:center;justify-content:center;height:30px;
+    color:var(--sub);font-size:13px;gap:10px}
+  .arrow b{color:var(--ink);font-weight:600}
+  .arrow::before{content:"▼";font-size:11px;color:#98a2b8}
+  .arrow span{border:1px dashed #b6c0d2;border-radius:6px;padding:1px 9px;
+    background:#fff;font-size:12px}
+  .seamnote{border:1.5px dashed var(--mineline);background:#fff;border-radius:8px;
+    padding:6px 12px;font-size:12.5px;color:var(--mineink);margin-top:8px}
+
+  /* ---- exploded adapter ---- */
+  .mine2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:980px){.mine2{grid-template-columns:1fr}}
+  .panel{border:1px solid #b9c9f5;background:#fff;border-radius:8px;padding:9px 11px}
+  .panel h4{margin:0 0 6px;font-size:13px;color:var(--mineink)}
+  .panel ul{margin:0;padding-left:16px;font-size:12.5px}
+  .panel li{margin:3px 0}
+  .panel code{background:var(--mine);border-radius:4px;padding:0 4px;font-size:12px}
+  .route{display:flex;gap:8px;margin-top:10px}
+  .route .chip{flex:1;text-align:center}
+  .r1{border-color:#8fb6ff!important;background:#f4f8ff!important}
+  .r2{border-color:#e3bd6f!important;background:#fff9ee!important}
+  .r3{border-color:#a8b4c8!important;background:#f6f7f9!important}
+
+  /* ---- side rails ---- */
+  .rail{border:1.5px solid var(--gateline);background:var(--gate);border-radius:10px;
+    padding:12px 14px}
+  .rail h3{margin:0 0 8px;font-size:14px;color:var(--gateink)}
+  .chain{display:flex;flex-direction:column;gap:4px;font-size:13px}
+  .chain .step{background:#fff;border:1px solid #a9d5de;border-radius:7px;
+    padding:5px 10px;text-align:center}
+  .chain .step small{display:block;color:var(--sub);font-size:11.5px}
+  .chain .dn{align-self:center;color:#8fa8ae;font-size:10px}
+  .states{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+  .st{flex:1;text-align:center;font-size:11.5px;border-radius:6px;padding:4px 2px;
+    border:1px solid #9fc3cd;background:#fff;color:var(--gateink)}
+  .rail.warm{border-color:var(--warnline);background:var(--warn);margin-top:14px}
+  .rail.warm h3{color:var(--warnink)}
+  .rail.warn .step{border-color:#ecd3a4}
+
+  /* ---- CI flow ---- */
+  .flow{display:flex;gap:0;align-items:stretch;flex-wrap:wrap;margin-top:6px}
+  .fnode{border:1.5px solid var(--mineline);background:#fff;border-radius:9px;
+    padding:8px 12px;font-size:13px;flex:1;min-width:150px;text-align:center}
+  .fnode small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px}
+  .fnode.g{border-color:var(--opsline);background:var(--ops)}
+  .flink{align-self:center;padding:0 7px;color:#98a2b8;font-size:12px;white-space:nowrap}
+  footer{margin-top:36px;color:var(--sub);font-size:12.5px;border-top:1px solid var(--line);
+    padding-top:10px}
+  footer a{color:var(--mineink)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>hcu-sglang-adapter 内部架构图</h1>
+  <p class="tag">文字版与协作规约见
+    <b>docs/architecture.md</b> · 环境变量 docs/env-vars.md · MR 测试 docs/ci.md ·
+    协作入口 CONTRIBUTING.md</p>
+  <div class="north"><b>设计目标（不变量）：</b>社区版 sglang <b>python 零修改</b>跑海光 HCU
+    ——一切适配经 import 面进入；算子按 <b>triton → vendor → torch</b> 三档路由；
+    配置裁决 <b>env &gt; hcu_adapter.yaml &gt; 自动探测 &gt; 默认值</b>；
+    质量收敛在 adapter 层（adapter 全绿 ⇒ 官方 sglang 可用）。</div>
+</header>
+
+<h2>分层总栈（自上而下：调用方向 ↓，接管发生在 import 缝）</h2>
+<div class="grid">
+  <!-- ============ left: stack ============ -->
+  <div>
+    <div class="band">
+      <div class="bt">应用层 · 上游（不动）</div>
+      <div class="chips">
+        <div class="chip"><b>sglang 官方代码</b><small>python 零修改 · 零 fork</small></div>
+        <div class="chip"><b>plugin</b><small>独立仓·性能优化：算子融合/专项内核/新后端，经 seam 接入或直调底层库</small></div>
+        <div class="chip"><b>vllm（HIP 版）</b><small>_custom_ops 等被 sglang 复用</small></div>
+      </div>
+    </div>
+
+    <div class="arrow"><span><b>import 同名算子库</b>（同名 · 同 ABI · 零调用点改造）· plugin 两条路：经 seam 接入 adapter，<b>或直调 lightop/aiter 等底层库</b></span></div>
+
+    <div class="band mine">
+      <div class="bt">import 缝 · 接管机制（本仓库）</div>
+      <div class="chips">
+        <div class="chip"><b>sitecustomize.py</b><small>PYTHONPATH 自动加载 · 顺序化桥编排器</small></div>
+        <div class="chip"><b>sgl_kernel 同名影子包</b><small>sglang.kernels 在 HIP 的 AOT 默认路径</small></div>
+        <div class="chip"><b>hcu_adapter 元路径 hook</b><small>LibStubFinder：真包优先 + 缺口填空</small></div>
+      </div>
+      <div class="seamnote">真包在盘 ⇒ 覆盖加载：<code>extras</code> 只填真包没有的符号 ·
+        <code>overrides</code> 强制夺回函数 · <code>post_hooks</code> 加载后 wrap 类方法/判定词 ·
+        <code>guards</code> 快关包装。真包不在 ⇒ 惰性桩：import 成功，未实现调用响亮报错。</div>
+    </div>
+
+    <div class="arrow"><span>分流：内核路径 / 其余 import 面</span></div>
+
+    <div class="band mine">
+      <div class="bt">适配层内部（本仓库主体）</div>
+      <div class="mine2">
+        <div class="panel">
+          <h4>sgl_kernel/ op 模块（三档路由）</h4>
+          <ul>
+            <li><code>elementwise · layernorm · rope · allreduce</code></li>
+            <li><code>moe</code>（gate/align/sum）· <code>gemm_fp8 · gemm_int8</code></li>
+            <li><code>flash_attn</code>（fa3 emu）· <code>flash_mla</code>（emu）</li>
+            <li><code>kvcacheio</code>（transfer_kv_* 16 个，PD/mooncake 调用面）</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h4>hcu_adapter/（三分类）</h4>
+          <ul>
+            <li>机制层：<code>_base · hcu_env · hcu_config · kill_switch</code></li>
+            <li>域桥：<code>prefill_cp · aiter_moe · slimquant · triton_ar ·
+              deep_gemm_* · dsa_topk · mqa_logits_emu · hadamard</code></li>
+            <li>vendor 桩：<code>aiter/</code>（填空）· <code>flashinfer/ flash_attn/</code>（响亮报错）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="route">
+        <div class="chip r1"><b>① triton 首档</b><small>fp32 累加 · 零主机同步 · graph-safe</small></div>
+        <div class="chip r2"><b>② vendor 封装</b><small>lightop / aiter / flashmla · 压测及格转正</small></div>
+        <div class="chip r3"><b>③ torch 兜底</b><small>import 永不失败 · CPU 可跑</small></div>
+      </div>
+    </div>
+
+    <div class="arrow"><span>三档择优（裁决链见右侧）</span></div>
+
+    <div class="band ops">
+      <div class="bt">算子库层</div>
+      <div class="chips">
+        <div class="chip"><b>triton</b><small>自研首档</small></div>
+        <div class="chip"><b>lightop</b><small>DTK 0.6.0 vendor</small></div>
+        <div class="chip"><b>aiter</b><small>DTK wheel · 真包优先</small></div>
+        <div class="chip"><b>flash_mla / flash_attn</b><small>emu 顶住 → vendor 目标</small></div>
+        <div class="chip"><b>deepgemm</b><small>contig 已 triton 重写</small></div>
+        <div class="chip"><b>mooncake · deepep</b><small>kvcacheio/EP 桥已接</small></div>
+      </div>
+    </div>
+
+    <div class="arrow"><span>kernel launch</span></div>
+
+    <div class="band run">
+      <div class="bt">运行时层</div>
+      <div class="chips">
+        <div class="chip"><b>PyTorch（HIP 版）</b><small>张量计算 · 显存 · torch 兜底档也在这层</small></div>
+      </div>
+    </div>
+
+    <div class="arrow"><span></span></div>
+
+    <div class="band hw">
+      <div class="bt">驱动 · 工具链 · 硬件</div>
+      <div class="chips">
+        <div class="chip"><b>DTK（HCU Toolkit）</b><small>HIP/ROCm 栈：驱动·编译器·运行时</small></div>
+        <div class="chip"><b>海光 HCU 加速卡</b><small>gfx93* 探测驱动 adapter 自动裁决</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ right: rails ============ -->
+  <div>
+    <div class="rail">
+      <h3>配置裁决链（每个 op 后端独立裁决）</h3>
+      <div class="chain">
+        <div class="step"><b>显式 env</b><small>HCU_* 临时压制/调试 · 最高优先</small></div>
+        <div class="dn">▼ 高于</div>
+        <div class="step"><b>hcu_adapter.yaml</b><small>部署层配置 · 运维主入口</small></div>
+        <div class="dn">▼ 高于</div>
+        <div class="step"><b>自动探测</b><small>arch（gfx93*）/ wheel 盘点</small></div>
+        <div class="dn">▼ 兜底</div>
+        <div class="step"><b>默认值</b><small>正确部署零环境变量</small></div>
+      </div>
+      <div class="states">
+        <div class="st">production</div><div class="st">validated</div>
+        <div class="st">candidate</div><div class="st">planned</div>
+      </div>
+      <div class="seamnote" style="margin-top:9px">BACKEND_CATALOG 四状态 = 后端成熟度唯一事实源；
+        启动日志逐项打印生效值与来源；L0 门禁锁死
+        REGISTRY ↔ env-vars.md ↔ catalog ↔ yaml 交叉一致。</div>
+      <div class="seamnote" style="margin-top:9px">实现选位裁决链（governance.md）：
+        <b>上游 seam → rebind 换绑 → text-patch 白名单</b>，不许跳级；
+        双仓判别：上游 AMD/CUDA 有的行为缺口归本仓，上游也没有的功能
+        归独立 plugin 仓（可直调 lightop/aiter，登记进运行时注册表）。</div>
+    </div>
+
+    <div class="rail warm">
+      <h3>质量与安全网（收敛在 adapter 层）</h3>
+      <div class="chain">
+        <div class="step" style="border-color:#ecd3a4"><b>契约对拍单测</b><small>对官方 CUDA 核语义：gate 排序/tie-break、padding/cumsum</small></div>
+        <div class="step" style="border-color:#ecd3a4"><b>CUDA-graph 回归</b><small>capture-replay 变输入探针（HCU 特有坑）</small></div>
+        <div class="step" style="border-color:#ecd3a4"><b>高危压测 + 快关</b><small>AR/FA 尺寸×dtype×replay；HCU_DISABLE_OPS 一翻绕开</small></div>
+        <div class="step" style="border-color:#ecd3a4"><b>四级精度定位</b><small>tests/tools/run_triage.py</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>MR 协作与 CI 门禁流</h2>
+<div class="flow">
+  <div class="fnode"><b>feat/* 分支</b><small>本地编辑树 = 唯一改码处</small></div>
+  <div class="flink">→ push →</div>
+  <div class="fnode"><b>MR（托管平台）</b><small>master 受保护，只经 MR</small></div>
+  <div class="flink">→ 自动 →</div>
+  <div class="fnode g"><b>L0 结构门禁</b><small>托管平台云端 · 秒级<br/>语法/LF/密钥/注册表交叉一致</small></div>
+  <div class="flink">→ watcher 轮询 →</div>
+  <div class="fnode g"><b>L1 GPU 数值门禁</b><small>容器空闲卡 · ~10min<br/>单测+五门禁+vendor 探针 · 评论回帖</small></div>
+  <div class="flink">→ 绿 →</div>
+  <div class="fnode"><b>合入 master</b><small>改 import 接管逻辑的 MR 加 e2e 冒烟</small></div>
+  <div class="flink">→ 夜间/发版 →</div>
+  <div class="fnode g"><b>L2 e2e 套件</b><small>cookbook 模型配方锚点</small></div>
+</div>
+
+<footer>
+  一页图 · 自包含无外部依赖 · 与 docs/architecture.md §1–§10 对应。
+  职责归属（op 模块作者 / 桥作者 / 机制 owner / CI owner）与 checklist 见
+  CONTRIBUTING.md；已知架构债与 sitecustomize 拆分计划见 docs/architecture.md §9。
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsi-issue-cli"
+version = "1.1.0"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6"]
+
+[project.scripts]
+rsi = "rsi_cli.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rsi_cli*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"rsi_cli.issue" = ["templates/*.md", "templates/*.yaml"]
+"rsi_cli.workspace" = ["*.sh"]

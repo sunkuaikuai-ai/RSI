@@ -1,0 +1,479 @@
+{
+ "generated_at": "2026-11-26",
+ "repo": "hao-ai-lab/rsipod",
+ "kpis": {
+  "engines_done": 14,
+  "engines_target": 15,
+  "invariants_done": 12,
+  "invariants_total": 12,
+  "experiments_done": 22,
+  "experiments_total": 22,
+  "traces_verified": "114/114",
+  "leases_verified": 3272,
+  "targets_done": 0,
+  "targets_total": 5
+ },
+ "engines": [
+  {
+   "id": "vllm",
+   "name": "vLLM",
+   "category": "Inference",
+   "status": "done",
+   "conformance": "11/11 CPU & 1x/2x B200 (eager, TP2 V1, V2 FULL_DECODE_ONLY graphs)",
+   "tiers": "R0 Python/Triton + Tier-A node patch (#240, 8.3-11.9 ms) + Tier-C R1 + .cu NATIVE + Live Reconfig + TP2<->EP2 Reshard + Dynamo GMS/Snapshot & Standby Shadow (#209/#244/#247) + Multi-Instance Close (#317)",
+   "speedup": "up to 95x (228 s -> 2.4-23.6 s); Tier-A 49x-60x vs R1; Shadow 53.2x-53.6x",
+   "summary": "Live swaps (~0.08 s), Tier-A surgical CUDA graph kernel-node pointer swap (#240: 8.3-11.9 ms patch, 0.102-0.135 s warm vs 5.55-8.04 s R1 on Qwen3-0.6B/8B), C++/CUDA reload (7.3-19.2 s vs 41-49 s), 4.3 ms live reconfig, 0.68-0.75 s SIGKILL Standby Shadow recovery, and multi-instance VllmLab(shared=False) with immediate 0 MiB close() (#317).",
+   "evidence": "repos/vllm/kb/costs.md"
+  },
+  {
+   "id": "sglang",
+   "name": "SGLang",
+   "category": "Inference",
+   "status": "done",
+   "conformance": "11/11 CPU, 2x GB200 (TP2), & 1x/2x B200 (TP1/TP2, --fork-subprocs)",
+   "tiers": "R0 Python/Triton + R1 52-CG Decode Recapture + SglangZygote (--fork-subprocs) + CUDA IPC Weights + SglangShadowPromoter (#218/#232/#248)",
+   "speedup": "up to 176x (66.4 s -> 0.38-1.77 s); 52-CG Shadow 34.51x (EXP-F2) / 38.06x (EXP-G2c)",
+   "summary": "784 non-test LOC adapter with 0.059-0.106 s swaps, 0.785-1.20 s selective R1 decode graph recapture, SglangShadowPromoter + targeted GMS-safe teardown preserving 52 decode CUDA graphs (0.484-0.534 s recovery, 0 GMS errors), and 4.48 s 65.5 GB GMS+CRIU restore.",
+   "evidence": "repos/sglang/kb/costs.md"
+  },
+  {
+   "id": "trtllm",
+   "name": "TRT-LLM",
+   "category": "Inference",
+   "status": "done",
+   "conformance": "11/11 CPU & 1x/2x B200 (TP=1 & TP=2 MPI)",
+   "tiers": "R0 Python + TP>=2 MPIPoolExecutor Hook (#241) + R1 Lazy CUDA Graph Recapture + TrtllmQuiesceHooks (#215) + TrtllmShadowPromoter (#272/#281)",
+   "speedup": "up to 249x cold / 116x warm (26.7 s / 12.4 s -> 0.107 s TP=1)",
+   "summary": "Unmodified TensorRT-LLM 1.0.0rc6 PyTorch backend across TP=1 and TP=2 MPI (#215/#241/#281/#315): 0.107 s edit+check, 0.275 s Qwen3DecoderLayer.forward R1 install (224/224 witness/rank), 0.173 ms alive_fn SIGKILL fast-fail, TrtllmQuiesceHooks freeing 23.6 GiB (TP=1) / 46.7 GiB (TP=2) in 7.4-15.2 ms resume, and TrtllmShadowPromoter B200 failover (TP=1 0.329 s promote & TP=2 pre-fix 0.287 s promote with 11/11 conformance; TP=2 post-fix #315 0.145 s promote, 0 orphan PIDs at 0 ms, live swap & 28/28 tests).",
+   "evidence": "repos/trtllm/kb/costs.md"
+  },
+  {
+   "id": "transformers",
+   "name": "Transformers",
+   "category": "Inference",
+   "status": "done",
+   "conformance": "11/11 CPU & 1x B200 (Qwen3-0.6B); 2x B200 device_map='auto' (gemma-3-1b-it) live edit, quiesce/resume & SIGKILL verified",
+   "tiers": "R0 Persistent Subprocess Multi-Module Swap + TransformersQuiesceHooks (#213) + device_map Multi-GPU & alive_fn Fast-Fail (#269/#280)",
+   "speedup": "9.05x (0.6B) / 12.81x (8B: 7.75 s -> 0.605 s)",
+   "summary": "Unmodified HuggingFace Transformers 5.20.2 persistent AF_UNIX worker (#213/#280/#328): atomic swaps across generation/model modules (0.521-0.605 s edit+check), pinned-CPU TransformersQuiesceHooks freeing 15,778 MiB (15.4 GiB) on Qwen3-8B with 0.310 s H2D DMA resume, 2x B200 device_map='auto' (-1,050 / -892 MiB, 0.160 s resume, 0.153 s SIGKILL), and autonomous 5-iter Codex hill-climb #289 (1.090x / 1.118x via torch.addcmul).",
+   "evidence": "repos/transformers/kb/costs.md; repos/transformers/examples/codex-hillclimb/README.md"
+  },
+  {
+   "id": "megatron",
+   "name": "Megatron-LM",
+   "category": "Training",
+   "status": "done",
+   "conformance": "11/11 CPU & 2x/4x GB200 (TP2, TP2/DP2, TP4, TP2/PP2, TP2/PP2/VPP2)",
+   "tiers": "R0 Train-Step Gap Swap + Reinit + Pinned Host S0 Restore + Zygote Fork + Import Overlay",
+   "speedup": "up to 115x (57.5 s -> 0.50 s tiny); 33.3x 1-step (266.7 s -> 8.02 s 30B EP4)",
+   "summary": "Multi-rank step-gap swaps (0.043-0.047 s install), 0.21-0.27 s byte-identical S0 restore (23.5-106.8 GiB/rank), and an autonomous 82-iteration zero-restart hill-climb delivering +5.1% tokens/s/GPU on 14B TP2 (+7.1% on 32B TP4).",
+   "evidence": "repos/megatron/kb/costs.md"
+  },
+  {
+   "id": "fastvideo",
+   "name": "FastVideo",
+   "category": "Video Gen",
+   "status": "done",
+   "conformance": "11/11 CPU & 1x/2x/4x GB200 (SP1, SP2, SP4 incl. --zygote --holder)",
+   "tiers": "R0 Request-Gap Swap + R1 Triton + In-Place Rebuild + Zygote + CUDA IPC Holder + Path-Stable JIT",
+   "speedup": "up to 92x-107x (200-206 s cold -> 1.87-2.30 s 2-fwd screen)",
+   "summary": "SP1-SP4 video generation swaps (0.034-0.114 s install), in-place module rebuild (0.19-1.27 s), concurrent CUDA IPC weight holder + audio_vae IPC + FlashInfer preload, and a 20-patch bit-exact H3 hill-climb (1.43x-1.52x faster per video).",
+   "evidence": "repos/fastvideo/kb/costs.md"
+  },
+  {
+   "id": "verl",
+   "name": "veRL",
+   "category": "RL Post-Training",
+   "status": "done",
+   "conformance": "11/11 CPU & 4x GB200 (21-participant FSDP eager & FSDP CUDA-graph GRPO)",
+   "tiers": "RayActorParticipant Multi-Actor Swap + Coupled 4-GPU S0 + TransferQueue Mini-Batch & Offline Replay",
+   "speedup": "10.9x full step (298 s -> 27.46 s); 110.3x online 8-traj replay (2.70 s); 12.57 ms offline adv",
+   "summary": "Coordinates 21 Ray GRPO participants via shared ray_participants.py with PEP 578 + AST compile negative caching (0.404 s mean install, 0.127 s uninstall), 1.13 s coupled S0 restore, and bit-exact 2.70 s TransferQueue mini-batch FSDP replay.",
+   "evidence": "repos/verl/kb/costs.md"
+  },
+  {
+   "id": "miles",
+   "name": "miles",
+   "category": "RL Post-Training",
+   "status": "done",
+   "conformance": "11/11 CPU & 2x B200 / GB200 (MilesConformanceLab & RealSlime11Lab)",
+   "tiers": "RayActorParticipant Swap (337 prod LOC) + EpochDataBuffer Drain + Coupled S0 + Megatron Replay",
+   "speedup": "up to 127.3x (88.8 s -> 0.697 s S0 replay); 54.3x (102.6 s -> 1.89 s 64-traj replay)",
+   "summary": "Under-400-LOC derived RL adapter reusing ray_participants.py: 0.0384 s median commit, EpochDataBuffer code_epoch drain, coupled S0 weight sync, and 1.89-14.07 s two-stage GRPO / recorded-rollout Megatron replay.",
+   "evidence": "repos/miles/kb/costs.md"
+  },
+  {
+   "id": "torchtitan",
+   "name": "TorchTitan",
+   "category": "Training (FSDP2)",
+   "status": "done",
+   "conformance": "11/11 CPU (2-rank toy) & 1x/2x B200 (FSDP2 world_size=1 & world_size=2 NCCL)",
+   "tiers": "Step-Gap FSDP2 Live Swap + DTensor/AdamW/RNG S0 Reset + Parallel PackageOverlay Fresh Check (#222/#254/#255) + Checkpoint-to-S0 (#273/#282)",
+   "speedup": "32.5x (1x B200: 2.689 -> 0.083 s); 21.63x (2x B200 EXP-F7: 5.515 -> 0.255 s)",
+   "summary": "PyTorch Native FSDP2 (fully_shard) training lab across 1x B200 (32.5x) and 2x B200 NCCL ranks (#222/#254/#255, EXP-F7: 21.63x, 0.101 s install / 0.054 s check / 0.099 s undo, max_abs_loss_diff == 0.0, 239.00 s c0-c10), EXP-F6 SandboxPool priority, and Checkpoint-to-Live-Sandbox S0 mounting (#273/#282: CPU, 1x B200, and 2x B200 NCCL world_size=2 mid-run step-4 save_checkpoint/mount_s0 across 2 shapes + 11/11 world_size=2 conformance, max_abs_diff == 0.0).",
+   "evidence": "repos/torchtitan/kb/costs.md"
+  },
+  {
+   "id": "nemo-rl",
+   "name": "NeMo-RL",
+   "category": "RL Post-Training",
+   "status": "in_progress",
+   "conformance": "11/11 CPU (ToyNemoRlLab); 1x/2x B200 post-fix 3-shape parity + c8 (731.5 s); pre-fix c0-c7, c9-c10 pass (#326, #325)",
+   "tiers": "NemoRlRayParticipant Colocated AutoModel FSDP2 + SGLang GRPO + Coupled S0 Trainer/Rollout Reset (#326)",
+   "speedup": "9.8x (2x B200 g2_s2: 186.8 s cold -> 19.0 s warm); 4.4x (2x B200 g4_s3: 151.5 s -> 34.7 s warm); 8.0x (1x B200: 161.9 s -> 20.2 s warm)",
+   "summary": "Onboarded NVIDIA-NeMo/RL live-lab adapter reusing ray_participants.py (#326): 3-participant CPU toy passes 11/11 conformance and 14/14 unit tests; 1x/2x B200 (gemma-3-1b-it) passes post-final-edit 3-shape live-vs-fresh parity (4.6-4.8 s install, bit-exact S0) + c8_crash_and_hang (731.5 s), with pre-P1-fix c0-c7, c9-c10 passing and full post-fix 11/11 --real rerun + P2 cleanup tracked in #325.",
+   "evidence": "repos/nemo-rl/kb/costs.md"
+  },
+  {"id": "isaac-lab", "name": "Isaac Lab", "category": "GPU Physics / RL", "status": "done", "conformance": "11/11 CPU & 1x B200 (Isaac-Cartpole-Direct newton_mjwarp 4096 envs, #319)", "tiers": "Step-Gap Resident PhysX/MuJoCo-Warp Swap + Seeded S0 Reset", "speedup": "24.3x (4096x10: 9.66 -> 0.397 s); 22.5x (1024x20: 6.79 -> 0.302 s)", "summary": "Isaac Lab 3.0 newton_mjwarp adapter (#319): 11/11 CPU & 1x B200 conformance with max_abs_diff == 0.0.", "evidence": "repos/isaac-lab/kb/costs.md"},
+  {"id": "sglang-omni", "name": "SGLang-Omni", "category": "Multimodal Serving", "status": "done", "conformance": "11/11 CPU (4-stage ToySglangOmniLab) & 2x B200 (Qwen3-VL-4B-Instruct, 6/6 + 2-shape parity, #321)", "tiers": "Targeted RoleEndpoint Swap + S1/S4 RO_AUX_WEIGHTS + S5 S0 Reset", "speedup": "310x (25.20 s cold -> 0.0813 s warm; 0 B frozen VRAM delta)", "summary": "4-stage multimodal Thinker/Talker/DiT/Vocoder adapter (#321) reusing S1/S4/S5 services with 0 B frozen VRAM delta.", "evidence": "repos/sglang-omni/kb/costs.md"},
+  {"id": "dynamo", "name": "Dynamo", "category": "Distributed Serving", "status": "done", "conformance": "11/11 CPU & 2x B200 (gpu_memory_service 0.9.0 + rust_http_proxy, 11/11, #324)", "tiers": "Python Planner Live Swap + Rust Frontend Micro-Restart + RO GMS Workers", "speedup": "91.4x (14.64 s -> 0.160 s live; 77.7 ms Rust frontend restart)", "summary": "NVIDIA Dynamo adapter (#324): 19.7 ms planner swap and 77.7 ms Rust HTTP proxy micro-restart with 0 weight reloads.", "evidence": "repos/dynamo/kb/costs.md"},
+  {"id": "kernel", "name": "Kernel", "category": "Triton / CUDA Kernels", "status": "done", "conformance": "11/11 CPU & 1x B200 (Triton 11/11 & CUDA .cu 5/5 + S7 Joint K=1,2,4, #329/#331)", "tiers": "R0 Triton @triton.jit + Incremental nvcc .cu CDLL + S7 KernelService critical_region()", "speedup": "116.5x Triton (4.64 -> 0.040 s); S7 K=4: 3.041x Triton / 2.292x .cu", "summary": "Standalone Triton & CUDA .cu KernelLab (#329) composed with S7 KernelService (#331) on B200 GPU 3: 3.041x (16384x256 Triton, +5.62% vs +40.0% p95), 1.228x (1048576x512), and 2.292x (.cu, K=2 +0.0% vs +27.45% p95).", "evidence": "repos/kernel/kb/costs.md; docs/services.md"},
+  {"id": "vllm-omni", "name": "vLLM-Omni", "category": "Multimodal Serving", "status": "done", "conformance": "11/11 CPU & 1x B200 (vllm 0.33.0 Qwen3-VL-4B-Instruct, 11/11, #332)", "tiers": "Targeted RoleEndpoint Swap + S1/S4 RO_AUX_WEIGHTS + S5 S0 Reset", "speedup": "35.60 s cold -> 0.0082 s warm / 0.0276 s talker swap (0 B delta)", "summary": "4-stage vLLM-Omni adapter (#332): 11/11 real 1x B200 conformance (c9 22.4 ms) and 2-shape max_abs_diff == 0.0 parity.", "evidence": "repos/vllm-omni/kb/costs.md"}
+ ],
+ "invariants": [
+  {
+   "id": "I1",
+   "title": "Pure-Stdlib Core Kernel",
+   "status": "done",
+   "detail": "core/livelab/ runs strictly on Python standard library with zero third-party, torch, or engine dependencies, enforced by AST checks across all engine labs via rsipod doctor."
+  },
+  {
+   "id": "I2",
+   "title": "Zero Cross-Engine Imports",
+   "status": "done",
+   "detail": "Each engine adapter under repos/<engine>/livelab/ stays strictly isolated behind the shared 5-verb INTERFACE.md contract (install, check, reset, uninstall, status) with zero cross-engine imports."
+  },
+  {
+   "id": "I3",
+   "title": "Two-Ledger Witness Proof",
+   "status": "done",
+   "detail": "Witness separates live counts from capture_counts (plus generation-matched GraphReplayGuard crediting for Tier-A patched graphs), refusing unexecuted startup-only edits as proven=False (zero_witness)."
+  },
+  {
+   "id": "I4",
+   "title": "Deterministic S0 Rollback",
+   "status": "done",
+   "detail": "Journaled undo and S0 state/RNG resets achieve max_abs_logprob_diff == 0.0 across inference engines and max_abs_loss_diff == 0.0 across Megatron-LM, veRL, miles, and TorchTitan FSDP2."
+  },
+  {
+   "id": "I5",
+   "title": "Fail-Closed Transaction Refusal",
+   "status": "done",
+   "detail": "Conformance c5/c6 verifies fail_apply, fail_commit, patch_invalid, closure_changed, outside_changes, empty_change, captured_target, and constructor_edit roll back or refuse before mutating live state."
+  },
+  {
+   "id": "I6",
+   "title": "SHA-256 Hash-Chained Pool Traces & Offline CLI Verifier",
+   "status": "done",
+   "detail": "Every SandboxPool lease writes an append-only JSONL record chaining prev_sha256 -> record_sha256; verify_trace(..., expected_head=...) passed 114/114 traces across 3,272 real B200 leases; the offline rsipod verify-trace CLI (#266/#278) verified 6/6 EXP-H1-H4 B200 traces (411 records), 2/2 EXP-H5/H6 traces (46 records), and 125/125 CPU tests."
+  },
+  {
+   "id": "I7",
+   "title": "Priority + Anti-Starvation Aging + Elastic Role Borrowing",
+   "status": "done",
+   "detail": "SandboxPool priority (#226), tunable priority_aging_s (#233, 2.07x lower Dev max starvation wait), and work-conserving fallback_roles (#237, 1.60x-1.65x Triad, 2.60x Phase-Shift) eliminate starvation with zero primary-role theft."
+  },
+  {
+   "id": "I8",
+   "title": "Per-Agent Circuit Breaker & max_slots_per_agent",
+   "status": "done",
+   "detail": "Per-agent max_agent_faults quarantine (#243, 3.08x lower recovery downtime) paired with max_slots_per_agent=1 (#250) bounds multi-threaded rogue blast radius to 1/3 GPU and delivers 12.40x healthy team speedup."
+  },
+  {
+   "id": "I9",
+   "title": "Online Healing (heal_slot), Elastic Scaling & Admission Backpressure",
+   "status": "done",
+   "detail": "heal_slot() (#253, EXP-H3 2x B200: 101 edits served during 44.55 s heal, 1.87x restored), add_slot()/drain_slot() (#256, EXP-H4 3x B200: 0.176 s drain, 58 us attach, 0 aborted edits), max_waiters=2 + slot_states() (#260/#278, EXP-H5 2x B200: 32-49 us fast-fail & 1.71 ms priority eviction), and self-healing PoolAutoScaler (#268/#278, EXP-H6 2x B200: 49.39 s heal while sibling served 36 leases + drain_slot, 2/2 traces 46 records OK)."
+  },
+  {
+   "id": "I10",
+   "title": "Multi-Shadow Early-Wake Guard (StandbyShadowDriver)",
+   "status": "done",
+   "detail": "ready_count_fn + AsyncShadowReplenisher.wait(..., until=...) (#244/#247/#248) skips false in_flight stalls when parked shadows exist, cutting vLLM Restart #2 by 30.60x (EXP-G2b) and SGLang sh2 promote to 0.484 s (EXP-G2c)."
+  },
+  {
+   "id": "I11",
+   "title": "Sub-Millisecond Unassisted SIGKILL Fast-Fail",
+   "status": "done",
+   "detail": "alive_fn peer-liveness checks across IPC/AF_UNIX DefaultSelector (#229/#230/#235/#270, wired into Transformers #269/#280) eliminate dead-channel timeout stalls with inherited FDs, cutting cleanup latency to 0.502 ms on vLLM (358,566x vs 180 s timeout), 0.173 ms on TRT-LLM (346,821x vs 60 s timeout), and 0.153 s on 2x B200 Transformers device_map='auto'."
+  },
+  {
+   "id": "I12",
+   "title": "Facts Consistency, Formal State Machines & Leak-Free CI",
+   "status": "done",
+   "detail": "verify_facts.py --strict enforces 0 schema/math/join errors across 7 fact files and 10 repo engines, paired with formal-tla.yml (#277: 3 TLC specs + conformance + Ruff F,B008,B023,S602 bug scan), site/build.py --check, leak-check.sh, and CPU conformance suites."
+  }
+ ],
+ "experiments": [
+  {
+   "id": "EXP-A",
+   "title": "Multi-Agent Contention Matrix (C in {1,2,3} x N in {1,2,4,8})",
+   "status": "done",
+   "result": "43.7x-54.4x clean speedup (68.3-190.4 edits/min vs 1.31-3.82 FIFO restart); 1 B200 at N=8 beats 3 restarting B200s at N=6 by 19.2x; 28.7x lower mean queue wait at C=1, N=4; max_abs_logprob_diff == 0.0.",
+   "traces": "12/12 (180 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-B",
+   "title": "Multi-Agent Team Topologies (Monolithic, Dev+Eval Split, 3-Pool Triad)",
+   "status": "done",
+   "result": "27 cells (324 pipeline runs): 66.7% 1st-pass -> 100.0% post-Toolsmith completion (10/12 proven + 2/12 host-config); dedicated Eval eliminates stalls (0/12, 0.000 s wait) while static 1:1:1 caps at 40.4-42.4 ideas/min.",
+   "traces": "27/27 (756 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-C",
+   "title": "vLLM & SGLang Standby Shadow Crash Failover (C=1, N in {4,8})",
+   "status": "done",
+   "result": "vLLM live SIGKILL recovery drops 36.27-39.98 s -> 0.677-0.752 s (53.2x-53.6x, 3.91x-6.99x burst throughput, 12.75x-24.59x p95 wait); SGLang eager recovery drops 11.41-11.52 s -> 0.449-0.490 s (23.5x-25.4x).",
+   "traces": "8/8 (192 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-D",
+   "title": "Proportional 2-Eval:1-Dev Split & Priority Shared Pool Sizing (3x B200)",
+   "status": "done",
+   "result": "2 Eval : 1 Dev+Toolsmith lifts throughput +53% to +61% over 1:1:1 triad (64.0-67.2 ideas/min, 0/12 Eval stalls); priority_shared reaches 76.3-80.7 ideas/min with 4.68x-8.65x lower mean Eval wait.",
+   "traces": "16/16 (448 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-E1",
+   "title": "Continuous 3-Crash SIGKILL Stress with AsyncShadowReplenisher",
+   "status": "done",
+   "result": "3 consecutive live SIGKILL crashes recovered in 0.803 s, 0.726 s, and 0.647 s (2.176 s total downtime) with 208 R0 edits completed during background restock (154.69 proven edits/min, 99.997% util, 0 GMS errors).",
+   "traces": "1/1 (226 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-F1 / EXP-F5",
+   "title": "Zero-Sleep Unassisted SIGKILL Fast-Fail (vLLM & TensorRT-LLM)",
+   "status": "done",
+   "result": "alive_fn liveness checks cut dead-channel cleanup to 0.502 ms on vLLM EXP-F1 (358,566x vs 180 s timeout, 0.805 s Shadow recovery, 137.59 edits/min) and 0.173 ms pre-send / 0.329 s quiesce on TRT-LLM EXP-F5 (346,821x vs 60 s RPC timeout).",
+   "traces": "1/1 (16 leases; EXP-F5 direct TrtllmLab RPC)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-F2",
+   "title": "SGLang 52-Decode-CG Standby Shadow + Targeted Shutdown",
+   "status": "done",
+   "result": "stop_sglang_engine_targeted + SglangShadowPromoter preserves all 52 decode CUDA graphs and co-process GMS (0 errors), cutting recovery 34.51x (18.417 -> 0.534 s), boosting throughput 4.67x (42.85 -> 200.16 edits/min), and cutting p95 wait 11.31x.",
+   "traces": "2/2 (32 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-F3",
+   "title": "Anti-Starvation Priority Aging Under Sustained Eval Flood",
+   "status": "done",
+   "result": "priority_aging_s=0.30 cuts Dev max starvation wait 2.07x (14.620 -> 7.069 s) and moves Dev completion ranks from [1,22,23,24] to [1,10,12,20] with max_abs_logprob_diff == 0.0.",
+   "traces": "3/3 (72 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-F4",
+   "title": "Work-Conserving Elastic Role Borrowing (3x B200 Triad & Phase-Shift)",
+   "status": "done",
+   "result": "fallback_roles boosts 1:1:1 Triad 1.60x-1.65x (60.4-66.2 vs 37.8-40.2 ideas/min; 0.000015 s Eval wait at N=4) and accelerates explore-then-validate Phase-Shift 2.60x vs static triad (31.6 -> 82.4 ideas/min) and 1.61x vs 2E+1D.",
+   "traces": "9/9 (240 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-F6",
+   "title": "Cross-Framework 5-Engine SandboxPool & Priority Portability (incl. TorchTitan FSDP2)",
+   "status": "done",
+   "result": "Same SandboxPool priority=10/0 cuts Eval wait 7.08x on SGLang 52-CG (500.6 edits/min), 6.98x on TRT-LLM (486.5 edits/min), 5.47x on TorchTitan FSDP2 EXP-F6 (357.3 edits/min, max_abs_loss_diff == 0.0), and 7.21x on Transformers (89.7 edits/min).",
+   "traces": "16/16 (336 leases: 4/4 EXP-F6 TorchTitan + 12/12 SGLang/TRT-LLM/HF)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-F7",
+   "title": "TorchTitan 2-Rank FSDP2 NCCL Live-Lab (2x B200)",
+   "status": "done",
+   "result": "Real 2-rank NCCL fully_shard across 2x B200 achieves 21.63x speedup (5.515 s cold boot+check -> 0.255 s warm cycle: 0.1011 s install, 0.0535 s check, 0.0989 s undo+S0), max_abs_loss_diff == 0.0, and 11/11 conformance (239.00 s c0-c10).",
+   "traces": "0/0 (2-rank conformance & benchmark suite)",
+   "evidence": "repos/torchtitan/kb/costs.md"
+  },
+  {
+   "id": "EXP-G1",
+   "title": "Realistic LLM Think-Time Scaling & Little's Law Validation (1x-3x B200)",
+   "status": "done",
+   "result": "With t_hold ~ 0.34 s and t_think = 5.0 s, 1 B200 serves N=8 at 0.02 ms mean wait (90.83 edits/min, N*=15.47); at t_think = 3.0 s, 3 B200s sustain N=24 concurrent agents at 399.17 edits/min (0.132 s mean / 0.426 s p95 wait).",
+   "traces": "5/5 (240 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-G2 / EXP-G2b / EXP-G2c",
+   "title": "50/50 Mixed Hot-Swap + Restart-Tier & Multi-Shadow Guard Fix (vLLM & SGLang)",
+   "status": "done",
+   "result": "2.78x-2.82x vs plain GMS RO (6.89x vs 6x warm restarts); PR #244/#247 cuts vLLM Restart #2 by 30.60x (36.533 -> 1.194 s), mean wait 8.78x (1.516 s), p95 wait 13.22x (2.895 s); SGLang EXP-G2c promotes sh2 in 0.484 s (38.06x) with 52 CGs & 0 GMS errors.",
+   "traces": "4/4 (33 leases: 12 EXP-G2 + 6 EXP-G2b + 15 EXP-G2c)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-G3",
+   "title": "Per-Agent Fault Circuit Breaker Under Rogue Poisoning Storm (3x B200)",
+   "status": "done",
+   "result": "Latched max_agent_faults=1 (#243) quarantines rogue_0 on fault #1 and rejects 2 repeat attacks in-lock, cutting real respawns 3 -> 1, GPU recovery downtime 3.08x (136.54 -> 44.32 s, -92.23 s), and campaign wall 3.07x.",
+   "traces": "2/2 (44 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-H1",
+   "title": "Full-Stack 6-Layer Integration Under Active Eval-Slot Attack (3x B200)",
+   "status": "done",
+   "result": "All 6 layers active simultaneously cut 12-idea pipeline wall 11.30x (151.12 -> 13.37 s, 4.76 -> 53.86 ideas/min), Eval mean wait 23.60x (35.654 -> 1.511 s, p95 16.67x), total campaign wall 3.30x, and GPU recovery 2.93x.",
+   "traces": "2/2 (60 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-H2",
+   "title": "Concurrent-Rogue Blast-Radius Containment via max_slots_per_agent=1 (3x B200)",
+   "status": "done",
+   "result": "Capping max_slots_per_agent=1 (#250) bounds simultaneous 3-thread rogue attack from 3/3 blackout to 1/3 GPU, accelerating healthy team 12.40x (54.32 -> 4.38 s, 273.97 edits/min), cutting p95 wait 60.58x, and cutting GPU recovery 3.31x.",
+   "traces": "2/2 (44 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-H3",
+   "title": "Online Quarantined-Slot Rehabilitation via heal_slot() (2x B200)",
+   "status": "done",
+   "result": "Online heal_slot() (#253) rehabilitates a quarantined B200 in 44.55 s outside the pool lock while the surviving GPU serves 101 live edits (0 lock stalls, 113 phase-3 edits total), restoring steady-state throughput 1.87x (141.80 -> 264.82 edits/min, 96.8% of baseline) with max_abs_logprob_diff == 0.0.",
+   "traces": "1/1 (147 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-H4",
+   "title": "Dynamic Elastic Fleet Scaling 3 -> 2 -> 3 via drain_slot() & add_slot() (3x B200)",
+   "status": "done",
+   "result": "Live 3 -> 2 -> 3 cycle under continuous N=8 traffic (#256): drain_slot() completes in 0.176 s with 0 aborted edits and 0 restarts, add_slot() re-attaches in 58 us (0.000058 s), restoring 1.48x throughput (276.82 -> 409.47 edits/min, 100.1% of baseline) and 1.61x lower mean wait with max_abs_logprob_diff == 0.0.",
+   "traces": "1/1 (160 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-H5",
+   "title": "SandboxPool Admission Backpressure & Priority Queue Eviction (2x B200, #278)",
+   "status": "done",
+   "result": "SandboxPool(max_waiters=2) on 2x B200 vLLM gemma-3-1b-it admits 2 holders + 2 waiters (100% exact), fast-fails 4 excess callers in 32-49 us, performs 1 priority eviction in 1.71 ms (overload_rejections=5, overload_evictions=1), and tracks idle/leased slot_states() while pool queue_depth=2 holds 2 queued waiters.",
+   "traces": "1/1 (4 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {
+   "id": "EXP-H6",
+   "title": "Self-Healing PoolAutoScaler 1 -> 2 -> 1 Scale & SIGKILL Recovery (2x B200, #278)",
+   "status": "done",
+   "result": "PoolAutoScaler adds auto-1 (194.06 s boot), heals SIGKILL-quarantined auto-1 in 49.39 s while healthy sibling serves 36 uninterrupted leases (0 failures, exact post-heal), and drains 2 -> 1 after 1.001 s idle (32 reconciles, 0 errors, 2/2 traces 46 records verified via verify-trace --strict, 0 MiB exit).",
+   "traces": "1/1 (42 leases)",
+   "evidence": "docs/agent-teams-and-contention.md"
+  },
+  {"id": "EXP-S7-JOINT", "title": "KernelService (S7) x KernelLab Multi-Slot B200 Benchmark (K=1,2,4, #329/#331)", "status": "done", "result": "1x B200 GPU 3 (5.4208 s cold 2-worker boot / 0.0550 s warm lease+check, witness_nonzero=true, replay_verified=true, SandboxPool + fresh_check parity, sigstop_pg + NUMA [12..15]): 3.041x Triton 16384x256 at K=4 (+5.62% vs +40.0% p95), 1.228x Triton 1048576x512 (K=2 +2.99% vs +6.32% p95), and 2.292x CUDA .cu 16384x256 (K=2 +0.0% vs +27.45% p95).", "traces": "off-repo GPU receipt (wavec_joint_s7_kernel_receipt.json)", "evidence": "docs/services.md; repos/kernel/kb/costs.md"},
+  {"id": "EXP-CODEX-289", "title": "Autonomous Codex Native RSIPod Hill-Climb on TransformersLab (#289, PR #328)", "status": "done", "result": "5-iteration codex-cli 0.171.0 (gpt-6.2-astra) campaign on 1x B200 gemma-3-1b-it kept rmsnorm-addcmul.patch (txn-6a399520, torch.addcmul in Gemma3RMSNorm.forward, 5,024 witness calls/check): 1.090x (0.562045 -> 0.515439 s, 2x32) and 1.118x (0.256656 -> 0.229571 s, 1x16) across 2 alternating fresh-worker pairs with fresh_check exact_match=True parity and 0 restarts.", "traces": "PR #328 (5 iterations, 1 kept txn-6a399520)", "evidence": "repos/transformers/examples/codex-hillclimb/README.md"}
+ ],
+ "targets": [
+  {
+   "id": "T1",
+   "title": "Phase 2 & 3 · New Engines: NeMo-RL, *-Omni, Dynamo, Isaac Lab & Kernel",
+   "status": "in_progress",
+   "progress_pct": 90,
+   "owner_track": "Engine Onboarding",
+   "summary": "Onboarded 14/15 live-lab engines: NVIDIA NeMo-RL (#326, 3-shape parity + c8 731.5 s, #325 open), Isaac Lab (#319), SGLang-Omni (#321), NVIDIA Dynamo (#324), Standalone Kernel (#329/#331), and vLLM-Omni (#332); remaining: NeMo-RL post-fix 11/11 rerun (#325) and TorchTitan real upstream Llama3 PR replay.",
+   "items": [
+    "NVIDIA NeMo-RL (Engine #10, #326): AutoModel FSDP2 + SGLang GRPO 1x/2x B200 3-shape parity (186.8 s -> 19.0 s / 151.5 s -> 34.7 s) + post-fix c8 731.5 s; full post-fix 11/11 --real rerun & P2 cleanup in #325",
+    "Verified Engines #11-#15: Isaac Lab (#319, 24.3x), SGLang-Omni (#321, 0 B delta), NVIDIA Dynamo (#324, 91.4x + 77.7 ms Rust proxy), Standalone Kernel (#329/#331, 116.5x + S7 K=4 3.041x), and vLLM-Omni (#332, 0 B delta)",
+    "TorchTitan: add real upstream pytorch/torchtitan Llama3 config & PR replay on 2x B200 FSDP2 NCCL"
+   ],
+   "evidence": "repos/nemo-rl/docs/architecture.md"
+  },
+  {
+   "id": "T2",
+   "title": "Phase 3 · High-Order Mechanisms: Tier-A TP>=2, Inductor & Checkpoint-S0",
+   "status": "in_progress",
+   "progress_pct": 65,
+   "owner_track": "Kernel & Graph Tiers",
+   "summary": "Verified B200 GPU receipts for S1-S7 (incl. KernelService S7 x KernelLab K=1,2,4 joint run, #331), vLLM-Omni (#332), TorchTitan 2x NCCL Checkpoint-to-S0 (#282, 11/11), Transformers 2x device_map='auto' + alive_fn (#280), TrtllmShadowPromoter 1x & 2x MPI post-fix (#281/#315), Dynamo GMS 0.9.0, and VllmLab close (#317); remaining: shared Tier-A TP>=2, Inductor/Tier-B, and SGLang PD/DP.",
+   "items": [
+    "Shared Tier-A cuGraphExecKernelNodeSetParams primitive across vLLM TP >= 2, SGLang 52-CG, and TRT-LLM + Component Restart & KV Memory Holder",
+    "Verified B200 receipts: S7 KernelService + KernelLab K=1,2,4 (#329/#331), Checkpoint-to-Live-Sandbox S0 2x NCCL (#282), and TrtllmShadowPromoter 1x/2x MPI (#281/#315)",
+    "Selective torch.compile / Inductor guard invalidation and Tier-B cuGraphExecUpdate across Megatron jit_fuser, FastVideo VAE, and TorchTitan",
+    "Verified 2x B200 Transformers device_map='auto' offload/resume & 0.153 s SIGKILL fast-fail (#280) and S1-S7 + Dynamo GMS 0.9.0; remaining: SGLang dp_size > 1 / PD disaggregation"
+   ],
+   "evidence": "docs/kernels-and-graphs.md"
+  },
+  {
+   "id": "T3",
+   "title": "Phase 4 · Real LLM Agent Campaigns & SandboxPool AutoScaler",
+   "status": "in_progress",
+   "progress_pct": 55,
+   "owner_track": "Autonomous Agent Loops",
+   "summary": "Verified Codex native RSIPod 5-iter hill-climb on TransformersLab gemma-3-1b-it (#289, PR #328: 1.090x / 1.118x via torch.addcmul), live 2x B200 EXP-H5/H6 PoolAutoScaler & max_waiters (#278), and S7 KernelService x KernelLab K=1,2,4 multi-slot B200 throughput; remaining: autonomous LLM coding agent hill-climbs on vLLM Tier-A, SGLang, and RL.",
+   "items": [
+    "Run live autonomous LLM agent hill-climb on vLLM Tier-A Triton kernel optimizations and *-Omni pipelines",
+    "Run live multi-agent LLM campaigns on SGLang, NeMo-RL, and veRL/miles GRPO",
+    "Verified live 2x B200 EXP-H5/EXP-H6 SandboxPool max_waiters & PoolAutoScaler (#278) + VllmLab(shared=False) 0 MiB close() (#317)",
+    "Measure stochastic LLM edit mixes, refusal-repair loops, and end-to-end throughput vs cold/warm restarts"
+   ],
+   "evidence": "repos/megatron/examples/codex-hillclimb/README.md"
+  },
+  {
+   "id": "T4",
+   "title": "Phase 1 · Codebase Robustness & Formal TLA+ Hardening",
+   "status": "in_progress",
+   "progress_pct": 95,
+   "owner_track": "Core Reliability",
+   "summary": "Landed PRs #274-#276 hardening SandboxPool, Coordinator, and Swap from /interrogate + TLA+ audit alongside #277 CI gate (3 TLC specs, trace conformance, Ruff F,B008,B023,S602); next: extend formal specs to warm.py and autoscaler.py plus ResourceWarning CI enforcement.",
+   "items": [
+    "Merged PRs #274-#276: fixed core SandboxPool, Coordinator, and Swap concurrency/fencing/rollback bugs found via /interrogate + /statechart",
+    "Merged PR #277: added SandboxPool/Coordinator/SwapLifecycle TLA+ TLC specs, trace conformance, and Ruff bug scan CI",
+    "Merged PRs #268-#270 compatibility fixes: PoolAutoScaler undrained/Box/close hardening and Transformers alive_fn PG reaping",
+    "Next: add StandbyShadow & PoolAutoScaler TLA+ specs and enable -W error::ResourceWarning in rsipod CI"
+   ],
+   "evidence": "core/livelab/formal/test_tla_conformance.py"
+  },
+  {
+   "id": "T5",
+   "title": "Phase 1 · Delivery Dashboard & Agent-Native Workflow v2",
+   "status": "in_progress",
+   "progress_pct": 65,
+   "owner_track": "Platform & CI",
+   "summary": "Live rsipod.fastrsi.ai/dashboard deployed on B200 with real-time 8x B200 telemetry and review.py comma fix in PR #264; next: Claim Board + DAG Merge Train, Mac -> B200 Native Web App Handoff, and nightly 4-engine GPU regression.",
+   "items": [
+    "Deployed live rsipod.fastrsi.ai/dashboard (#261) backed by site/facts/delivery-matrix.json and real-time /api/state",
+    "Fixed .github/review/review.py trailing-comma NUMBER_RE bug (PR #264)",
+    "Land Claim Board + DAG Merge Train skill/script to eliminate duplicate multi-agent PR races",
+    "Enable Mac -> B200 Native Web App Orchestration and nightly 4-engine GPU conformance regression"
+   ],
+   "evidence": ".github/review/review.py"
+  }
+ ],
+ "charts": [
+  {
+   "id": "dynamo-3engine-4case-benchmark",
+   "title": "RSIPod + NVIDIA Dynamo (GMS & Snapshot) on NVIDIA B200",
+   "path": "assets/dynamo-3engine-4case-benchmark.svg",
+   "caption": "Matched 3-engine scaling across 1.5 GB, 29.5 GB, and 65.5 GB TP1 models on NVIDIA B200 (vLLM, SGLang, TensorRT-LLM): cold/warm boot, plain CRIU, Dynamo GMS+CRIU/Shadow, R1 recapture, live swap, and live config."
+  },
+  {
+   "id": "agent-teams-contention-and-elastic-triad",
+   "title": "RSIPod Multi-Agent GPU Contention, Crash Failover & Elastic Role Borrowing",
+   "path": "assets/agent-teams-contention-and-elastic-triad.svg",
+   "caption": "EXP-A multi-agent throughput (43.7x-54.4x clean, 19.2x 1-GPU vs 3-GPU), EXP-C/F1/F2/F5 Standby Shadow failover & sub-ms alive_fn SIGKILL cleanup, and EXP-F4 elastic role borrowing."
+  },
+  {
+   "id": "agent-teams-scaling-mixed-and-isolation",
+   "title": "Wave 8-9: Think-Time Scaling, 50/50 Mixed Restart-Tier & Circuit-Breaker Isolation",
+   "path": "assets/agent-teams-scaling-mixed-and-isolation.svg",
+   "caption": "EXP-G1 Little's Law think-time scaling up to N=24 on 3x B200 (399.2 edits/min), EXP-G2/G2b/G2c multi-shadow guard fix (30.60x Restart #2 speedup), and EXP-G3 per-agent circuit breaker (3.08x lower recovery)."
+  },
+  {
+   "id": "agent-teams-fullstack-and-blast-radius",
+   "title": "Wave 10-12: Full-Stack Resilience, Blast-Radius Cap & 5-Engine Portability",
+   "path": "assets/agent-teams-fullstack-and-blast-radius.svg",
+   "caption": "EXP-H1 6-layer full-stack campaign under Eval-slot attack (11.30x pipeline), EXP-H2 max_slots_per_agent=1 blast-radius containment (12.40x healthy speedup), and EXP-F6 5-engine SandboxPool portability (110/110 traces, 2,919 leases)."
+  },
+  {
+   "id": "agent-teams-healing-elastic-and-fsdp2",
+   "title": "Wave 13-17: Online Healing, Live Elastic Scaling & 2x B200 FSDP2 NCCL",
+   "path": "assets/agent-teams-healing-elastic-and-fsdp2.svg",
+   "caption": "EXP-H3 online heal_slot() on 2x B200 (101 live edits during 44.55 s heal, 1.87x restored), EXP-H4 live 3 -> 2 -> 3 elastic scaling on 3x B200 (0.176 s drain, 58 us attach, 0 aborted edits), and EXP-F7 TorchTitan 2-rank FSDP2 NCCL (21.63x speedup, 0.255 s warm cycle)."
+  }
+ ]
+}

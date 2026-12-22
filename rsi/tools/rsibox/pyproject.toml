@@ -1,0 +1,127 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rsipod"
+version = "0.1.0"
+description = "Shared engine-agnostic live-lab transaction kernel, stdlib runtime kit, conformance suite, and pre-fork CUDA guards for rsipod."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+rsipod = "rsipod.cli:main"
+
+# `core/livelab` is the shared import root (`PYTHONPATH=core/livelab`) used by
+# `rsipod.cli`, `rsipod.lab`, `forksafe`, `ray_participants`, and every engine
+# adapter under `repos/*/livelab/`, so exposing these top-level names is
+# intentional. Offline editable installs require standard PEP 517 isolation
+# opt-out (`pip install --no-build-isolation --no-deps -e .`).
+#
+# Setuptools `packages` globs every `*.py` file in a package directory via
+# `build_py.find_package_modules` and `exclude-package-data` only filters data
+# files, not Python modules. Keeping `packages = []` with `include-package-data`
+# disabled and enumerating runtime modules in `py-modules` (each package's
+# `__init__.py` is auto-included) excludes all `test_*.py` / `*_test.py` files
+# and `survey/fixture/` from built wheels and sdists (`scripts/test_packaging.py`
+# verifies this list stays in sync with `core/livelab`).
+[tool.setuptools]
+package-dir = { "" = "core/livelab" }
+packages = []
+include-package-data = false
+py-modules = [
+  "forksafe",
+  "livestream",
+  "ray_participants",
+  "conformance.__main__",
+  "conformance.cases",
+  "conformance.lab",
+  "rsipod.__main__",
+  "rsipod.autoscaler",
+  "rsipod.cli",
+  "rsipod.lab_cli",
+  "rsipod.diffs",
+  "rsipod.doctor",
+  "rsipod.harness",
+  "rsipod.hooks",
+  "rsipod.ipc",
+  "rsipod.lab",
+  "rsipod.op_guard",
+  "rsipod.pool",
+  "rsipod.proc",
+  "rsipod.promote",
+  "kernel.coordinator",
+  "kernel.findings",
+  "kernel.identity",
+  "kernel.jit",
+  "kernel.journal",
+  "kernel.locate",
+  "kernel.receipt",
+  "kernel.reinit",
+  "kernel.session",
+  "kernel.swap",
+  "kernel.toy.engine",
+  "kernel.toy.ops",
+  "kernel.toy_lab",
+  "kernel.witness",
+  "rsipod.box",
+  "rsipod.client",
+  "rsipod.gvisor",
+  "rsipod.launch",
+  "rsipod.server",
+  "rsipod.services.auxiliary",
+  "rsipod.services.buffers",
+  "rsipod.services.cache",
+  "rsipod.services.kernel_service",
+  "rsipod.services.memory",
+  "rsipod.services.recovery_service",
+  "rsipod.services.zygote",
+  "rsipod.warm.dynamo_gms",
+  "rsipod.warm.recovery",
+  "rsipod.warm.snapshot_contract",
+  "rsipod.warm.types",
+  "rsipod.warm.weight_store",
+  "survey.__main__",
+  "survey.history",
+  "survey.rules",
+  "survey.scan",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"core/livelab/kernel/toy/ops.py" = ["F841"]
+
+[tool.pyright]
+pythonVersion = "3.11"
+extraPaths = ["core/livelab"]
+typeCheckingMode = "basic"
+include = [
+  "core/livelab/kernel/__init__.py",
+  "core/livelab/kernel/findings.py",
+  "core/livelab/kernel/identity.py",
+  "core/livelab/kernel/jit.py",
+  "core/livelab/kernel/receipt.py",
+  "core/livelab/kernel/toy/engine.py",
+  "core/livelab/kernel/toy_lab.py",
+  "core/livelab/rsipod/__init__.py",
+  "core/livelab/rsipod/__main__.py",
+  "core/livelab/rsipod/client.py",
+  "core/livelab/rsipod/diffs.py",
+  "core/livelab/rsipod/doctor.py",
+  "core/livelab/rsipod/gvisor.py",
+  "core/livelab/rsipod/hooks.py",
+  "core/livelab/rsipod/proc.py",
+  "core/livelab/rsipod/services/__init__.py",
+  "core/livelab/rsipod/services/auxiliary.py",
+  "core/livelab/rsipod/services/buffers.py",
+  "core/livelab/rsipod/services/cache.py",
+  "core/livelab/rsipod/services/kernel_service.py",
+  "core/livelab/rsipod/services/memory.py",
+  "core/livelab/rsipod/services/recovery_service.py",
+  "core/livelab/rsipod/services/zygote.py",
+  "core/livelab/rsipod/warm/__init__.py",
+  "core/livelab/rsipod/warm/snapshot_contract.py",
+  "core/livelab/rsipod/warm/types.py",
+  "core/livelab/rsipod/warm/weight_store.py",
+]

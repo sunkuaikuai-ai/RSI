@@ -1,0 +1,14 @@
+{
+  "result": "blocked",
+  "summary": "单卡真实双缓冲重放，驱动占用 13.70→5.86 GiB，CPU 84 项通过。八卡通信、专家输出和冷启待验。",
+  "baseline": "4608+256，双缓冲，W4A8_HANG_FIX=1",
+  "candidate": "vllm-hcu 0f5b844b + TRA-178.patch ce4340973d68，gfx936 80CU 64GiB，2048 分块，保留 4608 共同上界",
+  "run_id": "bw1000-20261221-tra178-local",
+  "evidence": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-178/workspace/RESULT.md",
+  "retest": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/test/issues/bw1000-prefill-20261219/retest.sh",
+  "cases": [
+    "178-base",
+    "178-fix"
+  ],
+  "scope": "12月19日工单。已做本地和单卡验证，八卡仍由其他作业占用。八卡服务冷启尝试 0，未执行 P/D 请求、IFB 或合入 Base。"
+}

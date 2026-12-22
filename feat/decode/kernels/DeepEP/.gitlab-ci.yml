@@ -1,0 +1,120 @@
+stages:
+  - publish
+
+variables:
+  CISMI_TIMEOUT: "3600"
+
+.publish_rules: &publish_rules
+  - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME == "ci-release"'
+    when: always
+
+# 统一使用 hcu/base/dtk 预装镜像 (自带 /opt/dtk + env 固化, CI 内不再安装 DTK)
+# OS 由矩阵变量拼接: standard/xsc 用 rocky, shca 必须在 ubuntu22.04 下编译
+# shca 变体直接使用 -sf_b075 镜像 (已预装 shca-tools, CI 内不再安装)
+
+.publish_base:
+  stage: publish
+  tags:
+    - nmz
+  rules: *publish_rules
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+    GIT_DEPTH: 0
+    CI: "false"
+    FREE_BUILD_DIR: "0"
+  script:
+    # 镜像已预装 DTK (/opt/dtk + env 固化), 无需下载安装; dtk 版本号由矩阵 DTK_VERSION 派生
+    - export DTK_VER=$(echo ${DTK_VERSION} | tr -d '.')
+    - export PIP_INDEX_URL="${PYPI_URL}/nightly/dtk${DTK_VER}/+simple/"
+    - PIP_HOST="${PIP_INDEX_URL#*://}"
+    - export PIP_TRUSTED_HOST="${PIP_HOST%%[:/]*}"
+    - source /opt/dtk/env.sh
+    # 安装 torch
+    - pip install torch==${TORCH_VERSION}
+    # 安装构建依赖 (patchelf 为 CIUpload REPAIR 所需)
+    - pip install pyyaml hypothesis Ninja MonkeyType wheel setuptools patchelf==0.14.5
+    # 非 shca 变体: 装 xsc 头 + shca 头 (shca 变体镜像已内置 shca-tools)
+    - |
+      if [ "${BUILD_VARIANT}" != "shca" ]; then
+        wget -q -P /usr/include/infiniband/ \
+          ${RESOURCE_SERVER_URL}/pkg/xsc/others/xscdv.h \
+          ${RESOURCE_SERVER_URL}/pkg/xsc/others/xsc_api.h \
+          ${RESOURCE_SERVER_URL}/pkg/xsc/others/xsc_user_ioctl_cmds.h \
+          ${RESOURCE_SERVER_URL}/pkg/xsc/others/xsc_user_ioctl_verbs.h \
+          ${RESOURCE_SERVER_URL}/pkg/shca/others/shca_dv.h \
+          ${RESOURCE_SERVER_URL}/pkg/shca/others/shca_types.h
+      fi
+    # 构建
+    - |
+      case ${BUILD_VARIANT} in
+        standard)
+          bash build.sh rocshmem BUILD_ALL_NIC=ON
+          ;;
+        mlx)
+          bash build.sh rocshmem
+          ;;
+        xsc)
+          bash build.sh rocshmem BUILD_XSC=ON
+          ;;
+        shca)
+          bash build.sh rocshmem BUILD_SHCA=ON
+          ;;
+        *)
+          echo "Unknown BUILD_VARIANT: ${BUILD_VARIANT}"
+          exit 1
+          ;;
+      esac
+    # 安装 ciupload
+    - pip install ciupload
+    # 所有变体统一直接 repair (DTK_VER 已在开头由 DTK_VERSION 派生)
+    - CIUpload REPAIR --dtk_version ${DTK_VER} --torch_version ${TORCH_VERSION} --git_commit $(git rev-parse --short=6 HEAD) --outputdir final -f dist/*.whl
+    # upload
+    - CIUpload NIGHTLY --password ${devpi_nightly_password} --dtk_version ${DTK_VER} -f final/*.whl --record
+    # 清理构建目录 (wheel 已进 artifacts)
+    - rm -rf build dist final
+  artifacts:
+    paths:
+      - final/*.whl
+    expire_in: 7d
+
+# standard 变体: 基础镜像
+publish:
+  extends: .publish_base
+  image: "${HARBOR_SITE}/hcu/base/dtk:${DTK_VERSION}-${OS}-py${PY}"
+  parallel:
+    matrix:
+      - BUILD_VARIANT: standard
+        OS: rockylinux8.6
+        DTK_VERSION: "26.10"
+        PY: "3.12"
+        TORCH_VERSION:
+          - "2.11.0"
+          - "2.13.0"
+
+      - BUILD_VARIANT: standard
+        OS: rockylinux8.6
+        DTK_VERSION: "26.04"
+        PY: "3.10"
+        TORCH_VERSION:
+          - "2.11.0"
+
+# shca 变体: 使用预装 shca-tools 的 -sf_b075 镜像
+publish-shca:
+  extends: .publish_base
+  image: "${HARBOR_SITE}/hcu/base/dtk:${DTK_VERSION}-${OS}-py${PY}-sf_b075"
+  parallel:
+    matrix:
+      - BUILD_VARIANT: shca
+        OS: ubuntu22.04
+        DTK_VERSION: "26.10"
+        PY: "3.12"
+        TORCH_VERSION:
+          - "2.11.0"
+          - "2.13.0"
+
+      - BUILD_VARIANT: shca
+        OS: ubuntu22.04
+        DTK_VERSION: "26.04"
+        PY: "3.10"
+        TORCH_VERSION:
+          - "2.11.0"

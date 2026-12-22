@@ -1,0 +1,61 @@
+Investigation:
+  name: 定位分析
+  example: '[Investigation][Prefill] 定位 BS16 显存溢出的触发条件'
+  criteria: 原始日志或 Trace 支持哪些结论？还有哪些假设待证实？
+  required:
+  - 问题
+  - 证据与定位方法
+Bug:
+  name: 缺陷修复
+  example: '[Bug][Prefill] 修复 BS16 短请求触发的显存溢出'
+  criteria: 同一用例在修复前能否复现、修复后能否通过？偶发问题给出前后触发次数和总次数。
+  required:
+  - 复现步骤
+  - 期望结果
+  - 回归用例
+Feature:
+  name: 功能开发
+  example: '[Feature][RSI] 支持查询各 Rank 加载的代码版本'
+  criteria: 正常输入、异常输入和兼容场景分别应得到什么结果？
+  required:
+  - 使用场景
+  - 功能验收
+Refactor:
+  name: 代码重构
+  example: '[Refactor][Scheduler] 合并重复的分块预算计算逻辑'
+  criteria: 哪些接口和行为应保持一致？用哪些对照或回归用例证明？
+  required:
+  - 行为不变的判据
+Performance:
+  name: 性能优化
+  example: '[Performance][Prefill][算子优化] 优化长上下文 Indexer TopK 性能'
+  stages: [Prefill, Decode, P/D, Common]
+  categories: [算子优化, 通信优化, 调度优化, 内存优化, 特性优化]
+  criteria: 固定负载与预热，列出主指标、单位、采样窗口、重复次数、统计口径、目标和回归容差。提交逐轮 A/B 数据。
+  required:
+  - 性能指标与单位
+  - 固定负载与预热
+  - 采样窗口与重复次数
+  - 目标与回归容差
+  - 精度与正确性验收
+Verification:
+  name: 验证验收
+  example: '[Verification][Prefill] 验证 BS16 显存修复版能否稳定回放 30 分钟'
+  criteria: 指定版本、门控规则及有效样本。写清完成条件是交付判定报告，还是候选必须达标。
+  required:
+  - 待验版本
+  - 判定标准
+Delivery:
+  name: 版本交付
+  example: '[Delivery][P/D] 冻结七仓基线并交付统一 Wheel'
+  criteria: 列出交付范围、各仓完整 SHA、包校验值，以及接收方的安装或加载验证步骤。
+  required:
+  - 交付清单
+  - 加载验证
+RFC:
+  name: 设计评审
+  example: '[RFC][KV Cache] 评审跨节点缓存复用方案'
+  criteria: 写明待决问题、提案、备选方案与取舍、评审人和反馈期限。交付决策记录及遗留问题。
+  required:
+  - 候选方案
+  - 评审决策点

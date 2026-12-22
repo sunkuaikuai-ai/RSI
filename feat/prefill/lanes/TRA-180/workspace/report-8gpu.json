@@ -1,0 +1,9 @@
+{
+  "result": "blocked",
+  "summary": "八卡 32K 复现 WQ_B 申请 2 GiB OOM；24K、16K 均越过 WQ_B，随后 FP8 索引器预留 96 GiB 失败。三档均未就绪。",
+  "baseline": "PCP8，deep_gemm，DSpark 5，256 序列，1,048,576 上下文，显存利用率 0.90，禁用 TileLang 和 Mega mHC。",
+  "candidate": "每档有效冷启 0/1 次就绪。另有 32K 被占卡和重复启动中断各一次。24K/16K 的 GEMM 首次输入行数与批次相同，输出分别为 1.5/1 GiB。96 GiB 源自 rocm_aiter_mla_sparse.py:1244 的 decode logits 预留，32×1536×524288×4 字节。暂不能推荐降档配置，未分配 KV 或执行 P/D 请求。",
+  "run_id": "bw1000-20261221-tra180-8gpu",
+  "evidence": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-180/workspace/RESULT-8GPU.md",
+  "rank_samples": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/test/issues/bw1000-prefill-20261219/ranks.tsv"
+}

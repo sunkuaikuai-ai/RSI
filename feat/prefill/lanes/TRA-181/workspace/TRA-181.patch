@@ -1,0 +1,67 @@
+diff --git a/hcu_adapter/bridges/vllm_mhc.py b/hcu_adapter/bridges/vllm_mhc.py
+index 412ef6f..481e057 100644
+--- a/hcu_adapter/bridges/vllm_mhc.py
++++ b/hcu_adapter/bridges/vllm_mhc.py
+@@ -100,12 +100,17 @@ def selected_delayed_fusion(mode):
+     return value == '1'
+ 
+ 
++def _supports_mega_arch(arch, *, explicit):
++    # Keep gfx936 opt-in until multi-rank validation is complete.
++    return arch == 'gfx938' or (explicit and arch == 'gfx936')
++
++
+ @lru_cache(maxsize=1)
+ def _default_mega_provider():
+     from hcu_adapter.bridges.vllm import detect_hcu
+ 
+     detected = detect_hcu()
+-    if not detected.detected or detected.architecture != 'gfx938':
++    if not detected.detected or not _supports_mega_arch(detected.architecture, explicit=False):
+         return None
+     try:
+         deepgemm_version = metadata.version('deepgemm')
+@@ -621,8 +626,13 @@ def install() -> bool:
+             _publication = replace(_publication, pid=os.getpid())
+             return
+         aiter_mode = mode == 'aiter'
+-        if mega_requested and (not aiter_mode or detected.architecture != 'gfx938'):
+-            raise MhcCompatibilityError('mHC mega seam requires aiter mode on gfx938')
++        if mega_requested:
++            _, source = hcu_env.resolve(MEGA_VARIABLE, host='vllm')
++            if not aiter_mode or not _supports_mega_arch(
++                    detected.architecture, explicit=source != 'default'):
++                raise MhcCompatibilityError(
++                    'mHC mega seam requires aiter mode on gfx938 or explicit '
++                    'HCU_VLLM_MHC_MEGA=1 on gfx936 in aiter mode')
+         mhc = import_module('vllm.model_executor.layers.mhc')
+         kernels = import_module('vllm.model_executor.kernels.mhc.torch')
+         ir = import_module('vllm.ir')
+diff --git a/tests/adapter/test_vllm_mhc_bridge.py b/tests/adapter/test_vllm_mhc_bridge.py
+index 496118a..632d190 100644
+--- a/tests/adapter/test_vllm_mhc_bridge.py
++++ b/tests/adapter/test_vllm_mhc_bridge.py
+@@ -193,7 +193,7 @@ def test_mega_policy_change_after_publication_is_latched(seams, monkeypatch):
+ 
+ 
+ @pytest.mark.parametrize(('mode', 'arch'), [('stock', 'gfx938'),
+-                                             ('torch', 'gfx938'), ('aiter', 'gfx936')])
++                                             ('torch', 'gfx938'), ('torch', 'gfx936')])
+ def test_mega_rejects_unsupported_startup_before_import(seams, monkeypatch, mode, arch):
+     s = seams
+     monkeypatch.setenv('HCU_VLLM_MHC_IMPL', mode)
+@@ -343,10 +343,12 @@ def test_mega_provider_missing_refuses_before_publication(seams, monkeypatch):
+ 
+ 
+ @pytest.mark.parametrize('entry', ['fallback', 'mega', 'opaque'])
+-@pytest.mark.parametrize('via_default', [False, True])
+-def test_mega_route_fallback_and_health_at_both_entries(seams, monkeypatch, entry, via_default):
++@pytest.mark.parametrize(('arch', 'via_default'), [
++    ('gfx936', False), ('gfx938', False), ('gfx938', True)])
++def test_mega_route_fallback_and_health_at_both_entries(seams, monkeypatch, entry, arch, via_default):
+     s = seams
+     aiter_runtime, ops = _mega_seams(s, monkeypatch)
++    monkeypatch.setattr(host, 'detect_hcu', lambda: host.HcuDetection(True, arch, 'test'))
+     if via_default:
+         monkeypatch.setattr(s.m.metadata, 'version', lambda _: '2.2.0+new-build')
+         active = SimpleNamespace(width=1)

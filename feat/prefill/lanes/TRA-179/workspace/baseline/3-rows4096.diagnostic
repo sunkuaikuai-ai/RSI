@@ -1,0 +1,15 @@
+1
+/tmp/tmpyexl3eu8/my_kernel.cc:101:54: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  101 |             __5.x = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__3.x, v__3.y, false));
+      |                                                      ^
+/tmp/tmpyexl3eu8/my_kernel.cc:102:54: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  102 |             __5.y = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__3.z, v__3.w, false));
+      |                                                      ^
+/tmp/tmpyexl3eu8/my_kernel.cc:137:52: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  137 |           __9.x = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__7.x, v__7.y, false));
+      |                                                    ^
+/tmp/tmpyexl3eu8/my_kernel.cc:138:52: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  138 |           __9.y = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__7.z, v__7.w, false));
+      |                                                    ^
+4 errors generated when compiling for gfx936.
+failed to execute:/opt/dtk/aillvm/bin/clang++  -isystem /opt/dtk/hsa/include -isystem /opt/dtk/hip/include --offload-arch=gfx936 -mllvm -amdgpu-early-inline-all=true -mllvm -amdgpu-function-calls=false  -O3 -c --cuda-device-only -std=c++17 -I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src -mllvm=-enable-latency-hack=true -mllvm=-mmac-latency=5 -mllvm=-ds-load-store-latency=6 -mllvm=-disable-machine-sink=True -mllvm=-check-valu-data-forward-hazards=0 -mllvm=-disable-cluster-lds-memops=true -mllvm=-amdgpu-disable-backoff-barrier=false -mllvm=-support-768-vgprs=true -mllvm=-enable-hcu-approx-func-fp-math=true -o "/tmp/tmpyexl3eu8/my_kernel.hsaco" -x hip /tmp/tmpyexl3eu8/my_kernel.cc

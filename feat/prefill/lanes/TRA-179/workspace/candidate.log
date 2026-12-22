@@ -1,0 +1,17 @@
+/tmp/rsi179.HcK6T6Gf/tilelang/__init__.py _CudaDeviceProperties(name='BW', major=9, minor=3, gcnArchName='gfx936:sramecc+:xnack-', total_memory=65520MB, multi_processor_count=80, uuid=30303134-6261-3537-6131-323431393431, pci_bus_id=9, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB) /tmp/tl-d7zensv1
+2026-12-21 00:39:16  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:136): TileLang begins to compile kernel `mhc_pre_big_fuse` with `out_idx=None`
+1-rows64 ['aicc', '-O3', '-c', '--offload-arch=gfx936', '--genco', '-std=c++17', '-I/tmp/rsi179.HcK6T6Gf/tilelang/3rdparty/../src', '-mllvm=-enable-latency-hack=true', '-mllvm=-mmac-latency=5', '-mllvm=-ds-load-store-latency=6', '-mllvm=-disable-machine-sink=True', '-mllvm=-check-valu-data-forward-hazards=0', '-mllvm=-disable-cluster-lds-memops=true', '-mllvm=-amdgpu-disable-backoff-barrier=false', '-mllvm=-support-768-vgprs=true', '-mllvm=-enable-hcu-approx-func-fp-math=true', '-o', '/tmp/tmpviiitlsg/my_kernel.hsaco', '/tmp/tmpviiitlsg/my_kernel.cc']
+2026-12-21 00:39:19  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:144): TileLang completes to compile kernel `mhc_pre_big_fuse`
+64 32 post calc_diff 5.425711895284784e-16 max_abs 1.1920928955078125e-07
+64 32 comb calc_diff 3.4152679717901506e-15 max_abs 8.940696716308594e-08
+64 32 layer calc_diff 1.603356987109339e-12 max_abs 0.0009765625
+2026-12-21 00:39:20  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:136): TileLang begins to compile kernel `mhc_pre_big_fuse` with `out_idx=None`
+2-rows65 ['aicc', '-O3', '-c', '--offload-arch=gfx936', '--genco', '-std=c++17', '-I/tmp/rsi179.HcK6T6Gf/tilelang/3rdparty/../src', '-mllvm=-enable-latency-hack=true', '-mllvm=-mmac-latency=5', '-mllvm=-ds-load-store-latency=6', '-mllvm=-disable-machine-sink=True', '-mllvm=-check-valu-data-forward-hazards=0', '-mllvm=-disable-cluster-lds-memops=true', '-mllvm=-amdgpu-disable-backoff-barrier=false', '-mllvm=-support-768-vgprs=true', '-mllvm=-enable-hcu-approx-func-fp-math=true', '-o', '/tmp/tmpbh64h85e/my_kernel.hsaco', '/tmp/tmpbh64h85e/my_kernel.cc']
+2026-12-21 00:39:23  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:144): TileLang completes to compile kernel `mhc_pre_big_fuse`
+65 1 post calc_diff 3.4370230601283116e-16 max_abs 2.384185791015625e-07
+65 1 comb calc_diff 3.952424714961543e-15 max_abs 1.043081283569336e-07
+65 1 layer calc_diff 1.0148629159267841e-10 max_abs 0.0078125
+4096 1 post calc_diff 1.7563757556909951e-16 max_abs 1.1920928955078125e-07
+4096 1 comb calc_diff 3.986437322958539e-15 max_abs 1.7881393432617188e-07
+4096 1 layer calc_diff 3.270185164327977e-11 max_abs 0.015625
+compiler invocations 2 failures 0

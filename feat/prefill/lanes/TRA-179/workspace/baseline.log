@@ -1,0 +1,286 @@
+/usr/local/lib/python3.12/site-packages/tilelang/__init__.py _CudaDeviceProperties(name='BW', major=9, minor=3, gcnArchName='gfx936:sramecc+:xnack-', total_memory=65520MB, multi_processor_count=80, uuid=30303134-6261-3537-6131-323431393431, pci_bus_id=9, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB) /tmp/tl-758_egad
+2026-12-21 00:37:56  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:136): TileLang begins to compile kernel `mhc_pre_big_fuse` with `out_idx=None`
+1-rows64 ['aicc', '-O3', '-c', '--offload-arch=gfx936', '--genco', '-std=c++17', '-I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src', '-mllvm=-enable-latency-hack=true', '-mllvm=-mmac-latency=5', '-mllvm=-ds-load-store-latency=6', '-mllvm=-disable-machine-sink=True', '-mllvm=-check-valu-data-forward-hazards=0', '-mllvm=-disable-cluster-lds-memops=true', '-mllvm=-amdgpu-disable-backoff-barrier=false', '-mllvm=-support-768-vgprs=true', '-mllvm=-enable-hcu-approx-func-fp-math=true', '-o', '/tmp/tmpv51t_m84/my_kernel.hsaco', '/tmp/tmpv51t_m84/my_kernel.cc']
+Traceback (most recent call last):
+  File "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-179/workspace/check_tilelang.py", line 68, in <module>
+    case(rows)
+  File "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-179/workspace/check_tilelang.py", line 47, in case
+    pre_big_fuse_tilelang(mul,sq,scale,base,res,post,comb,y,h,eps,eps,eps,2.,20,split,4)
+  File "/usr/local/lib/python3.12/site-packages/aiter/ops/tilelang/mhc/pre_big_fuse_kernel.py", line 225, in pre_big_fuse_tilelang
+    _mhc_pre_big_fuse(
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 553, in __call__
+    kernel = self.compile(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 468, in compile
+    kernel_result = compile(
+                    ^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 164, in compile
+    return cached(
+           ^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/cache/__init__.py", line 90, in cached
+    return cache.cached(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/cache/kernel_cache.py", line 416, in cached
+    return JITKernel(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 139, in __init__
+    adapter = self._compile_and_create_adapter(func, out_idx)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 273, in _compile_and_create_adapter
+    self.artifact = self._compile_artifact(tilelang_func, pass_configs, compile_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 314, in _compile_artifact
+    artifact = lower_with_context(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 165, in lower_with_context
+    return _lower_with_context_impl(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 190, in _lower_with_context_impl
+    codegen_mod = device_codegen(device_mod, context) if enable_device_compile else device_codegen_without_compile(device_mod, context)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 101, in device_codegen
+    return context.codegen_device(device_mod, compile_device=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/module.py", line 221, in codegen_device
+    return self.module.codegen_device(mod, self.target, compile_device=compile_device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/module.py", line 126, in codegen_device
+    return self.get_device_codegen(target).lower(mod, target, compile_device=compile_device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 44, in lower
+    return build_func(mod, target)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 21, in build
+    return run_codegen_with_instrumentation(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/instrumentation/session.py", line 261, in run_codegen_with_instrumentation
+    return session.run_codegen(CodegenEvent(name=name, mod=mod, target=target), call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/instrumentation/session.py", line 110, in run_codegen
+    return wrapped()
+           ^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 25, in <lambda>
+    lambda: tvm.ffi.get_global_func(global_func_name)(mod, target),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python/tvm_ffi/cython/function.pxi", line 968, in tvm_ffi.core.Function.__call__
+  File "<unknown>", line 0, in tvm::codegen::BuildTileLangHCU(tvm::IRModule, tvm::Target)
+  File "<unknown>", line 0, in TVMFFIPyCallback(void*, TVMFFIAny const*, int, TVMFFIAny*)
+  File "<unknown>", line 0, in TVMFFIPyCallManager::ForwardPyErrorToFFI()
+  File "<unknown>", line 0, in TVMFFICyErrorSetRaisedFromPyError(_object*)
+  File "/usr/local/lib/python3.12/site-packages/tilelang/contrib/hcu.py", line 503, in tilelang_callback_hcu_compile
+    return compile_hcu(
+    
+  File "/usr/local/lib/python3.12/site-packages/tilelang/contrib/hcu.py", line 486, in compile_hcu
+    raise RuntimeError(msg)
+    
+RuntimeError: Compilation failed for HCU source build.
+Source path: /tmp/tmpv51t_m84/my_kernel.cc
+Command: aicc -O3 -c --offload-arch=gfx936 --genco -std=c++17 -I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src -mllvm=-enable-latency-hack=true -mllvm=-mmac-latency=5 -mllvm=-ds-load-store-latency=6 -mllvm=-disable-machine-sink=True -mllvm=-check-valu-data-forward-hazards=0 -mllvm=-disable-cluster-lds-memops=true -mllvm=-amdgpu-disable-backoff-barrier=false -mllvm=-support-768-vgprs=true -mllvm=-enable-hcu-approx-func-fp-math=true -o /tmp/tmpv51t_m84/my_kernel.hsaco /tmp/tmpv51t_m84/my_kernel.cc
+Compilation diagnostics:
+/tmp/tmpv51t_m84/my_kernel.cc:116:54: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  116 |             __5.x = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__3.x, v__3.y, false));
+      |                                                      ^
+/tmp/tmpv51t_m84/my_kernel.cc:117:54: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  117 |             __5.y = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__3.z, v__3.w, false));
+      |                                                      ^
+/tmp/tmpv51t_m84/my_kernel.cc:152:52: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  152 |           __9.x = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__7.x, v__7.y, false));
+      |                                                    ^
+/tmp/tmpv51t_m84/my_kernel.cc:153:52: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  153 |           __9.y = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__7.z, v__7.w, false));
+      |                                                    ^
+4 errors generated when compiling for gfx936.
+failed to execute:/opt/dtk/aillvm/bin/clang++  -isystem /opt/dtk/hsa/include -isystem /opt/dtk/hip/include --offload-arch=gfx936 -mllvm -amdgpu-early-inline-all=true -mllvm -amdgpu-function-calls=false  -O3 -c --cuda-device-only -std=c++17 -I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src -mllvm=-enable-latency-hack=true -mllvm=-mmac-latency=5 -mllvm=-ds-load-store-latency=6 -mllvm=-disable-machine-sink=True -mllvm=-check-valu-data-forward-hazards=0 -mllvm=-disable-cluster-lds-memops=true -mllvm=-amdgpu-disable-backoff-barrier=false -mllvm=-support-768-vgprs=true -mllvm=-enable-hcu-approx-func-fp-math=true -o "/tmp/tmpv51t_m84/my_kernel.hsaco" -x hip /tmp/tmpv51t_m84/my_kernel.cc
+
+2026-12-21 00:38:02  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:136): TileLang begins to compile kernel `mhc_pre_big_fuse` with `out_idx=None`
+2-rows65 ['aicc', '-O3', '-c', '--offload-arch=gfx936', '--genco', '-std=c++17', '-I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src', '-mllvm=-enable-latency-hack=true', '-mllvm=-mmac-latency=5', '-mllvm=-ds-load-store-latency=6', '-mllvm=-disable-machine-sink=True', '-mllvm=-check-valu-data-forward-hazards=0', '-mllvm=-disable-cluster-lds-memops=true', '-mllvm=-amdgpu-disable-backoff-barrier=false', '-mllvm=-support-768-vgprs=true', '-mllvm=-enable-hcu-approx-func-fp-math=true', '-o', '/tmp/tmp6sjp734z/my_kernel.hsaco', '/tmp/tmp6sjp734z/my_kernel.cc']
+Traceback (most recent call last):
+  File "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-179/workspace/check_tilelang.py", line 68, in <module>
+    case(rows)
+  File "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-179/workspace/check_tilelang.py", line 47, in case
+    pre_big_fuse_tilelang(mul,sq,scale,base,res,post,comb,y,h,eps,eps,eps,2.,20,split,4)
+  File "/usr/local/lib/python3.12/site-packages/aiter/ops/tilelang/mhc/pre_big_fuse_kernel.py", line 225, in pre_big_fuse_tilelang
+    _mhc_pre_big_fuse(
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 553, in __call__
+    kernel = self.compile(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 468, in compile
+    kernel_result = compile(
+                    ^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 164, in compile
+    return cached(
+           ^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/cache/__init__.py", line 90, in cached
+    return cache.cached(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/cache/kernel_cache.py", line 416, in cached
+    return JITKernel(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 139, in __init__
+    adapter = self._compile_and_create_adapter(func, out_idx)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 273, in _compile_and_create_adapter
+    self.artifact = self._compile_artifact(tilelang_func, pass_configs, compile_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 314, in _compile_artifact
+    artifact = lower_with_context(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 165, in lower_with_context
+    return _lower_with_context_impl(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 190, in _lower_with_context_impl
+    codegen_mod = device_codegen(device_mod, context) if enable_device_compile else device_codegen_without_compile(device_mod, context)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 101, in device_codegen
+    return context.codegen_device(device_mod, compile_device=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/module.py", line 221, in codegen_device
+    return self.module.codegen_device(mod, self.target, compile_device=compile_device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/module.py", line 126, in codegen_device
+    return self.get_device_codegen(target).lower(mod, target, compile_device=compile_device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 44, in lower
+    return build_func(mod, target)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 21, in build
+    return run_codegen_with_instrumentation(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/instrumentation/session.py", line 261, in run_codegen_with_instrumentation
+    return session.run_codegen(CodegenEvent(name=name, mod=mod, target=target), call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/instrumentation/session.py", line 110, in run_codegen
+    return wrapped()
+           ^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 25, in <lambda>
+    lambda: tvm.ffi.get_global_func(global_func_name)(mod, target),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python/tvm_ffi/cython/function.pxi", line 968, in tvm_ffi.core.Function.__call__
+  File "<unknown>", line 0, in tvm::codegen::BuildTileLangHCU(tvm::IRModule, tvm::Target)
+  File "<unknown>", line 0, in TVMFFIPyCallback(void*, TVMFFIAny const*, int, TVMFFIAny*)
+  File "<unknown>", line 0, in TVMFFIPyCallManager::ForwardPyErrorToFFI()
+  File "<unknown>", line 0, in TVMFFICyErrorSetRaisedFromPyError(_object*)
+  File "/usr/local/lib/python3.12/site-packages/tilelang/contrib/hcu.py", line 503, in tilelang_callback_hcu_compile
+    return compile_hcu(
+    
+  File "/usr/local/lib/python3.12/site-packages/tilelang/contrib/hcu.py", line 486, in compile_hcu
+    raise RuntimeError(msg)
+    
+RuntimeError: Compilation failed for HCU source build.
+Source path: /tmp/tmp6sjp734z/my_kernel.cc
+Command: aicc -O3 -c --offload-arch=gfx936 --genco -std=c++17 -I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src -mllvm=-enable-latency-hack=true -mllvm=-mmac-latency=5 -mllvm=-ds-load-store-latency=6 -mllvm=-disable-machine-sink=True -mllvm=-check-valu-data-forward-hazards=0 -mllvm=-disable-cluster-lds-memops=true -mllvm=-amdgpu-disable-backoff-barrier=false -mllvm=-support-768-vgprs=true -mllvm=-enable-hcu-approx-func-fp-math=true -o /tmp/tmp6sjp734z/my_kernel.hsaco /tmp/tmp6sjp734z/my_kernel.cc
+Compilation diagnostics:
+/tmp/tmp6sjp734z/my_kernel.cc:101:54: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  101 |             __5.x = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__3.x, v__3.y, false));
+      |                                                      ^
+/tmp/tmp6sjp734z/my_kernel.cc:102:54: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  102 |             __5.y = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__3.z, v__3.w, false));
+      |                                                      ^
+/tmp/tmp6sjp734z/my_kernel.cc:137:52: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  137 |           __9.x = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__7.x, v__7.y, false));
+      |                                                    ^
+/tmp/tmp6sjp734z/my_kernel.cc:138:52: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  138 |           __9.y = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__7.z, v__7.w, false));
+      |                                                    ^
+4 errors generated when compiling for gfx936.
+failed to execute:/opt/dtk/aillvm/bin/clang++  -isystem /opt/dtk/hsa/include -isystem /opt/dtk/hip/include --offload-arch=gfx936 -mllvm -amdgpu-early-inline-all=true -mllvm -amdgpu-function-calls=false  -O3 -c --cuda-device-only -std=c++17 -I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src -mllvm=-enable-latency-hack=true -mllvm=-mmac-latency=5 -mllvm=-ds-load-store-latency=6 -mllvm=-disable-machine-sink=True -mllvm=-check-valu-data-forward-hazards=0 -mllvm=-disable-cluster-lds-memops=true -mllvm=-amdgpu-disable-backoff-barrier=false -mllvm=-support-768-vgprs=true -mllvm=-enable-hcu-approx-func-fp-math=true -o "/tmp/tmp6sjp734z/my_kernel.hsaco" -x hip /tmp/tmp6sjp734z/my_kernel.cc
+
+2026-12-21 00:38:05  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:136): TileLang begins to compile kernel `mhc_pre_big_fuse` with `out_idx=None`
+3-rows4096 ['aicc', '-O3', '-c', '--offload-arch=gfx936', '--genco', '-std=c++17', '-I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src', '-mllvm=-enable-latency-hack=true', '-mllvm=-mmac-latency=5', '-mllvm=-ds-load-store-latency=6', '-mllvm=-disable-machine-sink=True', '-mllvm=-check-valu-data-forward-hazards=0', '-mllvm=-disable-cluster-lds-memops=true', '-mllvm=-amdgpu-disable-backoff-barrier=false', '-mllvm=-support-768-vgprs=true', '-mllvm=-enable-hcu-approx-func-fp-math=true', '-o', '/tmp/tmpyexl3eu8/my_kernel.hsaco', '/tmp/tmpyexl3eu8/my_kernel.cc']
+Traceback (most recent call last):
+  File "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-179/workspace/check_tilelang.py", line 68, in <module>
+    case(rows)
+  File "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-179/workspace/check_tilelang.py", line 47, in case
+    pre_big_fuse_tilelang(mul,sq,scale,base,res,post,comb,y,h,eps,eps,eps,2.,20,split,4)
+  File "/usr/local/lib/python3.12/site-packages/aiter/ops/tilelang/mhc/pre_big_fuse_kernel.py", line 225, in pre_big_fuse_tilelang
+    _mhc_pre_big_fuse(
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 553, in __call__
+    kernel = self.compile(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 468, in compile
+    kernel_result = compile(
+                    ^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/__init__.py", line 164, in compile
+    return cached(
+           ^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/cache/__init__.py", line 90, in cached
+    return cache.cached(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/cache/kernel_cache.py", line 416, in cached
+    return JITKernel(
+           ^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 139, in __init__
+    adapter = self._compile_and_create_adapter(func, out_idx)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 273, in _compile_and_create_adapter
+    self.artifact = self._compile_artifact(tilelang_func, pass_configs, compile_metadata)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/jit/kernel.py", line 314, in _compile_artifact
+    artifact = lower_with_context(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 165, in lower_with_context
+    return _lower_with_context_impl(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 190, in _lower_with_context_impl
+    codegen_mod = device_codegen(device_mod, context) if enable_device_compile else device_codegen_without_compile(device_mod, context)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/engine/lower.py", line 101, in device_codegen
+    return context.codegen_device(device_mod, compile_device=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/module.py", line 221, in codegen_device
+    return self.module.codegen_device(mod, self.target, compile_device=compile_device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/module.py", line 126, in codegen_device
+    return self.get_device_codegen(target).lower(mod, target, compile_device=compile_device)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 44, in lower
+    return build_func(mod, target)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 21, in build
+    return run_codegen_with_instrumentation(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/instrumentation/session.py", line 261, in run_codegen_with_instrumentation
+    return session.run_codegen(CodegenEvent(name=name, mod=mod, target=target), call)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/instrumentation/session.py", line 110, in run_codegen
+    return wrapped()
+           ^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/tilelang/backend/device_codegen.py", line 25, in <lambda>
+    lambda: tvm.ffi.get_global_func(global_func_name)(mod, target),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python/tvm_ffi/cython/function.pxi", line 968, in tvm_ffi.core.Function.__call__
+  File "<unknown>", line 0, in tvm::codegen::BuildTileLangHCU(tvm::IRModule, tvm::Target)
+  File "<unknown>", line 0, in TVMFFIPyCallback(void*, TVMFFIAny const*, int, TVMFFIAny*)
+  File "<unknown>", line 0, in TVMFFIPyCallManager::ForwardPyErrorToFFI()
+  File "<unknown>", line 0, in TVMFFICyErrorSetRaisedFromPyError(_object*)
+  File "/usr/local/lib/python3.12/site-packages/tilelang/contrib/hcu.py", line 503, in tilelang_callback_hcu_compile
+    return compile_hcu(
+    
+  File "/usr/local/lib/python3.12/site-packages/tilelang/contrib/hcu.py", line 486, in compile_hcu
+    raise RuntimeError(msg)
+    
+RuntimeError: Compilation failed for HCU source build.
+Source path: /tmp/tmpyexl3eu8/my_kernel.cc
+Command: aicc -O3 -c --offload-arch=gfx936 --genco -std=c++17 -I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src -mllvm=-enable-latency-hack=true -mllvm=-mmac-latency=5 -mllvm=-ds-load-store-latency=6 -mllvm=-disable-machine-sink=True -mllvm=-check-valu-data-forward-hazards=0 -mllvm=-disable-cluster-lds-memops=true -mllvm=-amdgpu-disable-backoff-barrier=false -mllvm=-support-768-vgprs=true -mllvm=-enable-hcu-approx-func-fp-math=true -o /tmp/tmpyexl3eu8/my_kernel.hsaco /tmp/tmpyexl3eu8/my_kernel.cc
+Compilation diagnostics:
+/tmp/tmpyexl3eu8/my_kernel.cc:101:54: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  101 |             __5.x = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__3.x, v__3.y, false));
+      |                                                      ^
+/tmp/tmpyexl3eu8/my_kernel.cc:102:54: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  102 |             __5.y = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__3.z, v__3.w, false));
+      |                                                      ^
+/tmp/tmpyexl3eu8/my_kernel.cc:137:52: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  137 |           __9.x = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__7.x, v__7.y, false));
+      |                                                    ^
+/tmp/tmpyexl3eu8/my_kernel.cc:138:52: error: '__builtin_hcu_cvt_pk_bf16_f32' needs target feature gfx938-insts|gfx92a-insts
+  138 |           __9.y = __builtin_bit_cast(unsigned int, __builtin_hcu_cvt_pk_bf16_f32(v__7.z, v__7.w, false));
+      |                                                    ^
+4 errors generated when compiling for gfx936.
+failed to execute:/opt/dtk/aillvm/bin/clang++  -isystem /opt/dtk/hsa/include -isystem /opt/dtk/hip/include --offload-arch=gfx936 -mllvm -amdgpu-early-inline-all=true -mllvm -amdgpu-function-calls=false  -O3 -c --cuda-device-only -std=c++17 -I/usr/local/lib/python3.12/site-packages/tilelang/3rdparty/../src -mllvm=-enable-latency-hack=true -mllvm=-mmac-latency=5 -mllvm=-ds-load-store-latency=6 -mllvm=-disable-machine-sink=True -mllvm=-check-valu-data-forward-hazards=0 -mllvm=-disable-cluster-lds-memops=true -mllvm=-amdgpu-disable-backoff-barrier=false -mllvm=-support-768-vgprs=true -mllvm=-enable-hcu-approx-func-fp-math=true -o "/tmp/tmpyexl3eu8/my_kernel.hsaco" -x hip /tmp/tmpyexl3eu8/my_kernel.cc
+
+compiler invocations 3 failures 3
+Traceback (most recent call last):
+  File "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-179/workspace/check_tilelang.py", line 73, in <module>
+    assert count >= 2 and not fail
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

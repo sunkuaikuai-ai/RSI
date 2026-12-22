@@ -1,0 +1,538 @@
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+..........................................FFF........................... [ 44%]
+.............................F.......................................... [ 89%]
+.................                                                        [100%]
+=================================== FAILURES ===================================
+__ test_mega_route_fallback_and_health_at_both_entries[gfx936-False-fallback] __
+
+                hcu_adapter_mhc_boundary_pre=make_op("boundary_pre"),
+                hcu_adapter_mhc_mega_seam=make_op("mega"),
+>           )),
+        ),
+        _failure=None,
+        MhcCompatibilityError=module.MhcCompatibilityError,
+        mega=SimpleNamespace(supported=lambda *args: args[6] is None and args[7] is not None),
+        mega_provider=object(),
+        mega_requires_pcp=False,
+        _check_dispatch_provider=lambda *_: None,
+        split_k="auto",
+        provider=SimpleNamespace(project=object(), tilelang_enabled=True,
+                                 tilelang_pre=object()),
+        boundary_supported=lambda *args: True,
+        runtime=SimpleNamespace(_norm=lambda layer, w, eps: (calls.append(("norm", (layer, w, eps))) or normed_layer)),
+    )
+
+tests/adapter/test_vllm_mhc_bridge.py:770: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+            pass
+    
+        monkeypatch.setattr(s.mhc.MHCPreDelayedOp, "forward_hip", delayed)
+        if packed_default is None:
+            assert s.m.install()
+            s.m.require_healthy()
+        else:
+            with pytest.raises(s.m.MhcCompatibilityError, match="ABI"):
+                s.m.install()
+            assert not s.calls
+    
+    
+    def test_unknown_delayed_cache_abi_fails_before_publication(seams, monkeypatch):
+        s = seams
+    
+        def delayed(self, residual, fn, hc_scale, hc_base, rms_eps, hc_pre_eps,
+                    hc_sinkhorn_eps, hc_post_mult_value, sinkhorn_repeat,
+>                   pre_mix=None, x=None, norm_weight=None, norm_eps=1e-6,
+                    sublayer_out=None, post_layer_mix=None, comb_res_mix=None,
+                    other_cache=None):
+E                   hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:625: MhcCompatibilityError
+
+The above exception was the direct cause of the following exception:
+
+self = <hcu_adapter.infra.runtime_lifecycle.ProcessLocalLifecycle object at 0x7f267fbaab10>
+action_id = 'vllm-mhc'
+callback = <function install.<locals>.guarded_initialize at 0x7f267fbb4c20>
+
+        monkeypatch.setattr(m.inspect,'getfile',lambda obj:__file__)
+        monkeypatch.setattr(m,'_declare',lambda *args:((pre,object(),ReplacementPre),
+            (post,object(),ReplacementFused),(None,None,ReplacementPost),(None,None,ReplacementDelayed)))
+        monkeypatch.setattr(m,'torch',SimpleNamespace(__version__='test',version=SimpleNamespace(hip='test')),raising=False)
+        monkeypatch.setattr(registry,'register',lambda **kw:records.append(kw))
+        yield SimpleNamespace(m=m,selection=selection,calls=calls,records=records,mhc=mhc,envs=envs,modules=modules)
+        # Do not let an offline publication affect unrelated host tests.
+        importlib.reload(module)
+    
+    
+    @pytest.mark.parametrize('arch',['gfx936','gfx938'])
+    def test_stock_and_kill_switch_import_no_framework(seams,monkeypatch,arch):
+        s=seams
+>       monkeypatch.setattr(host,'detect_hcu',lambda:host.HcuDetection(True,arch,'test'))
+                    ^^^^^^^^^^
+
+tests/adapter/test_vllm_mhc_bridge.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/adapter/test_vllm_mhc_bridge.py:774: in guarded_initialize
+    mega=SimpleNamespace(supported=lambda *args: args[6] is None and args[7] is not None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'mHC activation failed; start a fresh process'
+error = MhcCompatibilityError('mHC mega seam requires aiter mode on gfx938')
+
+>   ???
+E   hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: mHC activation failed; start a fresh process: MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:159: MhcCompatibilityError
+
+The above exception was the direct cause of the following exception:
+
+seams = namespace(m=<module 'hcu_adapter.bridges.vllm_mhc' from '/usr/local/lib/python3.12/site-packages/hcu_adapter/bridges/v...>, MhcMegaRuntime=<function test_mega_route_fallback_and_health_at_both_entries.<locals>.<lambda> at 0x7f267fbb4ea0>)})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f267fbde510>
+entry = 'fallback', arch = 'gfx936', via_default = False
+
+    @pytest.mark.parametrize('entry', ['fallback', 'mega', 'opaque'])
+    @pytest.mark.parametrize(('arch', 'via_default'), [
+        ('gfx936', False), ('gfx938', False), ('gfx938', True)])
+    def test_mega_route_fallback_and_health_at_both_entries(seams, monkeypatch, entry, arch, via_default):
+        s = seams
+        aiter_runtime, ops = _mega_seams(s, monkeypatch)
+        monkeypatch.setattr(host, 'detect_hcu', lambda: host.HcuDetection(True, arch, 'test'))
+        if via_default:
+            monkeypatch.setattr(s.m.metadata, 'version', lambda _: '2.2.0+new-build')
+            active = SimpleNamespace(width=1)
+            monkeypatch.setitem(sys.modules, 'vllm.config',
+                                SimpleNamespace(get_current_vllm_config_or_none=lambda: active))
+            monkeypatch.setattr(s.m, 'supports_native_pcp_defaults', lambda cfg: cfg.width in (4, 8))
+        else:
+            monkeypatch.setenv('HCU_VLLM_MHC_MEGA', '1')
+        monkeypatch.setenv('HCU_VLLM_MHC_DELAYED_FUSION', '1')
+        events = []
+        health_checks = []
+        provider = SimpleNamespace(require_healthy=lambda: health_checks.append('check'),
+                                   fingerprint=lambda: {'source': 'vendor'})
+        mega_runtime = SimpleNamespace(supported=lambda *args: args[5] is None,
+            seam=lambda *args: events.append('mega') or ('updated', 'post', 'comb', 'layer', 'next'),
+            seam_meta=object())
+        loads = []
+        def load():
+            loads.append('load')
+            return provider
+        s.modules['hcu_adapter.kernels.mhc_mega'] = SimpleNamespace(
+            load_provider=load, MhcMegaRuntime=lambda *args: mega_runtime)
+        aiter_runtime.delayed = lambda *args: events.append('delayed') or ('post', 'comb', 'layer', 'next')
+        def maybe_post(*args):
+            events.append('post')
+            return 'updated'
+        monkeypatch.setattr(s.mhc.MHCPreDelayedOp, '_maybe_post', maybe_post)
+        factor_inputs = []
+        def dumps(content, **kwargs):
+            factor_inputs.append(content)
+            return json.dumps(content, **kwargs)
+        monkeypatch.setattr(s.m, 'json', SimpleNamespace(dumps=dumps))
+>       assert s.m.install()
+               ^^^^^^^^^^^^^
+
+tests/adapter/test_vllm_mhc_bridge.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/adapter/test_vllm_mhc_bridge.py:776: in install
+    mega_requires_pcp=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <hcu_adapter.infra.runtime_lifecycle.ProcessLocalLifecycle object at 0x7f267fbaab10>
+action_id = 'vllm-mhc'
+callback = <function install.<locals>.guarded_initialize at 0x7f267fbb4c20>
+
+        monkeypatch.setattr(m.inspect,'getfile',lambda obj:__file__)
+        monkeypatch.setattr(m,'_declare',lambda *args:((pre,object(),ReplacementPre),
+            (post,object(),ReplacementFused),(None,None,ReplacementPost),(None,None,ReplacementDelayed)))
+        monkeypatch.setattr(m,'torch',SimpleNamespace(__version__='test',version=SimpleNamespace(hip='test')),raising=False)
+        monkeypatch.setattr(registry,'register',lambda **kw:records.append(kw))
+        yield SimpleNamespace(m=m,selection=selection,calls=calls,records=records,mhc=mhc,envs=envs,modules=modules)
+        # Do not let an offline publication affect unrelated host tests.
+        importlib.reload(module)
+    
+    
+    @pytest.mark.parametrize('arch',['gfx936','gfx938'])
+    def test_stock_and_kill_switch_import_no_framework(seams,monkeypatch,arch):
+        s=seams
+        monkeypatch.setattr(host,'detect_hcu',lambda:host.HcuDetection(True,arch,'test'))
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','stock')
+        monkeypatch.setattr(s.m,'import_module',lambda name:pytest.fail('stock imported '+name))
+        assert not s.m.install()
+        s.m.require_healthy()
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','torch');monkeypatch.setenv('HCU_DISABLE_OPS','vllm_mhc')
+        assert not s.m.install() and not s.calls
+    
+    
+    def test_kill_switch_precedes_invalid_mode(seams,monkeypatch):
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','invalid')
+>       monkeypatch.setenv('HCU_DISABLE_OPS','vllm_mhc')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: MhcCompatibilityError: mHC activation failed; start a fresh process: MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:91: MhcCompatibilityError
+____ test_mega_route_fallback_and_health_at_both_entries[gfx936-False-mega] ____
+
+                hcu_adapter_mhc_boundary_pre=make_op("boundary_pre"),
+                hcu_adapter_mhc_mega_seam=make_op("mega"),
+>           )),
+        ),
+        _failure=None,
+        MhcCompatibilityError=module.MhcCompatibilityError,
+        mega=SimpleNamespace(supported=lambda *args: args[6] is None and args[7] is not None),
+        mega_provider=object(),
+        mega_requires_pcp=False,
+        _check_dispatch_provider=lambda *_: None,
+        split_k="auto",
+        provider=SimpleNamespace(project=object(), tilelang_enabled=True,
+                                 tilelang_pre=object()),
+        boundary_supported=lambda *args: True,
+        runtime=SimpleNamespace(_norm=lambda layer, w, eps: (calls.append(("norm", (layer, w, eps))) or normed_layer)),
+    )
+
+tests/adapter/test_vllm_mhc_bridge.py:770: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+            pass
+    
+        monkeypatch.setattr(s.mhc.MHCPreDelayedOp, "forward_hip", delayed)
+        if packed_default is None:
+            assert s.m.install()
+            s.m.require_healthy()
+        else:
+            with pytest.raises(s.m.MhcCompatibilityError, match="ABI"):
+                s.m.install()
+            assert not s.calls
+    
+    
+    def test_unknown_delayed_cache_abi_fails_before_publication(seams, monkeypatch):
+        s = seams
+    
+        def delayed(self, residual, fn, hc_scale, hc_base, rms_eps, hc_pre_eps,
+                    hc_sinkhorn_eps, hc_post_mult_value, sinkhorn_repeat,
+>                   pre_mix=None, x=None, norm_weight=None, norm_eps=1e-6,
+                    sublayer_out=None, post_layer_mix=None, comb_res_mix=None,
+                    other_cache=None):
+E                   hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:625: MhcCompatibilityError
+
+The above exception was the direct cause of the following exception:
+
+self = <hcu_adapter.infra.runtime_lifecycle.ProcessLocalLifecycle object at 0x7f267fbdfb90>
+action_id = 'vllm-mhc'
+callback = <function install.<locals>.guarded_initialize at 0x7f267fb8f1a0>
+
+        monkeypatch.setattr(m.inspect,'getfile',lambda obj:__file__)
+        monkeypatch.setattr(m,'_declare',lambda *args:((pre,object(),ReplacementPre),
+            (post,object(),ReplacementFused),(None,None,ReplacementPost),(None,None,ReplacementDelayed)))
+        monkeypatch.setattr(m,'torch',SimpleNamespace(__version__='test',version=SimpleNamespace(hip='test')),raising=False)
+        monkeypatch.setattr(registry,'register',lambda **kw:records.append(kw))
+        yield SimpleNamespace(m=m,selection=selection,calls=calls,records=records,mhc=mhc,envs=envs,modules=modules)
+        # Do not let an offline publication affect unrelated host tests.
+        importlib.reload(module)
+    
+    
+    @pytest.mark.parametrize('arch',['gfx936','gfx938'])
+    def test_stock_and_kill_switch_import_no_framework(seams,monkeypatch,arch):
+        s=seams
+>       monkeypatch.setattr(host,'detect_hcu',lambda:host.HcuDetection(True,arch,'test'))
+                    ^^^^^^^^^^
+
+tests/adapter/test_vllm_mhc_bridge.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/adapter/test_vllm_mhc_bridge.py:774: in guarded_initialize
+    mega=SimpleNamespace(supported=lambda *args: args[6] is None and args[7] is not None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'mHC activation failed; start a fresh process'
+error = MhcCompatibilityError('mHC mega seam requires aiter mode on gfx938')
+
+>   ???
+E   hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: mHC activation failed; start a fresh process: MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:159: MhcCompatibilityError
+
+The above exception was the direct cause of the following exception:
+
+seams = namespace(m=<module 'hcu_adapter.bridges.vllm_mhc' from '/usr/local/lib/python3.12/site-packages/hcu_adapter/bridges/v...>, MhcMegaRuntime=<function test_mega_route_fallback_and_health_at_both_entries.<locals>.<lambda> at 0x7f267fb8d940>)})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f267fbdcd10>
+entry = 'mega', arch = 'gfx936', via_default = False
+
+    @pytest.mark.parametrize('entry', ['fallback', 'mega', 'opaque'])
+    @pytest.mark.parametrize(('arch', 'via_default'), [
+        ('gfx936', False), ('gfx938', False), ('gfx938', True)])
+    def test_mega_route_fallback_and_health_at_both_entries(seams, monkeypatch, entry, arch, via_default):
+        s = seams
+        aiter_runtime, ops = _mega_seams(s, monkeypatch)
+        monkeypatch.setattr(host, 'detect_hcu', lambda: host.HcuDetection(True, arch, 'test'))
+        if via_default:
+            monkeypatch.setattr(s.m.metadata, 'version', lambda _: '2.2.0+new-build')
+            active = SimpleNamespace(width=1)
+            monkeypatch.setitem(sys.modules, 'vllm.config',
+                                SimpleNamespace(get_current_vllm_config_or_none=lambda: active))
+            monkeypatch.setattr(s.m, 'supports_native_pcp_defaults', lambda cfg: cfg.width in (4, 8))
+        else:
+            monkeypatch.setenv('HCU_VLLM_MHC_MEGA', '1')
+        monkeypatch.setenv('HCU_VLLM_MHC_DELAYED_FUSION', '1')
+        events = []
+        health_checks = []
+        provider = SimpleNamespace(require_healthy=lambda: health_checks.append('check'),
+                                   fingerprint=lambda: {'source': 'vendor'})
+        mega_runtime = SimpleNamespace(supported=lambda *args: args[5] is None,
+            seam=lambda *args: events.append('mega') or ('updated', 'post', 'comb', 'layer', 'next'),
+            seam_meta=object())
+        loads = []
+        def load():
+            loads.append('load')
+            return provider
+        s.modules['hcu_adapter.kernels.mhc_mega'] = SimpleNamespace(
+            load_provider=load, MhcMegaRuntime=lambda *args: mega_runtime)
+        aiter_runtime.delayed = lambda *args: events.append('delayed') or ('post', 'comb', 'layer', 'next')
+        def maybe_post(*args):
+            events.append('post')
+            return 'updated'
+        monkeypatch.setattr(s.mhc.MHCPreDelayedOp, '_maybe_post', maybe_post)
+        factor_inputs = []
+        def dumps(content, **kwargs):
+            factor_inputs.append(content)
+            return json.dumps(content, **kwargs)
+        monkeypatch.setattr(s.m, 'json', SimpleNamespace(dumps=dumps))
+>       assert s.m.install()
+               ^^^^^^^^^^^^^
+
+tests/adapter/test_vllm_mhc_bridge.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/adapter/test_vllm_mhc_bridge.py:776: in install
+    mega_requires_pcp=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <hcu_adapter.infra.runtime_lifecycle.ProcessLocalLifecycle object at 0x7f267fbdfb90>
+action_id = 'vllm-mhc'
+callback = <function install.<locals>.guarded_initialize at 0x7f267fb8f1a0>
+
+        monkeypatch.setattr(m.inspect,'getfile',lambda obj:__file__)
+        monkeypatch.setattr(m,'_declare',lambda *args:((pre,object(),ReplacementPre),
+            (post,object(),ReplacementFused),(None,None,ReplacementPost),(None,None,ReplacementDelayed)))
+        monkeypatch.setattr(m,'torch',SimpleNamespace(__version__='test',version=SimpleNamespace(hip='test')),raising=False)
+        monkeypatch.setattr(registry,'register',lambda **kw:records.append(kw))
+        yield SimpleNamespace(m=m,selection=selection,calls=calls,records=records,mhc=mhc,envs=envs,modules=modules)
+        # Do not let an offline publication affect unrelated host tests.
+        importlib.reload(module)
+    
+    
+    @pytest.mark.parametrize('arch',['gfx936','gfx938'])
+    def test_stock_and_kill_switch_import_no_framework(seams,monkeypatch,arch):
+        s=seams
+        monkeypatch.setattr(host,'detect_hcu',lambda:host.HcuDetection(True,arch,'test'))
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','stock')
+        monkeypatch.setattr(s.m,'import_module',lambda name:pytest.fail('stock imported '+name))
+        assert not s.m.install()
+        s.m.require_healthy()
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','torch');monkeypatch.setenv('HCU_DISABLE_OPS','vllm_mhc')
+        assert not s.m.install() and not s.calls
+    
+    
+    def test_kill_switch_precedes_invalid_mode(seams,monkeypatch):
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','invalid')
+>       monkeypatch.setenv('HCU_DISABLE_OPS','vllm_mhc')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: MhcCompatibilityError: mHC activation failed; start a fresh process: MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:91: MhcCompatibilityError
+___ test_mega_route_fallback_and_health_at_both_entries[gfx936-False-opaque] ___
+
+                hcu_adapter_mhc_boundary_pre=make_op("boundary_pre"),
+                hcu_adapter_mhc_mega_seam=make_op("mega"),
+>           )),
+        ),
+        _failure=None,
+        MhcCompatibilityError=module.MhcCompatibilityError,
+        mega=SimpleNamespace(supported=lambda *args: args[6] is None and args[7] is not None),
+        mega_provider=object(),
+        mega_requires_pcp=False,
+        _check_dispatch_provider=lambda *_: None,
+        split_k="auto",
+        provider=SimpleNamespace(project=object(), tilelang_enabled=True,
+                                 tilelang_pre=object()),
+        boundary_supported=lambda *args: True,
+        runtime=SimpleNamespace(_norm=lambda layer, w, eps: (calls.append(("norm", (layer, w, eps))) or normed_layer)),
+    )
+
+tests/adapter/test_vllm_mhc_bridge.py:770: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+            pass
+    
+        monkeypatch.setattr(s.mhc.MHCPreDelayedOp, "forward_hip", delayed)
+        if packed_default is None:
+            assert s.m.install()
+            s.m.require_healthy()
+        else:
+            with pytest.raises(s.m.MhcCompatibilityError, match="ABI"):
+                s.m.install()
+            assert not s.calls
+    
+    
+    def test_unknown_delayed_cache_abi_fails_before_publication(seams, monkeypatch):
+        s = seams
+    
+        def delayed(self, residual, fn, hc_scale, hc_base, rms_eps, hc_pre_eps,
+                    hc_sinkhorn_eps, hc_post_mult_value, sinkhorn_repeat,
+>                   pre_mix=None, x=None, norm_weight=None, norm_eps=1e-6,
+                    sublayer_out=None, post_layer_mix=None, comb_res_mix=None,
+                    other_cache=None):
+E                   hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:625: MhcCompatibilityError
+
+The above exception was the direct cause of the following exception:
+
+self = <hcu_adapter.infra.runtime_lifecycle.ProcessLocalLifecycle object at 0x7f267fb800b0>
+action_id = 'vllm-mhc'
+callback = <function install.<locals>.guarded_initialize at 0x7f267fb77380>
+
+        monkeypatch.setattr(m.inspect,'getfile',lambda obj:__file__)
+        monkeypatch.setattr(m,'_declare',lambda *args:((pre,object(),ReplacementPre),
+            (post,object(),ReplacementFused),(None,None,ReplacementPost),(None,None,ReplacementDelayed)))
+        monkeypatch.setattr(m,'torch',SimpleNamespace(__version__='test',version=SimpleNamespace(hip='test')),raising=False)
+        monkeypatch.setattr(registry,'register',lambda **kw:records.append(kw))
+        yield SimpleNamespace(m=m,selection=selection,calls=calls,records=records,mhc=mhc,envs=envs,modules=modules)
+        # Do not let an offline publication affect unrelated host tests.
+        importlib.reload(module)
+    
+    
+    @pytest.mark.parametrize('arch',['gfx936','gfx938'])
+    def test_stock_and_kill_switch_import_no_framework(seams,monkeypatch,arch):
+        s=seams
+>       monkeypatch.setattr(host,'detect_hcu',lambda:host.HcuDetection(True,arch,'test'))
+                    ^^^^^^^^^^
+
+tests/adapter/test_vllm_mhc_bridge.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/adapter/test_vllm_mhc_bridge.py:774: in guarded_initialize
+    mega=SimpleNamespace(supported=lambda *args: args[6] is None and args[7] is not None),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reason = 'mHC activation failed; start a fresh process'
+error = MhcCompatibilityError('mHC mega seam requires aiter mode on gfx938')
+
+>   ???
+E   hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: mHC activation failed; start a fresh process: MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:159: MhcCompatibilityError
+
+The above exception was the direct cause of the following exception:
+
+seams = namespace(m=<module 'hcu_adapter.bridges.vllm_mhc' from '/usr/local/lib/python3.12/site-packages/hcu_adapter/bridges/v...>, MhcMegaRuntime=<function test_mega_route_fallback_and_health_at_both_entries.<locals>.<lambda> at 0x7f267fb75300>)})
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f267fb01580>
+entry = 'opaque', arch = 'gfx936', via_default = False
+
+    @pytest.mark.parametrize('entry', ['fallback', 'mega', 'opaque'])
+    @pytest.mark.parametrize(('arch', 'via_default'), [
+        ('gfx936', False), ('gfx938', False), ('gfx938', True)])
+    def test_mega_route_fallback_and_health_at_both_entries(seams, monkeypatch, entry, arch, via_default):
+        s = seams
+        aiter_runtime, ops = _mega_seams(s, monkeypatch)
+        monkeypatch.setattr(host, 'detect_hcu', lambda: host.HcuDetection(True, arch, 'test'))
+        if via_default:
+            monkeypatch.setattr(s.m.metadata, 'version', lambda _: '2.2.0+new-build')
+            active = SimpleNamespace(width=1)
+            monkeypatch.setitem(sys.modules, 'vllm.config',
+                                SimpleNamespace(get_current_vllm_config_or_none=lambda: active))
+            monkeypatch.setattr(s.m, 'supports_native_pcp_defaults', lambda cfg: cfg.width in (4, 8))
+        else:
+            monkeypatch.setenv('HCU_VLLM_MHC_MEGA', '1')
+        monkeypatch.setenv('HCU_VLLM_MHC_DELAYED_FUSION', '1')
+        events = []
+        health_checks = []
+        provider = SimpleNamespace(require_healthy=lambda: health_checks.append('check'),
+                                   fingerprint=lambda: {'source': 'vendor'})
+        mega_runtime = SimpleNamespace(supported=lambda *args: args[5] is None,
+            seam=lambda *args: events.append('mega') or ('updated', 'post', 'comb', 'layer', 'next'),
+            seam_meta=object())
+        loads = []
+        def load():
+            loads.append('load')
+            return provider
+        s.modules['hcu_adapter.kernels.mhc_mega'] = SimpleNamespace(
+            load_provider=load, MhcMegaRuntime=lambda *args: mega_runtime)
+        aiter_runtime.delayed = lambda *args: events.append('delayed') or ('post', 'comb', 'layer', 'next')
+        def maybe_post(*args):
+            events.append('post')
+            return 'updated'
+        monkeypatch.setattr(s.mhc.MHCPreDelayedOp, '_maybe_post', maybe_post)
+        factor_inputs = []
+        def dumps(content, **kwargs):
+            factor_inputs.append(content)
+            return json.dumps(content, **kwargs)
+        monkeypatch.setattr(s.m, 'json', SimpleNamespace(dumps=dumps))
+>       assert s.m.install()
+               ^^^^^^^^^^^^^
+
+tests/adapter/test_vllm_mhc_bridge.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/adapter/test_vllm_mhc_bridge.py:776: in install
+    mega_requires_pcp=False,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <hcu_adapter.infra.runtime_lifecycle.ProcessLocalLifecycle object at 0x7f267fb800b0>
+action_id = 'vllm-mhc'
+callback = <function install.<locals>.guarded_initialize at 0x7f267fb77380>
+
+        monkeypatch.setattr(m.inspect,'getfile',lambda obj:__file__)
+        monkeypatch.setattr(m,'_declare',lambda *args:((pre,object(),ReplacementPre),
+            (post,object(),ReplacementFused),(None,None,ReplacementPost),(None,None,ReplacementDelayed)))
+        monkeypatch.setattr(m,'torch',SimpleNamespace(__version__='test',version=SimpleNamespace(hip='test')),raising=False)
+        monkeypatch.setattr(registry,'register',lambda **kw:records.append(kw))
+        yield SimpleNamespace(m=m,selection=selection,calls=calls,records=records,mhc=mhc,envs=envs,modules=modules)
+        # Do not let an offline publication affect unrelated host tests.
+        importlib.reload(module)
+    
+    
+    @pytest.mark.parametrize('arch',['gfx936','gfx938'])
+    def test_stock_and_kill_switch_import_no_framework(seams,monkeypatch,arch):
+        s=seams
+        monkeypatch.setattr(host,'detect_hcu',lambda:host.HcuDetection(True,arch,'test'))
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','stock')
+        monkeypatch.setattr(s.m,'import_module',lambda name:pytest.fail('stock imported '+name))
+        assert not s.m.install()
+        s.m.require_healthy()
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','torch');monkeypatch.setenv('HCU_DISABLE_OPS','vllm_mhc')
+        assert not s.m.install() and not s.calls
+    
+    
+    def test_kill_switch_precedes_invalid_mode(seams,monkeypatch):
+        monkeypatch.setenv('HCU_VLLM_MHC_IMPL','invalid')
+>       monkeypatch.setenv('HCU_DISABLE_OPS','vllm_mhc')
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       hcu_adapter.bridges.vllm_mhc.MhcCompatibilityError: MhcCompatibilityError: mHC activation failed; start a fresh process: MhcCompatibilityError: mHC mega seam requires aiter mode on gfx938
+
+tests/adapter/test_vllm_mhc_bridge.py:91: MhcCompatibilityError
+________ test_eager_y_scratch_bounds_variable_rows_and_isolates_streams ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f27f597ee10>
+
+    def test_eager_y_scratch_bounds_variable_rows_and_isolates_streams(monkeypatch):
+        runtime, _ = _runtime(monkeypatch)
+        stream = SimpleNamespace(cuda_stream=0)
+        other = SimpleNamespace(cuda_stream=1)
+        residual = torch.empty(4096, 4, 8, dtype=torch.bfloat16)
+>       largest = runtime._eager_y_scratch(residual, stream)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'MhcMegaRuntime' object has no attribute '_eager_y_scratch'
+
+tests/adapter/test_mhc_mega_contract.py:102: AttributeError
+=========================== short test summary info ============================
+FAILED tests/adapter/test_vllm_mhc_bridge.py::test_mega_route_fallback_and_health_at_both_entries[gfx936-False-fallback]
+FAILED tests/adapter/test_vllm_mhc_bridge.py::test_mega_route_fallback_and_health_at_both_entries[gfx936-False-mega]
+FAILED tests/adapter/test_vllm_mhc_bridge.py::test_mega_route_fallback_and_health_at_both_entries[gfx936-False-opaque]
+FAILED tests/adapter/test_mhc_mega_contract.py::test_eager_y_scratch_bounds_variable_rows_and_isolates_streams
+4 failed, 157 passed in 33.93s

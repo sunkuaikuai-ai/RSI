@@ -1,0 +1,163 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+
+name: Nightly Image
+
+# 每天北京时间 00:00（UTC 16:00）构建 sglang / vLLM 两张运行镜像并推送到内网
+# 仓库。两张镜像互不依赖、并发构建；手动触发时可用 image 输入只构建其中一张。
+# 镜像里的 adapter 版本由所构建分支的 Dockerfile 决定：main 钉 0.0.1（主线），
+# 发版分支的 Dockerfile 钉各自线路的具体版本。workflow_dispatch 从触发分支构建
+# （gh workflow run --ref <branch> / Web UI 选分支），不提供额外的 ref 输入；
+# 发版分支自带本 workflow 副本即可从该分支触发（矩阵只留本线路镜像）。
+#
+# 本仓库不配置 schedule：GitHub 对 schedule 事件是 best-effort（实测会被推迟
+# 4.5–6.5 小时），准点触发由外部定时仓库（内网 GitLab scheduled pipeline）在
+# 16:00 UTC 调 workflow_dispatch（gh workflow run nightly-image.yml --ref main）。
+#
+# 依赖自托管 runner 的 docker 与内网可达性（内网 registry / pip 归档 /
+# 资源服务器），因此固定跑在 hygon-image-build 上。
+#
+# 每次构建都带 --no-cache 全量重建：Dockerfile 里 hcu-runtime-* extra 的 vendor
+# 版本故意跟随 nightly 归档（pyproject 不钉版本），而 docker 层缓存不感知归档更新，
+# 命中缓存的 pip 层会静默沿用上一次的解析结果（2026-12-11 的 vllm 镜像就因此仍带
+# 12-04 构建的 deepgemm 2612041616）。
+#
+# 产物完整 tag 另以 artifact（image-tag-<image>，内容为 tag 的 tag.txt）形式留出，
+# 供下游任务在对应 build job 成功后读取本次推送的完整镜像引用。
+
+on:
+  # 定时由外部仓库到点调 workflow_dispatch，本仓库不配置 schedule
+  workflow_dispatch:
+    inputs:
+      image:
+        description: '要构建的镜像'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - sglang
+          - vllm
+
+permissions:
+  contents: read
+
+concurrency:
+  # 夜间镜像构建耗时长，不取消正在进行的推送
+  group: nightly-image-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # 按 image 输入生成构建矩阵：all 为全部，也可只选一张
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - id: matrix
+        env:
+          IMAGE: ${{ inputs.image }}
+        run: |
+          images='[
+            {"image": "sglang", "version": "0.5.22", "dockerfile": "docker/Dockerfile.sglang"},
+            {"image": "vllm", "version": "0.33.0", "dockerfile": "docker/Dockerfile.vllm"}
+          ]'
+          selected="$(jq -c --arg image "${IMAGE:-all}" \
+            'if $image == "all" then . else map(select(.image == $image)) end' <<< "${images}")"
+          echo "matrix=${selected}" >> "$GITHUB_OUTPUT"
+
+  build-image:
+    needs: plan
+    name: build-${{ matrix.image }}
+    runs-on: hygon-image-build
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      # 两张镜像互不依赖，并发构建；runner 只有一台时由 runner 侧排队
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+
+    env:
+      REGISTRY: ${{ vars.HARBOR_SITE }}
+      IMAGE_NAMESPACE: hcu/base_env
+      BASE_IMAGE_TAG: 26.10-ubuntu22.04-py3.12
+      PYPI_URL: ${{ vars.PYPI_URL }}
+      RESOURCE_SERVER_URL: ${{ vars.RESOURCE_SERVER_URL }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login registry
+        run: |
+          echo "${{ secrets.HARBOR_PASSWORD }}" | docker login "${REGISTRY}" \
+            --username "${{ secrets.HARBOR_USERNAME }}" \
+            --password-stdin
+
+      - name: Build and push
+        run: |
+          # tag 段从 BASE_IMAGE_TAG 推导，避免与基础镜像版本重复维护
+          DTK_TAG="${BASE_IMAGE_TAG%%-*}"            # 26.10
+          DTK_VER="${DTK_TAG//./}"                   # 2610
+          OS_TAG="${BASE_IMAGE_TAG#*-}"; OS_TAG="${OS_TAG%%-*}"  # ubuntu22.04
+          PY_VER="${BASE_IMAGE_TAG##*-py}"           # 3.12
+          STAMP="$(TZ=Asia/Shanghai date +%Y%m%d-%H%M)"
+          TAG="${REGISTRY}/${IMAGE_NAMESPACE}/${{ matrix.image }}:${{ matrix.version }}-${OS_TAG}-dtk${DTK_VER}-py${PY_VER}-${STAMP}"
+          LATEST_TAG="${REGISTRY}/${IMAGE_NAMESPACE}/${{ matrix.image }}:${{ matrix.version }}-latest"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "LATEST_TAG=${LATEST_TAG}" >> "$GITHUB_ENV"
+          echo "DTK_VER=${DTK_VER}" >> "$GITHUB_ENV"
+          # --no-cache：见文件头说明。nightly 镜像必须每晚从归档重新解析 adapter +
+          # vendor 栈，复用上一次构建的 pip 层会静默停在旧版本。
+          docker build --pull --no-cache \
+            -f "${{ matrix.dockerfile }}" \
+            --build-arg "BASE_IMAGE=${REGISTRY}/hcu/base/dtk:${BASE_IMAGE_TAG}" \
+            --build-arg "PYPI_URL=${PYPI_URL}" \
+            --build-arg "RESOURCE_SERVER_URL=${RESOURCE_SERVER_URL}" \
+            -t "${TAG}" \
+            -t "${LATEST_TAG}" \
+            .
+          docker push "${TAG}"
+          docker push "${LATEST_TAG}"
+          echo "pushed \`${TAG}\` and \`${LATEST_TAG}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      # 完整 tag 以 artifact 留出（tag 在 workflow 内生成，外部无法从 API 精确获取）
+      - name: Save image tag
+        if: success()
+        run: echo "${TAG}" > tag.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: image-tag-${{ matrix.image }}
+          path: tag.txt
+          retention-days: 3
+
+      # 登记镜像记录（DashHub，口径同 vllm-plugin-das 的 release-docker-image）：
+      # 用产物镜像本身起临时容器（与构建同 runner，主机亲和），补装 cinotificate
+      # 后执行 --record_image。失败仅告警不阻断，可稍后手动重试。
+      - name: Record image
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          PYPI_HOST="${PYPI_URL#*://}"; PYPI_HOST="${PYPI_HOST%%/*}"; PYPI_HOST="${PYPI_HOST%%:*}"
+          docker run --rm --network=host \
+            -e "IMAGE_TAG=${TAG}" \
+            -e "HCU_ADAPTER_HOST=none" \
+            --entrypoint /bin/bash "${TAG}" -c "
+              set -e
+              pip install cinotificate \
+                -i '${PYPI_URL}/nightly/dtk${DTK_VER}/+simple/' \
+                --trusted-host '${PYPI_HOST}'
+              CInotificate --record_image
+            "
+
+      - name: Cleanup local image
+        if: always()
+        run: |
+          docker ps --filter "ancestor=${TAG}" -q | xargs -r docker rm -f || true
+          docker image rm -f "${TAG}" || true
+          docker image rm -f "${LATEST_TAG}" || true

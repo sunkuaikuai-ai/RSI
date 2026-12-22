@@ -1,0 +1,161 @@
+{
+  "complete": true,
+  "policy": "preflight/1",
+  "title": "[Investigation][Prefill] 定位 BW1000 上 32K 预跑时 WQ_B 申请 2 GiB 触发的 OOM",
+  "problem_key": "prefill.wqb.gfx936_profile_oom",
+  "stage": "prefill",
+  "terms": [
+    "WQ_B"
+  ],
+  "replay": "TRA-180",
+  "public_topic": null,
+  "counts": [
+    119,
+    571
+  ],
+  "revisions": [
+    76,
+    33
+  ],
+  "issues": [
+    {
+      "id": "TRA-117",
+      "title": "[DSV4.1F][Prefill][通信] 同层 PCP8 KV all_gather 独立通信流异步化并与 wq_b GEMM 重叠",
+      "status": [
+        "Canceled"
+      ],
+      "reasons": [
+        "title_terms"
+      ],
+      "events": 5,
+      "last": "2026-12-08T19:56:10.000+08:00"
+    },
+    {
+      "id": "TRA-139",
+      "title": "[DSV4.1F][AgentX][Prefill] BS32 WQ_B OOM 后恢复 P 及 BS64 双机稳定性验收",
+      "status": [
+        "In Progress"
+      ],
+      "reasons": [
+        "title_terms"
+      ],
+      "events": 16,
+      "last": "2026-12-13T09:15:57.000+08:00"
+    },
+    {
+      "id": "TRA-100",
+      "title": "[DSV4.1F][Decode][GEMM] 接入 lightop W8A8/BMM 与调优 Decode 小矩阵 scaled_mm_kernel（9.64 ms / 210x）",
+      "status": [
+        "Canceled"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 8,
+      "last": "2026-12-07T20:52:19.000+08:00"
+    },
+    {
+      "id": "TRA-116",
+      "title": "[DSV4.1F][Prefill][通信] DeepEP dispatch 异步重叠 + Shared Expert 前后拆分与 64-CU 配额调优",
+      "status": [
+        "Canceled"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 3,
+      "last": "2026-12-09T09:15:16.000+08:00"
+    },
+    {
+      "id": "TRA-140",
+      "title": "[DSV4.1F][AgentX][Prefill] 定位 PCP8 长时运行显存峰值、碎片与工作区生命周期",
+      "status": [
+        "In Progress"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 11,
+      "last": "2026-12-13T16:50:24.000+08:00"
+    },
+    {
+      "id": "TRA-179",
+      "title": "[Bug][Prefill] 修复 gfx936 上 TileLang mHC 生成不兼容 BF16 转换指令导致的编译失败",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 0,
+      "last": null
+    },
+    {
+      "id": "TRA-181",
+      "title": "[Feature][Prefill] 支持 BW1000 在 HCU Adapter 中按条件启用 DeepGEMM Mega mHC",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 0,
+      "last": null
+    },
+    {
+      "id": "TRA-95",
+      "title": "[DSV4.1F][Decode] 优化 Decode 阶段 scaled_mm_kernel 小矩阵访存效率（9.64 ms / 210x）",
+      "status": [
+        "Canceled"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 2,
+      "last": "2026-12-07T01:21:44.000+08:00"
+    }
+  ],
+  "sources": {
+    "lanes": [],
+    "vllm-hcu": {
+      "head": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "dirty_excluded": true,
+      "files_count": 22,
+      "files": [
+        "tests/vllm033/test_int8_wq_b.py",
+        "adapter_extension/src/hcu_vllm_das/int8_wq_b.py",
+        "vllm_hcu/platforms/envs.py",
+        "vllm_hcu/models/deepseek_v2.py",
+        "vllm_hcu/models/deepseek_v4.py",
+        "vllm_hcu/models/hy_v4/attention.py",
+        "tests/models/hy_v4/test_attention.py",
+        "tests/vllm033/test_fp4_pcp_workspace.py"
+      ],
+      "commits": [
+        "c643ff9 perf(v0.33.0): enable LightOp mhc_stage2_dual fused seam norm on DSV4.1",
+        "169566f perf(v0.33.0): fuse decode Q/KV RMSNorm+INT8 quant in FP4 indexer",
+        "33fb199 perf(v0.33.0): enable multi-stream FP4 indexer projections and lazy BF16 packing"
+      ]
+    },
+    "adapter-das": {
+      "head": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "dirty_excluded": false,
+      "files_count": 4,
+      "files": [
+        "hcu_adapter/features/slimquant/slimquant.py",
+        "tests/adapter/test_vllm_pcp_kv_allgather.py",
+        "hcu_adapter/features/dsv41/dsv41_int8_linear.py",
+        "hcu_adapter/features/dsv4/dsv4_wqkv_scale_patch.py"
+      ],
+      "commits": []
+    }
+  },
+  "excluded_empty_unlinked": 1,
+  "key": "a8836c5215008cfc46331d6cc45efe767dab781ca70ef85d3d8d25bb5a3863ac",
+  "action": "review_reuse",
+  "route": {
+    "policy": "performance/1",
+    "action": "manual_review",
+    "reason": "仅支持性能优化工单"
+  }
+}

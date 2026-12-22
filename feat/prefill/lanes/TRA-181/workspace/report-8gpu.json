@@ -1,0 +1,9 @@
+{
+  "result": "review",
+  "summary": "gfx936 八卡 P 端在 4096 批次、8192 上下文，显式开启、关闭、默认三轮均 8/8 完成预跑与 KV，HTTP 200。独立算子对拍 384/384 通过。",
+  "baseline": "安装版限制 gfx938。候选以 AITER 和 TRA-179 兼容路径为基础，主模型 deep_gemm，PCP8、R64、DSpark 5。原 32K/1M 配置受显存限制，本轮缩短批次和上下文验证。",
+  "candidate": "开启组每 rank 248 次 adapter seam、DeepGEMM Python 和原生调用，关闭和未设置均为 0。三轮各有一次有效启动，另一次关闭组端口预检失败后重试。8 卡独立算子最大 calc_diff 4.655e-6，低于 5e-5。保持默认关闭，未验证真实 P/D、IFB 精度和吞吐。",
+  "run_id": "bw1000-20261221-tra181-8gpu",
+  "evidence": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-181/workspace/RESULT-8GPU.md",
+  "rank_samples": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/test/issues/bw1000-prefill-20261219/ranks.tsv"
+}

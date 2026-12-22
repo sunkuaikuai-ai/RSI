@@ -1,0 +1,9 @@
+{
+  "result": "review",
+  "summary": "八卡 32K 原后端复现并消除短序列备用缓冲 OOM。仅 TRA-178 组和联合 TRA-179 组均为 8/8 rank 完成加载进入 profile。真实 EP8 对拍 80/80 逐位一致。服务仍未就绪。",
+  "baseline": "deep_gemm_mega_moe、PCP8、R64、W4A8_HANG_FIX=1。4608 主区完成后驱动 free 0.43–0.62 GiB，256 行备用 Local 分配全部 rank 失败，加载 0/8。",
+  "candidate": "2048 行双缓冲复用，主区完成后 free 7.00–7.18 GiB。合成权重、真实通信和 W4A8 内核，覆盖 255 至 4608、负载不均、空 rank、无描述符，路由一致，最大 calc_diff 为 0。实装、仅 TRA-178、联合 TRA-179 各冷启 0/1 次就绪。单补丁卡在 TileLang，联合轮卡在 attention.py:783 的 _alloc_attn_out 申请 2 GiB，尚未进入 WQ_B。",
+  "run_id": "bw1000-20261221-tra178-8gpu",
+  "evidence": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-178/workspace/RESULT-8GPU.md",
+  "rank_samples": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/test/issues/bw1000-prefill-20261219/ranks.tsv"
+}

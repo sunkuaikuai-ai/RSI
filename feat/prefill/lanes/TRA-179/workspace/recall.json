@@ -1,0 +1,68 @@
+{
+  "complete": true,
+  "policy": "preflight/1",
+  "title": "[Bug][Prefill] 修复 gfx936 上 TileLang mHC 生成不兼容 BF16 转换指令导致的编译失败",
+  "problem_key": "prefill.mhc.gfx936_bf16_codegen",
+  "stage": "prefill",
+  "terms": [
+    "mHC",
+    "TileLang"
+  ],
+  "replay": "TRA-179",
+  "public_topic": null,
+  "counts": [
+    119,
+    571
+  ],
+  "revisions": [
+    76,
+    33
+  ],
+  "issues": [
+    {
+      "id": "TRA-180",
+      "title": "[Investigation][Prefill] 定位 BW1000 上 32K 预跑时 WQ_B 申请 2 GiB 触发的 OOM",
+      "status": [
+        "Backlog"
+      ],
+      "reasons": [
+        "terms"
+      ],
+      "events": 0,
+      "last": null
+    }
+  ],
+  "sources": {
+    "lanes": [],
+    "adapter-das": {
+      "head": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "dirty_excluded": false,
+      "files_count": 72,
+      "files": [
+        "hcu_adapter/kernels/mhc_emu.py",
+        "hcu_adapter/bridges/vllm_mhc.py",
+        "hcu_adapter/kernels/mhc_mega.py",
+        "hcu_adapter/kernels/mhc_aiter.py",
+        "hcu_adapter/bridges/sglang_mhc.py",
+        "hcu_adapter/kernels/mhc_lightop.py",
+        "hcu_adapter/bridges/vllm_dsv41/mhc.py",
+        "tests/adapter/test_mhc_post_memory.py"
+      ],
+      "commits": [
+        "f3ba52e fix(mhc): bound eager scratch growth per device and stream (TRA-140)",
+        "2d083bf fix(decode): resolve TRA-114 mHC hot-reload, boundary aliasing, Mega norm routing, and kernel guards",
+        "eb4dd03 perf(mhc): route mHC Stage-2 fused boundary-norm through LightOp with clean fallback",
+        "bc0e00d Merge pull request #300 from laibao-ai-token/feat/mhc-mega-default-global",
+        "2c30cf8 Merge branch 'main' into feat/mhc-mega-default-global"
+      ]
+    }
+  },
+  "excluded_empty_unlinked": 1,
+  "key": "538d6ecb208f37b3054f011ac6425cb054f130a7362369296b59b4b142273646",
+  "action": "review_reuse",
+  "route": {
+    "policy": "performance/1",
+    "action": "manual_review",
+    "reason": "仅支持性能优化工单"
+  }
+}

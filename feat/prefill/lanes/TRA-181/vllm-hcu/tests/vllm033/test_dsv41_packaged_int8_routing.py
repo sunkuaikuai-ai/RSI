@@ -1,0 +1,393 @@
+# SPDX-License-Identifier: Apache-2.0
+"""CPU routing checks for optional packaged DSV4.1 INT8 projections."""
+import sys
+from types import SimpleNamespace as NS
+
+import pytest
+import torch
+
+from hcu_vllm_das import w4a8_projections as routes
+from hcu_vllm_das.quantization import v41_int8_projections as grouped
+
+
+@pytest.mark.parametrize('requested, available', [(False, False), (True, False), (True, True)])
+def test_wo_a_preserves_grouped_loader_and_page_selection(monkeypatch, requested, available):
+    from vllm.models.deepseek_v41.amd import rocm
+
+    class Attention:
+        pass
+
+    events = []
+    monkeypatch.setattr(rocm, 'DeepseekV41ROCMAiterMLAAttention', Attention)
+    monkeypatch.setattr(routes, '_is_dynamic_channel_int8', lambda scheme: True)
+    monkeypatch.setattr(routes, 'install_sglang_triton_scaled_mm', lambda: False)
+    monkeypatch.setattr(routes, '_hip_requested', lambda: requested)
+    # This case covers the packaged provider on a device without the gfx938
+    # grouped WO-A kernel, so no additional projection owner is installed.
+    monkeypatch.setattr(torch.cuda, 'get_device_properties', lambda _: NS(gcnArchName='gfx942'))
+    monkeypatch.setattr(grouped, '_GroupedInt8Method', lambda cfg: 'grouped loader')
+    monkeypatch.setattr(grouped, 'active_prefill_pages',
+                        lambda: NS(complete_prompts=True, has_cached_prefix=True))
+    w = torch.empty((8, 4), dtype=torch.int8)
+    s = torch.empty((8, 1), dtype=torch.float32)
+    owner = Attention()
+    owner.wo_a = NS(weight=NS(device=torch.device('cuda')), weight_scale=s, scheme=object())
+    owner.n_local_heads = owner.n_local_groups = 2
+    owner.o_lora_rank = 4
+    owner._wo_b_after_wo_a = lambda out: out
+
+    def record(name, value):
+        def impl(x, weight, scale):
+            assert weight is w and scale is s  # No CT transpose in the grouped route.
+            events.append(name)
+            return x.new_full((x.shape[0], 2, 4), value)
+        return impl
+
+    kernel = NS(supports_grouped_projection=lambda device: True,
+                try_grouped_projection=record('cached prefix', 1),
+                grouped_projection=record('grouped', 2))
+    monkeypatch.setattr(grouped, 'optional_adapter_module', lambda _: kernel)
+    monkeypatch.setattr(routes, '_hip_provider', lambda: record('HIP', 3) if available else None)
+    routes.bind_wo_a([NS(attn=owner)], quant_config=object())
+    assert owner.wo_a.quant_method == 'grouped loader'
+    owner.wo_a.weight = w
+    assert torch.all(owner._o_proj(torch.empty((3, 2, 4)), None) == (3 if available else 1))
+    assert events == (['HIP'] if available else ['cached prefix'])
+    events.clear()
+    monkeypatch.setattr(grouped, 'active_prefill_pages', lambda: None)
+    assert owner._o_proj(torch.empty((0, 2, 4)), None).shape == (0, 8)
+    assert events == ['grouped']
+
+
+@pytest.mark.parametrize('prefix', ['lm_head', 'model.markov_head.markov_w2'])
+def test_vocab_heads_hit_and_fallback(monkeypatch, prefix):
+    monkeypatch.setattr(routes, '_hip_requested', lambda: True)
+    weight = torch.empty((6, 4), dtype=torch.int8)
+    layer = NS(weight=weight.t(), weight_scale=torch.ones((6, 1)))
+    x = torch.ones((2, 3, 4), dtype=torch.bfloat16)
+    bias = torch.full((6,), 2, dtype=x.dtype)
+    method = NS(apply=lambda layer, x, bias=None: 'CT')
+    routes._bind_hip_vocab_head(method, prefix)
+    monkeypatch.setattr(routes, '_hip_provider', lambda: None)
+    assert method.apply(layer, x, bias) == 'CT'
+
+    def provider(x3, w, scale):
+        assert x3.shape == (6, 1, 4)
+        assert w.is_contiguous() and w.data_ptr() == weight.data_ptr()
+        assert scale is layer.weight_scale
+        return x3.new_ones((6, 1, 6))
+
+    monkeypatch.setattr(routes, '_hip_provider', lambda: provider)
+    out = method.apply(layer, x, bias)
+    assert out.shape == (2, 3, 6) and torch.all(out == 3)
+
+    def failed_launch(*args):
+        raise RuntimeError('launch failed')
+
+    monkeypatch.setattr(routes, '_hip_provider', lambda: failed_launch)
+    with pytest.raises(RuntimeError, match='launch failed'):
+        method.apply(layer, x)
+
+
+def test_wo_a_native_layout_can_fall_back_without_copy(monkeypatch):
+    w = torch.empty((8, 4), dtype=torch.int8)
+    scale = torch.ones((8, 1))
+    layer = NS(wo_a=NS(weight=w.t(), weight_scale=scale), n_local_groups=2,
+               n_local_heads=2, head_dim=4, o_lora_rank=4,
+               _wo_b_after_wo_a=lambda out: out)
+    x = torch.ones((3, 2, 4), dtype=torch.bfloat16)
+    calls = []
+
+    def candidate(x3, weight, ws):
+        assert weight.is_contiguous() and weight.data_ptr() == w.data_ptr()
+        assert ws is scale
+        calls.append('preflight miss')
+        return None
+
+    def quantize(rows, symmetric):
+        assert symmetric
+        return rows.to(torch.int8), torch.ones((rows.shape[0], 1)), None
+
+    def scaled_mm(codes, weight, xs, ws, dtype, bias):
+        calls.append('native GEMM')
+        return torch.ones((3, 4), dtype=dtype)
+
+    monkeypatch.setattr(routes.ops, 'scaled_int8_quant', quantize)
+    monkeypatch.setattr(torch.ops, 'vllm', NS(int8_scaled_mm_func=scaled_mm))
+    assert torch.all(routes._project_wo_a(layer, x, None, try_projection=candidate) == 1)
+    assert calls == ['preflight miss', 'native GEMM', 'native GEMM']
+    assert layer.wo_a.weight.stride() == (1, 4)
+
+
+def test_ct_scaled_mm_dtype_gate_still_excludes_fp8(monkeypatch):
+    from vllm.model_executor.kernels.linear.scaled_mm import triton
+
+    def vendor(a, b, scale_a, scale_b, out_dtype, bias, best_config):
+        return 'vendor'
+
+    monkeypatch.setitem(sys.modules, 'lightop.gemm_ops', NS(triton_scaled_mm=vendor))
+    monkeypatch.setattr(triton, 'triton_scaled_mm', lambda *args, **kwargs: 'original')
+    monkeypatch.setattr(triton, '_hcu_sglang_triton_scaled_mm', None, raising=False)
+    monkeypatch.delenv(routes._SGLANG_TRITON_ENV, raising=False)
+    assert routes.install_sglang_triton_scaled_mm() is False
+    monkeypatch.setenv(routes._SGLANG_TRITON_ENV, '1')
+    assert routes.install_sglang_triton_scaled_mm() is True
+    assert routes.install_sglang_triton_scaled_mm() is False
+    fp32 = NS(dtype=torch.float32)
+    int8 = NS(dtype=torch.int8)
+    fp8 = NS(dtype=torch.float8_e4m3fn)
+    for a, w, sa, sw, expected in ((int8, int8, fp32, fp32, 'vendor'),
+                                    (fp8, fp8, fp32, fp32, 'original'),
+                                    (int8, fp8, fp32, fp32, 'original'),
+                                    (int8, int8, int8, fp32, 'original')):
+        assert triton.triton_scaled_mm(a, w, sa, sw, torch.bfloat16) == expected
+    assert triton.triton_scaled_mm(int8, int8, fp32, fp32, torch.bfloat16,
+                                  extra='tuning') == 'original'
+
+
+@torch.inference_mode()
+def test_int8_markov_admission_rejects_when_sglang_roundf_provider_bound(monkeypatch):
+    from vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors import (
+        CompressedTensorsLinearMethod,
+    )
+    from hcu_vllm_das import dspark_greedy_admission as admission
+
+    class NativeModel:
+        def markov_embed(self, x):
+            return x
+
+        def markov_bias(self, x):
+            return x
+
+        def map_draft_to_target(self, x):
+            return x
+
+    class NativeSpec:
+        def _sample_logits(self, *args):
+            return None
+
+        def _sample_sequential(self, *args):
+            return None
+
+    class Method(CompressedTensorsLinearMethod):
+        def __init__(self):
+            pass
+
+        def apply(self, layer, x, bias=None):
+            return 'native'
+
+    monkeypatch.setattr(admission, '_native_contract', lambda: (True, NativeModel, NativeSpec))
+    monkeypatch.setattr(
+        admission, '_int8_markov_kernel',
+        lambda: NS(fused_int8_markov_greedy=lambda *a, **kw: None),
+    )
+    monkeypatch.setattr(
+        torch.cuda, 'get_device_properties',
+        lambda _: NS(gcnArchName='gfx938', multi_processor_count=64),
+    )
+
+    class CudaTensor(torch.Tensor):
+        @property
+        def is_cuda(self):
+            return True
+
+        @property
+        def device(self):
+            return torch.device('cuda:0')
+
+        def t(self):
+            return torch.Tensor._make_subclass(CudaTensor, super().t())
+
+    def make_cuda(tensor):
+        return torch.Tensor._make_subclass(CudaTensor, tensor)
+
+    method = Method()
+    w1 = make_cuda(torch.empty((129280, 256), dtype=torch.bfloat16))
+    w2 = make_cuda(torch.empty((129280, 256), dtype=torch.int8).t())
+    w2_s = make_cuda(torch.empty((129280, 1), dtype=torch.float32))
+    emb = torch.nn.Embedding(4, 4)
+    emb._parameters['weight'] = w1
+    head = NS(
+        markov_w1=emb,
+        markov_w2=NS(
+            weight=w2, weight_scale=w2_s, bias=None, tp_size=1,
+            scheme=NS(strategy='channel', is_static_input_scheme=False, input_symmetric=True),
+            quant_method=method,
+        ),
+    )
+
+    model = NativeModel()
+    model._hcu_markov_pointwise = False
+    model._hcu_markov_int8_fused = True
+    model.model = NS(markov_head=head)
+    model.logits_processor = NS(
+        head_dtype=torch.bfloat16, scale=1.0, soft_cap=None,
+        logits_as_input=False, org_vocab_size=129280,
+    )
+    spec = NativeSpec()
+    spec.model = model
+    spec.num_speculative_steps = 3
+    spec.draft_tokens = make_cuda(torch.empty((4, 3), dtype=torch.int64))
+    spec.draft_logits = None
+    spec.draft_watermarker = None
+    spec._d2t_scatter_index = None
+    spec._draft_topk = None
+    spec.use_confidence_head = False
+    spec.acceptance_estimator = None
+    hidden = make_cuda(torch.empty((6, 5120), dtype=torch.bfloat16))
+
+    monkeypatch.delenv(routes._SGLANG_WOA_ENV, raising=False)
+    assert admission.supported(model, spec, 2, hidden) is True
+    assert admission.qualify_markov(model, spec) is True
+
+    # 1. Explicit env var rejects INT8 Markov fusion.
+    monkeypatch.setenv(routes._SGLANG_WOA_ENV, '1')
+    assert admission.supported(model, spec, 2, hidden) is False
+    assert admission.qualify_markov(model, spec) is False
+
+    # 2. Bound SGLang roundf vocab head rejects even if env var is later cleared.
+    routes._bind_hip_vocab_head(method, 'model.markov_head.markov_w2')
+    monkeypatch.delenv(routes._SGLANG_WOA_ENV, raising=False)
+    assert admission.supported(model, spec, 2, hidden) is False
+    assert admission.qualify_markov(model, spec) is False
+
+
+def test_wo_b_bypass_respects_global_hooks_and_consumer_identity(monkeypatch):
+    from types import MethodType
+    from vllm.model_executor.kernels.linear.scaled_mm import triton as scaled_mm_triton
+    from vllm.model_executor.layers.linear import RowParallelLinear
+    from vllm.model_executor.layers.quantization.compressed_tensors.compressed_tensors import (
+        CompressedTensorsLinearMethod,
+    )
+    from vllm.model_executor.layers.quantization.compressed_tensors.schemes.compressed_tensors_w8a8_int8 import (
+        CompressedTensorsW8A8Int8,
+    )
+    from vllm.models.deepseek_v41.amd import rocm
+
+    events = []
+    monkeypatch.setattr(grouped, 'active_prefill_pages', lambda: None)
+
+    kernel_obj = scaled_mm_triton.TritonInt8ScaledMMLinearKernel.__new__(
+        scaled_mm_triton.TritonInt8ScaledMMLinearKernel
+    )
+    kernel_obj.layer_param_names = (
+        'weight', 'weight_scale', 'input_scale', 'input_zero_point', 'azp_adj'
+    )
+    scheme_obj = CompressedTensorsW8A8Int8.__new__(CompressedTensorsW8A8Int8)
+    scheme_obj.strategy = 'channel'
+    scheme_obj.is_static_input_scheme = False
+    scheme_obj.input_symmetric = True
+    scheme_obj.kernel = kernel_obj
+    method_obj = CompressedTensorsLinearMethod.__new__(CompressedTensorsLinearMethod)
+
+    wo_b = RowParallelLinear.__new__(RowParallelLinear)
+    torch.nn.Module.__init__(wo_b)
+    wo_b.bias = None
+    wo_b.return_bias = False
+    wo_b.skip_bias_add = False
+    wo_b.input_is_parallel = True
+    wo_b.tp_size = 1
+    wo_b.tp_rank = 0
+    wo_b.reduce_results = False
+    wo_b.input_scale = None
+    wo_b.input_zero_point = None
+    wo_b.azp_adj = None
+    wo_b.quant_method = method_obj
+    wo_b.scheme = scheme_obj
+    wo_b.weight = torch.zeros((8192, 16), dtype=torch.int8)
+    wo_b.weight_scale = torch.ones((16, 1), dtype=torch.float32)
+
+    owner = object.__new__(rocm.DeepseekV41ROCMAiterMLAAttention)
+    torch.nn.Module.__init__(owner)
+    owner.n_local_heads = 2
+    owner.n_local_groups = 2
+    owner.wo_a = NS(
+        weight=torch.zeros((8192, 4), dtype=torch.int8),
+        weight_scale=torch.ones((8192, 1)),
+    )
+    owner.wo_b = wo_b
+    owner._wo_b_scale = None
+    owner._hcu_grouped_int8 = NS(
+        grouped_projection_quantized=lambda *a: (
+            events.append('quantized')
+            or (torch.zeros((2, 8192), dtype=torch.int8), torch.ones((2, 1)))
+        ),
+        grouped_projection=lambda *a: (
+            events.append('grouped') or torch.zeros((2, 2, 4096), dtype=torch.bfloat16)
+        ),
+    )
+
+    monkeypatch.setattr(
+        scaled_mm_triton.ops, 'scaled_int8_quant',
+        lambda inp, *a, **kw: (events.append('consumer_quant') or (inp.to(torch.int8), torch.ones((2, 1)), None)),
+    )
+    monkeypatch.setattr(
+        torch.ops, 'vllm',
+        NS(int8_scaled_mm_func=lambda *a: (events.append('scaled_mm') or torch.zeros((2, 16), dtype=torch.bfloat16))),
+    )
+    x = torch.zeros((2, 2, 4), dtype=torch.bfloat16)
+
+    # 1. Clean state -> bypasses directly to quantized WO-A + int8_scaled_mm_func.
+    out = grouped._int8_o_proj(owner, x, None)
+    assert out.shape == (2, 16)
+    assert events == ['quantized', 'scaled_mm']
+
+    # 2. Global forward hook -> must fall back through _wo_b_after_wo_a -> wo_b(...) so hook fires.
+    events.clear()
+    handle = torch.nn.modules.module.register_module_forward_hook(
+        lambda mod, inp, output: events.append('global_fwd_hook') or (output + 1)
+    )
+    try:
+        out = grouped._int8_o_proj(owner, x, None)
+        assert torch.all(out == 1)
+        assert events == ['grouped', 'consumer_quant', 'scaled_mm', 'global_fwd_hook']
+    finally:
+        handle.remove()
+
+    # 3. Global forward pre-hook -> must fall back so pre-hook fires.
+    events.clear()
+    pre_handle = torch.nn.modules.module.register_module_forward_pre_hook(
+        lambda mod, inp: events.append('global_pre_hook') or None
+    )
+    try:
+        out = grouped._int8_o_proj(owner, x, None)
+        assert torch.all(out == 0)
+        assert events == ['grouped', 'global_pre_hook', 'consumer_quant', 'scaled_mm']
+    finally:
+        pre_handle.remove()
+
+    # 4. Module hook on wo_b -> must fall back so module hook fires.
+    events.clear()
+    mod_handle = wo_b.register_forward_hook(
+        lambda mod, inp, output: events.append('module_hook') or (output + 2)
+    )
+    try:
+        out = grouped._int8_o_proj(owner, x, None)
+        assert torch.all(out == 2)
+        assert events == ['grouped', 'consumer_quant', 'scaled_mm', 'module_hook']
+    finally:
+        mod_handle.remove()
+
+    # 5. Patched instance _wo_b_after_wo_a -> must fall back and execute custom consumer.
+    events.clear()
+    with monkeypatch.context() as mp:
+        mp.setattr(owner, '_wo_b_after_wo_a', lambda z: events.append('custom_consumer') or 'custom')
+        assert grouped._int8_o_proj(owner, x, None) == 'custom'
+        assert events == ['grouped', 'custom_consumer']
+
+    # 6. Patched class DeepseekV41ROCMAiterMLAAttention._wo_b_after_wo_a -> must fall back.
+    events.clear()
+    with monkeypatch.context() as mp:
+        mp.setattr(
+            rocm.DeepseekV41ROCMAiterMLAAttention, '_wo_b_after_wo_a',
+            lambda self, z: events.append('patched_class_consumer') or 'class_custom',
+        )
+        assert grouped._int8_o_proj(owner, x, None) == 'class_custom'
+        assert events == ['grouped', 'patched_class_consumer']
+
+    # 7. Patched quant_method.apply -> must fall back.
+    events.clear()
+    with monkeypatch.context() as mp:
+        mp.setattr(wo_b.quant_method, 'apply', lambda *a: events.append('custom_apply') or 'apply_custom')
+        assert grouped._int8_o_proj(owner, x, None) == 'apply_custom'
+        assert events == ['grouped', 'custom_apply']

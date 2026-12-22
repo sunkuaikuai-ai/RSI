@@ -1,0 +1,15 @@
+{
+  "result": "blocked",
+  "summary": "配合 TRA-179，单卡 48/48 通过，最大 calc_diff 4.65e-6，开启后连续层原生 8/8 命中。关闭 TileLang 时普通路径 65 行超差。",
+  "baseline": "gfx936 默认关闭，安装版 eager 缓存按形状保留 110.02 MiB",
+  "candidate": "TRA-181.patch e284a20948db + b066c006 的 eager 复用 + TRA-179，缓存存活 40 MiB。开启 HCU_VLLM_MHC_MEGA=1，回退设 0。待八卡验收。",
+  "run_id": "bw1000-20261221-tra181-local",
+  "evidence": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-181/workspace/RESULT.md",
+  "retest": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/test/issues/bw1000-prefill-20261219/retest.sh",
+  "cases": [
+    "181-default",
+    "181-off",
+    "181-on"
+  ],
+  "scope": "12月19日工单。已做本地和单卡验证，八卡仍由其他作业占用。八卡服务冷启尝试 0，未执行 P/D 请求、IFB 或合入 Base。"
+}

@@ -1,0 +1,185 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+
+name: Optest
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: 'SGLang 原始夜间镜像的完整引用（可信 Harbor，带时间戳）'
+        required: true
+        type: string
+      vllm_image:
+        description: '用于关联同一份报告的 vLLM 原始夜间镜像完整引用'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate-image:
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 5
+    outputs:
+      image: ${{ steps.validate.outputs.image }}
+      pypi_index: ${{ steps.validate.outputs.pypi_index }}
+      pypi_trusted_host: ${{ steps.validate.outputs.pypi_trusted_host }}
+      vllm_image: ${{ steps.validate.outputs.vllm_image }}
+      vllm_pypi_index: ${{ steps.validate.outputs.vllm_pypi_index }}
+    steps:
+      - name: Validate images and package indexes
+        id: validate
+        shell: bash
+        env:
+          REQUESTED_IMAGE: ${{ inputs.image }}
+          REQUESTED_VLLM_IMAGE: ${{ inputs.vllm_image }}
+          PYPI_URL: ${{ vars.PYPI_URL }}
+        run: |
+          allowed='^10[.]16[.]1[.]152:5000/hcu/base_env/sglang:[0-9]+[.][0-9]+[.][0-9]+[A-Za-z0-9_.]*-ubuntu[0-9]+[.][0-9]+-(dtk[0-9]{4,6})-py[0-9]+[.][0-9]+-[0-9]{8}-[0-9]{4}$'
+          if [[ ! "$REQUESTED_IMAGE" =~ $allowed ]]; then
+            echo "::error::Expected a timestamped base SGLang nightly image from 10.16.1.152:5000/hcu/base_env/sglang"
+            exit 1
+          fi
+          dtk_token="${BASH_REMATCH[1]}"
+          pypi_base="${PYPI_URL%/}"
+          pypi_pattern='^(https?)://([a-zA-Z0-9.-]+)(:[0-9]+)?(/[^?#[:space:]]*)?$'
+          if [[ ! "$pypi_base" =~ $pypi_pattern ]]; then
+            echo "::error::PYPI_URL must be the base URL of the configured HTTP or HTTPS package index"
+            exit 1
+          fi
+          printf 'image=%s\npypi_index=%s/nightly/%s/+simple/\n' \
+            "$REQUESTED_IMAGE" "$pypi_base" "$dtk_token" >> "$GITHUB_OUTPUT"
+          if [[ "${BASH_REMATCH[1]}" == http ]]; then
+            printf 'pypi_trusted_host=%s\n' "${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ -n "$REQUESTED_VLLM_IMAGE" ]]; then
+            allowed_vllm='^10[.]16[.]1[.]152:5000/hcu/base_env/vllm:[0-9]+[.][0-9]+[.][0-9]+[A-Za-z0-9_.]*-ubuntu[0-9]+[.][0-9]+-(dtk[0-9]{4,6})-py[0-9]+[.][0-9]+-[0-9]{8}-[0-9]{4}$'
+            if [[ ! "$REQUESTED_VLLM_IMAGE" =~ $allowed_vllm ]]; then
+              echo "::error::Expected a timestamped base vLLM nightly image from 10.16.1.152:5000/hcu/base_env/vllm"
+              exit 1
+            fi
+            printf 'vllm_image=%s\nvllm_pypi_index=%s/nightly/%s/+simple/\n' \
+              "$REQUESTED_VLLM_IMAGE" "$pypi_base" "${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          fi
+
+  optest:
+    needs: validate-image
+    runs-on: hygon-bw1100-4card
+    timeout-minutes: 360
+    outputs:
+      report_path: ${{ steps.publish.outputs.report_path }}
+      report_stamp: ${{ steps.publish.outputs.report_stamp }}
+    container:
+      image: ${{ needs.validate-image.outputs.image }}
+    env:
+      OPTEST_PUBLISH_ROOT: /public/ci_resources/op_test_output
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install optest and CInotificate
+        env:
+          PYPI_INDEX_URL: ${{ needs.validate-image.outputs.pypi_index }}
+          PYPI_TRUSTED_HOST: ${{ needs.validate-image.outputs.pypi_trusted_host }}
+          PIP_CONFIG_FILE: /dev/null
+        run: |
+          pip_args=(--index-url "$PYPI_INDEX_URL")
+          if [[ -n "$PYPI_TRUSTED_HOST" ]]; then
+            pip_args+=(--trusted-host "$PYPI_TRUSTED_HOST")
+          fi
+          python3 -m pip --isolated install 'optest' CInotificate "${pip_args[@]}"
+
+      - name: Run operator tests
+        id: tests
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: optest --op_name all --test_mode all
+
+      - name: Publish operator test results
+        id: publish
+        if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
+        env:
+          TZ: Asia/Shanghai
+          TEST_IMAGE: ${{ needs.validate-image.outputs.image }}
+        run: |
+          mountpoint -- "${OPTEST_PUBLISH_ROOT%/*}"
+          mkdir -p -- "$OPTEST_PUBLISH_ROOT"
+          daily="daily-$(date '+%Y-%m-%d')-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          staging="$(mktemp -d "$OPTEST_PUBLISH_ROOT/.optest.XXXXXX")"
+          trap 'rm -rf -- "$staging"' EXIT
+          mkdir -- "$staging/$daily"
+          if [ -d /op_test_output ]; then
+            cp -R -- /op_test_output/. "$staging/$daily/"
+          fi
+          printf '%s\n' "$TEST_IMAGE" > "$staging/$daily/image-tag.txt"
+
+          # Publish under a shared lock so the overview only links to complete archives.
+          exec 9>>"$OPTEST_PUBLISH_ROOT/.optest-publish.lock"
+          flock 9
+          python3 -m optest.static_report "$staging/$daily" "$OPTEST_PUBLISH_ROOT"
+          mv -T -- "$staging/$daily" "$OPTEST_PUBLISH_ROOT/$daily"
+          report_path="$OPTEST_PUBLISH_ROOT/optest_results.html"
+          mv -T -- "$staging/optest_results.html" "$report_path"
+          printf 'report_path=%s\nreport_stamp=%s\n' "$report_path" "$(date '+%Y-%m%d-%H%M')" >> "$GITHUB_OUTPUT"
+          printf 'Test image: `%s`\nOptest results: %s\nOptest report: %s\n' \
+            "$TEST_IMAGE" "$OPTEST_PUBLISH_ROOT/$daily" "$report_path" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record operator report in DashHub
+        if: ${{ !cancelled() && steps.publish.outcome == 'success' }}
+        env:
+          IMAGE_TAG: ${{ needs.validate-image.outputs.image }}
+          OPERATOR_REPORT_URL: ${{ steps.publish.outputs.report_path }}
+          REPORT_STAMP: ${{ steps.publish.outputs.report_stamp }}
+        run: |
+          CInotificate --notificate_type op_daily_display --record \
+            --ci_accelerators BW1100 \
+            --operator_report_url "$OPERATOR_REPORT_URL" --operator_report_name "SGLang ${REPORT_STAMP}算子测试"
+
+  record-vllm-report:
+    name: Record SGLang test report for vLLM in DashHub
+    needs: [validate-image, optest]
+    if: ${{ !cancelled() && needs.validate-image.outputs.vllm_image != '' && needs.optest.outputs.report_path != '' }}
+    runs-on: hygon-image-build
+    permissions: {}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMAGE_TAG: ${{ needs.validate-image.outputs.vllm_image }}
+      OPERATOR_REPORT_URL: ${{ needs.optest.outputs.report_path }}
+      REPORT_STAMP: ${{ needs.optest.outputs.report_stamp }}
+      PYPI_INDEX_URL: ${{ needs.validate-image.outputs.vllm_pypi_index }}
+      PYPI_TRUSTED_HOST: ${{ needs.validate-image.outputs.pypi_trusted_host }}
+    steps:
+      - name: Log in to Harbor for the vLLM base image
+        env:
+          HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: |
+          printf '%s' "$HARBOR_PASSWORD" | docker login "${IMAGE_TAG%%/*}" \
+            --username "$HARBOR_USERNAME" --password-stdin
+
+      - name: Record report in DashHub from the vLLM base image
+        run: |
+          # Run in the vLLM image so CInotificate reads its own package versions.
+          docker run --rm --pull=always --network=host --entrypoint /bin/bash \
+            -e IMAGE_TAG -e OPERATOR_REPORT_URL -e REPORT_STAMP \
+            -e PYPI_INDEX_URL -e PYPI_TRUSTED_HOST -e HCU_ADAPTER_HOST=none -e PIP_CONFIG_FILE=/dev/null \
+            "$IMAGE_TAG" -euo pipefail -c '
+              pip_args=(--index-url "$PYPI_INDEX_URL")
+              if [[ -n "$PYPI_TRUSTED_HOST" ]]; then
+                pip_args+=(--trusted-host "$PYPI_TRUSTED_HOST")
+              fi
+              python3 -m pip --isolated install CInotificate "${pip_args[@]}"
+              CInotificate --notificate_type op_daily_display --record \
+                --ci_accelerators BW1100 \
+                --operator_report_url "$OPERATOR_REPORT_URL" --operator_report_name "vLLM ${REPORT_STAMP}算子测试"
+            '

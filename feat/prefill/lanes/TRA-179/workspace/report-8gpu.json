@@ -1,0 +1,9 @@
+{
+  "result": "review",
+  "summary": "gfx936 八卡同配置对照通过原编译失败点。实装 8/8 rank 编译失败，修复后 8/8 均执行完普通 mHC。随后 WQ_B 申请 2 GiB OOM，32K 服务未就绪。",
+  "baseline": "PCP8，deep_gemm，32K 批次、1M 上下文，TileLang=1，Mega mHC=0。实装 g75c22f 的 packed BF16 指令不适用于 gfx936。",
+  "candidate": "仅覆盖 TileLang 的 HCU common.h，独立空缓存。实装及候选各冷启一次，均未完成 profile 或 KV。候选 WQ_B 有 4 个 rank 记录到 BF16 [1,32768,32768] 返回。单卡数值通过，gfx938 仅交叉编译，P/D 验收待完成。",
+  "run_id": "bw1000-20261221-tra179-8gpu",
+  "evidence": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/opt-aiopt1086-1202/worktrees_rsi/feat/prefill/lanes/TRA-179/workspace/RESULT-8GPU.md",
+  "rank_samples": "/public/home/sunkk/pkg/dcu/deepseelv4.1-flash/test/issues/bw1000-prefill-20261219/ranks.tsv"
+}

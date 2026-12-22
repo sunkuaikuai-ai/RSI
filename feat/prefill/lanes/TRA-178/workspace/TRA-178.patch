@@ -1,0 +1,99 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py b/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py
+index 783b8a1..791f61c 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py
+@@ -235,6 +235,14 @@ class _MegaMoEPackedParameters(PackedCTParameters):
+             )
+ 
+ 
++def _is_bw1000_64g(device):
++    # MegaMoE tiling is independent of FP4 staging kernel support.
++    props = torch.cuda.get_device_properties(device)
++    return (getattr(props, "gcnArchName", "").split(":")[0] == "gfx936"
++            and props.multi_processor_count == 80
++            and 0 < props.total_memory <= 64 * 1024**3)
++
++
+ class HcuDSV41W4A8MegaMoEMethod(DSV41MegaMoEMethodMixin, CompressedTensorsW4A8Int8MoEMethod):
+     supports_static_eplb = True
+     supports_swa_bounded_replay = True
+@@ -258,12 +266,15 @@ class HcuDSV41W4A8MegaMoEMethod(DSV41MegaMoEMethodMixin, CompressedTensorsW4A8In
+                 alignment = 128 * moe.pcp_size
+                 tiles = (sched.max_num_batched_tokens + alignment - 1) // alignment
+                 capacity = min(capacity, tiles * 128)
+-                if self.hang_fix:
+-                    self.short_capacity = 0
+-                    if capacity > 2048:
+-                        self.descriptorless_extent = capacity
+-                        capacity = 2048
++            elif not self.hang_fix or not _is_bw1000_64g(device_config.device):
+                 return capacity
++            # The BW1000 path keeps the full (including PCP padding) launch
++            # bound. Reuse the double-buffered main tile for short batches.
++            if self.hang_fix:
++                self.short_capacity = 0
++                if capacity > 2048:
++                    self.descriptorless_extent = capacity
++                    capacity = 2048
+         return capacity
+ 
+     def __init__(self, weight_quant, input_quant, moe, prefix):
+diff --git a/tests/vllm033/test_dsv41_w4a8_megamoe_cpu.py b/tests/vllm033/test_dsv41_w4a8_megamoe_cpu.py
+index f8438cc..d7e882f 100644
+--- a/tests/vllm033/test_dsv41_w4a8_megamoe_cpu.py
++++ b/tests/vllm033/test_dsv41_w4a8_megamoe_cpu.py
+@@ -458,3 +458,54 @@ def test_descriptorless_bounded_tiles_participate_with_empty_rows(monkeypatch, l
+     x = torch.empty(local, 1)
+     ex.run(x, x, x, x)
+     assert calls == counts
++
++
++@pytest.mark.parametrize("arch,cu,gib,eager,fix,bounded", [
++    ("gfx936:sramecc+:xnack-", 80, 64, True, True, True),
++    ("gfx936", 80, 96, True, True, False),
++    ("gfx936", 64, 64, True, True, False),
++    ("gfx936", 80, 64, False, True, False),
++    ("gfx936", 80, 64, True, False, False),
++    ("gfx928", 80, 64, True, True, False),
++])
++def test_bw1000_buffer_policy(monkeypatch, arch, cu, gib, eager, fix, bounded):
++    from hcu_vllm_das import fp4_workspace
++    monkeypatch.setattr(fp4_workspace, "uses_bounded_workspace", lambda d: False)
++    props = NS(total_memory=gib * 1024**3, gcnArchName=arch, multi_processor_count=cu)
++    monkeypatch.setattr(torch.cuda, "get_device_properties", lambda d: props)
++    cfg = NS(scheduler_config=NS(max_num_batched_tokens=32768, max_num_seqs=256),
++             model_config=NS(enforce_eager=eager), device_config=NS(device="cuda:0"))
++    method = object.__new__(w4.HcuDSV41W4A8MegaMoEMethod)
++    method.hang_fix = fix
++    cap = method._buffer_capacity(cfg, NS(pcp_size=8, max_num_tokens=32768))
++    policy = cap, method.short_capacity, method.descriptorless_extent
++    assert policy == ((2048, 0, 4608) if bounded else (4608, 256, 0))
++
++
++@pytest.mark.parametrize("extent", [255, 256, 257, 2048, 2049, 4096, 4608, None])
++def test_bw1000_tiled_routes_and_empty_ranks(monkeypatch, extent):
++    monkeypatch.setattr(w4, "is_forward_context_available", lambda: extent is not None)
++    ctx = NS(batch_descriptor=NS(num_tokens=extent), additional_kwargs={})
++    monkeypatch.setattr(w4, "get_forward_context", lambda: ctx)
++    ex = object.__new__(w4.W4A8MegaExperts)
++    ex.descriptorless_extent = 4608
++    ex.buffer = NS(num_max_tokens_per_rank=2048)
++
++    def tile(self, out, x, ids, weights):
++        assert len(x) <= 2048
++        calls.append((ids.clone(), weights.clone()))
++        out.copy_(x + (ids * weights).sum(1, keepdim=True))
++
++    monkeypatch.setattr(w4.MegaExperts, "run", tile)
++    rows = extent or 4608
++    for local in [rows, rows - 1, rows // 2, 257 if rows >= 257 else 1, 2, 1, 0, 0]:
++        calls = []
++        x = torch.arange(local * 4).reshape(local, 4).float()
++        out = torch.empty_like(x)
++        ids = torch.arange(local * 6).reshape(local, 6) % 448
++        weights = (ids % 13).float() / 16
++        ex.run(out, x, ids, weights)
++        assert len(calls) == (rows + 2047) // 2048
++        assert torch.equal(torch.cat([i for i, _ in calls]), ids)
++        assert torch.equal(torch.cat([w for _, w in calls]), weights)
++        torch.testing.assert_close(out, x + (ids * weights).sum(1, keepdim=True), rtol=0, atol=0)
