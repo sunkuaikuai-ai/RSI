@@ -1,0 +1,146 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py b/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
+index e82ee413233e70ab4e58a1ec4e5f3f6f3462fa0d..4358d01249b4f4fbcc4c663a6a258ca3bcf09c4b 100644
+--- a/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
++++ b/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
+@@ -21,7 +21,7 @@ from vllm.models.deepseek_v41.amd import model as native
+ from vllm.models.deepseek_v41.amd import vl_model as native_vl
+ from .. import static_eplb_runtime as static_eplb
+ from ..v41_pcp import attention_class, pcp_mode_for_config, validate_config, validate_layer_split_policy
+-from ..v41_engram import HcuV41PcpEngram
++from ..v41_engram import HcuV41PcpEngram, bind_packed_engram
+ from ..v41_target_engram import HcuV41HostEngram, use_host_target, validate_host_config
+ 
+ _DECODER_NATIVE = native.DeepseekV4DecoderLayer.__init__
+@@ -307,6 +307,8 @@ class HcuV41PcpForCausalLM(native_vl.DeepseekV41ForCausalLM):
+ 
+             # Model construction follows Worker.init_device.
+             prepare_worker_model(self)
++            if vllm_config.parallel_config.prefill_context_parallel_size == 8:
++                bind_packed_engram(self.language_model.model)
+ 
+         from ..dspark_ll import install_model_entry_reset
+         install_model_entry_reset(self, vllm_config, 384)
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_engram.py b/adapter_extension/src/hcu_vllm_das/v41_engram.py
+index b514b3449dd7f7aef0d944f666b706a56deb3afd..41de254a1366e594660644d8a6954af7eabffb9b 100644
+--- a/adapter_extension/src/hcu_vllm_das/v41_engram.py
++++ b/adapter_extension/src/hcu_vllm_das/v41_engram.py
+@@ -8,6 +8,10 @@ from __future__ import annotations
+ 
+ import hashlib
+ import inspect
++import os
++from contextvars import ContextVar
++from functools import wraps
++from itertools import islice
+ from types import FunctionType
+ import torch
+ from vllm.config import get_current_vllm_config
+@@ -83,6 +87,42 @@ def _embedding_factory():
+     return clone
+ 
+ 
++# Only the two pre-decoder preparations of this backbone participate. The
++# pending view belongs to one invocation (including nested draft forwards).
++_preparing_pair = ContextVar("hcu_pcp_engram_pair", default=None)
++
++
++def bind_packed_engram(backbone):
++    if os.environ.get("VLLM_HCU_PCP_PACK_ENGRAM_HASHES", "1") != "1":
++        return
++    layers = tuple(layer.engram for layer in
++                   islice(backbone.layers, backbone.start_layer, backbone.end_layer)
++                   if getattr(layer, "engram", None) is not None)
++    if len(layers) != 2 or not all(type(layer) is HcuV41PcpEngram for layer in layers):
++        return
++    forward = backbone.forward
++    # This forward passes two slices of the same [tokens, layers, heads]
++    # tensor to prepare_embeddings before either layer can consume the rows.
++    try:
++        source = inspect.getsource(forward)
++    except (OSError, TypeError):
++        return
++    if hashlib.sha256(source.encode()).hexdigest() != (
++            "2dcf7130c85351422e33be57ae9d639e72e995caa87ed9d94f99cc75d5136304"):
++        logger.warning_once("Unrecognized V41 backbone forward; using per-layer Engram gather")
++        return
++
++    @wraps(forward)
++    def prepare_together(*args, **kwargs):
++        token = _preparing_pair.set((layers, None))
++        try:
++            return forward(*args, **kwargs)
++        finally:
++            _preparing_pair.reset(token)
++
++    backbone.forward = prepare_together
++
++
+ class HcuV41PcpEngram(native.Engram):
+     # Exact native argument forwarding through a private class-name substitution,
+     # rather than mirroring the embedding constructor's argument list.
+@@ -121,6 +161,35 @@ class HcuV41PcpEngram(native.Engram):
+         if (hash_ids.ndim != 2 or hash_ids.dtype != torch.int32
+                 or hash_ids.shape[1] != table.n_hash_cols):
+             raise ValueError('HCU PCP Engram requires int32 [local tokens, hash heads]')
++        pair = _preparing_pair.get()
++        if pair is not None:
++            (first, second), other = pair
++            if self is first:
++                _preparing_pair.set(((first, second), hash_ids))
++                return
++            if self is second:
++                _preparing_pair.set(None)
++                if (other is None or other.shape[0] != hash_ids.shape[0]
++                        or first._group() is not group):
++                    raise RuntimeError('HCU PCP Engram pair has incompatible rows or group')
++                packed = torch.cat((other, hash_ids), dim=1)
++                slot, gathered = self._gather_ids(packed, group, min(
++                    first.staged_rows.shape[0], self.staged_rows.shape[0]))
++                if slot:
++                    # Native lookup accepts row/head strides. Each column slice
++                    # keeps the rank-major row order of its individual gather.
++                    left, right = gathered.split((other.shape[1], hash_ids.shape[1]), dim=1)
++                    native.Engram.prepare_embeddings(first, left)
++                    native.Engram.prepare_embeddings(self, right)
++                first._hcu_prepared = self._hcu_prepared = (hash_ids.shape[0], slot)
++                return
++        slot, gathered = self._gather_ids(hash_ids, group, self.staged_rows.shape[0])
++        if slot:
++            super().prepare_embeddings(gathered)
++        self._hcu_prepared = (hash_ids.shape[0], slot)
++
++    @staticmethod
++    def _gather_ids(hash_ids, group, staging_capacity):
+         count = hash_ids.shape[0]
+         # Engram prepares hashes before decoder replay. For every host-planned
+         # text prefill, including continuation chunks, Core pads this forward
+@@ -136,18 +205,18 @@ class HcuV41PcpEngram(native.Engram):
+             slot = desc.num_tokens
+             if slot < count:
+                 raise ValueError('HCU PCP Engram rows exceed the common batch descriptor')
+-        if slot * group.world_size > self.staged_rows.shape[0]:
++        if slot * group.world_size > staging_capacity:
+             raise ValueError('HCU PCP Engram hash rows exceed persistent staging capacity')
+-        if slot:
+-            padded = hash_ids
+-            if count != slot:
+-                padded = hash_ids.new_full((slot, table.n_hash_cols), native.DEAD_ID)
+-                padded[:count].copy_(hash_ids)
+-            gathered = group.all_gather(padded.contiguous(), dim=0)
+-            if gathered.shape != (slot * group.world_size, table.n_hash_cols):
+-                raise RuntimeError('HCU PCP Engram hash collective returned an invalid row layout')
+-            super().prepare_embeddings(gathered)
+-        self._hcu_prepared = (count, slot)
++        if not slot:
++            return slot, None
++        padded = hash_ids
++        if count != slot:
++            padded = hash_ids.new_full((slot, hash_ids.shape[1]), native.DEAD_ID)
++            padded[:count].copy_(hash_ids)
++        gathered = group.all_gather(padded.contiguous(), dim=0)
++        if gathered.shape != (slot * group.world_size, hash_ids.shape[1]):
++            raise RuntimeError('HCU PCP Engram hash collective returned an invalid row layout')
++        return slot, gathered
+ 
+     def embed(self, hash_ids):
+         state, self._hcu_prepared = self._hcu_prepared, None

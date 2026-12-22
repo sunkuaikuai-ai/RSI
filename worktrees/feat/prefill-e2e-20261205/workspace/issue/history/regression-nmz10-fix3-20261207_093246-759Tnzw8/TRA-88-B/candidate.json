@@ -1,0 +1,46 @@
+{
+  "modules": {
+    "hcu_vllm_das.v41_pcp_layer_split": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/hcu_vllm_das.v41_pcp_layer_split.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/hcu_vllm_das.v41_pcp_layer_split.runtime.py"
+    },
+    "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/hcu_adapter.kernels.mla_sparse_prefill_dtk.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/hcu_adapter.kernels.mla_sparse_prefill_dtk.runtime.py"
+    },
+    "hcu_adapter.kernels.pcp_fork": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/hcu_adapter.kernels.pcp_fork.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/hcu_adapter.kernels.pcp_fork.runtime.py"
+    }
+  },
+  "repos": {
+    "vllm-hcu": {
+      "head": "683bbfea3cd135b3a6c37337522a99426f605a12",
+      "patch": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-88-B/vllm-hcu.patch",
+      "files": [
+        "adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py"
+      ]
+    },
+    "adapter-das": {
+      "head": "9fcefce87e04485cce9a0f151bef43627157f540",
+      "patch": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-88-B/adapter-das.patch",
+      "files": [
+        "hcu_adapter/kernels/mla_sparse_prefill_dtk.py",
+        "hcu_adapter/kernels/pcp_fork.py"
+      ]
+    }
+  },
+  "added": [
+    [
+      "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/adapter-das/hcu_adapter/kernels/_tra88b_live_context.py",
+      "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/zero-copy-context.py"
+    ]
+  ],
+  "witness": [
+    [
+      "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed"
+    ]
+  ],
+  "accept": [],
+  "optional_modules": []
+}

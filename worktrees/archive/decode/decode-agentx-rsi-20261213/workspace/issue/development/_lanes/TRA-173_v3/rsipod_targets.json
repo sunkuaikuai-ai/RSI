@@ -1,0 +1,131 @@
+{
+  "schema_version": 3,
+  "ticket": "TRA-173",
+  "lane": "TRA-173_v3",
+  "title": "[AgentX BS64] Eliminate 18.06 ms/step Prefill MT128x64x16_ISA000 via LayerSplitAttentionMixin -> compressor_gemm_triton MFMA kernel",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "zero_persistent_vram_increment": true,
+  "requires_process_restart": false,
+  "root_cause_on_160": [
+    "160 base image has no vllm_hcu installed (TRA-173_v2 rejected with 0/8 ranks loading patch_deepseek_v4_attention).",
+    "Runtime probe.log proved 8/8 P ranks load hcu_vllm_das.v41_pcp_layer_split (LayerSplitAttentionMixin._run_parallel_input_projections:71), vllm.models.deepseek_v41.amd.rocm (DeepseekV41ROCMAiterMLAAttention._run_parallel_input_projections:669), vllm.models.deepseek_v41.attention (DeepseekV4Attention._run_parallel_input_projections:981), and hcu_adapter.kernels.compressor_gemm_triton.",
+    "Because Fp4LayerSplitPcpAttention(LayerSplitAttentionMixin, Fp4PcpAttention) inherits HcuV41PcpAttention which keeps aux_stream_list=None and forward=DeepseekV4Attention.forward, LayerSplitAttentionMixin._run_parallel_input_projections previously delegated straight to super() -> rocm.py:669 -> attention.py:981 -> torch.mm(hidden_states, compressor.fused_wkv_wgate.weight.T, out_dtype=torch.float32), hitting MT128x64x16_ISA000."
+  ],
+  "restart_rationale": [
+    "hcu_vllm_das.v41_pcp_layer_split: swaps only LayerSplitAttentionMixin._run_parallel_input_projections (base line 71) with zero added/removed defs, zero nested closures/lambdas/comprehensions (generator expression on line 85 replaced by explicit tuple unpack/slice), and zero top-level import changes. Subclasses HcuV41PcpAttention / Fp4LayerSplitPcpAttention inherit LayerSplitAttentionMixin._run_parallel_input_projections directly via MRO, so in-place __code__ replacement takes effect immediately without restarting P workers.",
+    "hcu_adapter.kernels.compressor_gemm_triton: lazily resolved via optional_adapter_module('hcu_adapter.kernels.compressor_gemm_triton') inside _run_parallel_input_projections; swaps [['supported', 70], ['bf16_to_fp32_mm', 88]] and adds _bf16_fp32_prefill_kernel at line 61 while keeping Decode Split-K path (0 < M <= 256) untouched.",
+    "Neither v41_pcp_layer_split.py nor compressor_gemm_triton.py is listed in v41_indexer_activation._digest_paths(), preserving runtime digest checks without restart."
+  ],
+  "targets": [
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.compressor_gemm_triton",
+      "source_file": "adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "repo_relative_path": "hcu_adapter/kernels/compressor_gemm_triton.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "base_commit": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "base_sha256": "8bee1b1987afb6ab653c1e04b027e7fc05b66eb2e0339af62835d3b29d0b8d60",
+      "new_sha256": "eacf70b37e1d33ddcb47faa64266be52fb97552c5a75c6622b2d108eea4e61cc",
+      "targets": [
+        [
+          "supported",
+          70
+        ],
+        [
+          "bf16_to_fp32_mm",
+          88
+        ]
+      ],
+      "added": [
+        [
+          "_bf16_fp32_prefill_kernel",
+          61
+        ]
+      ],
+      "removed": [],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false
+    },
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.v41_pcp_layer_split",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/v41_pcp_layer_split.py",
+      "base_commit": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "base_sha256": "0f7b6127ca213a1aa93ef59a862b03ed856ed570dee9876af45f2bd00a1cc40b",
+      "new_sha256": "fc3cba201968868bba9323acf5f4f93f144dd6ffe9793cf19eefc71c0cc05a70",
+      "targets": [
+        [
+          "LayerSplitAttentionMixin._run_parallel_input_projections",
+          71
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false
+    }
+  ],
+  "modules": {
+    "hcu_adapter.kernels.compressor_gemm_triton": {
+      "on": [
+        "worker"
+      ],
+      "repo": "adapter-das",
+      "base_hash": "8bee1b1987afb6ab",
+      "base_sha256": "8bee1b1987afb6ab653c1e04b027e7fc05b66eb2e0339af62835d3b29d0b8d60",
+      "new_sha256": "eacf70b37e1d33ddcb47faa64266be52fb97552c5a75c6622b2d108eea4e61cc",
+      "source_file": "adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "targets": [
+        [
+          "supported",
+          70
+        ],
+        [
+          "bf16_to_fp32_mm",
+          88
+        ]
+      ],
+      "added": [
+        [
+          "_bf16_fp32_prefill_kernel",
+          61
+        ]
+      ],
+      "removed": [],
+      "new_imports": []
+    },
+    "hcu_vllm_das.v41_pcp_layer_split": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "0f7b6127ca213a1a",
+      "base_sha256": "0f7b6127ca213a1aa93ef59a862b03ed856ed570dee9876af45f2bd00a1cc40b",
+      "new_sha256": "fc3cba201968868bba9323acf5f4f93f144dd6ffe9793cf19eefc71c0cc05a70",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/v41_pcp_layer_split.py",
+      "targets": [
+        [
+          "LayerSplitAttentionMixin._run_parallel_input_projections",
+          71
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "new_imports": []
+    }
+  }
+}

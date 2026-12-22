@@ -1,0 +1,348 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       28.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       29.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       27.0C    151.0W     manual   800.0W     90%        0.0%      0.0%      0.0%      Normal   
+5       29.0C    149.0W     manual   800.0W     40%        0.0%      0.0%      0.0%      Normal   
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       27.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.......................................................................F [ 23%]
+........................................................................ [ 46%]
+...........................F..F......................................... [ 69%]
+...................................FFFF...F....................FF..sssss [ 92%]
+ssssssssssssssssssssssss                                                 [100%]
+=================================== FAILURES ===================================
+_____________ test_rows_per_request_matches_unpaired[6-32-True-4] ______________
+
+op = <function paged_mqa_logits_fp4 at 0x7f420ba32ac0>, draft = 6, heads = 32
+with_schedule = True, requests = 4
+
+    @pytest.mark.parametrize("requests", [4, 8])
+    @pytest.mark.parametrize("with_schedule", [False, True])
+    @pytest.mark.parametrize("heads", [16, 32])
+    @pytest.mark.parametrize("draft", [2, 3, 4, 6])
+    def test_rows_per_request_matches_unpaired(op, draft, heads, with_schedule, requests):
+        """Scoring a request's rows in pairs over one KV read must not change a bit
+        of any row, whatever dispatch (FP8 fold or BF16) each row takes; below the
+        pairing gate the same call has to fall back to one row per route."""
+        from lightop.attention import get_paged_mqa_logits_metadata, paged_mqa_logits_route_lens
+        case = verify_case(draft, heads, 2049, seed=draft * 100 + heads, requests=requests)
+        width = table_width(case, 64)
+        cus = torch.cuda.get_device_properties(0).multi_processor_count
+    
+        def schedule(lens):
+            return get_paged_mqa_logits_metadata(lens, 64, cus) if with_schedule else None
+    
+        want = run(op, case, width, schedule_meta=schedule(case[4]))
+        got = run(op, case, width, rows_per_request=draft,
+                  schedule_meta=schedule(paged_mqa_logits_route_lens(case[4], draft)))
+        for b, n in enumerate(visible_lengths(case, width, 64)):
+>           assert torch.equal(got[b, :n].view(torch.int32), want[b, :n].view(torch.int32)), f"row {b}"
+E           AssertionError: row 1
+E           assert False
+E            +  where False = <built-in method equal of type object at 0x7f4415f268e0>(tensor([1052743558], device='cuda:0', dtype=torch.int32), tensor([-1018355466], device='cuda:0', dtype=torch.int32))
+E            +    where <built-in method equal of type object at 0x7f4415f268e0> = torch.equal
+E            +    and   tensor([1052743558], device='cuda:0', dtype=torch.int32) = <built-in method view of Tensor object at 0x7f420baa4e60>(torch.int32)
+E            +      where <built-in method view of Tensor object at 0x7f420baa4e60> = tensor([0.3742], device='cuda:0').view
+E            +      and   torch.int32 = torch.int32
+E            +    and   tensor([-1018355466], device='cuda:0', dtype=torch.int32) = <built-in method view of Tensor object at 0x7f420baa5860>(torch.int32)
+E            +      where <built-in method view of Tensor object at 0x7f420baa5860> = tensor([-205.1288], device='cuda:0').view
+E            +      and   torch.int32 = torch.int32
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4.py:385: AssertionError
+______________ test_pair7_mixed_reuse_lengths[legacy-False-6-32] _______________
+
+op = <function paged_mqa_logits_fp4 at 0x7f420ba32ac0>, rows = 6, heads = 32
+wide = False, planner = 'legacy'
+
+    @pytest.mark.parametrize('rows,heads', [(5, 16), (6, 16), (6, 32)])
+    @pytest.mark.parametrize('wide', [False, True])
+    @pytest.mark.parametrize('planner', ['native', 'legacy', 'grid'])
+    def test_pair7_mixed_reuse_lengths(op, rows, heads, wide, planner):
+        case, width = make_shared_case(rows, heads, wide)
+        unused = torch.arange(case[5].shape[1], device='cuda')[None, :] * 64 >= case[4][:, None]
+        case[5][unused] = 0
+        output = torch.full((7 * rows, width + 19), -12345.0, device='cuda')
+        actual = run(op, case, width, 64, metadata(case, rows, planner), output, rows_per_request=rows)
+        assert actual.data_ptr() == output.data_ptr()
+        valid = torch.arange(width, device='cuda')[None, :] < case[4][:, None]
+        assert (output[:, :width][~valid] == -12345.0).all()
+        assert (output[:, width:] == -12345.0).all()
+>       assert_logits_close(actual, case, width, 64)
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4.py:710: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+got = tensor([[     0.0000,      0.0000,      0.0000,  ...,      0.0000,
+              0.0000,      0.0000],
+        [-12345...     0.0000,      0.0000,  ...,      0.0000,
+              0.0000,      0.0000]], device='cuda:0', dtype=torch.float64)
+case = [tensor([[[[  65,  -95,  -43,  ...,   62,    2, -100],
+          [  74,  121,   20,  ...,  -91,   67,  -87],
+         ...,     0,     0],
+        [ 9460,     0,     0,  ...,     0,     0,     0]], device='cuda:0',
+       dtype=torch.int32)]
+max_context_len = 32769, table_block_size = 64, max_diff = 3e-05
+
+    def assert_logits_close(got, case, max_context_len, table_block_size, max_diff=MAX_DIFF):
+        """Compare the visible prefix of every row against the FP64 reference."""
+        heads = case[3].shape[1]
+        expected, mag = reference_with_bound(case, max_context_len, table_block_size)
+        visible = torch.zeros(expected.shape, device=got.device, dtype=torch.bool)
+        for b, n in enumerate(visible_lengths(case, max_context_len, table_block_size)):
+            visible[b, :n] = True
+        got = got[:, :max_context_len].double().masked_fill(~visible, 0)
+        expected = expected.masked_fill(~visible, 0)
+        assert torch.isfinite(got).all(), "visible logits must be finite"
+        diff = calc_diff(got, expected)
+>       assert diff < max_diff, f"calc_diff={diff:.3e} exceeds {max_diff:.1e}"
+E       AssertionError: calc_diff=1.016e+00 exceeds 3.0e-05
+E       assert 1.015515450349217 < 3e-05
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4.py:209: AssertionError
+_______________ test_pair7_mixed_reuse_lengths[legacy-True-6-32] _______________
+
+op = <function paged_mqa_logits_fp4 at 0x7f420ba32ac0>, rows = 6, heads = 32
+wide = True, planner = 'legacy'
+
+    @pytest.mark.parametrize('rows,heads', [(5, 16), (6, 16), (6, 32)])
+    @pytest.mark.parametrize('wide', [False, True])
+    @pytest.mark.parametrize('planner', ['native', 'legacy', 'grid'])
+    def test_pair7_mixed_reuse_lengths(op, rows, heads, wide, planner):
+        case, width = make_shared_case(rows, heads, wide)
+        unused = torch.arange(case[5].shape[1], device='cuda')[None, :] * 64 >= case[4][:, None]
+        case[5][unused] = 0
+        output = torch.full((7 * rows, width + 19), -12345.0, device='cuda')
+        actual = run(op, case, width, 64, metadata(case, rows, planner), output, rows_per_request=rows)
+        assert actual.data_ptr() == output.data_ptr()
+        valid = torch.arange(width, device='cuda')[None, :] < case[4][:, None]
+        assert (output[:, :width][~valid] == -12345.0).all()
+        assert (output[:, width:] == -12345.0).all()
+>       assert_logits_close(actual, case, width, 64)
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4.py:710: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+got = tensor([[ 0.0000e+00,  0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+          0.0000e+00,  0.0000e+00],
+        [-1.234... 0.0000e+00,  0.0000e+00,  ...,  0.0000e+00,
+          0.0000e+00,  0.0000e+00]], device='cuda:0', dtype=torch.float64)
+case = [tensor([[[[  65,  -95,  -43,  ...,   62,    2, -100],
+          [  74,  121,   20,  ...,  -91,   67,  -87],
+         ...,     0,     0],
+        [ 9460,     0,     0,  ...,     0,     0,     0]], device='cuda:0',
+       dtype=torch.int32)]
+max_context_len = 32769, table_block_size = 64, max_diff = 3e-05
+
+    def assert_logits_close(got, case, max_context_len, table_block_size, max_diff=MAX_DIFF):
+        """Compare the visible prefix of every row against the FP64 reference."""
+        heads = case[3].shape[1]
+        expected, mag = reference_with_bound(case, max_context_len, table_block_size)
+        visible = torch.zeros(expected.shape, device=got.device, dtype=torch.bool)
+        for b, n in enumerate(visible_lengths(case, max_context_len, table_block_size)):
+            visible[b, :n] = True
+        got = got[:, :max_context_len].double().masked_fill(~visible, 0)
+        expected = expected.masked_fill(~visible, 0)
+        assert torch.isfinite(got).all(), "visible logits must be finite"
+        diff = calc_diff(got, expected)
+>       assert diff < max_diff, f"calc_diff={diff:.3e} exceeds {max_diff:.1e}"
+E       AssertionError: calc_diff=1.348e-01 exceeds 3.0e-05
+E       assert 0.13476156738164324 < 3e-05
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4.py:209: AssertionError
+________________________ test_fp4_schedule_pairing[1-6] ________________________
+
+requests = 1, rows_per_request = 6
+
+    @pytest.mark.parametrize("requests,rows_per_request", [(1, 6), (7, 6), (8, 6),
+                                                           (64, 6), (8, 7), (4096, 7)])
+    def test_fp4_schedule_pairing(requests, rows_per_request):
+        lengths = torch.randint(0, 1048577, (requests * rows_per_request,),
+                                device="cuda", dtype=torch.int32)
+        actual = plan(lengths, rows_per_request)
+        expected = reference_schedule(lengths.cpu().tolist(), rows_per_request,
+                                      actual.shape[0] - 1)
+>       torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
+E       AssertionError: Tensor-likes are not equal!
+E       
+E       Mismatched elements: 478 / 514 (93.0%)
+E       Greatest absolute difference: 3610 at index (255, 1)
+E       Greatest relative difference: inf at index (192, 1)
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4_metadata.py:72: AssertionError
+________________________ test_fp4_schedule_pairing[7-6] ________________________
+
+requests = 7, rows_per_request = 6
+
+    @pytest.mark.parametrize("requests,rows_per_request", [(1, 6), (7, 6), (8, 6),
+                                                           (64, 6), (8, 7), (4096, 7)])
+    def test_fp4_schedule_pairing(requests, rows_per_request):
+        lengths = torch.randint(0, 1048577, (requests * rows_per_request,),
+                                device="cuda", dtype=torch.int32)
+        actual = plan(lengths, rows_per_request)
+        expected = reference_schedule(lengths.cpu().tolist(), rows_per_request,
+                                      actual.shape[0] - 1)
+>       torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
+E       AssertionError: Tensor-likes are not equal!
+E       
+E       Mismatched elements: 508 / 514 (98.8%)
+E       Greatest absolute difference: 3983 at index (255, 1)
+E       Greatest relative difference: inf at index (192, 1)
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4_metadata.py:72: AssertionError
+________________________ test_fp4_schedule_pairing[8-6] ________________________
+
+requests = 8, rows_per_request = 6
+
+    @pytest.mark.parametrize("requests,rows_per_request", [(1, 6), (7, 6), (8, 6),
+                                                           (64, 6), (8, 7), (4096, 7)])
+    def test_fp4_schedule_pairing(requests, rows_per_request):
+        lengths = torch.randint(0, 1048577, (requests * rows_per_request,),
+                                device="cuda", dtype=torch.int32)
+        actual = plan(lengths, rows_per_request)
+        expected = reference_schedule(lengths.cpu().tolist(), rows_per_request,
+                                      actual.shape[0] - 1)
+>       torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
+E       AssertionError: Tensor-likes are not equal!
+E       
+E       Mismatched elements: 503 / 514 (97.9%)
+E       Greatest absolute difference: 3413 at index (98, 1)
+E       Greatest relative difference: inf at index (73, 1)
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4_metadata.py:72: AssertionError
+_______________________ test_fp4_schedule_pairing[64-6] ________________________
+
+requests = 64, rows_per_request = 6
+
+    @pytest.mark.parametrize("requests,rows_per_request", [(1, 6), (7, 6), (8, 6),
+                                                           (64, 6), (8, 7), (4096, 7)])
+    def test_fp4_schedule_pairing(requests, rows_per_request):
+        lengths = torch.randint(0, 1048577, (requests * rows_per_request,),
+                                device="cuda", dtype=torch.int32)
+        actual = plan(lengths, rows_per_request)
+        expected = reference_schedule(lengths.cpu().tolist(), rows_per_request,
+                                      actual.shape[0] - 1)
+>       torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
+E       AssertionError: Tensor-likes are not equal!
+E       
+E       Mismatched elements: 509 / 514 (99.0%)
+E       Greatest absolute difference: 3336 at index (145, 1)
+E       Greatest relative difference: 794.5 at index (131, 1)
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4_metadata.py:72: AssertionError
+________________ test_fp4_schedule_replay_reads_current_lengths ________________
+
+    def test_fp4_schedule_replay_reads_current_lengths():
+        lengths = torch.ones(384, device="cuda", dtype=torch.int32)
+        plan(lengths, 6)
+        torch.cuda.synchronize()
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph):
+            actual = plan(lengths, 6)
+        for value in [0, 257, 1048576]:
+            lengths.fill_(value)
+            graph.replay()
+            expected = reference_schedule(lengths.cpu().tolist(), 6, actual.shape[0] - 1)
+>           torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
+E           AssertionError: Tensor-likes are not equal!
+E           
+E           Mismatched elements: 257 / 514 (50.0%)
+E           Greatest absolute difference: 128 at index (0, 0)
+E           Greatest relative difference: 0.6666666865348816 at index (0, 0)
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4_metadata.py:91: AssertionError
+____________ test_fp4_seven_request_schedule_crosses_cta_threshold _____________
+
+    def test_fp4_seven_request_schedule_crosses_cta_threshold():
+        lengths = torch.zeros(42, device="cuda", dtype=torch.int32)
+        plan(lengths, 6)
+        torch.cuda.synchronize()
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph):
+            actual = plan(lengths, 6)
+        for splits in [1023, 1024, 1025, 0, 2048]:
+            lengths.copy_(torch.tensor([splits * 256] + [0] * 41, device="cuda", dtype=torch.int32))
+            graph.replay()
+            expected = reference_schedule(lengths.cpu().tolist(), 6, actual.shape[0] - 1)
+>           torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
+E           AssertionError: Tensor-likes are not equal!
+E           
+E           Mismatched elements: 129 / 514 (25.1%)
+E           Greatest absolute difference: 35 at index (128, 0)
+E           Greatest relative difference: 0.8333333134651184 at index (128, 0)
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4_metadata.py:154: AssertionError
+___________ test_multirow_plan_reacts_to_live_length_imbalance[7-6] ____________
+
+requests = 7, rows = 6
+
+    @pytest.mark.parametrize("requests,rows", [(7, 6), (5, 7), (4, 16)])
+    def test_multirow_plan_reacts_to_live_length_imbalance(requests, rows):
+        batch = requests * rows
+        lengths = torch.full((batch,), 32 * 256, device="cuda", dtype=torch.int32)
+        plan(lengths, rows)
+        torch.cuda.synchronize()
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph):
+            schedule = plan(lengths, rows)
+        if schedule.shape[0] != 257:
+            pytest.skip("the density-dependent policy targets the 256-CTA device")
+    
+        # Same total work at, above and below twice the mean. Replay the same graph
+        # in both directions so the choice is based on the live route lengths.
+        for splits, active in [([64] + [32]*(batch-2) + [0], 192),
+                               ([65, 31] + [32]*(batch-3) + [0], 256),
+                               ([32]*batch, 192), ([0]*(batch-1) + [1023], 128)]:
+            lengths.copy_(torch.tensor(splits, device="cuda", dtype=torch.int32) * 256)
+            graph.replay()
+            result = schedule.cpu()
+>           assert (result[:-1] != result[1:]).any(dim=1).sum().item() == active
+E           assert 128 == 192
+E            +  where 128 = <built-in method item of Tensor object at 0x7f3d9f9ea850>()
+E            +    where <built-in method item of Tensor object at 0x7f3d9f9ea850> = tensor(128).item
+E            +      where tensor(128) = <built-in method sum of Tensor object at 0x7f3d9f9eaa80>()
+E            +        where <built-in method sum of Tensor object at 0x7f3d9f9eaa80> = tensor([ True,  True,  True,  True,  True,  True,  True,  True,  True,  True,\n         True,  True,  True,  True,  Tru...alse, False, False, False, False, False, False, False, False, False,\n        False, False, False, False, False, False]).sum
+E            +          where tensor([ True,  True,  True,  True,  True,  True,  True,  True,  True,  True,\n         True,  True,  True,  True,  Tru...alse, False, False, False, False, False, False, False, False, False,\n        False, False, False, False, False, False]) = <built-in method any of Tensor object at 0x7f3d9f9ea530>(dim=1)
+E            +            where <built-in method any of Tensor object at 0x7f3d9f9ea530> = tensor([[ 0,  0],\n        [ 0,  2],\n        [ 0,  4],\n        [ 0,  6],\n        [ 0,  8],\n        [ 0, 10],\n        [ ...[ 7,  0],\n        [ 7,  0],\n        [ 7,  0],\n        [ 7,  0],\n        [ 7,  0],\n        [ 7,  0]], dtype=torch.int32) != tensor([[ 0,  2],\n        [ 0,  4],\n        [ 0,  6],\n        [ 0,  8],\n        [ 0, 10],\n        [ 0, 12],\n        [ ...[ 7,  0],\n        [ 7,  0],\n        [ 7,  0],\n        [ 7,  0],\n        [ 7,  0],\n        [ 7,  0]], dtype=torch.int32).any
+
+lightop/test/ci_tests/test_paged_mqa_logits_fp4_metadata.py:177: AssertionError
+=============================== warnings summary ===============================
+py_overlay/lightop/rmsnorm.py:574
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+
+py_overlay/lightop/rmsnorm.py:575
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+
+py_overlay/lightop/rmsnorm.py:576
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+
+::test_parity[64-1-16]
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/lightop/test/ci_tests/test_paged_mqa_logits_fp4.py:85: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/ext_cache/xdg/torch/kernels. This warning will appear only once per process. (Triggered internally at /builds/dcutoolkit/deeplearing/pytorch/aten/src/ATen/native/hip/jit_utils.cpp:1507.)
+    v = (x / torch.exp2(exps)).clamp(-6, 6)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED adapter-das::test_rows_per_request_matches_unpaired[6-32-True-4] - Ass...
+FAILED adapter-das::test_pair7_mixed_reuse_lengths[legacy-False-6-32] - Asser...
+FAILED adapter-das::test_pair7_mixed_reuse_lengths[legacy-True-6-32] - Assert...
+FAILED adapter-das::test_fp4_schedule_pairing[1-6] - AssertionError: Tensor-l...
+FAILED adapter-das::test_fp4_schedule_pairing[7-6] - AssertionError: Tensor-l...
+FAILED adapter-das::test_fp4_schedule_pairing[8-6] - AssertionError: Tensor-l...
+FAILED adapter-das::test_fp4_schedule_pairing[64-6] - AssertionError: Tensor-...
+FAILED adapter-das::test_fp4_schedule_replay_reads_current_lengths - Assertio...
+FAILED adapter-das::test_fp4_seven_request_schedule_crosses_cta_threshold - A...
+FAILED adapter-das::test_multirow_plan_reacts_to_live_length_imbalance[7-6]
+10 failed, 273 passed, 29 skipped, 4 warnings in 146.84s (0:02:26)

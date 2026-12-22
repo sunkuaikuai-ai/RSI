@@ -1,0 +1,580 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
+index 92ccf0c..1e3437d 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
+@@ -21,6 +21,7 @@ from vllm.v1.attention.backends.mla import indexer as metadata
+ from . import fp4_packer, wo_a_layout
+ from .fp4_indexer_lightop import Fp4Query, cache_view, load_providers, providers, rotate_bf16
+ from .v41_pcp import HcuV41PcpAttention
++from .swa_decode import DecodeSwaBackend
+ from .qkv_split import qualify_qkv_split, try_attention_split
+ from .v41_pcp_layer_split import LayerSplitAttentionMixin, LayerSplitIndexerMixin
+ 
+@@ -193,6 +194,8 @@ class _Fp4CommonAttention(common.DeepseekV4Attention):
+ 
+ 
+ class Fp4Attention(rocm.DeepseekV41ROCMAiterMLAAttention, _Fp4CommonAttention):
++    swa_backend_cls = DecodeSwaBackend
++
+     # MRO routes native AMD super().__init__ to our private common constructor;
+     # Its post-init, attention/forward and loading stay native.
+     def __init__(self, *args, **kwargs):
+diff --git a/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py b/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
+index 57bf3ec..65828ff 100644
+--- a/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
++++ b/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
+@@ -79,13 +79,21 @@ class HcuDSparkDeepseekV41ForCausalLM(HcuDSV41DraftWeightAliasModel):
+             from ..moe.shared_act_quant import bind_dspark_shared_experts_fp8
+ 
+             bind_dspark_shared_experts_fp8(constructor_config, self.model)
++        if quant_kind in ("channel_fp8", "ct_w4a8"):
+             from ..qkv_split import bind_dspark_qkv
+ 
+             bind_dspark_qkv(self.model)
+         self._hcu_int8_markov = False
+         if quant_kind == "ct_w4a8":
++            from ..moe.router_stagger import bind_draft_router
++            from ..rms_int8 import bind_draft_attention_norm
++            from ..swa_decode import bind_draft_swa
+             from ..w4a8_projections import bind_vocab_head, bind_wo_a
+ 
++            for layer in self.model.layers:
++                bind_draft_router(constructor_config, layer.ffn)
++                bind_draft_attention_norm(layer)
++                bind_draft_swa(layer.attn)
+             bind_wo_a(self.model.layers, constructor_config.quant_config)
+             self._hcu_int8_markov = bind_vocab_head(
+                 self.model.markov_head.markov_w2, constructor_config.quant_config,
+diff --git a/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py b/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
+index bfc3a64..380ee7b 100644
+--- a/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
++++ b/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
+@@ -320,6 +320,14 @@ class HcuV41PcpForCausalLM(native_vl.DeepseekV41ForCausalLM):
+ 
+             bind_shared_overlap(self.language_model)
+             bind_wo_a(self.language_model.model.layers, quant_config)
++            from vllm import envs
++
++            if not uses_pcp and envs.VLLM_MOE_ROUTING_SIMULATION_STRATEGY == "uniform_random":
++                from ..moe.uniform_router import bind_uniform_router
++
++                for layer in self.language_model.model.layers:
++                    experts = getattr(getattr(layer, "ffn", None), "experts", None)
++                    bind_uniform_router(getattr(experts, "router", None))
+             self._hcu_int8_lm_head = bind_vocab_head(
+                 self.language_model.lm_head, quant_config, "language_model.lm_head",
+             )
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/router_stagger.py b/adapter_extension/src/hcu_vllm_das/moe/router_stagger.py
+index 93db8c7..32aee52 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/router_stagger.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/router_stagger.py
+@@ -68,3 +68,37 @@ def bind_router(config, moe):
+     gate._hcu_stagger_router_binding = (gate.forward, module)
+     gate.forward = MethodType(_forward, gate)
+     return True
++
++
++def bind_draft_router(config, moe):
++    """Pair the CT draft gate with its own native bias router, before capture."""
++    from vllm.model_executor.layers.fused_moe.router import fused_topk_bias_router as native
++
++    if not bind_router(config, moe):
++        return False
++    router = getattr(getattr(moe, 'experts', None), 'router', None)
++    if type(router) is not native.FusedTopKBiasRouter:
++        return False
++    original = router._compute_routing
++    if getattr(original, '__func__', None) is not native.FusedTopKBiasRouter._compute_routing:
++        return False
++    module = optional_adapter_module('hcu_adapter.kernels.draft_router_triton')
++    if not callable(getattr(module, 'vllm_top3', None)):
++        return False
++
++    def compute(hidden_states, router_logits, indices_type, *, input_ids=None):
++        if (router.top_k == 3 and router.scoring_func == 'sqrtsoftplus' and router.renormalize
++                and router._hash_indices_table is None and router.num_fused_shared_experts == 0
++                and (router.bias_vl is None or input_ids is not None)
++                and hidden_states.shape[0] == router_logits.shape[0]
++                and hidden_states.device == router_logits.device):
++            result = module.vllm_top3(
++                router_logits, router.e_score_correction_bias, indices_type,
++                router.routed_scaling_factor, native._get_padding_mask(router_logits.shape[0]),
++                input_ids, router.bias_vl, router.image_sentinel_lo)
++            if result is not None:
++                return result
++        return original(hidden_states, router_logits, indices_type, input_ids=input_ids)
++
++    router._compute_routing = compute
++    return True
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/uniform_router.py b/adapter_extension/src/hcu_vllm_das/moe/uniform_router.py
+new file mode 100644
+index 0000000..ad04859
+--- /dev/null
++++ b/adapter_extension/src/hcu_vllm_das/moe/uniform_router.py
+@@ -0,0 +1,59 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Bind only the CT Target's native uniform routing simulator."""
++from functools import cache
++from hashlib import sha256
++from pathlib import Path
++
++import torch
++
++from ..adapter_api import optional_adapter_module
++
++
++@cache
++def _reviewed_backend():
++    from vllm.model_executor.layers.fused_moe.router import routing_simulator_router as native
++
++    # The gather and tie sort are implementation details of this PyTorch build.
++    if torch.version.git_version != '3cee8bcd92d4dae495e5cc8a3082c0c6c558099b':
++        return None
++    try:
++        digest = sha256(Path(native.__file__).read_bytes()).hexdigest()
++    except (OSError, TypeError):
++        return None
++    if digest != '303f75d27cc256e886686281b0094190a1aae4d153f08839623ff6c63d71c9f4':
++        return None
++    return native
++
++
++def bind_uniform_router(router):
++    native = _reviewed_backend()
++    if native is None or type(router) is not native.RoutingSimulatorRouter:
++        return False
++    original = router._compute_routing
++    strategy = router._strategy
++    if (getattr(original, '__func__', None) is not native.RoutingSimulatorRouter._compute_routing
++            or type(strategy) is not native.DistributionBasedRouting
++            or strategy.distribution != 'uniform' or router.top_k != 6):
++        return False
++    module = optional_adapter_module('hcu_adapter.kernels.uniform_router_triton')
++    if not callable(getattr(module, 'finish', None)):
++        return False
++
++    def compute(hidden_states, router_logits, indices_type, *, input_ids=None):
++        rows = hidden_states.shape[0]
++        device = hidden_states.device
++        if (router._strategy is strategy and strategy.distribution == 'uniform'
++                and router.top_k == 6 and rows in (12, 18, 24, 30, 48)
++                and router_logits.shape == (rows, 384) and router_logits.device == device
++                and device.type == 'cuda' and torch.version.hip is not None
++                and torch.cuda.get_device_properties(device).gcnArchName.split(':')[0] == 'gfx938'
++                and indices_type in (None, torch.int64, torch.int32)
++                and torch.get_default_dtype() == torch.float32
++                and not torch.is_grad_enabled() and not torch.compiler.is_compiling()):
++            scores = torch.rand(rows, 384, device=device)
++            values, indices = torch.topk(scores, 6, sorted=False)
++            return module.finish(values, indices, indices_type or torch.int64)
++        return original(hidden_states, router_logits, indices_type, input_ids=input_ids)
++
++    router._compute_routing = compute
++    return True
+diff --git a/adapter_extension/src/hcu_vllm_das/rms_int8.py b/adapter_extension/src/hcu_vllm_das/rms_int8.py
+index 897746c..baf7841 100644
+--- a/adapter_extension/src/hcu_vllm_das/rms_int8.py
++++ b/adapter_extension/src/hcu_vllm_das/rms_int8.py
+@@ -88,7 +88,7 @@ def _eligible_rms_norm(norm, device):
+             and norm.variance_size_override is None)
+ 
+ 
+-def install_owned_decoder(decoder):
++def install_owned_decoder(decoder, *, allow_seam_norm=True):
+     """Install paired RMS/INT8 and (when eligible) fused mHC seam norm + INT8."""
+     original = decoder.attn_norm
+     projection = decoder.attn.fused_wqa_wkv
+@@ -121,7 +121,7 @@ def install_owned_decoder(decoder):
+     if fused is None:
+         return False
+     decoder.attn_norm = PairedAttentionRMSNorm(original, fused)
+-    if (os.getenv('HCU_MHC_FUSE_SEAM_NORM', '1') != '0'
++    if (allow_seam_norm and os.getenv('HCU_MHC_FUSE_SEAM_NORM', '1') != '0'
+             and _eligible_rms_norm(getattr(decoder, 'ffn_norm', None), original.weight.device)
+             and _load_mhc_stage2(original.weight.device) is not None):
+         decoder.fuse_seam_norm = True
+@@ -129,3 +129,15 @@ def install_owned_decoder(decoder):
+     else:
+         _LOG.info('HCU W4A8 paired native RMS/dynamic INT8 enabled: %s', decoder.attn.prefix)
+     return True
++
++
++def bind_draft_attention_norm(layer):
++    """Keep the dynamic quant pair local to the native query forward."""
++    from vllm.models.deepseek_v41.amd.model import DeepseekV4DecoderLayer
++
++    if (type(layer) is not DeepseekV4DecoderLayer
++            or getattr(layer.forward, '__func__', None) is not DeepseekV4DecoderLayer.forward
++            or not install_owned_decoder(layer, allow_seam_norm=False)):
++        return False
++    layer.forward = scope.attention_norm_scope()(layer.forward)
++    return True
+diff --git a/adapter_extension/src/hcu_vllm_das/swa_decode.py b/adapter_extension/src/hcu_vllm_das/swa_decode.py
+new file mode 100644
+index 0000000..226fbf6
+--- /dev/null
++++ b/adapter_extension/src/hcu_vllm_das/swa_decode.py
+@@ -0,0 +1,71 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Single-launch SWA decode metadata for the owned V4.1 gfx938 attention."""
++from functools import cache, cached_property
++from hashlib import sha256
++from pathlib import Path
++from types import FunctionType
++
++import torch
++from vllm.models.deepseek_v41.amd import rocm
++
++from .environment import fp8_fusions_enabled
++
++
++@cache
++def _decode_build():
++    # This Core build already has the Triton implementation for gfx942.
++    # Give the reviewed function a private architecture selector so other
++    # consumers keep their own monokernel policy and capacity limit.
++    try:
++        from vllm.models.deepseek_v41.amd.ops import swa_decode_meta as meta
++        digest = sha256(Path(meta.__file__).read_bytes()).hexdigest()
++    except (ImportError, OSError, TypeError):
++        return None
++    if digest != '852cc5bc7f6fabef5bb55102f9192cea09d58538e87092964cfec1166052c7f7':
++        return None
++    native = meta.build
++    return FunctionType(native.__code__, dict(native.__globals__, enabled=lambda: True, MAX_ROWS=48),
++                        native.__name__, native.__defaults__, native.__closure__)
++
++
++class DecodeBuilder(rocm.DeepseekV41ROCMAiterSparseSWAMetadataBuilder):
++    @cached_property
++    def _hcu_fused_swa(self):
++        device = torch.device(self.device)
++        if (self.pcp_size == 1 and self.window_size == 128 and device.type == 'cuda'
++                and fp8_fusions_enabled()
++                and torch.cuda.get_device_properties(device).gcnArchName.split(':')[0] == 'gfx938'):
++            return _decode_build()
++        return None
++
++    def build(self, common_prefix_len, common_attn_metadata, fast_build=False, replay_start=None):
++        cam = common_attn_metadata
++        if (self._hcu_fused_swa is not None and cam.max_query_len <= self.decode_threshold
++                and 0 < cam.num_actual_tokens <= 48
++                and not self.max_image_tokens and not cam.mm_req_doc_ranges
++                and (cam.causal or (cam.num_actual_tokens <= 12
++                                    and self.noncausal_index_width <= 134
++                                    and self.decode_swa_indices_noncausal is not None))):
++            result = self._hcu_fused_swa(self, common_prefix_len, cam, fast_build, replay_start,
++                                         rocm.DeepseekV41ROCMAiterSparseSWAMetadata)
++            if result is not None:
++                return result
++        return super().build(common_prefix_len, cam, fast_build, replay_start)
++
++
++class DecodeSwaBackend(rocm.DeepseekV41ROCMAiterSparseSWABackend):
++    @staticmethod
++    def get_builder_cls():
++        return DecodeBuilder
++
++
++def bind_draft_swa(attention):
++    """Select the decode builder on the native instance before cache discovery."""
++    from vllm.v1.attention.backends.mla.sparse_swa import DeepseekV4SWACache
++
++    if type(attention) is not rocm.DeepseekV41ROCMAiterMLAAttention or attention.use_pcp:
++        return
++    cache_layer = attention.swa_cache_layer
++    if (type(cache_layer) is DeepseekV4SWACache
++            and cache_layer.get_attn_backend() is rocm.DeepseekV41ROCMAiterSparseSWABackend):
++        cache_layer.backend_cls = DecodeSwaBackend
+diff --git a/tests/vllm033/gfx938/test_dspark_ct_fusions.py b/tests/vllm033/gfx938/test_dspark_ct_fusions.py
+new file mode 100644
+index 0000000..943d78a
+--- /dev/null
++++ b/tests/vllm033/gfx938/test_dspark_ct_fusions.py
+@@ -0,0 +1,142 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Check changing draft inputs against the installed CT operators in HIP graphs."""
++import pytest
++import torch
++
++pytestmark = [pytest.mark.hcu, pytest.mark.skipif(not torch.cuda.is_available(), reason="HCU required")]
++
++
++@pytest.mark.parametrize("rows", [5, 6, 12, 18, 24, 30, 48])
++@torch.inference_mode()
++def test_draft_norm_and_routing_graph(rows):
++    from hcu_adapter.kernels import draft_router_triton, rms_int8_cpp, router_stagger_triton
++    from vllm import _custom_ops as ops
++    from vllm.model_executor.layers.fused_moe.router.fused_topk_bias_router import fused_topk_bias
++
++    torch.manual_seed(136 + rows)
++    x = torch.randn(rows, 5120, device="cuda", dtype=torch.bfloat16)
++    w = torch.randn_like(x[0])
++    gate = torch.randn(128, 5120, device="cuda", dtype=torch.bfloat16) * .014
++    bias = torch.randn(128, device="cuda") * .05
++    norm = rms_int8_cpp.module().apply
++
++    def fused():
++        logits = router_stagger_triton.project(x, gate)
++        return (*norm(x, w, 1e-6), *draft_router_triton.vllm_top3(logits, bias, torch.int32, 1.))
++
++    stream = torch.cuda.Stream()
++    stream.wait_stream(torch.cuda.current_stream())
++    with torch.cuda.stream(stream):
++        fused()
++        graph = torch.cuda.CUDAGraph()
++        with torch.cuda.graph(graph, stream=stream):
++            y, codes, scales, weights, ids = fused()
++        for magnitude in (.02, .2, 3.):
++            x.normal_().mul_(magnitude)
++            expected_y = torch.empty_like(x)
++            ops.rms_norm(expected_y, x, w, 1e-6)
++            expected_q, expected_s, _ = ops.scaled_int8_quant(expected_y, None, None, symmetric=True)
++            logits = torch.mm(x, gate.T, out_dtype=torch.float32)
++            expected_w, expected_i = fused_topk_bias(x, logits, "sqrtsoftplus", bias, 3, True)
++            before = torch.cuda.memory_stats()['allocation.all.allocated']
++            graph.replay()
++            stream.synchronize()
++            assert before == torch.cuda.memory_stats()['allocation.all.allocated']
++            assert torch.equal(y, expected_y) and torch.equal(codes, expected_q)
++            assert torch.equal(scales, expected_s) and torch.equal(ids, expected_i)
++            torch.testing.assert_close(weights, expected_w, rtol=3e-5, atol=1e-6)
++
++
++@torch.inference_mode()
++def test_draft_top3_padding_and_vision_bias():
++    from hcu_adapter.kernels.draft_router_triton import vllm_top3
++    from vllm import _custom_ops as ops
++
++    logits = torch.linspace(-2, 2, 128, device="cuda").repeat(6, 1)
++    bias = torch.zeros_like(logits[0])
++    vl = logits[0].flip([0]).contiguous()
++    tokens = torch.tensor([99, 100, 101, 104, 105, 106], device="cuda")
++    padding = torch.tensor([0, 0, 0, 0, 0, 1], dtype=torch.bool, device="cuda")
++    weights = torch.empty(6, 3, device="cuda")
++    ids = torch.empty_like(weights, dtype=torch.int32)
++    ops.topk_hash_softplus_sqrt(weights, ids, torch.empty_like(ids), logits, True, 1.,
++                               bias, tokens, None, padding, vl, 100)
++    actual, idx = vllm_top3(logits, bias, torch.int32, 1., padding, tokens, vl, 100)
++    assert torch.equal(idx, ids)
++    torch.testing.assert_close(actual, weights, rtol=1e-6, atol=1e-7)
++
++
++@torch.inference_mode()
++def test_draft_top3_native_ties_and_fallback():
++    from hcu_adapter.kernels.draft_router_triton import vllm_top3
++    from vllm import _custom_ops as ops
++
++    logits = torch.zeros(6, 128, device="cuda")
++    logits[1::2, 7::8] = 1
++    bias = torch.zeros_like(logits[0])
++    weights = torch.empty(6, 3, device="cuda")
++    ids = torch.empty_like(weights, dtype=torch.int32)
++    ops.topk_hash_softplus_sqrt(weights, ids, torch.empty_like(ids), logits, True, .5,
++                               bias, None, None, None, None, 0)
++    got, idx = vllm_top3(logits, bias, torch.int64, .5)
++    assert torch.equal(idx, ids)
++    torch.testing.assert_close(got, weights, rtol=1e-6, atol=1e-7)
++    assert vllm_top3(logits, bias, torch.int16, .5) is None
++    assert vllm_top3(logits.bfloat16(), bias, torch.int32, 1.) is None
++    assert vllm_top3(logits, bias, torch.int32, 1., tokens=None, vl_bias=bias, sentinel=100) is None
++
++
++@torch.inference_mode()
++def test_owned_router_calls_top3_and_preserves_native_fallback(monkeypatch):
++    from types import SimpleNamespace
++    from hcu_vllm_das.moe import router_stagger
++    from hcu_adapter.kernels import draft_router_triton
++    from vllm.model_executor.layers.fused_moe.router.fused_topk_bias_router import FusedTopKBiasRouter
++
++    bias = torch.randn(128, device="cuda") * .01
++    router = FusedTopKBiasRouter(3, 128, bias, scoring_func="sqrtsoftplus")
++    original = router._compute_routing
++    moe = SimpleNamespace(experts=SimpleNamespace(router=router))
++    monkeypatch.setattr(router_stagger, "bind_router", lambda config, moe: True)
++    logits = torch.randn(6, 128, device="cuda")
++    tokens = torch.arange(6, device="cuda")
++    expected_w, expected_i = original(logits, logits, torch.int32)
++    calls = []
++    fast = draft_router_triton.vllm_top3
++
++    def select(*args):
++        result = fast(*args)
++        calls.append(result is not None)
++        return result
++
++    monkeypatch.setattr(draft_router_triton, "vllm_top3", select)
++    assert router_stagger.bind_draft_router(None, moe)
++    actual_w, actual_i = router._compute_routing(logits, logits, torch.int32)
++    assert calls == [True] and torch.equal(actual_i, expected_i)
++    torch.testing.assert_close(actual_w, expected_w, rtol=1e-6, atol=1e-7)
++
++    router._hash_indices_table = torch.arange(18, device="cuda", dtype=torch.int64).view(6, 3)
++    got = router._compute_routing(logits, logits, torch.int32, input_ids=tokens)
++    ref = original(logits, logits, torch.int32, input_ids=tokens)
++    assert calls == [True]
++    assert all(torch.equal(a,b) for a,b in zip(got,ref))
++
++    router._hash_indices_table = None
++    router.num_fused_shared_experts = 1
++    got = router._compute_routing(logits, logits, torch.int32)
++    ref = original(logits, logits, torch.int32)
++    assert calls == [True]
++    assert all(torch.equal(a,b) for a,b in zip(got,ref))
++
++
++@torch.inference_mode()
++def test_existing_sglang_draft_top3_semantics():
++    from hcu_adapter.kernels.draft_router_triton import sqrtsoftplus_topk
++
++    logits = torch.zeros(3, 128, device="cuda")
++    logits[1, 9] = float("nan")
++    logits[2, 17] = 1
++    bias = torch.zeros_like(logits[0])
++    weights, ids = sqrtsoftplus_topk(logits, bias, 3, 1.)
++    assert ids.tolist() == [[0,1,2],[9,0,1],[17,0,1]]
++    torch.testing.assert_close(weights[0], torch.full_like(weights[0], 1/3))
+diff --git a/tests/vllm033/gfx938/test_dspark_qkv_split_hcu.py b/tests/vllm033/gfx938/test_dspark_qkv_split_hcu.py
+index d3d02bd..575bc20 100644
+--- a/tests/vllm033/gfx938/test_dspark_qkv_split_hcu.py
++++ b/tests/vllm033/gfx938/test_dspark_qkv_split_hcu.py
+@@ -11,7 +11,7 @@ pytestmark = [pytest.mark.hcu,
+     pytest.mark.skipif(not torch.cuda.is_available(), reason="HCU required")]
+ 
+ 
+-@pytest.mark.parametrize("m", [1, 7, 17, 35, 42, 64, 129, 257])
++@pytest.mark.parametrize("m", [1, 5, 6, 7, 12, 17, 18, 24, 30, 35, 42, 48, 64, 129, 257])
+ @pytest.mark.parametrize("block", [32, 64])
+ @pytest.mark.parametrize("partial", [False, True])
+ @torch.inference_mode()
+@@ -60,8 +60,8 @@ def test_native_draft_binding_q_and_complete_cache_bytes(m, block, partial):
+     assert all(torch.equal(a, b) for a, b in zip((q, kv, slots, positions, cos_sin), snapshots))
+ 
+     graphs, outputs = [], []
++    stream = torch.cuda.Stream()
+     for function in (native, fused):
+-        stream = torch.cuda.Stream()
+         stream.wait_stream(torch.cuda.current_stream())
+         with torch.cuda.stream(stream):
+             function()
+@@ -81,9 +81,13 @@ def test_native_draft_binding_q_and_complete_cache_bytes(m, block, partial):
+         cos_sin.copy_(torch.cat((angles.cos(), angles.sin()), dim=1))
+         reference_cache.fill_(17)
+         actual_cache.fill_(17)
+-        for graph in graphs:
+-            graph.replay()
+-        torch.cuda.synchronize()
++        stream.wait_stream(torch.cuda.current_stream())
++        before = torch.cuda.memory_stats()['allocation.all.allocated']
++        with torch.cuda.stream(stream):
++            for graph in graphs:
++                graph.replay()
++        stream.synchronize()
++        assert before == torch.cuda.memory_stats()['allocation.all.allocated']
+         torch.testing.assert_close(outputs[1].view(torch.uint8), outputs[0].view(torch.uint8), rtol=0, atol=0)
+         assert torch.equal(actual_cache, reference_cache)
+ 
+diff --git a/tests/vllm033/gfx938/test_target_uniform_router.py b/tests/vllm033/gfx938/test_target_uniform_router.py
+new file mode 100644
+index 0000000..1371634
+--- /dev/null
++++ b/tests/vllm033/gfx938/test_target_uniform_router.py
+@@ -0,0 +1,60 @@
++# SPDX-License-Identifier: Apache-2.0
++import pytest
++import torch
++
++pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason='requires HIP')
++
++
++@pytest.mark.parametrize('rows', [12, 18, 24, 30, 48])
++@pytest.mark.parametrize('dtype', [torch.int64, torch.int32])
++@torch.inference_mode()
++def test_uniform_target_routing_and_rng(monkeypatch, rows, dtype):
++    from vllm import envs
++    from vllm.model_executor.layers.fused_moe.router.routing_simulator_router import RoutingSimulatorRouter
++    from hcu_vllm_das.moe.uniform_router import bind_uniform_router
++    from hcu_adapter.kernels import uniform_router_triton as kernel
++
++    monkeypatch.setattr(envs, 'VLLM_MOE_ROUTING_SIMULATION_STRATEGY', 'uniform_random')
++    router = RoutingSimulatorRouter(6, 384, None)
++    original = router._compute_routing
++    assert bind_uniform_router(router)
++    x = torch.zeros(rows, 384, device='cuda')
++    with torch.random.fork_rng(devices=[x.device]):
++        torch.cuda.manual_seed(136)
++        expected = original(x, x, dtype)
++        rng = torch.cuda.get_rng_state()
++        torch.cuda.manual_seed(136)
++        got = router._compute_routing(x, x, dtype)
++        assert torch.equal(rng, torch.cuda.get_rng_state())
++        for value, ref in zip(got, expected, strict=True):
++            assert value.dtype == ref.dtype and torch.equal(value, ref)
++
++    # Reuse the same native gather for ties. Its choice at the cutoff can be
++    # nondeterministic. Sort order after a given gather is deterministic.
++    stream = torch.cuda.Stream()
++    stream.wait_stream(torch.cuda.current_stream())
++    with torch.cuda.stream(stream):
++        values = torch.empty(rows, 6, device='cuda')
++        ids = torch.arange(rows * 6, device='cuda').view(rows, 6)
++        kernel.finish(values, ids, dtype)
++        graph = torch.cuda.CUDAGraph()
++        with torch.cuda.graph(graph, stream=stream):
++            weights, actual_ids = kernel.finish(values, ids, dtype)
++        for levels in (1, 2, 4, 6):
++            values.random_(levels)
++            ref = ids.gather(1, values.sort(dim=-1, descending=True).indices)
++            before = torch.cuda.memory_stats()['allocation.all.allocated']
++            graph.replay()
++            stream.synchronize()
++            assert torch.cuda.memory_stats()['allocation.all.allocated'] == before
++            assert torch.equal(actual_ids, ref) and bool(weights.eq(1).all())
++
++    def unexpected(*args, **kwargs):
++        pytest.fail('unsupported calls must use the native strategy')
++
++    monkeypatch.setattr(kernel, 'finish', unexpected)
++    short = x[:1]
++    weights, _ = router._compute_routing(short, short, dtype)
++    assert weights.shape == (1, 6)
++    monkeypatch.setattr(envs, 'VLLM_MOE_ROUTING_SIMULATION_STRATEGY', 'normal_routing')
++    assert not bind_uniform_router(RoutingSimulatorRouter(6, 384, None))
+diff --git a/tests/vllm033/test_dsv41_dspark_context_kv.py b/tests/vllm033/test_dsv41_dspark_context_kv.py
+index c82aeb7..000b645 100644
+--- a/tests/vllm033/test_dsv41_dspark_context_kv.py
++++ b/tests/vllm033/test_dsv41_dspark_context_kv.py
+@@ -114,3 +114,33 @@ def test_context_kv_matches_native_cache_bytes_on_gpu(dtype, width, mxfp8):
+     actual_bytes = actual_backing.view(torch.uint8)
+     assert torch.count_nonzero(actual_bytes)
+     assert torch.equal(actual_bytes, expected_backing.view(torch.uint8))
++
++
++def test_ct_draft_constructor_binds_query_norm_and_router(monkeypatch):
++    from hcu_vllm_das import (dspark_agrs, dspark_backend, dspark_post, qkv_split,
++                              rms_int8, swa_decode, w4a8_projections)
++    from hcu_vllm_das.models import dsv41_dspark
++    from hcu_vllm_das.moe import router_stagger
++
++    calls = []
++    layers = [SimpleNamespace(ffn=object(), attn=object()) for _ in range(3)]
++    model = SimpleNamespace(layers=layers, markov_head=SimpleNamespace(markov_w2=object()))
++    config = SimpleNamespace(quant_config=object(), speculative_config=SimpleNamespace(),
++                             parallel_config=SimpleNamespace(data_parallel_size=1))
++
++    def construct(owner, **kwargs):
++        torch.nn.Module.__init__(owner)
++        owner.model = model
++
++    monkeypatch.setattr(dsv41_dspark.HcuDSV41DraftWeightAliasModel, '__init__', construct)
++    monkeypatch.setattr(dspark_backend, 'native_draft_ll_requested', lambda _: False)
++    monkeypatch.setattr(dspark_agrs, '_owned_quant_kind', lambda _: 'ct_w4a8')
++    monkeypatch.setattr(dspark_post, 'requested', lambda _: False)
++    monkeypatch.setattr(qkv_split, 'bind_dspark_qkv', lambda model: calls.append(model))
++    monkeypatch.setattr(router_stagger, 'bind_draft_router', lambda cfg, moe: calls.append((cfg, moe)))
++    monkeypatch.setattr(rms_int8, 'bind_draft_attention_norm', lambda layer: calls.append(layer))
++    monkeypatch.setattr(swa_decode, 'bind_draft_swa', lambda attn: calls.append(attn))
++    monkeypatch.setattr(w4a8_projections, 'bind_wo_a', lambda *_: None)
++    monkeypatch.setattr(w4a8_projections, 'bind_vocab_head', lambda *_: False)
++    dsv41_dspark.HcuDSparkDeepseekV41ForCausalLM(vllm_config=config)
++    assert calls == [model, *(item for layer in layers for item in ((config, layer.ffn), layer, layer.attn))]

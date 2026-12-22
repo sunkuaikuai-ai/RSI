@@ -1,0 +1,123 @@
+
+UNIT_TEST_START part=mhc at=2026-12-07T02:38:08.954984+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 HIP_VISIBLE_DEVICES=0 host_baseline_bytes=2150400 args=[]
+[31mDENIED: Cannot resolve path: [0m
+UNIT_TEST_RESULT part=mhc exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2150400 host_sampled_peak_delta_bytes=0 passed=False
+
+UNIT_TEST_START part=mhc at=2026-12-07T02:38:47.459216+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 HIP_VISIBLE_DEVICES=0 host_baseline_bytes=2150400 args=[]
+[2026-12-07 02:38:50] HCU adapter active
+Could not open /var/log/hylog/.
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 734, in set_device
+    torch._C._cuda_setDevice(device)
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 574, in _lazy_init
+    torch._C._cuda_init()
+RuntimeError: No CUDA GPUs are available
+UNIT_TEST_RESULT part=mhc exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2154496 host_sampled_peak_delta_bytes=4096 passed=False
+
+UNIT_TEST_START part=mhc at=2026-12-07T02:39:55.992759+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=[]
+[2026-12-07 02:39:58] HCU adapter active
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+RuntimeError: Expected one HIP device, got 0
+UNIT_TEST_RESULT part=mhc exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2150400 host_sampled_peak_delta_bytes=0 passed=False
+
+UNIT_TEST_START part=mhc at=2026-12-07T02:40:48.561028+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=[]
+[2026-12-07 02:40:51] HCU adapter active
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 734, in set_device
+    torch._C._cuda_setDevice(device)
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 574, in _lazy_init
+    torch._C._cuda_init()
+RuntimeError: No CUDA GPUs are available
+UNIT_TEST_RESULT part=mhc exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2154496 host_sampled_peak_delta_bytes=4096 passed=False
+
+UNIT_TEST_START part=mhc at=2026-12-07T02:44:05.420858+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=[]
+[2026-12-07 02:44:07] HCU adapter active
+UNIT_TEST_BEGIN pci=0000:b1:00.0 arch=gfx938:sramecc+:xnack- torch=2.13.0 HIP=7.2.26365 allocator_limit_bytes=2300000000 args=['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-102/test_tra102.py']
+TRA-102 torch.__version__='2.13.0' torch.version.hip='7.2.26365' arch='gfx938' lightop=/usr/local/lib/python3.12/site-packages/lightop/op.cpython-312-x86_64-linux-gnu.so
+FALLBACK PASS disabled, prefill, piecewise, missing metadata/weight, invalid inputs
+{"weight": "synthetic", "rows": 1, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 3.5762786865234375e-07, "comb": 8.940696716308594e-08, "layer": 0.0, "next_pre": 7.450580596923828e-08}}
+{"weight": "synthetic", "rows": 6, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 2.384185791015625e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.1920928955078125e-07}}
+{"weight": "synthetic", "rows": 6, "pattern": "zero", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539063e-08, "comb": 5.960464477539063e-08, "layer": 0.0, "next_pre": 0.0}}
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-102/test_tra102.py:75: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /tmp/cache/torch/kernels. This warning will appear only once per process. (Triggered internally at /builds/dcutoolkit/deeplearing/pytorch/aten/src/ATen/native/hip/jit_utils.cpp:1507.)
+  magnitude = torch.exp2(torch.linspace(-8, 8, HIDDEN, device=device))
+{"weight": "synthetic", "rows": 6, "pattern": "wide", "abs_max_vs_triton": {"residual": 0.0, "post": 2.980232238769531e-07, "comb": 8.940696716308594e-08, "layer": 0.0, "next_pre": 1.1920928955078125e-07}}
+{"weight": "synthetic", "rows": 6, "pattern": "cancel", "abs_max_vs_triton": {"residual": 0.0, "post": 2.980232238769531e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 12, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.172325134277344e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.1920928955078125e-07}}
+{"weight": "synthetic", "rows": 12, "pattern": "zero", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539063e-08, "comb": 5.960464477539063e-08, "layer": 0.0, "next_pre": 0.0}}
+{"weight": "synthetic", "rows": 12, "pattern": "wide", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 8.940696716308594e-08, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 12, "pattern": "cancel", "abs_max_vs_triton": {"residual": 0.0, "post": 2.384185791015625e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 18, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 2.384185791015625e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 24, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 3.5762786865234375e-07, "comb": 2.086162567138672e-07, "layer": 0.0, "next_pre": 1.1920928955078125e-07}}
+{"weight": "synthetic", "rows": 30, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.172325134277344e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 31, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.1920928955078125e-07}}
+{"weight": "synthetic", "rows": 32, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 33, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.172325134277344e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 36, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.172325134277344e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 42, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 3.5762786865234375e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 42, "pattern": "zero", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539063e-08, "comb": 5.960464477539063e-08, "layer": 0.0, "next_pre": 0.0}}
+{"weight": "synthetic", "rows": 42, "pattern": "wide", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 42, "pattern": "cancel", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539062e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.4901161193847656e-07}}
+{"weight": "synthetic", "rows": 48, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.1920928955078125e-07}}
+{"weight": "synthetic", "rows": 48, "pattern": "zero", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539063e-08, "comb": 5.960464477539063e-08, "layer": 0.0, "next_pre": 0.0}}
+{"weight": "synthetic", "rows": 48, "pattern": "wide", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.1920928955078125e-07, "layer": 0.0, "next_pre": 1.4901161193847656e-07}}
+{"weight": "synthetic", "rows": 48, "pattern": "cancel", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539062e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 60, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 5.364418029785156e-07, "comb": 2.086162567138672e-07, "layer": 0.0, "next_pre": 2.384185791015625e-07}}
+{"weight": "synthetic", "rows": 63, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.172325134277344e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 1.4901161193847656e-07}}
+{"weight": "synthetic", "rows": 64, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 2.384185791015625e-07}}
+{"weight": "synthetic", "rows": 65, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 3.5762786865234375e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+2026-12-07 02:45:31  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:136): TileLang begins to compile kernel `mhc_pre_big_fuse` with `out_idx=None`
+2026-12-07 02:45:34  [TileLang:tilelang.jit.kernel:INFO] (kernel.py:144): TileLang completes to compile kernel `mhc_pre_big_fuse`
+{"weight": "synthetic", "rows": 72, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 72, "pattern": "zero", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539063e-08, "comb": 5.960464477539063e-08, "layer": 0.0, "next_pre": 0.0}}
+{"weight": "synthetic", "rows": 72, "pattern": "wide", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 72, "pattern": "cancel", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539062e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 2.086162567138672e-07}}
+{"weight": "synthetic", "rows": 84, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 5.364418029785156e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 1.4901161193847656e-07}}
+{"weight": "synthetic", "rows": 96, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 2.384185791015625e-07, "layer": 0.0, "next_pre": 2.086162567138672e-07}}
+{"weight": "synthetic", "rows": 108, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 120, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 127, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 128, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 2.384185791015625e-07}}
+{"weight": "synthetic", "rows": 129, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 2.086162567138672e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 144, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 168, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 6.556510925292969e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 192, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539062e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 2.086162567138672e-07}}
+{"weight": "synthetic", "rows": 216, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539062e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 2.384185791015625e-07}}
+{"weight": "synthetic", "rows": 240, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 251, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 1.7881393432617188e-07}}
+{"weight": "synthetic", "rows": 252, "pattern": "normal", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 2.384185791015625e-07}}
+{"weight": "synthetic", "rows": 252, "pattern": "zero", "abs_max_vs_triton": {"residual": 0.0, "post": 5.960464477539063e-08, "comb": 5.960464477539063e-08, "layer": 0.0, "next_pre": 0.0}}
+{"weight": "synthetic", "rows": 252, "pattern": "wide", "abs_max_vs_triton": {"residual": 0.0, "post": 5.364418029785156e-07, "comb": 1.4901161193847656e-07, "layer": 0.0, "next_pre": 2.980232238769531e-07}}
+{"weight": "synthetic", "rows": 252, "pattern": "cancel", "abs_max_vs_triton": {"residual": 0.0, "post": 4.76837158203125e-07, "comb": 1.7881393432617188e-07, "layer": 0.0, "next_pre": 2.086162567138672e-07}}
+GRAPH PASS M=6 three replays including changed inputs
+{"rows": 6, "baseline": "two-stage Triton boundary", "eager": {"base": {"median_us": 320.10364532470703, "samples_us": [320.62366008758545, 321.9276428222656, 319.0716505050659, 321.1116552352905, 319.3676471710205, 319.895601272583, 318.58365535736084, 320.1836585998535, 320.10364532470703]}, "lightop": {"median_us": 196.91979885101318, "samples_us": [206.07175827026367, 197.4318027496338, 196.91979885101318, 196.36775255203247, 196.72775268554688, 197.26380109786987, 197.22379446029663, 196.27975225448608, 196.3678002357483]}}, "graph": {"base": {"median_us": 19.84799951314926, "samples_us": [19.864000380039215, 19.871950149536133, 20.056000351905823, 19.84799951314926, 20.22394984960556, 19.808000326156616, 19.808000326156616, 19.815950095653534, 19.808000326156616]}, "lightop": {"median_us": 24.78400021791458, "samples_us": [24.7919499874115, 24.903999269008636, 24.73600059747696, 24.887950718402863, 24.78400021791458, 25.039950013160706, 24.727949500083923, 24.70400035381317, 24.775950610637665]}}}
+GRAPH PASS M=12 three replays including changed inputs
+{"rows": 12, "baseline": "two-stage Triton boundary", "eager": {"base": {"median_us": 319.07966136932373, "samples_us": [319.07966136932373, 320.6716537475586, 318.7516450881958, 319.52764987945557, 318.37565898895264, 320.3436613082886, 318.73559951782227, 319.3836450576782, 318.3196544647217]}, "lightop": {"median_us": 196.78374528884888, "samples_us": [196.78374528884888, 195.85579633712769, 197.22379446029663, 196.27975225448608, 196.85574769973755, 195.6797957420349, 196.9357967376709, 195.80775499343872, 197.1758008003235]}}, "graph": {"base": {"median_us": 20.880000293254852, "samples_us": [20.880000293254852, 20.879949629306793, 20.8639994263649, 20.8639994263649, 20.88795006275177, 20.927950739860535, 20.895999670028687, 20.895950496196747, 20.83200067281723]}, "lightop": {"median_us": 26.03994905948639, "samples_us": [26.03994905948639, 26.080000400543213, 26.015949249267578, 26.03195011615753, 26.015999913215637, 26.32794976234436, 26.135951280593872, 26.056000590324402, 25.999951362609863]}}}
+GRAPH PASS M=18 three replays including changed inputs
+GRAPH PASS M=24 three replays including changed inputs
+GRAPH PASS M=30 three replays including changed inputs
+GRAPH PASS M=36 three replays including changed inputs
+GRAPH PASS M=42 three replays including changed inputs
+{"rows": 42, "baseline": "two-stage Triton boundary", "eager": {"base": {"median_us": 320.2556610107422, "samples_us": [320.35961151123047, 320.9116458892822, 319.3676471710205, 321.9116449356079, 319.5916414260864, 319.1436529159546, 319.6556568145752, 320.52760124206543, 320.2556610107422]}, "lightop": {"median_us": 195.14379501342773, "samples_us": [196.2317943572998, 195.0397491455078, 195.1677441596985, 195.14379501342773, 195.07980346679688, 194.90375518798828, 196.503746509552, 195.27180194854736, 195.12779712677002]}}, "graph": {"base": {"median_us": 29.655951261520386, "samples_us": [29.711949825286865, 29.655998945236206, 29.575949907302856, 29.655951261520386, 29.56799864768982, 29.711949825286865, 29.655951261520386, 29.631951451301575, 29.583948850631714]}, "lightop": {"median_us": 37.61594891548157, "samples_us": [37.61594891548157, 37.49594986438751, 37.623950839042664, 37.51994967460632, 37.703949213027954, 37.727949023246765, 37.567949295043945, 37.432000041007996, 37.6959502696991]}}}
+GRAPH PASS M=48 three replays including changed inputs
+{"rows": 48, "baseline": "two-stage Triton boundary", "eager": {"base": {"median_us": 319.11964416503906, "samples_us": [319.0956115722656, 320.7756042480469, 319.31164264678955, 320.2636480331421, 318.67964267730713, 319.63164806365967, 317.9356575012207, 319.00765895843506, 319.11964416503906]}, "lightop": {"median_us": 194.9437975883484, "samples_us": [195.89580297470093, 194.9437975883484, 195.37580013275146, 194.61580514907837, 194.50374841690063, 194.79180574417114, 195.07180452346802, 194.84775066375732, 195.89580297470093]}}, "graph": {"base": {"median_us": 30.11994957923889, "samples_us": [30.12000024318695, 30.423951148986816, 29.99194860458374, 30.12000024318695, 29.999950528144836, 30.135950446128845, 30.01599907875061, 30.11994957923889, 30.007949471473694]}, "lightop": {"median_us": 38.82395029067993, "samples_us": [38.82395029067993, 38.72795104980469, 38.92795145511627, 38.76794874668121, 38.84795010089874, 38.7519508600235, 38.82400095462799, 38.78394961357117, 39.07195031642914]}}}
+GRAPH PASS M=60 three replays including changed inputs
+GRAPH PASS M=72 three replays including changed inputs
+{"rows": 72, "baseline": "two-stage Triton boundary", "eager": {"base": {"median_us": 320.5036401748657, "samples_us": [322.15964794158936, 320.53565979003906, 320.30365467071533, 320.71166038513184, 319.3836450576782, 321.14365100860596, 319.59965229034424, 320.4636573791504, 320.5036401748657]}, "lightop": {"median_us": 196.97575569152832, "samples_us": [196.22379541397095, 196.97575569152832, 197.30374813079834, 196.45580053329468, 196.73579931259155, 196.92775011062622, 197.30379581451416, 196.99175357818604, 198.15175533294678]}}, "graph": {"base": {"median_us": 45.023950934410095, "samples_us": [44.92794871330261, 45.00795006752014, 45.023950934410095, 44.99194920063019, 45.09595036506653, 45.103949308395386, 45.04790008068085, 44.95995044708252, 45.023950934410095]}, "lightop": {"median_us": 50.999897718429565, "samples_us": [51.159948110580444, 50.92794895172119, 50.999897718429565, 51.183950901031494, 51.127952337265015, 50.91195106506348, 50.991952419281006, 51.103949546813965, 50.88794827461243]}}}
+GRAPH PASS M=84 three replays including changed inputs
+GRAPH PASS M=96 three replays including changed inputs
+GRAPH PASS M=108 three replays including changed inputs
+GRAPH PASS M=120 three replays including changed inputs
+GRAPH PASS M=144 three replays including changed inputs
+GRAPH PASS M=168 three replays including changed inputs
+GRAPH PASS M=192 three replays including changed inputs
+GRAPH PASS M=216 three replays including changed inputs
+GRAPH PASS M=240 three replays including changed inputs
+GRAPH PASS M=252 three replays including changed inputs
+{"rows": 252, "baseline": "two-stage Triton boundary", "eager": {"base": {"median_us": 319.62358951568604, "samples_us": [318.6636447906494, 321.4315891265869, 319.3596601486206, 319.6876525878906, 318.88763904571533, 320.4476594924927, 319.62358951568604, 320.0796604156494, 319.60763931274414]}, "lightop": {"median_us": 197.06374406814575, "samples_us": [198.24775457382202, 196.7437982559204, 197.1758008003235, 197.33580350875854, 196.7597484588623, 196.75179719924927, 198.22380542755127, 196.9677448272705, 197.06374406814575]}}, "graph": {"base": {"median_us": 105.75984716415405, "samples_us": [105.87990283966064, 105.80790042877197, 105.75984716415405, 105.77584505081177, 105.71190118789673, 105.70390224456787, 105.68784475326538, 105.74389696121216, 105.76784610748291]}, "lightop": {"median_us": 101.767897605896, "samples_us": [102.05589532852173, 101.62384510040283, 101.78389549255371, 101.5599012374878, 102.07184553146362, 101.767897605896, 101.63990259170532, 101.90385580062866, 101.4719009399414]}}}
+TRA-102 PASS
+UNIT_TEST_MEMORY peak_allocated_bytes=231757312 peak_reserved_bytes=624951296
+UNIT_TEST_RETURNED
+UNIT_TEST_RESULT part=mhc exit=0 completion_marker=True host_baseline_bytes=2150400 host_sampled_peak_bytes=1104695296 host_sampled_peak_delta_bytes=1102544896 passed=True

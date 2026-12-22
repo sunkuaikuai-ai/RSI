@@ -1,0 +1,415 @@
+diff --git a/csrc/deep_ep.cu b/csrc/deep_ep.cu
+index 4e23603..e09fa0f 100644
+--- a/csrc/deep_ep.cu
++++ b/csrc/deep_ep.cu
+@@ -394,6 +394,8 @@ void Buffer::destroy() {
+ 
+     // Free workspace and MoE counter
+     CUDA_CHECK(hipFree(workspace));
++    if (ipc_counters != nullptr)
++        CUDA_CHECK(hipFree(ipc_counters));
+     CUDA_CHECK(hipFreeHost(const_cast<int *>(moe_recv_counter)));
+ 
+     // Free chunked mode staffs
+@@ -507,6 +509,10 @@ void Buffer::sync(const std::vector<int>                                &device_
+             if (all_peers_ipc && nvl_buffer_ptrs[rank] != rdma_buffer_ptr)
+                 all_peers_ipc = false;
+             is_all_ipc = all_peers_ipc;
++            if (is_all_ipc) {
++                CUDA_CHECK(hipMalloc(&ipc_counters, kIpcCounterBytes));
++                CUDA_CHECK(hipMemsetAsync(ipc_counters, 0, kIpcCounterBytes, comm_stream));
++            }
+         }
+ 
+         // Barrier
+@@ -2188,7 +2194,9 @@ Buffer::low_latency_dispatch(const torch::Tensor& x, const torch::Tensor& topk_i
+                     num_tokens, hidden, num_max_dispatch_tokens_per_rank,
+                     num_topk, num_experts, rank, num_ranks,
+                     quant_type, fp8_round_scale,
+-                    workspace, nvl_buffer_ptrs_gpu, rdma_buffer_ptr,
++                    static_cast<size_t>(num_experts) * 2 * sizeof(int) <= kIpcCounterBytes
++                        ? ipc_counters : workspace,
++                    nvl_buffer_ptrs_gpu, rdma_buffer_ptr,
+                     num_device_sms, launch_stream, phases,
+                     next_barrier, next_clean_done);
+             } else {
+diff --git a/csrc/deep_ep.hpp b/csrc/deep_ep.hpp
+index 1c86dd3..03e2682 100644
+--- a/csrc/deep_ep.hpp
++++ b/csrc/deep_ep.hpp
+@@ -149,6 +149,9 @@ private:
+ 
+     // Workspace
+     void *workspace = nullptr;
++    // Slot allocation and CTA completion are device-local in the direct IPC sender.
++    static constexpr size_t kIpcCounterBytes = 8192;
++    void *ipc_counters = nullptr;
+ 
+     // Host-side MoE info
+     volatile int *moe_recv_counter        = nullptr;
+diff --git a/csrc/kernels/internode_ll_ipc_fast.cuh b/csrc/kernels/internode_ll_ipc_fast.cuh
+index 1ae550c..bd4078d 100644
+--- a/csrc/kernels/internode_ll_ipc_fast.cuh
++++ b/csrc/kernels/internode_ll_ipc_fast.cuh
+@@ -53,7 +53,7 @@ __device__ __forceinline__ void ipc_fast_clean_next_buffer(
+     }
+ }
+ 
+-template <int kNumThreads, int kNumWarps, int kHidden, int kQuantType>
++template <int kNumThreads, int kNumWarps, int kHidden, int kQuantType, bool kSplitSend = false>
+ __device__ __forceinline__ void dispatch_send_ipc_fast_body(
+     int* packed_recv_count,
+     void* rdma_recv_x, int64_t* rdma_recv_count,
+@@ -112,7 +112,7 @@ __device__ __forceinline__ void dispatch_send_ipc_fast_body(
+     __shared__ int s_dst_slot[kMaxTopK];
+     __syncthreads();
+ 
+-    if (sm_id == 0) {
++    if (!kSplitSend && sm_id == 0) {
+         if (thread_id == 0) {
+             // Ensure CTA 0's next_clean / ping-pong counter writes are globally visible
+             // before publishing FINISHED_SUM_TAG to expert CTAs.
+@@ -262,6 +262,12 @@ __device__ __forceinline__ void dispatch_send_ipc_fast_body(
+             }
+         }
+ 
++        if constexpr (kSplitSend) {
++            // The last CTA publishes all counts after every CTA's system fence.
++            // Keep LDS alive until all waves have finished reading this token.
++            __syncthreads();
++            continue;
++        }
+         // Wait for all P2P stores in this CTA to finish and flush to system scope once per token.
+         __syncthreads();
+         if (thread_id == 0) {
+@@ -278,6 +284,35 @@ __device__ __forceinline__ void dispatch_send_ipc_fast_body(
+             __syncthreads();
+     }
+ 
++    if constexpr (kSplitSend) {
++        // The slot allocator already contains the exact count. Only the elected
++        // publisher reads it, avoiding a second scan of topk_idx for each expert.
++        // Retiring CTAs never wait for other CTAs to become resident.
++        __shared__ bool publish;
++        __threadfence_system();
++        __syncthreads();
++        if (thread_id == 0)
++            publish = __hip_atomic_fetch_add(atomic_finish_counter_per_expert, 1,
++                __ATOMIC_ACQ_REL, __HIP_MEMORY_SCOPE_AGENT) == num_sms - 1;
++        __syncthreads();
++        if (publish) {
++            for (int expert = thread_id; expert < num_experts; expert += kNumThreads) {
++                const int peer = expert / num_local_experts;
++                const int local = expert % num_local_experts;
++                auto* flag = reinterpret_cast<int*>(
++                    reinterpret_cast<int64_t*>(s_peer_recv_count[peer]) + local * num_ranks + rank);
++                st_release_sys_global(flag, -atomic_counter_per_expert[expert] - 1);
++                atomic_counter_per_expert[expert] = 0;
++                if (peer == 0)
++                    packed_recv_count[local] = 0;
++            }
++            if (thread_id == 0)
++                __hip_atomic_store(atomic_finish_counter_per_expert, 0,
++                                   __ATOMIC_RELAXED, __HIP_MEMORY_SCOPE_AGENT);
++        }
++        return;
++    }
++
+     // 2. Count per-expert routed tokens and publish peer rdma_recv_count flags.
+     const int experts_per_cta = (num_experts + num_sms - 1) / num_sms;
+     const int expert_begin = sm_id * experts_per_cta;
+@@ -362,26 +397,46 @@ __device__ __forceinline__ void dispatch_recv_ipc_fast_body(
+     const int lane_id = get_lane_id();
+     const int num_local_experts = num_experts / num_ranks;
+ 
+-    const int experts_per_cta = (num_experts + num_sms - 1) / num_sms;
++    // Assign all source counts for one local expert to neighboring lanes. The
++    // receiver owns the layout, so the sender and the peer flag ABI are unchanged.
++    const int locals_per_cta = (num_local_experts + num_sms - 1) / num_sms;
++    constexpr int kMaxExpertsPerCta = 64;
++    const bool grouped = (num_ranks == 1 || num_ranks == 2 ||
++                          num_ranks == 4 || num_ranks == 8) &&
++                         locals_per_cta * num_ranks <= kMaxExpertsPerCta;
++    const int experts_per_cta = grouped ? locals_per_cta * num_ranks :
++                                          (num_experts + num_sms - 1) / num_sms;
+     const int expert_begin = sm_id * experts_per_cta;
+     const int expert_end = min(expert_begin + experts_per_cta, num_experts);
+     const int num_cta_experts = max(0, expert_end - expert_begin);
+ 
+-    constexpr int kMaxExpertsPerCta = 64;
+     __shared__ int s_num_recv[kMaxExpertsPerCta];
+     __shared__ int s_begin_idx[kMaxExpertsPerCta];
+ 
+     for (int e_off = thread_id; e_off < num_cta_experts; e_off += kNumThreads) {
+         const int expert = expert_begin + e_off;
+-        const int src_rank = expert / num_local_experts;
+-        const int local_expert_idx = expert % num_local_experts;
++        const int src_rank = grouped ? expert % num_ranks : expert / num_local_experts;
++        const int local_expert_idx = grouped ? expert / num_ranks : expert % num_local_experts;
+         int num_recv_tokens = 0;
+         while ((num_recv_tokens = ld_acquire_sys_global(
+                     reinterpret_cast<const int*>(rdma_recv_count + local_expert_idx * num_ranks + src_rank))) == 0) {
+             __builtin_amdgcn_s_sleep(1);
+         }
+         num_recv_tokens = -num_recv_tokens - 1;
+-        const int begin_idx = atomicAdd(packed_recv_count + local_expert_idx, num_recv_tokens);
++        int begin_idx;
++        if (grouped) {
++            int prefix = num_recv_tokens;
++            for (int step = 1; step < num_ranks; step *= 2) {
++                const int before = __shfl_up(prefix, step, kWarpSize);
++                if (src_rank >= step)
++                    prefix += before;
++            }
++            begin_idx = prefix - num_recv_tokens;
++            if (src_rank == num_ranks - 1)
++                packed_recv_count[local_expert_idx] = prefix;
++        } else {
++            begin_idx = atomicAdd(packed_recv_count + local_expert_idx, num_recv_tokens);
++        }
+         s_num_recv[e_off] = num_recv_tokens;
+         s_begin_idx[e_off] = begin_idx;
+         packed_recv_layout_range[local_expert_idx * num_ranks + src_rank] = pack2<int, int64_t>(num_recv_tokens, begin_idx);
+@@ -399,8 +454,8 @@ __device__ __forceinline__ void dispatch_recv_ipc_fast_body(
+             const int e_off = warp_id / warps_per_expert;
+             const int sub = warp_id % warps_per_expert;
+             const int expert = expert_begin + e_off;
+-            const int src_rank = expert / num_local_experts;
+-            const int local_expert_idx = expert % num_local_experts;
++            const int src_rank = grouped ? expert % num_ranks : expert / num_local_experts;
++            const int local_expert_idx = grouped ? expert / num_ranks : expert % num_local_experts;
+             const int num_recv_tokens = s_num_recv[e_off];
+             const int begin_idx = s_begin_idx[e_off];
+             if (num_recv_tokens > 0) {
+@@ -447,8 +502,8 @@ __device__ __forceinline__ void dispatch_recv_ipc_fast_body(
+     } else {
+         for (int e_off = warp_id; e_off < num_cta_experts; e_off += kNumWarps) {
+             const int expert = expert_begin + e_off;
+-            const int src_rank = expert / num_local_experts;
+-            const int local_expert_idx = expert % num_local_experts;
++            const int src_rank = grouped ? expert % num_ranks : expert / num_local_experts;
++            const int local_expert_idx = grouped ? expert / num_ranks : expert % num_local_experts;
+             const int num_recv_tokens = s_num_recv[e_off];
+             const int begin_idx = s_begin_idx[e_off];
+             const auto* rdma_recv_x_u8 = reinterpret_cast<const uint8_t*>(rdma_recv_x) +
+@@ -490,7 +545,7 @@ dispatch_send_ipc_fast_kernel(
+     int num_tokens, int num_max_dispatch_tokens_per_rank,
+     int num_topk, int num_experts, int rank, int num_ranks,
+     bool fp8_round_scale) {
+-    dispatch_send_ipc_fast_body<kNumThreads, kNumWarps, kHidden, kQuantType>(
++    dispatch_send_ipc_fast_body<kNumThreads, kNumWarps, kHidden, kQuantType, true>(
+         packed_recv_count, rdma_recv_x, rdma_recv_count, x, topk_idx,
+         atomic_counter_per_expert, atomic_finish_counter_per_expert,
+         next_clean, num_next_clean_int, next_global_atomic_counter, next_clean_done,
+@@ -554,7 +609,7 @@ __device__ __forceinline__ void combine_send_ipc_fast_body(
+     int* next_global_atomic_counter, int* curr_clean_done, int* next_clean_done,
+     void** nvl_buffer_ptrs, void* rdma_buffer_ptr,
+     int num_max_dispatch_tokens_per_rank, int num_experts, int rank, int num_ranks,
+-    int x_row_stride_int4) {
++    int x_row_stride_int4, int* completion = nullptr, bool skip_self_flags = false) {
+ 
+     constexpr int kNumElemsPerInt4 = sizeof(int4) / sizeof(hip_bfloat16);
+     constexpr int kHiddenBf16Int4 = kHidden / kNumElemsPerInt4;
+@@ -591,7 +646,7 @@ __device__ __forceinline__ void combine_send_ipc_fast_body(
+             thread_id, kNumThreads);
+     }
+     __syncthreads();
+-    if (sm_id == 0 and thread_id == 0) {
++    if (completion == nullptr && sm_id == 0 && thread_id == 0) {
+         __threadfence_system();
+         st_na_release(curr_clean_done, 1);
+     }
+@@ -678,6 +733,44 @@ __device__ __forceinline__ void combine_send_ipc_fast_body(
+         }
+     }
+ 
++    // A split send and its own recv hook share one HIP stream. For the
++    // single-rank no-stats case the kernel boundary supplies local visibility.
++    if (skip_self_flags)
++        return;
++
++    if (completion != nullptr) {
++        // Publish all peers from one wave per peer group after retiring every
++        // producer CTA. The ordinary expert flags remain usable by legacy
++        // receivers. Value 2 in slot zero additionally certifies the entire
++        // source rank (including stores to otherwise unused expert flags).
++        __shared__ bool last;
++        __threadfence_system();
++        __syncthreads();
++        if (thread_id == 0)
++            last = __hip_atomic_fetch_add(completion, 1, __ATOMIC_ACQ_REL,
++                                          __HIP_MEMORY_SCOPE_AGENT) == num_sms - 1;
++        __syncthreads();
++        if (last) {
++            for (int e = thread_id; e < num_experts; e += kNumThreads) {
++                const int peer = e / num_local_experts;
++                const int local = e % num_local_experts;
++                if (local != 0) {
++                    auto* flags = reinterpret_cast<int64_t*>(s_peer_recv_flag[peer]);
++                    st_release_sys_global(reinterpret_cast<int*>(flags + rank * num_local_experts + local), 1);
++                }
++            }
++            __threadfence_system();
++            __syncthreads();
++            if (thread_id < num_ranks) {
++                auto* flags = reinterpret_cast<int64_t*>(s_peer_recv_flag[thread_id]);
++                st_release_sys_global(reinterpret_cast<int*>(flags + rank * num_local_experts), 2);
++            }
++            if (thread_id == 0)
++                __hip_atomic_store(completion, 0, __ATOMIC_RELAXED, __HIP_MEMORY_SCOPE_AGENT);
++        }
++        return;
++    }
++
+     // Wait for all token stores in this CTA and ensure CTA 0 finished cleaning next_clean.
+     __syncthreads();
+     if (thread_id == 0) {
+@@ -738,7 +831,7 @@ __device__ __forceinline__ void combine_recv_reduce_loop(
+     const void* rdma_recv_x, const int64_t* rdma_recv_flag,
+     const int64_t* topk_idx, const float* topk_weights,
+     int num_combined_tokens, int num_topk,
+-    int num_max_dispatch_tokens_per_rank) {
++    int num_max_dispatch_tokens_per_rank, int first_token = -1) {
+ 
+     constexpr int kNumElemsPerInt4 = sizeof(int4) / sizeof(hip_bfloat16);
+     constexpr int kHiddenBf16Int4 = kHidden / kNumElemsPerInt4;
+@@ -757,7 +850,8 @@ __device__ __forceinline__ void combine_recv_reduce_loop(
+     const auto* rdma_recv_u8 = reinterpret_cast<const uint8_t*>(rdma_recv_x);
+     auto* combined_int4 = reinterpret_cast<int4*>(combined_x);
+ 
+-    for (int task_id = global_warp_id; task_id < num_tasks; task_id += total_warps) {
++    const int first_task = first_token >= 0 ? first_token * kNumWarpChunks + warp_id : global_warp_id;
++    for (int task_id = first_task; task_id < num_tasks; task_id += total_warps) {
+         const int token_idx = task_id / kNumWarpChunks;
+         const int w_i = task_id - token_idx * kNumWarpChunks;
+         const int chunk_byte_offset = (w_i * kWarpSize + lane_id) * sizeof(int4);
+@@ -939,9 +1033,27 @@ __device__ __forceinline__ void combine_recv_wait_and_reduce(
+             combined_x, rdma_recv_x, rdma_recv_flag, topk_idx, topk_weights,
+             num_combined_tokens, num_topk, num_max_dispatch_tokens_per_rank);
+     } else {
+-        combine_recv_reduce_loop<kNumWarps, kHidden, kFixedTopK, true>(
+-            combined_x, rdma_recv_x, rdma_recv_flag, topk_idx, topk_weights,
+-            num_combined_tokens, num_topk, num_max_dispatch_tokens_per_rank);
++        constexpr int kChunks = kHidden / (8 * kWarpSize);
++        if constexpr (kNumWarps == kChunks && kFixedTopK == 6) {
++            // A CTA consumes the entire row. Acquire its six signals once
++            // before letting the ten waves read their disjoint 1-KiB chunks.
++            for (int token = sm_id; token < num_combined_tokens; token += num_sms) {
++                if (thread_id < 6) {
++                    const int e = static_cast<int>(__ldg(topk_idx + token * 6 + thread_id));
++                    if (e >= 0)
++                        while (ld_acquire_sys_global(reinterpret_cast<const int*>(rdma_recv_flag + e)) == 0)
++                            __builtin_amdgcn_s_sleep(1);
++                }
++                __syncthreads();
++                combine_recv_reduce_loop<kNumWarps, kHidden, kFixedTopK, false>(
++                    combined_x, rdma_recv_x, rdma_recv_flag, topk_idx, topk_weights,
++                    token + 1, num_topk, num_max_dispatch_tokens_per_rank, token);
++            }
++        } else {
++            combine_recv_reduce_loop<kNumWarps, kHidden, kFixedTopK, true>(
++                combined_x, rdma_recv_x, rdma_recv_flag, topk_idx, topk_weights,
++                num_combined_tokens, num_topk, num_max_dispatch_tokens_per_rank);
++        }
+         for (int expert = expert_begin + thread_id; expert < expert_end; expert += kNumThreads) {
+             while (ld_acquire_sys_global(reinterpret_cast<const int*>(rdma_recv_flag + expert)) == 0) {
+                 __builtin_amdgcn_s_sleep(1);
+@@ -959,14 +1071,14 @@ combine_send_ipc_fast_kernel(
+     int* next_global_atomic_counter, int* curr_clean_done, int* next_clean_done,
+     void** nvl_buffer_ptrs, void* rdma_buffer_ptr,
+     int num_max_dispatch_tokens_per_rank, int num_experts, int rank, int num_ranks,
+-    int x_row_stride_int4) {
++    int x_row_stride_int4, int* completion, bool skip_self_flags) {
+     combine_send_ipc_fast_body<kNumThreads, kNumWarps, kHidden>(
+         rdma_recv_x, rdma_recv_flag, x, src_info, layout_range,
+         next_clean, num_next_clean_int,
+         next_global_atomic_counter, curr_clean_done, next_clean_done,
+         nvl_buffer_ptrs, rdma_buffer_ptr,
+         num_max_dispatch_tokens_per_rank, num_experts, rank, num_ranks,
+-        x_row_stride_int4);
++        x_row_stride_int4, completion, skip_self_flags);
+ }
+ 
+ template <int kNumThreads, int kNumWarps, int kHidden, int kFixedTopK, bool kHasStats>
+@@ -980,6 +1092,29 @@ combine_recv_ipc_fast_kernel(
+     int num_combined_tokens, int num_topk,
+     int num_max_dispatch_tokens_per_rank,
+     int num_experts, int rank, int num_ranks) {
++    if constexpr (!kHasStats) {
++        // Split send and recv hooks use the same captured launch stream. In a
++        // loopback the preceding send already published every local payload.
++        __shared__ int legacy_peer;
++        if (threadIdx.x == 0)
++            legacy_peer = 0;
++        __syncthreads();
++        if (num_ranks > 1 && threadIdx.x < num_ranks) {
++            const int slot = threadIdx.x * (num_experts / num_ranks);
++            int value;
++            while ((value = ld_acquire_sys_global(reinterpret_cast<const int*>(rdma_recv_flag + slot))) == 0)
++                __builtin_amdgcn_s_sleep(1);
++            if (value != 2)
++                atomicOr(&legacy_peer, 1);
++        }
++        __syncthreads();
++        if (!legacy_peer) {
++            combine_recv_reduce_loop<kNumWarps, kHidden, kFixedTopK, false>(
++                combined_x, rdma_recv_x, rdma_recv_flag, topk_idx, topk_weights,
++                num_combined_tokens, num_topk, num_max_dispatch_tokens_per_rank);
++            return;
++        }
++    }
+     combine_recv_wait_and_reduce<kNumThreads, kNumWarps, kHidden, kFixedTopK, kHasStats>(
+         combined_x, rdma_recv_x, rdma_recv_flag, topk_idx, topk_weights,
+         global_atomic_counter, combine_wait_recv_cost_stats,
+@@ -1043,7 +1178,8 @@ void dispatch_ipc_fast(
+ 
+ #define DISPATCH_IPC_FAST_CASE(H)                                                               \
+     {                                                                                           \
+-        SETUP_LAUNCH_CONFIG(num_sms, kNumThreads, stream);                                      \
++        const int grid = phases == LOW_LATENCY_SEND_PHASE ? max(1, min(num_tokens, num_sms)) : num_sms; \
++        SETUP_LAUNCH_CONFIG(grid, kNumThreads, stream);                                      \
+         if (phases == LOW_LATENCY_SEND_PHASE) {                                                 \
+             auto fn = (quant_type == 1)                                                         \
+                 ? dispatch_send_ipc_fast_kernel<kNumThreads, kNumWarps, H, 1>                   \
+@@ -1100,17 +1236,18 @@ void combine_ipc_fast(
+     constexpr int kSendWarps = 12;
+     constexpr int kSendThreads = kSendWarps * kWarpSize;
+     constexpr int kRecvWarps = 8;
+-    constexpr int kRecvThreads = kRecvWarps * kWarpSize;
+     const int num_sms = num_device_sms;
+     const bool has_stats = (combine_wait_recv_cost_stats != nullptr);
+     EP_HOST_ASSERT(num_topk <= 16 and num_ranks <= NUM_MAX_NVL_PEERS);
+ 
+ #define LAUNCH_COMBINE_RECV_IPC_FAST(H, TOPK)                                                   \
+     do {                                                                                        \
++        constexpr int waves = H == 5120 && TOPK == 6 ? 10 : kRecvWarps;                         \
++        constexpr int kRecvThreads = waves * kWarpSize;                                         \
+         SETUP_LAUNCH_CONFIG(num_sms, kRecvThreads, stream);                                     \
+         auto fn = has_stats                                                                     \
+-            ? combine_recv_ipc_fast_kernel<kRecvThreads, kRecvWarps, H, TOPK, true>             \
+-            : combine_recv_ipc_fast_kernel<kRecvThreads, kRecvWarps, H, TOPK, false>;           \
++            ? combine_recv_ipc_fast_kernel<kRecvThreads, waves, H, TOPK, true>             \
++            : combine_recv_ipc_fast_kernel<kRecvThreads, waves, H, TOPK, false>;           \
+         LAUNCH_KERNEL_NON_COOPERATIVE(&cfg, fn,                                                 \
+             combined_x, rdma_recv_x, rdma_recv_flag, topk_idx, topk_weights,                    \
+             global_atomic_counter, combine_wait_recv_cost_stats,                                \
+@@ -1135,13 +1272,16 @@ void combine_ipc_fast(
+ 
+ #define COMBINE_IPC_FAST_CASE(H)                                                                \
+     if (phases == LOW_LATENCY_SEND_PHASE) {                                                     \
+-        SETUP_LAUNCH_CONFIG(num_sms, kSendThreads, stream);                                     \
++        constexpr int send_waves = 4, send_threads = send_waves * kWarpSize;                    \
++        const int send_grid = min(num_sms * 2, max(1, (num_experts + 1) / 2));                  \
++        SETUP_LAUNCH_CONFIG(send_grid, send_threads, stream);                                     \
+         LAUNCH_KERNEL_NON_COOPERATIVE(&cfg,                                                     \
+-            (combine_send_ipc_fast_kernel<kSendThreads, kSendWarps, H>),                        \
++            (combine_send_ipc_fast_kernel<send_threads, send_waves, H>),                        \
+             rdma_recv_x, rdma_recv_flag, x, src_info, layout_range,                             \
+             next_clean, num_next_clean_int, next_global_atomic_counter,                         \
+             curr_clean_done, next_clean_done, nvl_buffer_ptrs, rdma_buffer_ptr,                 \
+-            num_max_dispatch_tokens_per_rank, num_experts, rank, num_ranks, x_row_stride_int4); \
++            num_max_dispatch_tokens_per_rank, num_experts, rank, num_ranks, x_row_stride_int4,  \
++            global_atomic_counter, num_ranks == 1 && !has_stats); \
+     } else if (phases == LOW_LATENCY_RECV_PHASE) {                                              \
+         if (num_topk == 6) {                                                                    \
+             LAUNCH_COMBINE_RECV_IPC_FAST(H, 6);                                                 \

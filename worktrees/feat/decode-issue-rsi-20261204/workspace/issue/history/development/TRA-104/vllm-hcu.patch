@@ -1,0 +1,49 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+index a33a574..5926087 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+@@ -426,6 +426,12 @@ def _gather_prefill_chunk(flat, chunk, page_records, gather):
+     return gather(flat, slots, page_records)
+ 
+ 
++def decode_lightop_topk_enabled():
++    from .environment import _flag
++
++    return _flag('HCU_DSV41_DECODE_LIGHTOP_TOPK', default=False)
++
++
+ def execute(layer, hidden, query, weights):
+     context = get_forward_context()
+     if not isinstance(context.attn_metadata, dict):
+@@ -551,17 +557,28 @@ def execute(layer, hidden, query, weights):
+         if live_schedule:
+             sms = torch.cuda.get_device_properties(cache.device).multi_processor_count
+             schedule = p.plan(lengths, 64, sms, rows_per_request)
++        decode_table = decode_table.contiguous()
+         logits = p.decode(query[0][:n].unsqueeze(1).contiguous(),
+                           query[1][:n].unsqueeze(1).contiguous(),
+                           decode_cache.unsqueeze(2), weights[:n].contiguous(),
+-                          lengths, decode_table.contiguous(),
++                          lengths, decode_table,
+                           schedule, width, 64, None, rows_per_request)
+         # Unsupported planners keep the fully staged and masked reader path.
+         # The bounded selector masks unwritten tails when native TopK declines.
+         if not live_schedule:
+             columns = torch.arange(logits.shape[1], dtype=lengths.dtype, device=logits.device)
+             logits.masked_fill_(columns[None, :] >= lengths[:, None], -float('inf'))
+-        _select(logits, torch.zeros_like(lengths), lengths, out[:n],
+-                None if layer.candidate_blocks is None else layer.candidate_blocks[:n],
++        starts = torch.zeros_like(lengths)
++        bank = None if candidates is None else candidates[:n]
++        if live_schedule and layer.topk_tokens == 512 and decode_lightop_topk_enabled():
++            from hcu_adapter.kernels.indexer_topk_lightop import select_decode_paged_top512
++
++            if bank is not None:
++                _select(logits, starts, lengths, None, bank,
++                        layer.candidate_block_size, layer.candidate_write, bounded=True)
++                bank = None
++            if select_decode_paged_top512(logits, starts, lengths, decode_table, out[:n]):
++                return layer.topk_indices_buffer
++        _select(logits, starts, lengths, out[:n], bank,
+                 layer.candidate_block_size, layer.candidate_write, bounded=live_schedule)
+     return layer.topk_indices_buffer

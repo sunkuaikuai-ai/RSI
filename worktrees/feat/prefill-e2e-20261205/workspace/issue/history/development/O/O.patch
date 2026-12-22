@@ -1,0 +1,113 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+index e5a3702..22e18b2 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+@@ -91,6 +91,46 @@ def _check_ht_quantized(q, scale, shape, device):
+         raise RuntimeError('HCU HT requires INT8 data and one FP32 scale per token')
+ 
+ 
++@lru_cache(maxsize=4)
++def _pcp8_native_count_provider(dispatch, runtime_type):
++    from base64 import urlsafe_b64encode
++    from hashlib import file_digest
++    from importlib.metadata import distribution
++    from inspect import Parameter, signature
++    from pathlib import Path
++
++    try:
++        from deep_ep import deep_ep_cpp
++
++        if runtime_type is not deep_ep_cpp.Buffer:
++            return False
++        wheel = distribution('deep_ep')
++        if wheel.version != '1.1.1+dtk2610.torch2130.2611211621.g70d2b2':
++            return False
++        flag = signature(dispatch).parameters.get('num_recv_tokens_per_expert_as_cuda')
++        if flag is None or flag.kind not in (Parameter.POSITIONAL_OR_KEYWORD, Parameter.KEYWORD_ONLY):
++            return False
++
++        # Package metadata alone can survive a mounted replacement provider.
++        files = {wheel.locate_file(file).resolve(): file.hash for file in wheel.files or ()}
++        for filename in (dispatch.__code__.co_filename, deep_ep_cpp.__file__):
++            path = Path(filename).resolve(strict=True)
++            recorded = files.get(path)
++            if recorded is None or recorded.mode != 'sha256':
++                return False
++            with path.open('rb') as stream:
++                digest = file_digest(stream, 'sha256').digest()
++            if urlsafe_b64encode(digest).decode('ascii').rstrip('=') != recorded.value:
++                return False
++    except (ImportError, AttributeError, OSError, TypeError, ValueError):
++        return False
++    return True
++
++
++def _fixed_ht_native_counts_int32(counts):
++    return counts.to(dtype=torch.int32)
++
++
+ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+     """DeepEP HT with per-token INT8 quantization and native combine."""
+ 
+@@ -198,7 +238,20 @@ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+                 topk_idx=topk_ids, num_experts=num_experts, async_finish=False,
+             )
+         )
+-        received, local_ids, weights, _, handle, event = self.buffer.dispatch(
++        dispatch = self.buffer.dispatch
++        native_count_args = {}
++        if (configs is not None and num_experts == 416 and topk_ids.size(1) == 6
++                and device.type == 'cuda' and capacity * 6 <= 0x7fff_ffff
++                and per_rdma is None):
++            from deep_ep import Buffer
++
++            if (type(self.buffer) is Buffer and getattr(self.buffer, 'group_size', None) == 8
++                    and getattr(self.buffer, '_fused_scatter', False) is None
++                    and getattr(dispatch, '__func__', None) is Buffer.dispatch
++                    and _pcp8_native_count_provider(
++                        Buffer.dispatch, type(getattr(self.buffer, 'runtime', None)))):
++                native_count_args['num_recv_tokens_per_expert_as_cuda'] = True
++        received, local_ids, weights, native_counts, handle, event = dispatch(
+             x=payload,
+             num_tokens_per_rank=per_rank,
+             num_tokens_per_rdma_rank=per_rdma,
+@@ -211,6 +264,7 @@ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+             config=configs[0] if configs is not None else self._get_dispatch_config(),
+             previous_event=layout_event,
+             async_finish=False,
++            **native_count_args,
+         )
+         if handle is None:
+             raise RuntimeError("Fixed-capacity DeepEP HT requires a combine handle")
+@@ -220,6 +274,14 @@ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+             handle[2]._hcu_pcp8_prefill_combine = (configs[1], configs[2])
+         self.handles[dbo_current_ubatch_id()] = handle
+ 
++        if (native_count_args and isinstance(native_counts, torch.Tensor)
++                and native_counts.dtype == torch.int64 and native_counts.device == device
++                and isinstance(local_ids, torch.Tensor) and local_ids.device == device
++                and native_counts.shape == (52,) and native_counts.is_contiguous()):
++            # Dispatch allocates fresh route IDs. Keep metadata on that tensor
++            # so RSI can restore existing receive closures with the same cells.
++            local_ids._hcu_fixed_ht_native_expert_counts = native_counts
++
+         def receive():
+             if event.event is not None:
+                 event.current_stream_wait()
+@@ -235,10 +297,13 @@ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+                     or local_ids is None or tuple(local_ids.shape) != shape
+                     or weights is None or tuple(weights.shape) != shape):
+                 raise RuntimeError("DeepEP HT returned an incompatible fixed receive layout")
+-            # The fixed path may return no host counts. DeepEP fills the
+-            # unused route slots with -1. Count only live local routes.
+             local_experts = num_experts // self.num_dispatchers()
+-            counts = count_expert_num_tokens(local_ids, local_experts, None)
++            native_counts = getattr(local_ids, '_hcu_fixed_ht_native_expert_counts', None)
++            if native_counts is not None:
++                counts = _fixed_ht_native_counts_int32(native_counts)
++            else:
++                # The fixed path may have no counts. Padding route IDs are -1.
++                counts = count_expert_num_tokens(local_ids, local_experts, None)
+             if sender_int8:
+                 return x, scale, FixedHTInt8ExpertTokens(counts, None), local_ids, weights
+             # DeepEP does not initialize the payload in unused receive

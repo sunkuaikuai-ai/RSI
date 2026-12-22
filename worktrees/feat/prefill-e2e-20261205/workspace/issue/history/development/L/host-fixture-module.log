@@ -1,0 +1,46 @@
+/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/_subclasses/functional_tensor.py:362: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+W1205 03:29:09.119000 3723670 torch/multiprocessing/spawn.py:165] Terminating process 3723695 via signal SIGTERM
+W1205 03:29:09.120000 3723670 torch/multiprocessing/spawn.py:165] Terminating process 3723696 via signal SIGTERM
+W1205 03:29:09.120000 3723670 torch/multiprocessing/spawn.py:165] Terminating process 3723697 via signal SIGTERM
+W1205 03:29:09.120000 3723670 torch/multiprocessing/spawn.py:165] Terminating process 3723699 via signal SIGTERM
+W1205 03:29:09.120000 3723670 torch/multiprocessing/spawn.py:165] Terminating process 3723702 via signal SIGTERM
+W1205 03:29:09.120000 3723670 torch/multiprocessing/spawn.py:165] Terminating process 3723704 via signal SIGTERM
+W1205 03:29:09.120000 3723670 torch/multiprocessing/spawn.py:165] Terminating process 3723706 via signal SIGTERM
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/L/check_host.py", line 263, in <module>
+    mp.start_processes(worker, args=(str(Path(directory) / 'gloo'), directory),
+  File "/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/multiprocessing/spawn.py", line 211, in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+torch.multiprocessing.spawn.ProcessRaisedException: 
+
+-- Process 4 terminated with the following error:
+Traceback (most recent call last):
+  File "/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/multiprocessing/spawn.py", line 87, in _wrap
+    fn(i, *args)
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/L/check_host.py", line 228, in worker
+    baseline = [exercise(*case, planned=True, changed=False) for case in shapes]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/L/check_host.py", line 228, in <listcomp>
+    baseline = [exercise(*case, planned=True, changed=False) for case in shapes]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/L/check_host.py", line 218, in exercise
+    result = attention(torch.arange(rows), latent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/nn/modules/module.py", line 1778, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/nn/modules/module.py", line 1789, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 20, in forward
+  File "<string>", line 80, in _prepare_and_attn
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/L/check_host.py", line 165, in <lambda>
+    'maybe_execute_in_parallel': lambda a, b, *_: (a(), b())}
+                                                   ^^^
+  File "<string>", line 68, in prepare_indexer
+TypeError: 'Fp4Indexer' object is not callable
+

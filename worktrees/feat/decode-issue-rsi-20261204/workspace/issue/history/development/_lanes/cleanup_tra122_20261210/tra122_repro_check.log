@@ -1,0 +1,80 @@
+
+==============================================================================
+1. KERNEL RESOURCE AUDIT (VGPR / SGPR / LDS / SPILL)
+==============================================================================
+Loaded deepgemm.op: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-122/deepgemm/deepgemm/op.cpython-312-x86_64-linux-gnu.so
+  gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_quant_only_kernel(__hip_bfloat16 const*, unsigned int*, signed char*, float*, int const*, unsigned int, unsigned int)
+    VGPR=21 SGPR=45 LDS=4B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__hip_bfloat16, 2, 3, true>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=47 SGPR=79 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__hip_bfloat16, 2, 3, false>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=46 SGPR=73 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__hip_bfloat16, 4, 2, true>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=55 SGPR=81 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__hip_bfloat16, 4, 2, false>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=54 SGPR=75 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__half, 2, 3, true>(signed char const*, signed char const*, __half*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=47 SGPR=78 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__half, 2, 3, false>(signed char const*, signed char const*, __half*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=46 SGPR=72 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__half, 4, 2, true>(signed char const*, signed char const*, __half*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=55 SGPR=80 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__half, 4, 2, false>(signed char const*, signed char const*, __half*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=54 SGPR=74 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_silu_amax_kernel<8, 2>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int*, unsigned int, unsigned int, unsigned int, unsigned int, float)
+    VGPR=74 SGPR=85 LDS=11280B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_silu_amax_kernel<4, 3>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int*, unsigned int, unsigned int, unsigned int, unsigned int, float)
+    VGPR=74 SGPR=87 LDS=10768B SPILL=0B
+  Auto config E=48 N=4608 K=5120 expected_m=16: {'MODE': 1326, 'PERSISTENT_MULTIPLIER': 2}
+  Auto config E=48 N=5120 K=2304 expected_m=16: {'MODE': 1325, 'PERSISTENT_MULTIPLIER': 4}
+  Auto config E=16 N=4608 K=5120 expected_m=16: {'MODE': 1326, 'PERSISTENT_MULTIPLIER': 2}
+  Auto config E=16 N=5120 K=2304 expected_m=16: {'MODE': 1325, 'PERSISTENT_MULTIPLIER': 4}
+
+==============================================================================
+2. STRICT L1 BIT-EXACT PARITY & SBO SIGNAL VERIFICATION
+==============================================================================
+  [PASS] Target_E48_M2048: ALL 11 distributions BIT-EXACT (W13 Pure/Fused, W2 BF16/FP16, SBO signal, row_amax reset)
+  [PASS] Target_E48_M512: ALL 5 distributions BIT-EXACT (W13 Pure/Fused, W2 BF16/FP16, SBO signal, row_amax reset)
+  [PASS] Draft_E16_M512: ALL 5 distributions BIT-EXACT (W13 Pure/Fused, W2 BF16/FP16, SBO signal, row_amax reset)
+
+==============================================================================
+3. HIP GRAPH CAPTURE + 60 MUTATING REPLAYS + ZERO REPLAY ALLOCATIONS
+==============================================================================
+  [PASS] 60/60 mutating HIP Graph replays BIT-EXACT, row_amax=0, replay_alloc=0 bytes!
+
+==============================================================================
+4. HcuCTMaskedExperts WIRING, OPT-OUT GUARD & ABI FALLBACK
+==============================================================================
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+  [PASS] Case A (Fused ON): BIT-EXACT, HIP Graph replay alloc=0 bytes!
+  [PASS] Case B (Opt-out HCU_DSV41_W4A8_FUSED_W13_SILU_QUANT=0): BIT-EXACT fallback!
+  [PASS] Case C (Missing fused ABI fallback): BIT-EXACT fallback!
+  [PASS] Case D (Target_E48 aliased workspace13==output across all16/all24 + 12x Graph replay): BIT-EXACT, alloc=0 B!
+  [PASS] Case D (Draft_E16 aliased workspace13==output across all16/all24 + 12x Graph replay): BIT-EXACT, alloc=0 B!
+
+==============================================================================
+5. COLD-L2 HIP GRAPH PERFORMANCE BENCHMARK (STOCK vs TRA-122)
+==============================================================================
+
+--- Target Graph Shape: E=48, M_pad=2048, W13(5120->4608) + CQ + W2(2304->5120) [40 layers] ---
+Dist           | ActE | Stock E2E          | TRA-122 Fused E2E  | Fused Save (40L)  | TRA-122 Pure+CQ    | Pure Save (40L)  | Eff BW   
+------------------------------------------------------------------------------------------------------------------------------------
+all4           | 48/48 | 474.29us (18.97ms) | 462.16us (18.49ms) | +12.13us (+0.49ms) | 461.44us (18.46ms) | +12.85us (+0.51ms) | 1837.8GB/s
+   breakdown   | Stock: W13=310.13 CQ= 8.23 W2=158.25  ||  TRA-122: W13_fused=308.91 (W13_pure=297.88) W2_opt=152.97
+uniform_3p75   | 46/48 | 455.06us (18.20ms) | 438.34us (17.53ms) | +16.72us (+0.67ms) | 444.44us (17.78ms) | +10.62us (+0.42ms) | 1856.9GB/s
+   breakdown   | Stock: W13=292.35 CQ=10.24 W2=154.82  ||  TRA-122: W13_fused=289.15 (W13_pure=283.74) W2_opt=148.73
+skewed_1hot    | 46/48 | 470.14us (18.81ms) | 444.82us (17.79ms) | +25.32us (+1.01ms) | 453.33us (18.13ms) | +16.82us (+0.67ms) | 1829.8GB/s
+   breakdown   | Stock: W13=303.23 CQ=14.92 W2=154.62  ||  TRA-122: W13_fused=294.30 (W13_pure=286.49) W2_opt=150.85
+skewed_4hot    | 46/48 | 482.76us (19.31ms) | 446.30us (17.85ms) | +36.46us (+1.46ms) | 454.99us (18.20ms) | +27.77us (+1.11ms) | 1823.8GB/s
+   breakdown   | Stock: W13=313.72 CQ=13.14 W2=158.50  ||  TRA-122: W13_fused=294.50 (W13_pure=287.45) W2_opt=151.33
+all16          | 48/48 | 505.85us (20.23ms) | 486.18us (19.45ms) | +19.66us (+0.79ms) | 488.30us (19.53ms) | +17.55us (+0.70ms) | 1747.0GB/s
+   breakdown   | Stock: W13=322.21 CQ=21.17 W2=166.87  ||  TRA-122: W13_fused=324.62 (W13_pure=305.46) W2_opt=160.06
+all24          | 48/48 | 762.40us (30.50ms) | 505.23us (20.21ms) | +257.17us (+10.29ms) | 509.89us (20.40ms) | +252.51us (+10.10ms) | 1681.1GB/s
+   breakdown   | Stock: W13=501.94 CQ=29.10 W2=240.03  ||  TRA-122: W13_fused=339.25 (W13_pure=313.98) W2_opt=166.81
+
+--- Draft Graph Shape: E=16, M_pad=512, W13(5120->4608) + CQ + W2(2304->5120) ---
+  Draft all4          : Stock=172.26us | TRA-122 Fused=166.40us | save= +5.86us (+3.4%)
+  Draft uniform_3p75  : Stock=166.94us | TRA-122 Fused=161.61us | save= +5.34us (+3.2%)
+  Draft skewed_4hot   : Stock=182.62us | TRA-122 Fused=170.12us | save=+12.50us (+6.8%)
+
+ALL TRA-122 TESTS & BENCHMARKS PASSED!

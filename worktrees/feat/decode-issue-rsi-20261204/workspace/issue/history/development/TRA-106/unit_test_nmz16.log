@@ -1,0 +1,174 @@
+UNIT_TEST_START physical_hcu=7 0000:b1:00.0 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 baseline=2150400 allocator_limit=3000000000
+[2026-12-07 08:44:19] HCU adapter active
+UNIT_TEST_BEGIN b'0000:b1:00.0' gfx938:sramecc+:xnack- ['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py']
+torch=2.13.0 hip=7.2.26365 lightop=/usr/local/lib/python3.12/site-packages/lightop/op.cpython-312-x86_64-linux-gnu.so device=gfx938:sramecc+:xnack-
+UNIT_TEST_MEMORY 123731968 reserved bytes
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 426, in <module>
+    main()
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 415, in main
+    sections[name]()
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 405, in <lambda>
+    sections = {"markov": lambda: markov(args.replays),
+                                  ^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 129, in markov
+    run(batch, "markov_ct_int8_pointwise", ct_bias,
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 125, in run
+    compare(f"{label} bs={batch} V={VOCAB} steps={STEPS}", baseline, candidate,
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 49, in compare
+    check(candidate(), reference())
+          ^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 122, in candidate
+    write(base, anchors, opt_out[:batch])
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 130, in <lambda>
+    lambda base, anchors, out: greedy(
+                               ^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-106/vllm-hcu/adapter_extension/src/hcu_vllm_das/dspark_greedy_pointwise.py", line 63, in greedy
+    assert positions > 0 and w1.shape == w2.shape == (v, 256)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+UNIT_TEST_RESULT exit=1 sampled_peak_delta_bytes=297136128
+UNIT_TEST_START supplemental=106-independent physical_hcu=7 0000:b1:00.0 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 baseline=2150400 allocator_limit=3000000000
+[2026-12-07 08:46:07] HCU adapter active
+UNIT_TEST_BEGIN b'0000:b1:00.0' gfx938:sramecc+:xnack- ['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py', '--section', 'engram', 'hash', 'quant', 'fill']
+torch=2.13.0 hip=7.2.26365 lightop=/usr/local/lib/python3.12/site-packages/lightop/op.cpython-312-x86_64-linux-gnu.so device=gfx938:sramecc+:xnack-
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+UNIT_TEST_MEMORY 23068672 reserved bytes
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 426, in <module>
+    main()
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 415, in main
+    sections[name]()
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 406, in <lambda>
+    "engram": lambda: engram(args.replays, args.buckets),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 186, in engram
+    table, native, calls = make_engram_table(cpu)
+                           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py", line 168, in make_engram_table
+    assert table.lookup != native, "Engram LightOp instance binding missing"
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Engram LightOp instance binding missing
+UNIT_TEST_RESULT exit=1 sampled_peak_delta_bytes=179593216
+UNIT_TEST_START supplemental=106-diagnostics physical_hcu=7 0000:b1:00.0 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 baseline=2150400 allocator_limit=3000000000
+[2026-12-07 08:47:51] HCU adapter active
+UNIT_TEST_BEGIN b'0000:b1:00.0' gfx938:sramecc+:xnack- ['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-106/test_tra106.py', '--section', 'hash', 'quant', 'fill']
+torch=2.13.0 hip=7.2.26365 lightop=/usr/local/lib/python3.12/site-packages/lightop/op.cpython-312-x86_64-linux-gnu.so device=gfx938:sramecc+:xnack-
+engram_hash_fixed_block_diagnostic M=6 parity=PASS replay_us_base=116.66 replay_us_candidate=10.59
+engram_hash_fixed_block_diagnostic M=12 parity=PASS replay_us_base=118.68 replay_us_candidate=10.16
+engram_hash_fixed_block_diagnostic M=18 parity=PASS replay_us_base=122.55 replay_us_candidate=10.20
+engram_hash_fixed_block_diagnostic M=24 parity=PASS replay_us_base=123.53 replay_us_candidate=10.13
+engram_hash_fixed_block_diagnostic M=30 parity=PASS replay_us_base=134.92 replay_us_candidate=10.30
+engram_hash_fixed_block_diagnostic M=36 parity=PASS replay_us_base=132.34 replay_us_candidate=9.63
+engram_hash_fixed_block_diagnostic M=42 parity=PASS replay_us_base=134.20 replay_us_candidate=9.99
+engram_hash_fixed_block_diagnostic M=48 parity=PASS replay_us_base=127.80 replay_us_candidate=9.82
+engram_hash_fixed_block_diagnostic M=60 parity=PASS replay_us_base=131.16 replay_us_candidate=9.82
+engram_hash_fixed_block_diagnostic M=72 parity=PASS replay_us_base=135.56 replay_us_candidate=10.06
+engram_hash_fixed_block_diagnostic M=84 parity=PASS replay_us_base=133.66 replay_us_candidate=10.12
+engram_hash_fixed_block_diagnostic M=96 parity=PASS replay_us_base=139.54 replay_us_candidate=10.09
+engram_hash_fixed_block_diagnostic M=108 parity=PASS replay_us_base=136.97 replay_us_candidate=9.55
+engram_hash_fixed_block_diagnostic M=120 parity=PASS replay_us_base=142.22 replay_us_candidate=10.23
+engram_hash_fixed_block_diagnostic M=144 parity=PASS replay_us_base=145.48 replay_us_candidate=9.86
+engram_hash_fixed_block_diagnostic M=168 parity=PASS replay_us_base=144.91 replay_us_candidate=9.94
+engram_hash_fixed_block_diagnostic M=192 parity=PASS replay_us_base=149.01 replay_us_candidate=10.14
+engram_hash_fixed_block_diagnostic M=216 parity=PASS replay_us_base=147.79 replay_us_candidate=10.28
+engram_hash_fixed_block_diagnostic M=240 parity=PASS replay_us_base=157.56 replay_us_candidate=10.14
+engram_hash_fixed_block_diagnostic M=252 parity=PASS replay_us_base=166.15 replay_us_candidate=9.96
+hash peak_allocated_bytes=636928 peak_reserved_bytes=6291456
+existing_dynamic_quant M=6 K=5120 parity=PASS replay_us_base=43.50 replay_us_candidate=10.44
+scale_quant_diagnostic M=6 G=8 R=1024 parity=PASS replay_us_base=54.16 replay_us_candidate=10.71
+rope_quant_diagnostic M=6 H=64 D=512 parity=PASS replay_us_base=82.70 replay_us_candidate=10.39
+existing_dynamic_quant M=12 K=5120 parity=PASS replay_us_base=47.13 replay_us_candidate=9.93
+scale_quant_diagnostic M=12 G=8 R=1024 parity=PASS replay_us_base=54.99 replay_us_candidate=10.07
+rope_quant_diagnostic M=12 H=64 D=512 parity=PASS replay_us_base=108.22 replay_us_candidate=10.64
+existing_dynamic_quant M=18 K=5120 parity=PASS replay_us_base=47.60 replay_us_candidate=10.11
+scale_quant_diagnostic M=18 G=8 R=1024 parity=PASS replay_us_base=56.68 replay_us_candidate=9.95
+rope_quant_diagnostic M=18 H=64 D=512 parity=PASS replay_us_base=118.01 replay_us_candidate=10.49
+existing_dynamic_quant M=24 K=5120 parity=PASS replay_us_base=47.60 replay_us_candidate=10.25
+scale_quant_diagnostic M=24 G=8 R=1024 parity=PASS replay_us_base=59.31 replay_us_candidate=10.04
+rope_quant_diagnostic M=24 H=64 D=512 parity=PASS replay_us_base=128.39 replay_us_candidate=10.49
+existing_dynamic_quant M=30 K=5120 parity=PASS replay_us_base=47.92 replay_us_candidate=10.19
+scale_quant_diagnostic M=30 G=8 R=1024 parity=PASS replay_us_base=62.36 replay_us_candidate=10.98
+rope_quant_diagnostic M=30 H=64 D=512 parity=PASS replay_us_base=144.57 replay_us_candidate=10.08
+existing_dynamic_quant M=36 K=5120 parity=PASS replay_us_base=49.44 replay_us_candidate=10.10
+scale_quant_diagnostic M=36 G=8 R=1024 parity=PASS replay_us_base=65.25 replay_us_candidate=10.55
+rope_quant_diagnostic M=36 H=64 D=512 parity=PASS replay_us_base=160.14 replay_us_candidate=9.98
+existing_dynamic_quant M=42 K=5120 parity=PASS replay_us_base=49.75 replay_us_candidate=10.05
+scale_quant_diagnostic M=42 G=8 R=1024 parity=PASS replay_us_base=70.01 replay_us_candidate=10.67
+rope_quant_diagnostic M=42 H=64 D=512 parity=PASS replay_us_base=176.17 replay_us_candidate=10.18
+existing_dynamic_quant M=48 K=5120 parity=PASS replay_us_base=51.47 replay_us_candidate=9.83
+scale_quant_diagnostic M=48 G=8 R=1024 parity=PASS replay_us_base=73.55 replay_us_candidate=10.04
+rope_quant_diagnostic M=48 H=64 D=512 parity=PASS replay_us_base=191.10 replay_us_candidate=10.52
+existing_dynamic_quant M=60 K=5120 parity=PASS replay_us_base=52.95 replay_us_candidate=9.36
+scale_quant_diagnostic M=60 G=8 R=1024 parity=PASS replay_us_base=81.64 replay_us_candidate=10.14
+rope_quant_diagnostic M=60 H=64 D=512 parity=PASS replay_us_base=225.25 replay_us_candidate=11.47
+existing_dynamic_quant M=72 K=5120 parity=PASS replay_us_base=54.22 replay_us_candidate=9.77
+scale_quant_diagnostic M=72 G=8 R=1024 parity=PASS replay_us_base=98.60 replay_us_candidate=9.69
+rope_quant_diagnostic M=72 H=64 D=512 parity=PASS replay_us_base=253.95 replay_us_candidate=13.16
+existing_dynamic_quant M=84 K=5120 parity=PASS replay_us_base=56.19 replay_us_candidate=11.46
+scale_quant_diagnostic M=84 G=8 R=1024 parity=PASS replay_us_base=99.34 replay_us_candidate=12.40
+rope_quant_diagnostic M=84 H=64 D=512 parity=PASS replay_us_base=282.97 replay_us_candidate=14.46
+existing_dynamic_quant M=96 K=5120 parity=PASS replay_us_base=60.39 replay_us_candidate=11.90
+scale_quant_diagnostic M=96 G=8 R=1024 parity=PASS replay_us_base=104.94 replay_us_candidate=12.51
+rope_quant_diagnostic M=96 H=64 D=512 parity=PASS replay_us_base=310.98 replay_us_candidate=16.10
+existing_dynamic_quant M=108 K=5120 parity=PASS replay_us_base=63.34 replay_us_candidate=12.50
+scale_quant_diagnostic M=108 G=8 R=1024 parity=PASS replay_us_base=110.74 replay_us_candidate=12.63
+rope_quant_diagnostic M=108 H=64 D=512 parity=PASS replay_us_base=337.94 replay_us_candidate=17.58
+existing_dynamic_quant M=120 K=5120 parity=PASS replay_us_base=65.37 replay_us_candidate=12.20
+scale_quant_diagnostic M=120 G=8 R=1024 parity=PASS replay_us_base=116.94 replay_us_candidate=11.82
+rope_quant_diagnostic M=120 H=64 D=512 parity=PASS replay_us_base=369.02 replay_us_candidate=18.92
+existing_dynamic_quant M=144 K=5120 parity=PASS replay_us_base=72.02 replay_us_candidate=12.32
+scale_quant_diagnostic M=144 G=8 R=1024 parity=PASS replay_us_base=135.98 replay_us_candidate=12.11
+rope_quant_diagnostic M=144 H=64 D=512 parity=PASS replay_us_base=422.44 replay_us_candidate=21.23
+existing_dynamic_quant M=168 K=5120 parity=PASS replay_us_base=75.20 replay_us_candidate=11.87
+scale_quant_diagnostic M=168 G=8 R=1024 parity=PASS replay_us_base=145.50 replay_us_candidate=12.61
+rope_quant_diagnostic M=168 H=64 D=512 parity=PASS replay_us_base=479.66 replay_us_candidate=23.46
+existing_dynamic_quant M=192 K=5120 parity=PASS replay_us_base=81.97 replay_us_candidate=12.19
+scale_quant_diagnostic M=192 G=8 R=1024 parity=PASS replay_us_base=159.17 replay_us_candidate=12.71
+rope_quant_diagnostic M=192 H=64 D=512 parity=PASS replay_us_base=534.75 replay_us_candidate=25.94
+existing_dynamic_quant M=216 K=5120 parity=PASS replay_us_base=85.98 replay_us_candidate=13.09
+scale_quant_diagnostic M=216 G=8 R=1024 parity=PASS replay_us_base=178.56 replay_us_candidate=14.88
+rope_quant_diagnostic M=216 H=64 D=512 parity=PASS replay_us_base=601.90 replay_us_candidate=28.31
+existing_dynamic_quant M=240 K=5120 parity=PASS replay_us_base=91.73 replay_us_candidate=13.62
+scale_quant_diagnostic M=240 G=8 R=1024 parity=PASS replay_us_base=192.92 replay_us_candidate=15.09
+rope_quant_diagnostic M=240 H=64 D=512 parity=PASS replay_us_base=655.59 replay_us_candidate=30.55
+existing_dynamic_quant M=252 K=5120 parity=PASS replay_us_base=94.23 replay_us_candidate=13.71
+scale_quant_diagnostic M=252 G=8 R=1024 parity=PASS replay_us_base=199.82 replay_us_candidate=15.11
+rope_quant_diagnostic M=252 H=64 D=512 parity=PASS replay_us_base=685.30 replay_us_candidate=31.55
+quant peak_allocated_bytes=245431296 peak_reserved_bytes=494927872
+fill_zeros INT32 rejected as expected
+fill_zeros_float_diagnostic M=6 parity=PASS replay_us_base=11.16 replay_us_candidate=10.82
+fill_zeros_float_diagnostic M=12 parity=PASS replay_us_base=11.50 replay_us_candidate=11.24
+fill_zeros_float_diagnostic M=18 parity=PASS replay_us_base=11.34 replay_us_candidate=11.45
+fill_zeros_float_diagnostic M=24 parity=PASS replay_us_base=11.05 replay_us_candidate=11.25
+fill_zeros_float_diagnostic M=30 parity=PASS replay_us_base=10.87 replay_us_candidate=11.04
+fill_zeros_float_diagnostic M=36 parity=PASS replay_us_base=10.90 replay_us_candidate=10.97
+fill_zeros_float_diagnostic M=42 parity=PASS replay_us_base=11.08 replay_us_candidate=11.23
+fill_zeros_float_diagnostic M=48 parity=PASS replay_us_base=11.33 replay_us_candidate=10.92
+fill_zeros_float_diagnostic M=60 parity=PASS replay_us_base=11.21 replay_us_candidate=10.97
+fill_zeros_float_diagnostic M=72 parity=PASS replay_us_base=11.06 replay_us_candidate=10.86
+fill_zeros_float_diagnostic M=84 parity=PASS replay_us_base=11.13 replay_us_candidate=10.94
+fill_zeros_float_diagnostic M=96 parity=PASS replay_us_base=11.37 replay_us_candidate=10.99
+fill_zeros_float_diagnostic M=108 parity=PASS replay_us_base=11.25 replay_us_candidate=10.85
+fill_zeros_float_diagnostic M=120 parity=PASS replay_us_base=11.32 replay_us_candidate=10.84
+fill_zeros_float_diagnostic M=144 parity=PASS replay_us_base=11.19 replay_us_candidate=11.06
+fill_zeros_float_diagnostic M=168 parity=PASS replay_us_base=10.92 replay_us_candidate=10.96
+fill_zeros_float_diagnostic M=192 parity=PASS replay_us_base=10.95 replay_us_candidate=10.90
+fill_zeros_float_diagnostic M=216 parity=PASS replay_us_base=11.00 replay_us_candidate=11.23
+fill_zeros_float_diagnostic M=240 parity=PASS replay_us_base=11.18 replay_us_candidate=10.82
+fill_zeros_float_diagnostic M=252 parity=PASS replay_us_base=11.60 replay_us_candidate=10.77
+fill peak_allocated_bytes=761856 peak_reserved_bytes=2097152
+UNIT_TEST_MEMORY 2097152 reserved bytes
+UNIT_TEST_RETURNED
+UNIT_TEST_RESULT exit=0 sampled_peak_delta_bytes=830910464

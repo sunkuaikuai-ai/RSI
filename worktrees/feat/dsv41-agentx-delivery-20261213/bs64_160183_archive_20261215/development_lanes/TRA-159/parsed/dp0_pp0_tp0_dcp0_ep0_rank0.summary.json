@@ -1,0 +1,3056 @@
+{
+  "file": "dp0_pp0_tp0_dcp0_ep0_rank0.1797148868508840272.pt.trace.json.gz",
+  "annotations": 8,
+  "gpu_markers": 24,
+  "gpu_events": 40448,
+  "correlated": 39864,
+  "steps": [
+    {
+      "index": 0,
+      "name": "execute_32768_context_15(sq32768sk430126sqsq248381522sqsk782504938)_generation_0(sq0sk0sqsq0sqsk0)",
+      "complete": true,
+      "rows": 32768,
+      "reqs": 15,
+      "ctx": 32768,
+      "sum_seq": 430126,
+      "marker_us": 6291831826860.274,
+      "cpu_ms": 1067.7551103515625,
+      "gpu_span_ms": 1841.988091796875,
+      "cycle_ms": 1890.349140625,
+      "gap_ms": 105.56687109375,
+      "max_gap_ms": 31.7411748046875,
+      "gaps": [
+        [
+          31741.1748046875,
+          1858607.9658203125,
+          "end"
+        ],
+        [
+          12368.8681640625,
+          287380.2724609375,
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)"
+        ],
+        [
+          12154.310546875,
+          252291.8955078125,
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)"
+        ],
+        [
+          6804.4306640625,
+          274978.28515625,
+          "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, bool, at::native::(anonymous namespace)::CompareEqFunctor<int> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<int, int, bool, at::na"
+        ],
+        [
+          5978.1962890625,
+          7929.8583984375,
+          "Memcpy HtoD (Host -> Device)"
+        ],
+        [
+          5497.2392578125,
+          281793.9150390625,
+          "_hash_ids_kernel"
+        ]
+      ],
+      "calls": 5930,
+      "streams": {
+        "101": 1782.930730468755,
+        "0": 3.3368583984374998,
+        "435": 11.406432617187502,
+        "434": 0.007197265625
+      },
+      "top": [
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_w4a8_kernel_hang_fix_bm64<6u, 5120u, 2304u, 64u, 4u, 4u, 2u, 2u, 512u, 4u, 48u, 0u, 3u, false>(hip_bfloat16*, unsigned char const*, unsigned char const*, float const*, float const*, unsigned ch",
+          80,
+          767.2596
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 64, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*,",
+          367,
+          284.7328
+        ],
+        [
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          126,
+          266.1932
+        ],
+        [
+          "void flash::mls512_detail::mls_resident512_kernel<false, true, true, false>(Flash_fwd_mla_params_dsa, flash::mls512_detail::MlsPageDivisors)",
+          60,
+          47.8914
+        ],
+        [
+          "_dequantize_and_gather_k_one_pass_kernel",
+          63,
+          46.5549
+        ],
+        [
+          "void deepgemm::mega_mhc::mega_mhc_main_kernel<false>(deepgemm::mega_mhc::MainParams, deepgemm::mega_mhc::ReduceParams, int*)",
+          78,
+          44.4417
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise",
+          88,
+          43.914
+        ],
+        [
+          "_grouped_int8",
+          40,
+          33.7149
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          60,
+          30.3812
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x64x16_SE_AMAS2_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW4_GSU1_ISA000_IU1_KME_GRCMn1_K1_KLS_LDL1_LRVW4_FMA_MMAC_BW0_MMAC_KM0_MMAC_KME0_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4",
+          3,
+          20.225
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          539,
+          15.7315
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          136,
+          14.0393
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          35,
+          12.5354
+        ],
+        [
+          "deepgemm::mega_mhc::mega_mhc_reduce_kernel(deepgemm::mega_mhc::ReduceParams)",
+          78,
+          10.8466
+        ],
+        [
+          "_per_token_quant_int8",
+          40,
+          10.0172
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<1> >(at::TensorIterator&, long, long, long)::{lambda(int)#1}>(long, at::native::index_copy_kernel_impl<at::native::OpaqueT",
+          54,
+          8.1752
+        ],
+        [
+          "Kernel",
+          133,
+          8.0765
+        ],
+        [
+          "_hc_head_reduce_store_kernel",
+          81,
+          7.5623
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          52,
+          7.2565
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<true, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          56,
+          7.1765
+        ],
+        [
+          "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          95,
+          5.9606
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, true>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          5.8031
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW",
+          42,
+          5.7716
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::gather_index_k_fp4_kernel(unsigned char const*, long const*, unsigned char*, unsigned int*, long, long, long)",
+          84,
+          5.0781
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT192x256x128_TT12_8_WG16_32_1_MFWGS768_structbuffer1024_WGM5_bias_channelwise",
+          20,
+          4.4879
+        ],
+        [
+          "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)",
+          99,
+          3.7579
+        ],
+        [
+          "Memset (Device)",
+          6,
+          3.3369
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, ",
+          53,
+          3.2266
+        ],
+        [
+          "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_T",
+          1,
+          3.0603
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const",
+          60,
+          2.801
+        ],
+        [
+          "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)",
+          99,
+          2.7908
+        ],
+        [
+          "void vllm::act_and_mul_kernel<c10::BFloat16, __hip_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__hip_bfloat162 vllm::packed_silu_kernel<__hip_bfloat162>(__hip_bfloat162 const&, floa",
+          20,
+          2.6769
+        ],
+        [
+          "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb1ELb0EEEvPfS1_PT_S1_iiiiiii",
+          3,
+          2.5753
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_preprocess_int8_kernel<256, true, false>(unsigned short const*, void const*, void const*, signed char*, float*, long*, float*, int, int, int)",
+          80,
+          2.5377
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambd",
+          13,
+          2.3206
+        ],
+        [
+          "_mhc_post_5120",
+          6,
+          2.2304
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          40,
+          2.2169
+        ],
+        [
+          "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, i",
+          99,
+          2.1148
+        ],
+        [
+          "void vllm::moe::topkGatingSoftplusSqrt<6, 384, 4, 8, 64, false, long, int, float>(float const*, bool const*, float*, int, long*, int*, int, int, int, bool, double, float const*, int const*, int const*, bool const*, float const*, l",
+          40,
+          2.1086
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+          66,
+          1.965
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const",
+          169,
+          1.9342
+        ],
+        [
+          "_engram_lookup_kernel",
+          2,
+          1.8737
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#",
+          171,
+          1.8731
+        ],
+        [
+          "gfx9::decode::get_mla_metadata_kernel(GetDecodeSchedMetaParams)",
+          40,
+          1.8617
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_WGM5_bias_channelwise",
+          20,
+          1.8569
+        ],
+        [
+          "deep_gemm::mega::w4a8::w4a8_hang_fix_prepare_kernel(unsigned char*, unsigned char*, deep_gemm::mega::w4a8::W4A8HangFixMailbox*, unsigned long, int, int, int, int, int, int)",
+          80,
+          1.6882
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<long> const&)::{lambda(int, bool)#1}>(int, at::native::",
+          84,
+          1.6613
+        ],
+        [
+          "void gfx93::decode::sparse_fp8::flash_fwd_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          40,
+          1.5134
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          269,
+          1.4934
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          48,
+          1.4654
+        ],
+        [
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          24,
+          1.4352
+        ],
+        [
+          "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          20,
+          1.4278
+        ],
+        [
+          "_topk_native_output",
+          111,
+          1.4143
+        ],
+        [
+          "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanO",
+          3,
+          1.1515
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 256, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          20,
+          1.0993
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::Bi",
+          32,
+          1.0547
+        ],
+        [
+          "_topk_live_scores",
+          53,
+          1.0113
+        ],
+        [
+          "_fused_engram_post_wkv_kernel",
+          2,
+          0.983
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() c",
+          60,
+          0.9795
+        ],
+        [
+          "_topk_native_scores",
+          66,
+          0.934
+        ],
+        [
+          "void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::opera",
+          126,
+          0.6826
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::fill_unwritten_logits_kernel(float*, int const*, int const*, int, long)",
+          111,
+          0.6589
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, false>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          3,
+          0.6285
+        ],
+        [
+          "_live_mask",
+          36,
+          0.6097
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>)",
+          111,
+          0.5903
+        ]
+      ]
+    },
+    {
+      "index": 1,
+      "name": "execute_32768_context_9(sq32768sk242110sqsq311470680sqsk769984430)_generation_0(sq0sk0sqsq0sqsk0)",
+      "complete": true,
+      "rows": 32768,
+      "reqs": 9,
+      "ctx": 32768,
+      "sum_seq": 242110,
+      "marker_us": 6291833717209.415,
+      "cpu_ms": 817.27866015625,
+      "gpu_span_ms": 821.4447490234375,
+      "cycle_ms": 861.382025390625,
+      "gap_ms": 107.13725390625,
+      "max_gap_ms": 23.3489208984375,
+      "gaps": [
+        [
+          23348.9208984375,
+          838033.1044921875,
+          "end"
+        ],
+        [
+          15702.3935546875,
+          191997.9404296875,
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda"
+        ],
+        [
+          15669.4833984375,
+          163950.470703125,
+          "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, bool, at::native::(anonymous namespace)::CompareEqFunctor<int> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<int, int, bool, at::na"
+        ],
+        [
+          12355.2685546875,
+          179625.0732421875,
+          "_hash_ids_kernel"
+        ],
+        [
+          6774.5107421875,
+          157163.3212890625,
+          "void at::native::vectorized_elementwise_kernel<16, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(bool)#1}, std::array<char*, 2ul> >(int, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda"
+        ],
+        [
+          5871.95703125,
+          145735.88671875,
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)"
+        ]
+      ],
+      "calls": 4361,
+      "streams": {
+        "101": 753.9550371093704,
+        "435": 12.803222656250002,
+        "0": 1.182388671875,
+        "434": 0.0071982421875
+      },
+      "top": [
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_w4a8_kernel_hang_fix_bm64<6u, 5120u, 2304u, 64u, 4u, 4u, 2u, 2u, 512u, 4u, 48u, 0u, 3u, false>(hip_bfloat16*, unsigned char const*, unsigned char const*, float const*, float const*, unsigned ch",
+          80,
+          209.8644
+        ],
+        [
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          101,
+          170.7469
+        ],
+        [
+          "void flash::mls512_detail::mls_resident512_kernel<false, true, true, false>(Flash_fwd_mla_params_dsa, flash::mls512_detail::MlsPageDivisors)",
+          60,
+          47.362
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise",
+          63,
+          39.2238
+        ],
+        [
+          "void deepgemm::mega_mhc::mega_mhc_main_kernel<false>(deepgemm::mega_mhc::MainParams, deepgemm::mega_mhc::ReduceParams, int*)",
+          78,
+          38.9225
+        ],
+        [
+          "_grouped_int8",
+          40,
+          30.5125
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          40,
+          23.0507
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x64x16_SE_AMAS2_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW4_GSU1_ISA000_IU1_KME_GRCMn1_K1_KLS_LDL1_LRVW4_FMA_MMAC_BW0_MMAC_KM0_MMAC_KME0_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4",
+          3,
+          20.221
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          136,
+          12.8018
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          35,
+          12.5156
+        ],
+        [
+          "deepgemm::mega_mhc::mega_mhc_reduce_kernel(deepgemm::mega_mhc::ReduceParams)",
+          78,
+          9.6422
+        ],
+        [
+          "_per_token_quant_int8",
+          40,
+          8.836
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          162,
+          7.7908
+        ],
+        [
+          "Kernel",
+          121,
+          6.7771
+        ],
+        [
+          "_hc_head_reduce_store_kernel",
+          81,
+          6.7308
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_WGM8_bias_channelwise",
+          45,
+          6.439
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, false>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          6.3967
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          48,
+          5.8834
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, true>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          5.5214
+        ],
+        [
+          "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          95,
+          5.4261
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<true, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          42,
+          5.421
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW",
+          42,
+          5.4121
+        ],
+        [
+          "_dequantize_and_gather_k_one_pass_kernel",
+          44,
+          5.1041
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<1> >(at::TensorIterator&, long, long, long)::{lambda(int)#1}>(long, at::native::index_copy_kernel_impl<at::native::OpaqueT",
+          32,
+          4.5814
+        ],
+        [
+          "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)",
+          81,
+          3.1116
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, ",
+          53,
+          3.0774
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::gather_index_k_fp4_kernel(unsigned char const*, long const*, unsigned char*, unsigned int*, long, long, long)",
+          57,
+          3.0766
+        ],
+        [
+          "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_T",
+          1,
+          3.0605
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT192x256x128_TT12_8_WG16_32_1_MFWGS768_structbuffer1024_WGM5_bias_channelwise",
+          20,
+          3.0033
+        ],
+        [
+          "void vllm::act_and_mul_kernel<c10::BFloat16, __hip_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__hip_bfloat162 vllm::packed_silu_kernel<__hip_bfloat162>(__hip_bfloat162 const&, floa",
+          20,
+          2.6761
+        ],
+        [
+          "_engram_lookup_kernel",
+          2,
+          2.4456
+        ],
+        [
+          "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)",
+          81,
+          2.4324
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_preprocess_int8_kernel<256, true, false>(unsigned short const*, void const*, void const*, signed char*, float*, long*, float*, int, int, int)",
+          80,
+          2.3922
+        ],
+        [
+          "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb1ELb0EEEvPfS1_PT_S1_iiiiiii",
+          3,
+          2.3485
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambd",
+          13,
+          2.288
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const",
+          60,
+          2.1298
+        ],
+        [
+          "void vllm::moe::topkGatingSoftplusSqrt<6, 384, 4, 8, 64, false, long, int, float>(float const*, bool const*, float*, int, long*, int*, int, int, int, bool, double, float const*, int const*, int const*, bool const*, float const*, l",
+          40,
+          1.9857
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          40,
+          1.9463
+        ],
+        [
+          "_mhc_post_5120",
+          6,
+          1.8275
+        ],
+        [
+          "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, i",
+          81,
+          1.8047
+        ],
+        [
+          "deep_gemm::mega::w4a8::w4a8_hang_fix_prepare_kernel(unsigned char*, unsigned char*, deep_gemm::mega::w4a8::W4A8HangFixMailbox*, unsigned long, int, int, int, int, int, int)",
+          80,
+          1.6804
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x128x128_TT16_8_WG16_16_1_MFWGS512_WGM1_bias_channelwise",
+          20,
+          1.4299
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          48,
+          1.3449
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          228,
+          1.3377
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const",
+          115,
+          1.3367
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+          66,
+          1.3281
+        ],
+        [
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          23,
+          1.306
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#",
+          117,
+          1.256
+        ],
+        [
+          "Memset (Device)",
+          2,
+          1.1824
+        ],
+        [
+          "_topk_native_output",
+          90,
+          1.1817
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<long> const&)::{lambda(int, bool)#1}>(int, at::native::",
+          57,
+          1.1223
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 256, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          20,
+          1.0984
+        ],
+        [
+          "_fused_engram_post_wkv_kernel",
+          2,
+          0.9813
+        ],
+        [
+          "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          20,
+          0.939
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::Bi",
+          32,
+          0.9211
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() c",
+          60,
+          0.8563
+        ],
+        [
+          "_topk_native_scores",
+          60,
+          0.8438
+        ],
+        [
+          "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanO",
+          3,
+          0.7296
+        ],
+        [
+          "_topk_live_scores",
+          35,
+          0.651
+        ],
+        [
+          "void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::opera",
+          99,
+          0.5439
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::fill_unwritten_logits_kernel(float*, int const*, int const*, int, long)",
+          90,
+          0.5113
+        ],
+        [
+          "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::",
+          8,
+          0.4857
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>)",
+          90,
+          0.4819
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1",
+          41,
+          0.4702
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::BUnaryFunctor<float, float, float, at::na",
+          80,
+          0.4254
+        ]
+      ]
+    },
+    {
+      "index": 2,
+      "name": "execute_32768_context_6(sq32768sk173742sqsq480827060sqsk1169510746)_generation_0(sq0sk0sqsq0sqsk0)",
+      "complete": true,
+      "rows": 32768,
+      "reqs": 6,
+      "ctx": 32768,
+      "sum_seq": 173742,
+      "marker_us": 6291834578591.44,
+      "cpu_ms": 856.59834765625,
+      "gpu_span_ms": 861.5215048828125,
+      "cycle_ms": 1048.2789130859376,
+      "gap_ms": 233.7437958984375,
+      "max_gap_ms": 170.1740126953125,
+      "gaps": [
+        [
+          170174.0126953125,
+          878104.900390625,
+          "end"
+        ],
+        [
+          10005.525390625,
+          30552.0888671875,
+          "void at::native::vectorized_elementwise_kernel<16, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(bool)#1}, std::array<char*, 2ul> >(int, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda"
+        ],
+        [
+          8004.5068359375,
+          53541.197265625,
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)"
+        ],
+        [
+          7288.1064453125,
+          46162.69140625,
+          "_hash_ids_kernel"
+        ],
+        [
+          5742.998046875,
+          19386.572265625,
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)"
+        ],
+        [
+          5593.55859375,
+          40564.013671875,
+          "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, bool, at::native::(anonymous namespace)::CompareEqFunctor<int> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<int, int, bool, at::na"
+        ]
+      ],
+      "calls": 5108,
+      "streams": {
+        "101": 813.5528564453043,
+        "435": 11.075234374999999,
+        "0": 0.067998046875,
+        "434": 0.007197265625
+      },
+      "top": [
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 64, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*,",
+          362,
+          224.0341
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_w4a8_kernel_hang_fix_bm64<6u, 5120u, 2304u, 64u, 4u, 4u, 2u, 2u, 512u, 4u, 48u, 0u, 3u, false>(hip_bfloat16*, unsigned char const*, unsigned char const*, float const*, float const*, unsigned ch",
+          80,
+          204.9633
+        ],
+        [
+          "void flash::mls512_detail::mls_resident512_kernel<false, true, true, false>(Flash_fwd_mla_params_dsa, flash::mls512_detail::MlsPageDivisors)",
+          60,
+          47.0042
+        ],
+        [
+          "void deepgemm::mega_mhc::mega_mhc_main_kernel<false>(deepgemm::mega_mhc::MainParams, deepgemm::mega_mhc::ReduceParams, int*)",
+          78,
+          35.0717
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise",
+          63,
+          34.7835
+        ],
+        [
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          120,
+          29.6211
+        ],
+        [
+          "_grouped_int8",
+          40,
+          28.0071
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          60,
+          25.6295
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x64x16_SE_AMAS2_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW4_GSU1_ISA000_IU1_KME_GRCMn1_K1_KLS_LDL1_LRVW4_FMA_MMAC_BW0_MMAC_KM0_MMAC_KME0_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4",
+          3,
+          20.2218
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          508,
+          14.9503
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          55,
+          14.2507
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          136,
+          11.9279
+        ],
+        [
+          "deepgemm::mega_mhc::mega_mhc_reduce_kernel(deepgemm::mega_mhc::ReduceParams)",
+          78,
+          9.0234
+        ],
+        [
+          "_per_token_quant_int8",
+          40,
+          7.9956
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          39,
+          7.2236
+        ],
+        [
+          "_hc_head_reduce_store_kernel",
+          81,
+          6.1114
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<true, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          46,
+          5.9012
+        ],
+        [
+          "Kernel",
+          116,
+          5.7667
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW",
+          42,
+          5.5938
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, true>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          5.4252
+        ],
+        [
+          "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          95,
+          4.9871
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<1> >(at::TensorIterator&, long, long, long)::{lambda(int)#1}>(long, at::native::index_copy_kernel_impl<at::native::OpaqueT",
+          49,
+          3.6471
+        ],
+        [
+          "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)",
+          85,
+          3.641
+        ],
+        [
+          "_dequantize_and_gather_k_one_pass_kernel",
+          44,
+          3.2718
+        ],
+        [
+          "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_T",
+          1,
+          3.0603
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, ",
+          53,
+          2.9786
+        ],
+        [
+          "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)",
+          85,
+          2.7281
+        ],
+        [
+          "void vllm::act_and_mul_kernel<c10::BFloat16, __hip_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__hip_bfloat162 vllm::packed_silu_kernel<__hip_bfloat162>(__hip_bfloat162 const&, floa",
+          20,
+          2.6803
+        ],
+        [
+          "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb1ELb0EEEvPfS1_PT_S1_iiiiiii",
+          3,
+          2.4665
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const",
+          60,
+          2.3719
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_preprocess_int8_kernel<256, true, false>(unsigned short const*, void const*, void const*, signed char*, float*, long*, float*, int, int, int)",
+          80,
+          2.3321
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambd",
+          13,
+          2.2651
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::gather_index_k_fp4_kernel(unsigned char const*, long const*, unsigned char*, unsigned int*, long, long, long)",
+          46,
+          1.9966
+        ],
+        [
+          "_engram_lookup_kernel",
+          2,
+          1.9929
+        ],
+        [
+          "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, i",
+          85,
+          1.9249
+        ],
+        [
+          "void vllm::moe::topkGatingSoftplusSqrt<6, 384, 4, 8, 64, false, long, int, float>(float const*, bool const*, float*, int, long*, int*, int, int, int, bool, double, float const*, int const*, int const*, bool const*, float const*, l",
+          40,
+          1.9015
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          40,
+          1.8351
+        ],
+        [
+          "gfx9::decode::get_mla_metadata_kernel(GetDecodeSchedMetaParams)",
+          40,
+          1.6966
+        ],
+        [
+          "deep_gemm::mega::w4a8::w4a8_hang_fix_prepare_kernel(unsigned char*, unsigned char*, deep_gemm::mega::w4a8::W4A8HangFixMailbox*, unsigned long, int, int, int, int, int, int)",
+          80,
+          1.6708
+        ],
+        [
+          "_mhc_post_5120",
+          6,
+          1.5461
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT128x192x64_TT8_12_WG16_16_1_MFWGS256_PGR3_WGM8_bias_channelwise",
+          20,
+          1.358
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          226,
+          1.2747
+        ],
+        [
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          23,
+          1.2675
+        ],
+        [
+          "_topk_native_scores",
+          60,
+          1.2447
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          48,
+          1.2009
+        ],
+        [
+          "_topk_native_output",
+          85,
+          1.1223
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 256, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          20,
+          1.0974
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const",
+          93,
+          1.0597
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#",
+          95,
+          1.0588
+        ],
+        [
+          "void gfx93::decode::sparse_fp8::flash_fwd_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          40,
+          1.0409
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM8_bias_channelwise",
+          20,
+          0.9845
+        ],
+        [
+          "_fused_engram_post_wkv_kernel",
+          2,
+          0.9811
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<long> const&)::{lambda(int, bool)#1}>(int, at::native::",
+          46,
+          0.9345
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() c",
+          60,
+          0.8836
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::Bi",
+          32,
+          0.8252
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+          66,
+          0.7567
+        ],
+        [
+          "_topk_live_scores",
+          30,
+          0.6884
+        ],
+        [
+          "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          20,
+          0.5763
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::fill_unwritten_logits_kernel(float*, int const*, int const*, int, long)",
+          85,
+          0.4871
+        ],
+        [
+          "void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::opera",
+          88,
+          0.4785
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1",
+          41,
+          0.4726
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::BUnaryFunctor<float, float, float, at::na",
+          80,
+          0.4287
+        ],
+        [
+          "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::",
+          8,
+          0.4261
+        ],
+        [
+          "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanO",
+          3,
+          0.4203
+        ],
+        [
+          "_live_mask",
+          20,
+          0.4173
+        ]
+      ]
+    },
+    {
+      "index": 3,
+      "name": "execute_32544_context_8(sq32544sk206818sqsq790614214sqsk1126314374)_generation_0(sq0sk0sqsq0sqsk0)",
+      "complete": true,
+      "rows": 32544,
+      "reqs": 8,
+      "ctx": 32544,
+      "sum_seq": 206818,
+      "marker_us": 6291835626870.354,
+      "cpu_ms": 1016.4557041015624,
+      "gpu_span_ms": 874.993111328125,
+      "cycle_ms": 937.6775400390625,
+      "gap_ms": 103.5470205078125,
+      "max_gap_ms": 46.52775,
+      "gaps": [
+        [
+          46527.75,
+          891149.7900390625,
+          "end"
+        ],
+        [
+          18570.421875,
+          17709.185546875,
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)"
+        ],
+        [
+          10485.3623046875,
+          41559.88671875,
+          "void at::native::vectorized_elementwise_kernel<16, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(bool)#1}, std::array<char*, 2ul> >(int, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda"
+        ],
+        [
+          5220.9228515625,
+          36330.1650390625,
+          "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, bool, at::native::(anonymous namespace)::CompareEqFunctor<int> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<int, int, bool, at::na"
+        ],
+        [
+          1346.55078125,
+          1691.3857421875,
+          "Memcpy HtoD (Host -> Device)"
+        ],
+        [
+          1040.4736328125,
+          3914.2490234375,
+          "Memcpy HtoD (Host -> Device)"
+        ]
+      ],
+      "calls": 4805,
+      "streams": {
+        "101": 831.2071337890593,
+        "0": 8.2749619140625,
+        "435": 11.045154296874998,
+        "434": 0.007517578125
+      },
+      "top": [
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 64, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*,",
+          343,
+          237.1763
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_w4a8_kernel_hang_fix_bm64<6u, 5120u, 2304u, 64u, 4u, 4u, 2u, 2u, 512u, 4u, 48u, 0u, 3u, false>(hip_bfloat16*, unsigned char const*, unsigned char const*, float const*, float const*, unsigned ch",
+          60,
+          215.5734
+        ],
+        [
+          "void flash::mls512_detail::mls_resident512_kernel<false, true, true, false>(Flash_fwd_mla_params_dsa, flash::mls512_detail::MlsPageDivisors)",
+          60,
+          45.0396
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise",
+          68,
+          34.0078
+        ],
+        [
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          120,
+          32.9307
+        ],
+        [
+          "void deepgemm::mega_mhc::mega_mhc_main_kernel<false>(deepgemm::mega_mhc::MainParams, deepgemm::mega_mhc::ReduceParams, int*)",
+          78,
+          32.5966
+        ],
+        [
+          "_grouped_int8",
+          40,
+          25.2183
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          40,
+          20.9806
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x64x16_SE_AMAS2_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW4_GSU1_ISA000_IU1_KME_GRCMn1_K1_KLS_LDL1_LRVW4_FMA_MMAC_BW0_MMAC_KM0_MMAC_KME0_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4",
+          3,
+          18.0608
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          484,
+          14.6079
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          136,
+          12.3571
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          35,
+          12.1725
+        ],
+        [
+          "deepgemm::mega_mhc::mega_mhc_reduce_kernel(deepgemm::mega_mhc::ReduceParams)",
+          78,
+          9.7887
+        ],
+        [
+          "_per_token_quant_int8",
+          40,
+          8.4285
+        ],
+        [
+          "Memset (Device)",
+          17,
+          8.275
+        ],
+        [
+          "_hc_head_reduce_store_kernel",
+          81,
+          6.4018
+        ],
+        [
+          "Kernel",
+          111,
+          6.288
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          43,
+          6.0964
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_WGM8_bias_channelwise",
+          40,
+          6.0367
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW",
+          42,
+          5.5353
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<true, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          37,
+          5.421
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, true>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          5.2494
+        ],
+        [
+          "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          95,
+          5.2389
+        ],
+        [
+          "_dequantize_and_gather_k_one_pass_kernel",
+          44,
+          4.1914
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<1> >(at::TensorIterator&, long, long, long)::{lambda(int)#1}>(long, at::native::index_copy_kernel_impl<at::native::OpaqueT",
+          49,
+          4.122
+        ],
+        [
+          "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          40,
+          3.7398
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_structbuffer1024_WGM5_bias_channelwise",
+          20,
+          3.0737
+        ],
+        [
+          "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)",
+          80,
+          3.0489
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, ",
+          53,
+          3.0058
+        ],
+        [
+          "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_T",
+          1,
+          2.7001
+        ],
+        [
+          "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)",
+          80,
+          2.4997
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::gather_index_k_fp4_kernel(unsigned char const*, long const*, unsigned char*, unsigned int*, long, long, long)",
+          35,
+          2.3926
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambd",
+          13,
+          2.3596
+        ],
+        [
+          "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb1ELb0EEEvPfS1_PT_S1_iiiiiii",
+          3,
+          2.2347
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const",
+          60,
+          2.223
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_preprocess_int8_kernel<256, true, false>(unsigned short const*, void const*, void const*, signed char*, float*, long*, float*, int, int, int)",
+          60,
+          2.125
+        ],
+        [
+          "_engram_lookup_kernel",
+          2,
+          1.9849
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          40,
+          1.9702
+        ],
+        [
+          "void vllm::moe::topkGatingSoftplusSqrt<6, 384, 4, 8, 64, false, long, int, float>(float const*, bool const*, float*, int, long*, int*, int, int, int, bool, double, float const*, int const*, int const*, bool const*, float const*, l",
+          40,
+          1.9147
+        ],
+        [
+          "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, i",
+          80,
+          1.8493
+        ],
+        [
+          "gfx9::decode::get_mla_metadata_kernel(GetDecodeSchedMetaParams)",
+          40,
+          1.8353
+        ],
+        [
+          "_mhc_post_5120",
+          6,
+          1.7073
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x128x128_TT16_8_WG16_16_1_MFWGS512_WGM1_bias_channelwise",
+          20,
+          1.4011
+        ],
+        [
+          "void gfx93::decode::sparse_fp8::flash_fwd_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          40,
+          1.3135
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+          66,
+          1.3105
+        ],
+        [
+          "deep_gemm::mega::w4a8::w4a8_hang_fix_prepare_kernel(unsigned char*, unsigned char*, deep_gemm::mega::w4a8::W4A8HangFixMailbox*, unsigned long, int, int, int, int, int, int)",
+          60,
+          1.2961
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          48,
+          1.2828
+        ],
+        [
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          23,
+          1.275
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          216,
+          1.2499
+        ],
+        [
+          "_topk_native_output",
+          80,
+          1.0497
+        ],
+        [
+          "_topk_native_scores",
+          60,
+          1.0167
+        ],
+        [
+          "_fused_engram_post_wkv_kernel",
+          2,
+          0.9754
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::Bi",
+          32,
+          0.8948
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() c",
+          60,
+          0.8689
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const",
+          71,
+          0.8342
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#",
+          73,
+          0.7695
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<long> const&)::{lambda(int, bool)#1}>(int, at::native::",
+          35,
+          0.6715
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1",
+          41,
+          0.6316
+        ],
+        [
+          "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanO",
+          3,
+          0.5963
+        ],
+        [
+          "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::",
+          8,
+          0.4601
+        ],
+        [
+          "_topk_live_scores",
+          24,
+          0.4587
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::fill_unwritten_logits_kernel(float*, int const*, int const*, int, long)",
+          80,
+          0.4562
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::BUnaryFunctor<float, float, float, at::na",
+          80,
+          0.4255
+        ],
+        [
+          "void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::opera",
+          77,
+          0.4183
+        ],
+        [
+          "mhc_pre_big_fuse_kernel",
+          3,
+          0.381
+        ]
+      ]
+    },
+    {
+      "index": 4,
+      "name": "execute_32768_context_13(sq32768sk404610sqsq224538982sqsk1120463880)_generation_0(sq0sk0sqsq0sqsk0)",
+      "complete": true,
+      "rows": 32768,
+      "reqs": 13,
+      "ctx": 32768,
+      "sum_seq": 404610,
+      "marker_us": 6291836564547.894,
+      "cpu_ms": 676.06971875,
+      "gpu_span_ms": 768.759337890625,
+      "cycle_ms": 795.1874423828125,
+      "gap_ms": 76.0829736328125,
+      "max_gap_ms": 10.966158203125,
+      "gaps": [
+        [
+          10966.158203125,
+          44463.8251953125,
+          "_hash_ids_kernel"
+        ],
+        [
+          9834.150390625,
+          785353.2919921875,
+          "end"
+        ],
+        [
+          7361.8212890625,
+          55528.8623046875,
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)"
+        ],
+        [
+          6758.5107421875,
+          32354.9560546875,
+          "void at::native::vectorized_elementwise_kernel<16, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(bool)#1}, std::array<char*, 2ul> >(int, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda"
+        ],
+        [
+          6462.1923828125,
+          5876.2744140625,
+          "Memcpy HtoD (Host -> Device)"
+        ],
+        [
+          5339.3203125,
+          39119.5458984375,
+          "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, bool, at::native::(anonymous namespace)::CompareEqFunctor<int> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<int, int, bool, at::na"
+        ]
+      ],
+      "calls": 4986,
+      "streams": {
+        "101": 717.2305986328032,
+        "0": 1.8425390625000002,
+        "435": 11.412831054687498,
+        "434": 0.007357421875
+      },
+      "top": [
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_w4a8_kernel_hang_fix_bm64<6u, 5120u, 2304u, 64u, 4u, 4u, 2u, 2u, 512u, 4u, 48u, 0u, 3u, false>(hip_bfloat16*, unsigned char const*, unsigned char const*, float const*, float const*, unsigned ch",
+          80,
+          206.3557
+        ],
+        [
+          "_dequantize_and_gather_k_one_pass_kernel",
+          63,
+          56.4118
+        ],
+        [
+          "void flash::mls512_detail::mls_resident512_kernel<false, true, true, false>(Flash_fwd_mla_params_dsa, flash::mls512_detail::MlsPageDivisors)",
+          60,
+          49.1605
+        ],
+        [
+          "void deepgemm::mega_mhc::mega_mhc_main_kernel<false>(deepgemm::mega_mhc::MainParams, deepgemm::mega_mhc::ReduceParams, int*)",
+          78,
+          44.1974
+        ],
+        [
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          107,
+          43.681
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise",
+          63,
+          39.0905
+        ],
+        [
+          "_grouped_int8",
+          40,
+          33.1901
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          40,
+          23.0191
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x64x16_SE_AMAS2_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW4_GSU1_ISA000_IU1_KME_GRCMn1_K1_KLS_LDL1_LRVW4_FMA_MMAC_BW0_MMAC_KM0_MMAC_KME0_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4",
+          3,
+          20.2213
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          55,
+          16.0219
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          136,
+          13.6898
+        ],
+        [
+          "deepgemm::mega_mhc::mega_mhc_reduce_kernel(deepgemm::mega_mhc::ReduceParams)",
+          78,
+          10.5741
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<true, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          70,
+          9.9551
+        ],
+        [
+          "_per_token_quant_int8",
+          40,
+          9.6906
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          186,
+          8.2473
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          44,
+          8.1146
+        ],
+        [
+          "Kernel",
+          130,
+          7.8187
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<1> >(at::TensorIterator&, long, long, long)::{lambda(int)#1}>(long, at::native::index_copy_kernel_impl<at::native::OpaqueT",
+          37,
+          7.5644
+        ],
+        [
+          "_hc_head_reduce_store_kernel",
+          81,
+          7.3285
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, false>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          7.013
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT192x256x128_TT12_8_WG16_32_1_MFWGS768_WGM8_alt_bias_channelwise",
+          20,
+          6.6471
+        ],
+        [
+          "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          95,
+          5.8271
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, true>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          5.7447
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW",
+          42,
+          5.6294
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::gather_index_k_fp4_kernel(unsigned char const*, long const*, unsigned char*, unsigned int*, long, long, long)",
+          81,
+          4.8728
+        ],
+        [
+          "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)",
+          108,
+          4.4549
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, ",
+          53,
+          3.1775
+        ],
+        [
+          "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)",
+          108,
+          3.1218
+        ],
+        [
+          "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_T",
+          1,
+          3.0584
+        ],
+        [
+          "void vllm::act_and_mul_kernel<c10::BFloat16, __hip_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__hip_bfloat162 vllm::packed_silu_kernel<__hip_bfloat162>(__hip_bfloat162 const&, floa",
+          20,
+          2.6804
+        ],
+        [
+          "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb1ELb0EEEvPfS1_PT_S1_iiiiiii",
+          3,
+          2.567
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_WGM1_bias_channelwise",
+          20,
+          2.5302
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_preprocess_int8_kernel<256, true, false>(unsigned short const*, void const*, void const*, signed char*, float*, long*, float*, int, int, int)",
+          80,
+          2.4969
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const",
+          60,
+          2.4959
+        ],
+        [
+          "_engram_lookup_kernel",
+          2,
+          2.4093
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambd",
+          13,
+          2.3272
+        ],
+        [
+          "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, i",
+          108,
+          2.3008
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          40,
+          2.1412
+        ],
+        [
+          "_mhc_post_5120",
+          6,
+          2.1245
+        ],
+        [
+          "void vllm::moe::topkGatingSoftplusSqrt<6, 384, 4, 8, 64, false, long, int, float>(float const*, bool const*, float*, int, long*, int*, int, int, int, bool, double, float const*, int const*, int const*, bool const*, float const*, l",
+          40,
+          2.0739
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const",
+          163,
+          1.8773
+        ],
+        [
+          "Memset (Device)",
+          7,
+          1.8425
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+          66,
+          1.7867
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#",
+          165,
+          1.7369
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_WGM8_bias_channelwise",
+          20,
+          1.726
+        ],
+        [
+          "deep_gemm::mega::w4a8::w4a8_hang_fix_prepare_kernel(unsigned char*, unsigned char*, deep_gemm::mega::w4a8::W4A8HangFixMailbox*, unsigned long, int, int, int, int, int, int)",
+          80,
+          1.6937
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<long> const&)::{lambda(int, bool)#1}>(int, at::native::",
+          81,
+          1.5886
+        ],
+        [
+          "_topk_native_output",
+          114,
+          1.4984
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          48,
+          1.4748
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          261,
+          1.4187
+        ],
+        [
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          24,
+          1.4028
+        ],
+        [
+          "_topk_native_scores",
+          69,
+          1.3074
+        ],
+        [
+          "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          20,
+          1.2958
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 256, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          20,
+          1.095
+        ],
+        [
+          "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanO",
+          3,
+          1.036
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::Bi",
+          32,
+          1.0134
+        ],
+        [
+          "_topk_live_scores",
+          54,
+          0.9935
+        ],
+        [
+          "_fused_engram_post_wkv_kernel",
+          2,
+          0.9819
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() c",
+          60,
+          0.9161
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::fill_unwritten_logits_kernel(float*, int const*, int const*, int, long)",
+          114,
+          0.6748
+        ],
+        [
+          "void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::opera",
+          123,
+          0.665
+        ],
+        [
+          "_live_mask",
+          36,
+          0.6236
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<long, long, long, at::native::binary_internal::div_floor_kernel_cuda(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()(",
+          83,
+          0.5694
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>)",
+          105,
+          0.5649
+        ],
+        [
+          "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::",
+          8,
+          0.5409
+        ]
+      ]
+    },
+    {
+      "index": 5,
+      "name": "execute_32768_context_4(sq32768sk85926sqsq1009094022sqsk1257726528)_generation_0(sq0sk0sqsq0sqsk0)",
+      "complete": true,
+      "rows": 32768,
+      "reqs": 4,
+      "ctx": 32768,
+      "sum_seq": 85926,
+      "marker_us": 6291837359735.336,
+      "cpu_ms": 809.31844921875,
+      "gpu_span_ms": 857.872759765625,
+      "cycle_ms": 908.822849609375,
+      "gap_ms": 71.051689453125,
+      "max_gap_ms": 34.370783203125,
+      "gaps": [
+        [
+          34370.783203125,
+          874452.06640625,
+          "end"
+        ],
+        [
+          12284.8681640625,
+          15436.5224609375,
+          "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, bool, at::native::(anonymous namespace)::CompareEqFunctor<int> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<int, int, bool, at::na"
+        ],
+        [
+          9279.3896484375,
+          28137.546875,
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)"
+        ],
+        [
+          712.634765625,
+          2824.296875,
+          "Memcpy HtoD (Host -> Device)"
+        ],
+        [
+          694.8759765625,
+          1292.7880859375,
+          "Memcpy HtoD (Host -> Device)"
+        ],
+        [
+          425.27734375,
+          665997.486328125,
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)"
+        ]
+      ],
+      "calls": 4566,
+      "streams": {
+        "101": 836.668065429679,
+        "435": 10.744363281249997,
+        "0": 0.13679785156250002,
+        "434": 0.007357421875000001
+      },
+      "top": [
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 64, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*,",
+          361,
+          213.8583
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_w4a8_kernel_hang_fix_bm64<6u, 5120u, 2304u, 64u, 4u, 4u, 2u, 2u, 512u, 4u, 48u, 0u, 3u, false>(hip_bfloat16*, unsigned char const*, unsigned char const*, float const*, float const*, unsigned ch",
+          80,
+          212.1058
+        ],
+        [
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          116,
+          80.4398
+        ],
+        [
+          "void flash::mls512_detail::mls_resident512_kernel<false, true, true, false>(Flash_fwd_mla_params_dsa, flash::mls512_detail::MlsPageDivisors)",
+          60,
+          43.3449
+        ],
+        [
+          "void deepgemm::mega_mhc::mega_mhc_main_kernel<false>(deepgemm::mega_mhc::MainParams, deepgemm::mega_mhc::ReduceParams, int*)",
+          78,
+          33.5613
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise",
+          63,
+          33.4155
+        ],
+        [
+          "_grouped_int8",
+          40,
+          26.9582
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          40,
+          23.0374
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x64x16_SE_AMAS2_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW4_GSU1_ISA000_IU1_KME_GRCMn1_K1_KLS_LDL1_LRVW4_FMA_MMAC_BW0_MMAC_KM0_MMAC_KME0_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4",
+          3,
+          20.22
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          492,
+          14.4473
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          35,
+          12.5632
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          136,
+          11.5446
+        ],
+        [
+          "deepgemm::mega_mhc::mega_mhc_reduce_kernel(deepgemm::mega_mhc::ReduceParams)",
+          78,
+          8.8526
+        ],
+        [
+          "_per_token_quant_int8",
+          40,
+          7.6519
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          41,
+          5.8634
+        ],
+        [
+          "_hc_head_reduce_store_kernel",
+          81,
+          5.8562
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW",
+          42,
+          5.4934
+        ],
+        [
+          "Kernel",
+          104,
+          5.3214
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, true>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          5.1063
+        ],
+        [
+          "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          95,
+          4.7895
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<true, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          29,
+          3.4908
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_WGM8_bias_channelwise",
+          40,
+          3.1537
+        ],
+        [
+          "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_T",
+          1,
+          3.055
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, ",
+          53,
+          2.9551
+        ],
+        [
+          "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)",
+          70,
+          2.8287
+        ],
+        [
+          "void vllm::act_and_mul_kernel<c10::BFloat16, __hip_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__hip_bfloat162 vllm::packed_silu_kernel<__hip_bfloat162>(__hip_bfloat162 const&, floa",
+          20,
+          2.6734
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const",
+          60,
+          2.3065
+        ],
+        [
+          "_engram_lookup_kernel",
+          2,
+          2.2985
+        ],
+        [
+          "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb1ELb0EEEvPfS1_PT_S1_iiiiiii",
+          3,
+          2.2901
+        ],
+        [
+          "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)",
+          70,
+          2.2639
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambd",
+          13,
+          2.2547
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_preprocess_int8_kernel<256, true, false>(unsigned short const*, void const*, void const*, signed char*, float*, long*, float*, int, int, int)",
+          80,
+          2.2484
+        ],
+        [
+          "_dequantize_and_gather_k_one_pass_kernel",
+          44,
+          2.0433
+        ],
+        [
+          "gfx9::decode::get_mla_metadata_kernel(GetDecodeSchedMetaParams)",
+          40,
+          1.9017
+        ],
+        [
+          "void vllm::moe::topkGatingSoftplusSqrt<6, 384, 4, 8, 64, false, long, int, float>(float const*, bool const*, float*, int, long*, int*, int, int, int, bool, double, float const*, int const*, int const*, bool const*, float const*, l",
+          40,
+          1.8697
+        ],
+        [
+          "void gfx93::decode::sparse_fp8::flash_fwd_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          40,
+          1.8499
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<1> >(at::TensorIterator&, long, long, long)::{lambda(int)#1}>(long, at::native::index_copy_kernel_impl<at::native::OpaqueT",
+          46,
+          1.8438
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          40,
+          1.7011
+        ],
+        [
+          "deep_gemm::mega::w4a8::w4a8_hang_fix_prepare_kernel(unsigned char*, unsigned char*, deep_gemm::mega::w4a8::W4A8HangFixMailbox*, unsigned long, int, int, int, int, int, int)",
+          80,
+          1.6761
+        ],
+        [
+          "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, i",
+          70,
+          1.6034
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT192x256x128_TT12_8_WG16_32_1_MFWGS768_structbuffer1024_WGM5_bias_channelwise",
+          20,
+          1.5344
+        ],
+        [
+          "_mhc_post_5120",
+          6,
+          1.411
+        ],
+        [
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          22,
+          1.2016
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          48,
+          1.1948
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          203,
+          1.1729
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 256, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          20,
+          1.0923
+        ],
+        [
+          "_topk_native_scores",
+          60,
+          1.0638
+        ],
+        [
+          "_fused_engram_post_wkv_kernel",
+          2,
+          0.9811
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT128x128x256_TT8_4_WG16_32_1_MFWGS768_WGM1_bias_channelwise",
+          20,
+          0.9677
+        ],
+        [
+          "_topk_native_output",
+          70,
+          0.9066
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::gather_index_k_fp4_kernel(unsigned char const*, long const*, unsigned char*, unsigned int*, long, long, long)",
+          19,
+          0.8896
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() c",
+          60,
+          0.8806
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+          66,
+          0.8681
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::Bi",
+          32,
+          0.7742
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1",
+          41,
+          0.4766
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const",
+          39,
+          0.4451
+        ],
+        [
+          "void gfx9::decode::flash_fwd_mla_combine_kernel<cutlass::bfloat16_t, 512, 4, 64, 256, false>(CombineParams)",
+          40,
+          0.4369
+        ],
+        [
+          "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          20,
+          0.4328
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::BUnaryFunctor<float, float, float, at::na",
+          80,
+          0.4233
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::fill_unwritten_logits_kernel(float*, int const*, int const*, int, long)",
+          70,
+          0.4014
+        ],
+        [
+          "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::",
+          8,
+          0.4
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#",
+          41,
+          0.3961
+        ],
+        [
+          "mhc_pre_big_fuse_kernel",
+          3,
+          0.3816
+        ],
+        [
+          "_save_ring_rows_kernel",
+          3,
+          0.3762
+        ],
+        [
+          "void (anonymous namespace)::v30_h4_occ3<1, 1, 1, 4, false, 1>(signed char const*, signed char const*, float const*, float const*, void const*, int, unsigned short*, int, int, int)",
+          1,
+          0.3574
+        ]
+      ]
+    },
+    {
+      "index": 6,
+      "name": "execute_32536_context_8(sq32536sk251167sqsq606577276sqsk993083004)_generation_0(sq0sk0sqsq0sqsk0)",
+      "complete": true,
+      "rows": 32536,
+      "reqs": 8,
+      "ctx": 32536,
+      "sum_seq": 251167,
+      "marker_us": 6291838268558.186,
+      "cpu_ms": 1654.64721875,
+      "gpu_span_ms": 1667.2126591796875,
+      "cycle_ms": 1720.381970703125,
+      "gap_ms": 596.646087890625,
+      "max_gap_ms": 177.0903984375,
+      "gaps": [
+        [
+          177090.3984375,
+          1008372.1923828125,
+          "_selector_banks"
+        ],
+        [
+          173081.99609375,
+          1388597.212890625,
+          "_selectors_fused"
+        ],
+        [
+          171537.7431640625,
+          1194526.6806640625,
+          "_selectors_fused"
+        ],
+        [
+          37047.83203125,
+          1683334.138671875,
+          "end"
+        ],
+        [
+          9625.3681640625,
+          331670.7919921875,
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)"
+        ],
+        [
+          8677.5361328125,
+          341345.599609375,
+          "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, bool, at::native::(anonymous namespace)::CompareEqFunctor<int> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<int, int, bool, at::na"
+        ]
+      ],
+      "calls": 4968,
+      "streams": {
+        "101": 1123.21838183593,
+        "435": 12.880028320312498,
+        "0": 0.064958984375,
+        "434": 0.007517578125
+      },
+      "top": [
+        [
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          121,
+          354.1233
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 64, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*,",
+          343,
+          235.4179
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_w4a8_kernel_hang_fix_bm64<6u, 5120u, 2304u, 64u, 4u, 4u, 2u, 2u, 512u, 4u, 48u, 0u, 3u, false>(hip_bfloat16*, unsigned char const*, unsigned char const*, float const*, float const*, unsigned ch",
+          60,
+          185.4849
+        ],
+        [
+          "void flash::mls512_detail::mls_resident512_kernel<false, true, true, false>(Flash_fwd_mla_params_dsa, flash::mls512_detail::MlsPageDivisors)",
+          60,
+          46.325
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise",
+          68,
+          35.3966
+        ],
+        [
+          "void deepgemm::mega_mhc::mega_mhc_main_kernel<false>(deepgemm::mega_mhc::MainParams, deepgemm::mega_mhc::ReduceParams, int*)",
+          78,
+          32.3965
+        ],
+        [
+          "_grouped_int8",
+          40,
+          25.1027
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          40,
+          20.9132
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x64x16_SE_AMAS2_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW4_GSU1_ISA000_IU1_KME_GRCMn1_K1_KLS_LDL1_LRVW4_FMA_MMAC_BW0_MMAC_KM0_MMAC_KME0_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4",
+          3,
+          18.061
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          492,
+          14.7684
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          136,
+          12.3289
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          35,
+          12.1786
+        ],
+        [
+          "deepgemm::mega_mhc::mega_mhc_reduce_kernel(deepgemm::mega_mhc::ReduceParams)",
+          78,
+          9.7605
+        ],
+        [
+          "_per_token_quant_int8",
+          40,
+          8.4007
+        ],
+        [
+          "_hc_head_reduce_store_kernel",
+          81,
+          6.3616
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          46,
+          6.3445
+        ],
+        [
+          "Kernel",
+          116,
+          6.2222
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_WGM8_bias_channelwise",
+          40,
+          6.1322
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW",
+          42,
+          5.5719
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<true, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          42,
+          5.3623
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, true>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          5.3354
+        ],
+        [
+          "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          95,
+          5.2075
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<1> >(at::TensorIterator&, long, long, long)::{lambda(int)#1}>(long, at::native::index_copy_kernel_impl<at::native::OpaqueT",
+          50,
+          4.8485
+        ],
+        [
+          "_dequantize_and_gather_k_one_pass_kernel",
+          44,
+          4.6278
+        ],
+        [
+          "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          40,
+          3.7252
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_structbuffer1024_WGM5_bias_channelwise",
+          20,
+          3.1206
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::gather_index_k_fp4_kernel(unsigned char const*, long const*, unsigned char*, unsigned int*, long, long, long)",
+          46,
+          3.0187
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, ",
+          53,
+          2.9966
+        ],
+        [
+          "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)",
+          70,
+          2.7049
+        ],
+        [
+          "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_T",
+          1,
+          2.6851
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const",
+          60,
+          2.3599
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambd",
+          13,
+          2.2659
+        ],
+        [
+          "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb1ELb0EEEvPfS1_PT_S1_iiiiiii",
+          3,
+          2.1905
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_preprocess_int8_kernel<256, true, false>(unsigned short const*, void const*, void const*, signed char*, float*, long*, float*, int, int, int)",
+          60,
+          2.133
+        ],
+        [
+          "_engram_lookup_kernel",
+          2,
+          2.0733
+        ],
+        [
+          "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)",
+          70,
+          2.0273
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          40,
+          1.998
+        ],
+        [
+          "void vllm::moe::topkGatingSoftplusSqrt<6, 384, 4, 8, 64, false, long, int, float>(float const*, bool const*, float*, int, long*, int*, int, int, int, bool, double, float const*, int const*, int const*, bool const*, float const*, l",
+          40,
+          1.8358
+        ],
+        [
+          "_mhc_post_5120",
+          6,
+          1.6819
+        ],
+        [
+          "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, i",
+          70,
+          1.4982
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x128x128_TT16_8_WG16_16_1_MFWGS512_WGM1_bias_channelwise",
+          20,
+          1.3972
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          229,
+          1.3497
+        ],
+        [
+          "deep_gemm::mega::w4a8::w4a8_hang_fix_prepare_kernel(unsigned char*, unsigned char*, deep_gemm::mega::w4a8::W4A8HangFixMailbox*, unsigned long, int, int, int, int, int, int)",
+          60,
+          1.2923
+        ],
+        [
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+          23,
+          1.2862
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          48,
+          1.2422
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+          66,
+          1.1724
+        ],
+        [
+          "_topk_native_output",
+          88,
+          1.142
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const",
+          93,
+          1.0799
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#",
+          95,
+          0.9845
+        ],
+        [
+          "_fused_engram_post_wkv_kernel",
+          2,
+          0.9738
+        ],
+        [
+          "_topk_native_scores",
+          63,
+          0.95
+        ],
+        [
+          "void at::native::adaptive_topk_kernel<512, false, false, false, false>(float const*, long, int, int const*, int const*, int const*, long, int, int const*, int, int*, int*, int*, bool, unsigned int, int const*, float*, float*, unsi",
+          18,
+          0.8918
+        ],
+        [
+          "void gfx93::decode::sparse_fp8::flash_fwd_fixed_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          20,
+          0.8897
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() c",
+          60,
+          0.8721
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<long> const&)::{lambda(int, bool)#1}>(int, at::native::",
+          46,
+          0.8718
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::Bi",
+          32,
+          0.8704
+        ],
+        [
+          "gfx9::decode::get_mla_metadata_kernel(GetDecodeSchedMetaParams)",
+          20,
+          0.8449
+        ],
+        [
+          "_topk_live_scores",
+          30,
+          0.5944
+        ],
+        [
+          "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanO",
+          3,
+          0.5768
+        ],
+        [
+          "void gfx93::decode::sparse_fp8::flash_fwd_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          20,
+          0.5217
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::fill_unwritten_logits_kernel(float*, int const*, int const*, int, long)",
+          88,
+          0.487
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1",
+          41,
+          0.4868
+        ],
+        [
+          "void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::opera",
+          88,
+          0.4849
+        ],
+        [
+          "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::",
+          8,
+          0.4513
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>)",
+          79,
+          0.4225
+        ]
+      ]
+    },
+    {
+      "index": 7,
+      "name": "execute_32768_context_11(sq32768sk317959sqsq260612658sqsk1233948382)_generation_0(sq0sk0sqsq0sqsk0)",
+      "complete": false,
+      "rows": 32768,
+      "reqs": 11,
+      "ctx": 32768,
+      "sum_seq": 317959,
+      "marker_us": 6291839988940.156,
+      "cpu_ms": 657.6088046875,
+      "gpu_span_ms": 1003.68423046875,
+      "cycle_ms": 1003.68423046875,
+      "gap_ms": 66.2751259765625,
+      "max_gap_ms": 15.1947431640625,
+      "gaps": [
+        [
+          15194.7431640625,
+          57130.9296875,
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)"
+        ],
+        [
+          14142.7744140625,
+          37129.9599609375,
+          "void at::native::vectorized_elementwise_kernel<16, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda(bool)#1}, std::array<char*, 2ul> >(int, at::native::bitwise_not_kernel_cuda(at::TensorIteratorBase&)::{lambda"
+        ],
+        [
+          5722.1982421875,
+          51316.0927734375,
+          "_hash_ids_kernel"
+        ],
+        [
+          5497.8798828125,
+          26286.041015625,
+          "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)"
+        ],
+        [
+          5287.4814453125,
+          31835.279296875,
+          "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, bool, at::native::(anonymous namespace)::CompareEqFunctor<int> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<int, int, bool, at::na"
+        ],
+        [
+          4051.810546875,
+          4814.3623046875,
+          "Memcpy HtoD (Host -> Device)"
+        ]
+      ],
+      "calls": 5651,
+      "streams": {
+        "101": 936.9607255859243,
+        "435": 12.018108398437493,
+        "0": 0.0683193359375
+      },
+      "top": [
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 64, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*,",
+          365,
+          257.138
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_w4a8_kernel_hang_fix_bm64<6u, 5120u, 2304u, 64u, 4u, 4u, 2u, 2u, 512u, 4u, 48u, 0u, 3u, false>(hip_bfloat16*, unsigned char const*, unsigned char const*, float const*, float const*, unsigned ch",
+          80,
+          209.1377
+        ],
+        [
+          "void flash::mls512_detail::mls_resident512_kernel<false, true, true, false>(Flash_fwd_mla_params_dsa, flash::mls512_detail::MlsPageDivisors)",
+          60,
+          48.4733
+        ],
+        [
+          "_dequantize_and_gather_k_one_pass_kernel",
+          63,
+          43.4823
+        ],
+        [
+          "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          123,
+          42.4972
+        ],
+        [
+          "void deepgemm::mega_mhc::mega_mhc_main_kernel<false>(deepgemm::mega_mhc::MainParams, deepgemm::mega_mhc::ReduceParams, int*)",
+          78,
+          41.4017
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise",
+          83,
+          40.7897
+        ],
+        [
+          "_grouped_int8",
+          40,
+          31.1879
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          40,
+          23.09
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x64x16_SE_AMAS2_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW4_GSU1_ISA000_IU1_KME_GRCMn1_K1_KLS_LDL1_LRVW4_FMA_MMAC_BW0_MMAC_KM0_MMAC_KME0_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4",
+          3,
+          20.2266
+        ],
+        [
+          "Memcpy DtoD (Device -> Device)",
+          535,
+          15.4338
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          123,
+          10.6083
+        ],
+        [
+          "deepgemm::mega_mhc::mega_mhc_reduce_kernel(deepgemm::mega_mhc::ReduceParams)",
+          78,
+          9.9834
+        ],
+        [
+          "_per_token_quant_int8",
+          40,
+          9.0978
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<false, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          42,
+          8.9957
+        ],
+        [
+          "void lightop::fp4_mqa::(anonymous namespace)::bf16_fp4_persistent128_q16_kernel<true, true>(__hip_bfloat16 const*, unsigned char const*, int const*, float const*, int const*, int const*, float*, int, int, int, int, int)",
+          67,
+          8.9178
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_structbuffer1024_AddDepth64_StoreUseLds_WGM5_bias_channelwise",
+          23,
+          8.6645
+        ],
+        [
+          "Kernel",
+          125,
+          7.1273
+        ],
+        [
+          "_hc_head_reduce_store_kernel",
+          81,
+          6.9183
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::index_copy_kernel_impl<at::native::OpaqueType<1> >(at::TensorIterator&, long, long, long)::{lambda(int)#1}>(long, at::native::index_copy_kernel_impl<at::native::OpaqueT",
+          53,
+          6.269
+        ],
+        [
+          "void (anonymous namespace)::deepseek_v4_inv_rope_kernel<long, true>(void*, long const*, float const*, long, long, long, int, int, long)",
+          40,
+          5.669
+        ],
+        [
+          "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW",
+          42,
+          5.6606
+        ],
+        [
+          "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          82,
+          5.0324
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM8_bias_channelwise",
+          20,
+          4.9364
+        ],
+        [
+          "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)",
+          109,
+          4.5698
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::gather_index_k_fp4_kernel(unsigned char const*, long const*, unsigned char*, unsigned int*, long, long, long)",
+          70,
+          3.5383
+        ],
+        [
+          "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)",
+          109,
+          3.1268
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_structbuffer1024_WGM5_bias_channelwise",
+          20,
+          3.0886
+        ],
+        [
+          "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, ",
+          41,
+          2.6967
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const",
+          60,
+          2.6838
+        ],
+        [
+          "void vllm::act_and_mul_kernel<c10::BFloat16, __hip_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__hip_bfloat162 vllm::packed_silu_kernel<__hip_bfloat162>(__hip_bfloat162 const&, floa",
+          20,
+          2.674
+        ],
+        [
+          "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb1ELb0EEEvPfS1_PT_S1_iiiiiii",
+          3,
+          2.5117
+        ],
+        [
+          "void deep_gemm::mega::w4a8::mega_moe_preprocess_int8_kernel<256, true, false>(unsigned short const*, void const*, void const*, signed char*, float*, long*, float*, int, int, int)",
+          80,
+          2.4751
+        ],
+        [
+          "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, i",
+          109,
+          2.3268
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambd",
+          13,
+          2.2944
+        ],
+        [
+          "_engram_lookup_kernel",
+          2,
+          2.2939
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          40,
+          2.0268
+        ],
+        [
+          "Cijk_Alik_Bljk_I8BS_BH_MT256x192x128_TT8_12_WG32_16_1_MFWGS768_WGM8_bias_channelwise",
+          25,
+          2.019
+        ],
+        [
+          "_mhc_post_5120",
+          6,
+          1.9168
+        ],
+        [
+          "void vllm::moe::topkGatingSoftplusSqrt<6, 384, 4, 8, 64, false, long, int, float>(float const*, bool const*, float*, int, long*, int*, int, int, int, bool, double, float const*, int const*, int const*, bool const*, float const*, l",
+          40,
+          1.8833
+        ],
+        [
+          "gfx9::decode::get_mla_metadata_kernel(GetDecodeSchedMetaParams)",
+          40,
+          1.766
+        ],
+        [
+          "deep_gemm::mega::w4a8::w4a8_hang_fix_prepare_kernel(unsigned char*, unsigned char*, deep_gemm::mega::w4a8::W4A8HangFixMailbox*, unsigned long, int, int, int, int, int, int)",
+          80,
+          1.6823
+        ],
+        [
+          "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at::TensorIteratorBase&, c10::ArrayRef<long>, c10::ArrayRef<long>)::{lambda(char*, char const",
+          140,
+          1.5928
+        ],
+        [
+          "_topk_native_scores",
+          69,
+          1.4959
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          258,
+          1.4631
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#",
+          143,
+          1.4573
+        ],
+        [
+          "_topk_native_output",
+          109,
+          1.4093
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          48,
+          1.3769
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<8, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::BFloat16>, std::array<char*, 1ul>)",
+          66,
+          1.3577
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::CUDAFunctor_add<long> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<long> const&)::{lambda(int, bool)#1}>(int, at::native::",
+          70,
+          1.3174
+        ],
+        [
+          "void gfx93::decode::sparse_fp8::flash_fwd_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          40,
+          1.2936
+        ],
+        [
+          "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 256, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          20,
+          1.0917
+        ],
+        [
+          "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          20,
+          1.0352
+        ],
+        [
+          "_fused_engram_post_wkv_kernel",
+          2,
+          0.9826
+        ],
+        [
+          "_topk_live_scores",
+          48,
+          0.9556
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::Bi",
+          32,
+          0.9523
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#3}::operator()() c",
+          60,
+          0.9444
+        ],
+        [
+          "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanO",
+          3,
+          0.8229
+        ],
+        [
+          "lightop::fp4_mqa::(anonymous namespace)::fill_unwritten_logits_kernel(float*, int const*, int const*, int, long)",
+          109,
+          0.6941
+        ],
+        [
+          "_live_mask",
+          32,
+          0.63
+        ],
+        [
+          "void (anonymous namespace)::elementwise_kernel_with_index_grid_stride<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::opera",
+          112,
+          0.606
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<int>, std::array<char*, 3ul>)",
+          103,
+          0.5534
+        ],
+        [
+          "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::",
+          8,
+          0.5024
+        ],
+        [
+          "void at::native::vectorized_elementwise_kernel<4, at::native::BUnaryFunctor<long, long, long, at::native::binary_internal::div_floor_kernel_cuda(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()(",
+          72,
+          0.4719
+        ],
+        [
+          "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1",
+          41,
+          0.4691
+        ]
+      ]
+    }
+  ]
+}

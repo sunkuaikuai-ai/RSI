@@ -1,0 +1,404 @@
+#include <hip/hip_runtime.h>
+#include <hip/hip_bfloat16.h>
+#include <hip/hip_cooperative_groups.h>
+#include <hip/hip_bf16.h>
+#include <hipcub/hipcub.hpp>
+#include <cmath>
+#include <tuple>
+
+using BF16 = hip_bfloat16;
+struct alignas(16) BF16x8 { BF16 value[8]; };
+struct alignas(8)  BF16x4 { BF16 value[4]; };
+typedef float f32x2 __attribute__((ext_vector_type(2)));
+typedef float f32x4 __attribute__((ext_vector_type(4)));
+
+__device__ __forceinline__ float fast_rcp_nr(float x) {
+    float r = __builtin_amdgcn_rcpf(x);
+    return r * (2.0f - x * r);
+}
+__device__ __forceinline__ float dpp_xor1(float v) {
+    return __int_as_float(__builtin_amdgcn_mov_dpp(__float_as_int(v), 0xB1, 0xf, 0xf, true));
+}
+__device__ __forceinline__ float dpp_xor2(float v) {
+    return __int_as_float(__builtin_amdgcn_mov_dpp(__float_as_int(v), 0x4E, 0xf, 0xf, true));
+}
+__device__ __forceinline__ float dpp_sum4(float v) { v += dpp_xor1(v); v += dpp_xor2(v); return v; }
+__device__ __forceinline__ float dpp_max4(float v) { v = fmaxf(v, dpp_xor1(v)); v = fmaxf(v, dpp_xor2(v)); return v; }
+__device__ __forceinline__ uint16_t f32_to_bf16_bits(float x) { return __bfloat16_as_ushort(__float2bfloat16(x)); }
+__device__ __forceinline__ float bf16_bits_to_f32(uint16_t u) { BF16 b; b.data = u; return float(b); }
+
+__device__ __forceinline__ float post_elem_exact(
+    float r0, float r1, float r2, float r3,
+    float c0, float c1, float c2, float c3,
+    float pk, float xa)
+{
+    float mx = fmaf(r0, c0, 0.0f);
+    mx = fmaf(r1, c1, mx);
+    mx = fmaf(r2, c2, mx);
+    mx = fmaf(r3, c3, mx);
+    {
+        #pragma clang fp contract(off)
+        return mx + pk * xa;
+    }
+}
+
+__device__ __forceinline__ float add_bf16_exact(float a, float b) {
+    float s;
+    {
+        #pragma clang fp contract(off)
+        s = a + b;
+    }
+    return bf16_bits_to_f32(f32_to_bf16_bits(s));
+}
+
+__device__ __forceinline__ void fma_nofuse(float& acc, float p, float x) {
+    #pragma clang fp contract(off)
+    acc = acc + p * x;
+}
+
+
+template<bool HAS_POST, bool HAS_ADD, bool HAS_COMBINE, int M_TILES>
+__device__ __forceinline__ void mhc_s1_160_coal(
+    const BF16*  __restrict__ x_in,
+    const BF16*  __restrict__ xb_in,
+    const BF16*  __restrict__ res_in,
+    const float* __restrict__ post_in,
+    const float* __restrict__ comb_in,
+    const float* __restrict__ pre_prev,
+    const float* __restrict__ fn_pk160,   // [160, 4, 4, 2, 64, 2]
+    BF16*        __restrict__ res_out,
+    BF16*        __restrict__ layer_out,
+    float*       __restrict__ part_out,   // [160, M, 32] (coalesced writes!)
+    int M, int m_base, int cta)
+{
+
+    const int cur_m = min(M_TILES * 16, M - m_base);
+    const int tid = threadIdx.x;
+    const int wid = tid >> 6;
+    const int lid = tid & 63;
+    const int h0 = cta * 32;
+
+    constexpr int M_CAP = M_TILES * 16;
+    __shared__ union {
+        struct {
+            uint32_t s_xt[64][M_CAP + 2];
+            float s_post[M_CAP][4];
+            float s_comb[M_CAP][16];
+            float s_pre[M_CAP][4];
+        } a;
+        float s_red[4][M_CAP * 24];
+    } smem;
+
+    if (tid < cur_m * 4) {
+        int mr = tid >> 2, c = tid & 3;
+        if constexpr (HAS_POST) smem.a.s_post[mr][c] = post_in[(m_base + mr) * 4 + c];
+        if constexpr (HAS_COMBINE) smem.a.s_pre[mr][c] = pre_prev[(m_base + mr) * 4 + c];
+    }
+    if constexpr (HAS_POST) {
+        for (int idx = tid; idx < cur_m * 16; idx += 640) {
+            int mr = idx >> 4, c = idx & 15;
+            smem.a.s_comb[mr][c] = comb_in[(m_base + mr) * 16 + c];
+        }
+    }
+    __syncthreads();
+
+    for (int m_loc = tid >> 4; m_loc < cur_m; m_loc += 40) {
+        const int m = m_base + m_loc;
+        const int c2 = tid & 15;
+        const int h = h0 + c2 * 2;
+        const int64_t off5k = int64_t(m) * 5120 + h;
+        const int64_t off20k = int64_t(m) * 20480 + h;
+
+        float sq_local = 0.0f;
+        float yf0 = 0.0f, yf1 = 0.0f;
+        uint32_t pk0_first = 0u;
+
+        if constexpr (HAS_POST) {
+            uint32_t xa_pk = *reinterpret_cast<const uint32_t*>(x_in + off5k);
+            float xa0 = bf16_bits_to_f32(uint16_t(xa_pk));
+            float xa1 = bf16_bits_to_f32(uint16_t(xa_pk >> 16));
+            if constexpr (HAS_ADD) {
+                uint32_t xb_pk = *reinterpret_cast<const uint32_t*>(xb_in + off5k);
+                xa0 = add_bf16_exact(xa0, bf16_bits_to_f32(uint16_t(xb_pk)));
+                xa1 = add_bf16_exact(xa1, bf16_bits_to_f32(uint16_t(xb_pk >> 16)));
+            }
+            uint32_t rpk0 = *reinterpret_cast<const uint32_t*>(res_in + off20k);
+            uint32_t rpk1 = *reinterpret_cast<const uint32_t*>(res_in + off20k + 5120);
+            uint32_t rpk2 = *reinterpret_cast<const uint32_t*>(res_in + off20k + 10240);
+            uint32_t rpk3 = *reinterpret_cast<const uint32_t*>(res_in + off20k + 15360);
+            float r0_0 = bf16_bits_to_f32(uint16_t(rpk0)), r0_1 = bf16_bits_to_f32(uint16_t(rpk0 >> 16));
+            float r1_0 = bf16_bits_to_f32(uint16_t(rpk1)), r1_1 = bf16_bits_to_f32(uint16_t(rpk1 >> 16));
+            float r2_0 = bf16_bits_to_f32(uint16_t(rpk2)), r2_1 = bf16_bits_to_f32(uint16_t(rpk2 >> 16));
+            float r3_0 = bf16_bits_to_f32(uint16_t(rpk3)), r3_1 = bf16_bits_to_f32(uint16_t(rpk3 >> 16));
+
+            #pragma unroll
+            for (int k = 0; k < 4; ++k) {
+                float c0 = smem.a.s_comb[m_loc][0 * 4 + k];
+                float c1 = smem.a.s_comb[m_loc][1 * 4 + k];
+                float c2v = smem.a.s_comb[m_loc][2 * 4 + k];
+                float c3 = smem.a.s_comb[m_loc][3 * 4 + k];
+                float pk = smem.a.s_post[m_loc][k];
+                float v0 = post_elem_exact(r0_0, r1_0, r2_0, r3_0, c0, c1, c2v, c3, pk, xa0);
+                float v1 = post_elem_exact(r0_1, r1_1, r2_1, r3_1, c0, c1, c2v, c3, pk, xa1);
+                uint16_t b0 = f32_to_bf16_bits(v0), b1 = f32_to_bf16_bits(v1);
+                uint32_t out_pk = uint32_t(b0) | (uint32_t(b1) << 16);
+                *reinterpret_cast<uint32_t*>(res_out + off20k + k * 5120) = out_pk;
+                smem.a.s_xt[k * 16 + c2][m_loc] = out_pk;
+                float xt0 = bf16_bits_to_f32(b0), xt1 = bf16_bits_to_f32(b1);
+                sq_local += xt0 * xt0 + xt1 * xt1;
+                if constexpr (HAS_COMBINE) {
+                    float pr = smem.a.s_pre[m_loc][k];
+                    if (k == 0) {
+                        #pragma clang fp contract(off)
+                        { yf0 = pr * xt0; yf1 = pr * xt1; }
+                    } else {
+                        fma_nofuse(yf0, pr, xt0);
+                        fma_nofuse(yf1, pr, xt1);
+                    }
+                } else if (k == 0) pk0_first = out_pk;
+            }
+        }
+        if constexpr (HAS_COMBINE) {
+            *reinterpret_cast<uint32_t*>(layer_out + off5k) = uint32_t(f32_to_bf16_bits(yf0)) | (uint32_t(f32_to_bf16_bits(yf1)) << 16);
+        } else {
+            *reinterpret_cast<uint32_t*>(layer_out + off5k) = pk0_first;
+        }
+        sq_local += __shfl_xor(sq_local, 1, 64);
+        sq_local += __shfl_xor(sq_local, 2, 64);
+        sq_local += __shfl_xor(sq_local, 4, 64);
+        sq_local += __shfl_xor(sq_local, 8, 64);
+        if (c2 == 0) {
+            part_out[(int64_t(cta) * M + m) * 32 + 24] = sq_local;
+        }
+    }
+    __syncthreads();
+
+    const int lane16 = lid & 15;
+    const int grp4 = lid >> 4;
+    f32x4 acc0[M_TILES], acc1[M_TILES];
+    #pragma unroll
+    for (int mt = 0; mt < M_TILES; ++mt) {
+        acc0[mt] = {0.f, 0.f, 0.f, 0.f};
+        acc1[mt] = {0.f, 0.f, 0.f, 0.f};
+    }
+    const float2* wptr = reinterpret_cast<const float2*>(
+        fn_pk160 + ((int64_t(cta) * 4 + wid) * 4 * 2) * (64 * 2)) + lid;
+    #pragma unroll
+    for (int ks = 0; ks < (wid < 4 ? 4 : 0); ++ks) {
+        float2 t0 = wptr[(ks * 2 + 0) * 64];
+        float2 t1 = wptr[(ks * 2 + 1) * 64];
+        f32x2 b0 = {t0.x, t0.y}, b1 = {t1.x, t1.y};
+        const int kp_lds = wid * 16 + ks * 4 + grp4;
+        #pragma unroll
+        for (int mt = 0; mt < M_TILES; ++mt) {
+            int mr = mt * 16 + lane16;
+            uint32_t pk = (mr < cur_m) ? smem.a.s_xt[kp_lds][mr] : 0u;
+            f32x2 a = {__uint_as_float(pk << 16), __uint_as_float(pk & 0xffff0000u)};
+            acc0[mt] = __builtin_hcu_mmac_16x16x8_f32_lit_lts(a, b0, acc0[mt], false, false);
+            acc1[mt] = __builtin_hcu_mmac_16x16x8_f32_lit_lts(a, b1, acc1[mt], false, false);
+        }
+    }
+    __syncthreads();
+    #pragma unroll
+    for (int mt = 0; mt < M_TILES; ++mt) {
+        int mr = mt * 16 + lane16;
+        if (wid < 4 && mr < cur_m) {
+            #pragma unroll
+            for (int i = 0; i < 4; ++i) smem.s_red[wid][mr * 24 + grp4 + i * 4] = acc0[mt][i];
+            smem.s_red[wid][mr * 24 + 16 + grp4] = acc1[mt][0];
+            smem.s_red[wid][mr * 24 + 20 + grp4] = acc1[mt][1];
+        }
+    }
+    __syncthreads();
+    // Coalesced write into part_out[(cta * M + m) * 32 + n]!
+    for (int idx = tid; idx < cur_m * 24; idx += 640) {
+        int mr = idx / 24;
+        int n = idx - mr * 24;
+        part_out[(int64_t(cta) * M + (m_base + mr)) * 32 + n] =
+            smem.s_red[0][idx] + smem.s_red[1][idx] + smem.s_red[2][idx] + smem.s_red[3][idx];
+    }
+}
+
+// =========================================================================
+// Kernel C: S=80 (64 cols/CTA), BF16x4 (8B, zero spill!), coalesced part[80, M, 32]
+// =========================================================================
+template<int Threads, int SLICES, bool HAS_NORM, bool EMIT_INT8>
+__device__ __forceinline__ void mhc_stage2_coal(
+    const float* __restrict__ part_in,    // [SLICES, M, 32]
+    const float* __restrict__ scale_ptr,
+    const float* __restrict__ base_ptr,
+    const BF16*  __restrict__ layer_in,
+    const BF16*  __restrict__ norm_w,
+    float*       __restrict__ pre_out,
+    float*       __restrict__ post_out,
+    float*       __restrict__ comb_out,
+    BF16*        __restrict__ y_out,
+    int8_t*      __restrict__ q_out,
+    float*       __restrict__ q_scales,
+    int M, float rms_eps, float hc_eps, float post_mult, float norm_eps, int iters, int row, int task)
+{
+
+
+    const int tid = threadIdx.x;
+
+    if (task == 0) {
+        const int hidden = 5120;
+        const int64_t offset = int64_t(row) * hidden;
+        constexpr int Chunks = (5120 / 8 + Threads - 1) / Threads;
+        BF16x8 src[Chunks], weight[Chunks], rounded[Chunks];
+        float sum = 0.f;
+        #pragma unroll
+        for (int part = 0; part < Chunks; ++part) {
+            const int col = (tid + part * Threads) * 8;
+            if (col < hidden) {
+                src[part] = *reinterpret_cast<const BF16x8*>(layer_in + offset + col);
+                weight[part] = *reinterpret_cast<const BF16x8*>(norm_w + col);
+                #pragma unroll
+                for (int j = 0; j < 8; ++j) { float v = float(src[part].value[j]); sum += v * v; }
+            }
+        }
+        using Reduce = hipcub::BlockReduce<float, 1024>;
+        __shared__ union {
+            typename Reduce::TempStorage sum_temp;
+            typename Reduce::TempStorage max_temp;
+        } rtmp;
+        __shared__ float inverse_rms, absmax;
+        sum = Reduce(rtmp.sum_temp).Reduce(sum, hipcub::Sum{}, Threads);
+        if (tid == 0) inverse_rms = rsqrtf(sum / hidden + norm_eps);
+        __syncthreads();
+        float local_max = 0.f;
+        #pragma unroll
+        for (int part = 0; part < Chunks; ++part) {
+            const int col = (tid + part * Threads) * 8;
+            if (col < hidden) {
+                #pragma unroll
+                for (int j = 0; j < 8; ++j) {
+                    const float normalized = float(src[part].value[j]) * inverse_rms * float(weight[part].value[j]);
+                    rounded[part].value[j].data = f32_to_bf16_bits(normalized);
+                    if constexpr (EMIT_INT8) local_max = fmaxf(local_max, fabsf(float(rounded[part].value[j])));
+                }
+                *reinterpret_cast<BF16x8*>(y_out + offset + col) = rounded[part];
+            }
+        }
+        if constexpr (EMIT_INT8) {
+            float maximum = Reduce(rtmp.max_temp).Reduce(local_max, hipcub::Max{}, Threads);
+            if (tid == 0) { absmax = maximum; q_scales[row] = maximum / 127.f; }
+            __syncthreads();
+            const float inv_scale = absmax == 0.f ? 0.f : 127.f / absmax;
+            #pragma unroll
+            for (int part = 0; part < Chunks; ++part) {
+                const int col = (tid + part * Threads) * 8;
+                if (col < hidden) {
+                    uint64_t qpack = 0;
+                    #pragma unroll
+                    for (int j = 0; j < 8; ++j) {
+                        float v = std::nearbyint(float(rounded[part].value[j]) * inv_scale);
+                        v = (v < -128.f) ? -128.f : ((v > 127.f) ? 127.f : v);
+                        qpack |= (uint64_t(static_cast<uint8_t>(static_cast<int8_t>(v))) << (j * 8));
+                    }
+                    *reinterpret_cast<uint64_t*>(q_out + offset + col) = qpack;
+                }
+            }
+        }
+        return;
+    }
+
+    constexpr int NGRP = Threads / 32;
+    const int grp = tid >> 5;
+    const int col = tid & 31;
+    __shared__ float s_part[NGRP][25];
+    float acc = 0.0f;
+    if (col < 25) {
+        #pragma unroll
+        for (int s = grp; s < SLICES; s += NGRP) {
+            acc += part_in[(int64_t(s) * M + row) * 32 + col];
+        }
+        s_part[grp][col] = acc;
+    }
+    __syncthreads();
+    __shared__ float s_mix[25];
+    if (tid < 25) {
+        float tot = 0.0f;
+        #pragma unroll
+        for (int g = 0; g < NGRP; ++g) tot += s_part[g][tid];
+        s_mix[tid] = tot;
+    }
+    __syncthreads();
+    if (tid < 16) {
+        const float rsqrt_v = rsqrtf(s_mix[24] * (1.0f / 20480.0f) + rms_eps);
+        const float s0 = scale_ptr[0], s1 = scale_ptr[1], s2 = scale_ptr[2];
+        if (tid < 4) {
+            float vp = s_mix[tid] * rsqrt_v * s0 + base_ptr[tid];
+            pre_out[row * 4 + tid] = fast_rcp_nr(1.0f + expf(-vp)) + hc_eps;
+            float vo = s_mix[4 + tid] * rsqrt_v * s1 + base_ptr[4 + tid];
+            post_out[row * 4 + tid] = post_mult * fast_rcp_nr(1.0f + expf(-vo));
+        }
+        const int r = tid >> 2, c = tid & 3, tlane = c * 4 + r;
+        float val = s_mix[8 + tid] * rsqrt_v * s2 + base_ptr[8 + tid];
+        float rmax = dpp_max4(val);
+        val = expf(val - rmax);
+        float rsum = dpp_sum4(val);
+        val = val * fast_rcp_nr(rsum) + hc_eps;
+        float tv = __shfl(val, tlane, 64);
+        float csum = dpp_sum4(tv);
+        tv = tv * fast_rcp_nr(csum + hc_eps);
+        val = __shfl(tv, tlane, 64);
+        for (int it = 1; it < iters; ++it) {
+            float rs = dpp_sum4(val);
+            val = val * fast_rcp_nr(rs + hc_eps);
+            float tv2 = __shfl(val, tlane, 64);
+            float cs2 = dpp_sum4(tv2);
+            tv2 = tv2 * fast_rcp_nr(cs2 + hc_eps);
+            val = __shfl(tv2, tlane, 64);
+        }
+        comb_out[row * 16 + tid] = val;
+    }
+}
+
+template<bool ADD>
+__global__ __launch_bounds__(640) void joined(
+    const BF16*  __restrict__ x_in,
+    const BF16*  __restrict__ xb_in,
+    const BF16*  __restrict__ res_in,
+    const float* __restrict__ post_in,
+    const float* __restrict__ comb_in,
+    const float* __restrict__ pre_prev,
+    const float* __restrict__ fn_pk64,    // [64, 8_waves, 5_ksteps, 2_ntiles, 64_lanes, 2_kpair]
+    const float* __restrict__ scale_ptr,
+    const float* __restrict__ base_ptr,
+    const BF16*  __restrict__ norm_w,
+    BF16*        __restrict__ res_out,
+    BF16*        __restrict__ layer_tmp,  // [M, 5120]
+    float*       __restrict__ part_tmp,   // [64, M, 32]
+    BF16*        __restrict__ y_out,
+    int8_t*      __restrict__ q_out,
+    float*       __restrict__ q_scales,
+    float*       __restrict__ pre_out,
+    float*       __restrict__ post_out,
+    float*       __restrict__ comb_out,
+    int flags,
+    int M, float rms_eps, float hc_eps, float post_mult, float norm_eps, int iters)
+{
+
+    for (int slice=blockIdx.x;slice<160;slice+=gridDim.x)
+    for (int m0=0;m0<M;m0+=32) {
+        mhc_s1_160_coal<true, ADD, true, 2>(
+            x_in, xb_in, res_in, post_in, comb_in, pre_prev, fn_pk64,
+            res_out, layer_tmp, part_tmp, M, m0, slice);
+        __syncthreads();
+    }
+    cooperative_groups::this_grid().sync();
+    for (int task=blockIdx.x;task<2*M;task+=gridDim.x) {
+        mhc_stage2_coal<640,160,true,true>(
+            part_tmp,scale_ptr,base_ptr,layer_tmp,norm_w,pre_out,post_out,comb_out,
+            y_out,q_out,q_scales,M,rms_eps,hc_eps,post_mult,norm_eps,iters,
+            task%M,task/M);
+        __syncthreads();
+    }
+}
+
+extern "C" int launch(void** args, hipStream_t stream) {
+    int flags=*static_cast<int*>(args[19]);
+    if (flags!=29 && flags!=31) return hipErrorInvalidValue;
+    return hipLaunchCooperativeKernel(flags==31 ? (void*)joined<true> : (void*)joined<false>,dim3(80),dim3(640),args,0,stream);
+}

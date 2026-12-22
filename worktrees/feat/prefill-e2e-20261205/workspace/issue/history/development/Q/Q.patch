@@ -1,0 +1,39 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
+index 9a9c02a..1f08187 100644
+--- a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
++++ b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
+@@ -48,6 +48,10 @@ class _ChunkReads:
+         self.index = 0
+ 
+ 
++def _prepared_kv_oom_retry_skipped():
++    """Count a fallback that avoided retrying the same prepared buffer."""
++
++
+ def _gather(out, k_cache, seq_lens, gather_lens, block_table, block_size, offset,
+             use_fnuz=False, max_gather_len=None):
+     state = _scope.get()
+@@ -60,15 +64,17 @@ def _gather(out, k_cache, seq_lens, gather_lens, block_table, block_size, offset
+                state.lengths[start:end], state.ratio, tuple(out.shape), block_size)
+         entry = source.buffers.get(key)
+         if entry is not None:
+-            state.buffer = entry[0]
+-            return
+-        size = out.numel() * out.element_size()
+-        if size <= _BUDGET - source.used:
++            if entry[0] is not None:
++                state.buffer = entry[0]
++                return
++            _prepared_kv_oom_retry_skipped()
++        elif (size := out.numel() * out.element_size()) <= _BUDGET - source.used:
+             try:
+                 buf = torch.empty_like(out, memory_format=torch.contiguous_format)
+             except torch.OutOfMemoryError:
+-                buf = None
+-            if buf is not None:
++                # Retry at the next source or scheduler step, after buffers can be released.
++                source.buffers[key] = (None, block_table)
++            else:
+                 original(buf, k_cache, seq_lens, gather_lens, block_table, block_size,
+                          offset, use_fnuz, max_gather_len)
+                 # Retain the block-table view while its address identifies the layout.

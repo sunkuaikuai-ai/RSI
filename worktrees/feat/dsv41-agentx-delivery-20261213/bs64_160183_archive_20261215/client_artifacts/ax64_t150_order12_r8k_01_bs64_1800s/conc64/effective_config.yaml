@@ -1,0 +1,435 @@
+# Replay of the production evaluation set (dataset_items.csv, 2026-11-24 export).
+#
+# Source:  ${KIT_DIR}/dataset/train_512k_v3.jsonl
+#          produced by ./dataset_items_v2_to_mooncake.py from ./dataset_items.csv
+#          6,160 requests across 151 sessions (UserID == session_id)
+#          (CSV re-exported 2026-11-24 20:46, 5,555 data rows, 2.79 GB)
+#
+# Path placeholders
+# -----------------
+#   ${KIT_DIR}       测试包根目录，由 scripts/materialize_config.py 自动展开
+#                    （= 该脚本所在目录的上一级）。
+#   ${DATASET_PATH}  数据集**完整文件路径**，有内置默认值
+#                    `<KIT_DIR>/dataset/train_512k_v3.jsonl`。
+#                    把 jsonl 放进 dataset/ 即可，本文件不用改。
+#   ${TOKENIZER_DIR} 环境变量，指向 tokenizer 所在目录（其下有 tokenizer/）。
+#   其余 ${VAR} 一律按同名环境变量展开，缺失则脚本直接报错退出。
+#
+# Layout (datasets are NOT shipped with the kit -- see dataset/README.md)
+# ------
+#   ${KIT_DIR}/
+#     dataset/train_512k_v3.jsonl         mooncake_trace 数据集（厂商放这里）
+#     config/agentx_dataset_items_v2.yaml 回放配置（本文件）
+#     scripts/                            跑测 + 分析脚本
+#     artifacts/                          跑测产物（自动创建）
+#
+# What this file does NOT do, and why
+# -----------------------------------
+#   * --max-context-length / max_context_length is NOT set.
+#     Only weka_trace consumes it (config/dataset/config.py:619 rejects it hard
+#     for mooncake_trace). The ceiling was therefore applied at CONVERSION time
+#     via --max-context-tokens, leaving a 1.6% margin for the recorded-vs-served
+#     tokenizer delta (measured 0.35%; a row recorded at 127,999 was counted as
+#     128,449 server-side).
+#
+#   * cacheBust.target is NONE.
+#     The agentx scenario would force first_turn_prefix, which injects a
+#     `[rid:<12hex>]` marker into every session's first user message and
+#     perturbs the recorded prompt by ~14 bytes. Our source is a real
+#     production trace and we want byte-faithful replay, so the marker is off.
+#     Consequence: wrap-fill traffic is NOT de-duplicated. Keep concurrency
+#     below the session-pool size (validate_dataset_wrap_policy raises
+#     ValueError above it) or the KV-cache hit rate inflates.
+#
+#   * Warmup is DISABLED via trajectory_start_min/max_ratio = 0.0.
+#     See the block comment on the profiling phase below.
+#
+#   * duration is 1800s, not 900s.
+#     The clamped replay span is ~4.2 h across the session pool (per-session
+#     span p50 = 12,598 s, max = 15,156 s). With inter_turn_delay_cap_seconds
+#     = 10 below, one full pass over 6,160 requests costs ~34,500s of
+#     inter-turn wait + ~33,994s of server latency ~= 52,600s, i.e. ~0.9h at
+#     16 lanes and ~0.46h at 32 lanes. 300s smoke runs cover only a handful of
+#     sessions -- see the "Known issues" section of docs/PERF_TEST_PLAN.md.
+#
+# Fidelity notes
+# --------------
+#   * output_length is the RECORDED completion_tokens from the SSE `usage`
+#     block -- not an estimate.
+#   * delay is the intra-session StartTime gap clamped to 300 s.
+#   * extra carries the recorded sampling knobs (thinking / reasoning_effort /
+#     parallel_tool_calls / tool_choice) so the server sees the same body
+#     production did. max_completion_tokens is deliberately excluded: extra is
+#     merged last and would clobber the per-turn output_length.
+#   * tools are replayed verbatim. mooncake_trace does NOT use weka_tool_shape --
+#     recorded tool_calls / tool_call_id are real, so nothing is synthesised.
+#   * image_url content parts are DROPPED at conversion time
+#     (--drop-multimodal): the deployment is text-only and returns
+#     HTTP 400 "Model only supports text input".
+
+# =============================================================================
+# 配置项逐条说明
+# =============================================================================
+# 格式：每个键上方注释写「作用 + 为什么取这个值」。默认值/取值范围以
+# aiperf 1.0.7 源码为准（括号里是源码位置，方便升级后比对）。
+# =============================================================================
+
+# 配置 schema 版本。AIPerf 用它决定走哪套字段解析规则，目前固定 "2.0"。
+schemaVersion: "2.0"
+
+# 全局随机种子。所有「随机」决策都由它派生且可复现：
+#   - trajectory_start_min/max_ratio 的采样点（本文件设为 0，实际不采样）
+#   - sampling 策略里的打乱顺序
+#   - 每个 lane 回收后选哪条 session
+# 同一种子 + 同一数据集 = 完全相同的回放序列，便于多次跑测做对比。
+randomSeed: 42
+
+benchmark:
+  # ---- 业务口径 SLA / goodput 阈值 -------------------------------
+  # 由 scripts/materialize_config.py 写入本期生效配置。
+  # 说明：AIPerf 1.0.7 的 `--goodput` 在 "-f <yaml>" 模式下会被静默
+  # 丢弃（build_cli_overrides 没有 goodput 映射），所以阈值必须落在
+  # yaml 的 benchmark.slos 里，才能让 goodput / good_request_count
+  # 两个指标真正产出。
+  # 含义：单条请求同时满足下列全部阈值才算一条 good request；
+  #       goodput = good_request_count / 观测窗口时长（req/s）。
+  #       注意分母是 profiling 阶段的观测窗口（window_end - window_start），
+  #       不是 benchmark_duration（后者是首请求到末响应，比窗口短），
+  #       所以 goodput 与 request_throughput 的分母相同、可直接相除。
+  #       数值单位是各指标的展示单位（TTFT / ITL 均为 ms）。
+  slos:
+    time_to_first_token: 20000
+    inter_token_latency: 30
+  # 请求体里 "model" 字段的值。该部署对模型名是回显式的（任意名字都能通），
+  # 这里写成部署实际名，方便读日志时对上号。
+  model: DeepSeek-V4.1-Flash-1017
+
+  endpoint:
+    # 本机 DeepSeek-V4.1 INT4 单机 P/D。router:1025 prefill:6541 decode:8020
+    # Dedicated 512K-context PD-disaggregated cluster.
+    #   router  127.0.0.1:1025  (pd_proxy)
+    #   prefill 127.0.0.1:6541  (CP4 on GPUs 0-3)
+    #   decode  127.0.0.1:8020  (DP4 on GPUs 4-7)
+    #
+    # url: 请求发往的完整端点（含 /v1/chat/completions 路径）。
+    #   必须指向 ROUTER 的 1025 端口，不要直连 prefill/decode worker ——
+    #   PD 分离部署下 worker 直连会返回 400 "Disaggregated request received
+    #   without bootstrap room id"，bootstrap room 由 router 注入。
+    url: http://127.0.0.1:1025/v1/chat/completions
+
+    # API 协议类型。chat = OpenAI /v1/chat/completions 语义
+    # （messages 数组 + choices[].delta）。可选 completions / responses /
+    # anthropic 等；本数据集是 chat 格式，必须用 chat。
+    type: chat
+
+    # 是否用 SSE 流式接收。true = 逐 token 收 SSE，
+    # TTFT / ITL(Inter Token Latency) 这类计时指标**只有流式下才有意义**；
+    # false 会退化成只测端到端延迟。
+    streaming: true
+
+    # 是否信任服务端 usage 里的 token 数（prompt_tokens / completion_tokens），
+    # 而不是本地用 tokenizer 自己数。
+    # true 的理由：本数据集录制值就来自服务端 usage，用服务端口径才能和录制
+    # output_length 对齐。注意副作用：该部署的 usage 有已知 bug
+    # （reasoning_tokens > completion_tokens，见 docs/PERF_TEST_PLAN.md 已知问题），
+    # 会导致 output_tokens 被 clamp 成 0，但不影响 TTFT/ITL/成功判定。
+    useServerTokenCount: true
+
+    # 单请求超时（秒）。512K 长 prompt + 长输出最坏情况约 70s 级，
+    # 3600s 是给 prefill 排队留足余量，避免长尾请求被误判为超时失败。
+    timeout: 3600.0
+
+    # HTTP 连接复用策略。pooled = 维护连接池、跨请求复用 TCP/TLS 连接。
+    # 必须用 pooled：高并发下每请求新建连接会先撞本地端口耗尽 / TIME_WAIT，
+    # 测出来的就不是服务端能力了。
+    connectionReuse: pooled
+
+    extra:
+      # 原样合并进每个请求体的附加字段（最后合并，优先级最高）。
+      # ignore_eos: true = 让服务端忽略 EOS、一直生成到 max_tokens 才停。
+      #   目的：让实际输出长度严格等于录制的 output_length，保证回放保真。
+      #   已知残留：该部署并不完全遵守，~1.4% 请求会提前 EOS
+      #   （见 docs/PERF_TEST_PLAN.md 已知问题「输出长度不一致」）。
+      # 注意 max_completion_tokens 故意不放在这里 —— extra 最后合并会覆盖
+      # 掉每轮各自的 output_length。
+      ignore_eos: true
+
+  runtime:
+    # 运行期统计快照的打印间隔（秒）。每 30s 往日志里打一次进度
+    # （已完成/在飞/错误数），只影响可观测性，不影响测出的指标。
+    statsInterval: 30
+
+  gpuTelemetry:
+    # GPU 遥测采集开关。false = 不采集（需要 nvidia-smi/NVML 可达）。
+    # 这些指标从服务端侧看，客户端不采集，关掉避免无关告警。
+    enabled: false
+
+  tokenizer:
+    # 本地 tokenizer 路径。虽然 useServerTokenCount: true 时 token 数以服务端
+    # 为准，但 AIPerf 仍会加载它做「录制值 vs 实际值」的一致性校验，
+    # 以及 useServerTokenCount 未覆盖的字段。路径必须存在。
+    # ${TOKENIZER_DIR} 由 materialize_config.py 按同名环境变量展开。
+    name: /nfs/zhiyu/wph/recipe_1203/dsv41_int4/server/tokenizer_parent/tokenizer
+
+  dataset:
+    # 数据集来源类型。file = 从本地文件加载（其余可选 synthetic 等）。
+    type: file
+
+    # 数据集文件路径。512K 上下文版本（v3，2026-11-25 16:35 重转）。
+    # 6,160 请求 / 151 sessions。
+    # 由 dataset_items_v2_to_mooncake.py 从 dataset_items.csv 转换而来。
+    # 已知：原始 CSV 里 24 条 UserID 为空的记录已被 drop_empty_user 丢弃
+    # （早期版本会合并成一条 session_id='' 的 24 轮会话，现已消除）。
+    # ${DATASET_PATH} 由 materialize_config.py 展开成**数据集完整文件路径**，
+    # 默认 `<解包目录>/dataset/train_512k_v3.jsonl` —— 把 jsonl 放进
+    # dataset/ 就能直接跑，不用改这一行。要放别处则：
+    #   export DATASET_PATH=/abs/path/train_512k_v3.jsonl
+    # 格式见 dataset/README.md。
+    path: /nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/dataset/train_512k_v3.jsonl
+
+    # 数据集格式（决定用哪个 loader 解析）。
+    # mooncake_trace = 每行一个请求，字段 {session_id, messages, tools,
+    # output_length, timestamp, delay, extra}；delay 是同一 session 内
+    # 相邻两轮的间隔（毫秒）。
+    format: mooncake_trace
+
+    # 采样策略。sequential = 按数据集原始顺序依次取 session
+    # （可选 random / shuffle）。用 sequential 是为了让每次跑测覆盖相同的
+    # session 序列，便于结果对比；随机性由 randomSeed 负责。
+    sampling: sequential
+
+    # 每个 root trace 内部「空闲间隔」的硬上限（秒）。超过 300s 的间隔
+    # 会被压到 300s。注意它和下面 inter_turn_delay_cap_seconds 是不同层：
+    #   traceIdleGapCapSeconds 作用在「录制时间轴上相邻请求的 timestamp 差」，
+    #   在派生 per-turn delay **之前**压缩；
+    #   inter_turn_delay_cap_seconds 作用在**已经派生出的** per-turn delay 上。
+    # 本数据集 delay 本身就按 300s 截断过（capped_delays=256），这里保持
+    # 300s 与之对齐，属于第二道保险。
+    traceIdleGapCapSeconds: 300
+
+    cacheBust:
+      # 缓存突破策略。none = 不注入任何扰动标记。
+      # agentx scenario 默认会强制 first_turn_prefix（往每个 session 首条
+      # user 消息里塞 [rid:<12hex>]），本文件显式关掉以保持
+      # **逐字节保真**回放 —— 我们的源是真实生产 trace，不希望被改写。
+      # 代价：wrap-fill（并发 > session 池时重复回放同一 session）流量
+      # 不会被去重，KV cache 命中率会虚高。
+      # 因此并发必须 <= session 数（151），否则
+      # validate_dataset_wrap_policy 会直接抛 ValueError。
+      target: none
+    # 每轮回放延迟的硬上限（秒）。None = 不设上限，原样等待。
+    # 这是吞吐优先的核心杠杆：session 之间本来就是零等待（lane 回收后
+    # 立刻接下一个，见 agentic_replay.py:390 的 schedule_later(0.0, ...)），
+    # 耗时**全部**来自 session 内部的 turn 间隔。
+    #
+    # 当前取 0 = 完全背靠背：turn 之间不等待，上一轮一返回立刻发下一轮。
+    # 这是极限吞吐模式，用于最短时间覆盖全量 6,160 请求。
+    # 代价：丢失录制里的 think time（p50=5s / p90=123s / 合计 32.19h），
+    # 因此 TTFT/ITL 不再包含真实用户思考停顿，测的是服务端纯处理能力。
+    #
+    # 对比（总等待 / 32 并发跑完一轮）：
+    #   None（原始） -> 32.19h / ~2.6h    最保真
+    #         10     -> 5.17h  / ~0.9h    -84%
+    #          0     -> 0      / ~0.4h    最快（当前）
+    #
+    # 取 snake_case 的原因：FileDataset 开了 populate_by_name，
+    # 且 dataset 转换器（config/flags/_converter_dataset.py:795）只在显式
+    # 传了 CLI 参数时才写这个字段，所以不会出现 alias + 字段名双写冲突。
+    inter_turn_delay_cap_seconds: 0
+
+  # NOTE: snake_case is deliberate, not a style slip.
+  # resolver._apply_phase_loadgen_overrides() de-duplicates the
+  # --benchmark-grace-period overlay by testing `"grace_period" not in target`,
+  # which cannot see a camelCase `gracePeriod` key. With camelCase AND
+  # --benchmark-duration both present, the phase dict ends up holding
+  # `gracePeriod` *and* `grace_period`; pydantic 2.14 (populate_by_name +
+  # extra="forbid") then rejects the field-name key as extra input:
+  #   benchmark.phases.0.concurrency.grace_period: Extra inputs are not permitted
+  # Writing snake_case here makes the guard see the existing key. Upstream's own
+  # templates (long_context.yaml, audio_multimodal.yaml, ...) use camelCase and
+  # hit the same failure with --benchmark-duration.
+  profiling:
+    # phase 类型。concurrency = 固定并发数、槽位一空就立刻发下一个请求，
+    # 不做速率限制（其余可选 rate / poisson / gamma 等限速型）。
+    # 用 concurrency 是为了**尽快覆盖全量语料**，而不是模拟某个 QPS。
+    type: concurrency
+
+    # 并发 lane 数 = 同时在飞的 session 数。
+    # 每个 lane 完整回放一条 session 轨迹，session 结束后**零等待**接下一个。
+    # 必须 <= 数据集 session 数（151），否则触发
+    # validate_dataset_wrap_policy 的 ValueError。
+    # 并发扫描脚本会通过 --concurrency 覆盖此值（16/32/64）。
+    # 关键：并发数不等于 session 数时**不会回绕** —— 见下面的 sessions 字段。
+    concurrency: 32
+
+    # 整个 profiling 阶段的最长时间（秒）。到点后不再发新请求，
+    # 已在飞的请求靠 grace_period 收尾。
+    # 默认 1800s（30min）= **标准测试档位**，直接跑 `./run_one_round.sh 32`
+    # 就是这个时长，不用再传 -d。
+    #
+    # 为什么 30min 够：下面的 sessions 上限（151）通常先触发时，
+    # 全部会话跑完即自然结束（is_final_credit 翻转 → 发送完成）。
+    # 按全量 6,160 请求 / 预期并发，30min 档通常已接近跑完全量语料；
+    # 若你的集群更快或更慢，按实测调整 duration 即可。
+    #
+    # 与 2min 窗口 SLO 的关系（scripts/window_slo.py）：
+    #   1800s / 120s = 15 个窗格，20% ≈ 3 个窗，这是比例阈值能保持可读性的
+    #   下限。窗再长（5min）就只剩 6 个窗格，20% 退化成「只能有 1 个」；
+    #   窗再短（1min）则每窗样本只有 10~40 条，P90 自身噪声压过信号。
+    #   另外：末尾 grace 期收尾 + 少数长请求占住 lane，会吃掉 1~4 个窗格，
+    #   所以实跑判定窗一般 11~15 个，`--min-windows` 默认 10 是留了余量的。
+    #   需要更细的粒度请用 -d 加长测试，而不是缩短窗口。
+    #
+    # 想跑更久（如 60min 或全量不截断）用命令行覆盖，**不要改这里**：
+    #   ./run_one_round.sh 32 -d 3600
+    #   agentx profile -f ... --benchmark-duration 21600
+    # 覆盖机制：resolver._apply_phase_loadgen_overrides() 用 CLI 值覆盖
+    # phase.duration，日志里会打 "target: 1800.0s duration" 确认生效。
+    duration: 1800
+
+    # 会话数上限 = 数据集 session 总数（151）。这是「不回绕」的开关。
+    #
+    # 语义（timing/phase/stop_conditions.py）：
+    #   expected_num_sessions = 151
+    #   can_start_new_session()  =>  sent_sessions < 151
+    #   _dispatch_recycled_on_lane() 先判 can_start_new_session()，再向 sampler
+    #   取下一个 session。所以第 151 条会话开跑后，lane 回收时直接 return，
+    #   **SequentialSampler 永远不会走到末尾回绕**，不会重复回放任何 session。
+    #
+    # 剩余的 lane 就空着：跑到最后如果只剩 8 条 session 没开而并发是 16，
+    # 那就只有 8 条在跑，不会为了凑满并发去重复取样。
+    #
+    # 已开跑的 session 的后续 turn 不受此限制（can_send_any_turn 的第二个
+    # 分支 root_requests_sent < total_session_turns 仍为真），会完整跑完。
+    sessions: 151
+
+    # 优雅退出期（秒）。duration 到点后，给在飞请求最多 30s 跑完，
+    # 超时才取消。**必须同时设置 duration**，否则校验报错。
+    # ---- 注意：必须写 snake_case ----
+    # resolver._apply_phase_loadgen_overrides() 用 `"grace_period" not in target`
+    # 做去重判断，看不到 camelCase 的 gracePeriod，于是又写入一个
+    # grace_period，导致 phase dict 同时持有两个键；pydantic 2.14
+    # （populate_by_name + extra="forbid"）会把字段名那个键当多余输入拒绝：
+    #   benchmark.phases.0.concurrency.grace_period: Extra inputs are not permitted
+    # 上游官方模板（long_context.yaml 等）全用 camelCase，同样会踩这个坑。
+    grace_period: 30
+
+    # 失败率熔断阈值（0~1）。当 (失败数 / 总记录数) 超过 10% 时中止整场运行，
+    # 避免在服务端已经崩掉的情况下继续空烧。
+    # 只统计 PROFILING 阶段记录；且要累积 max(concurrency, 10) 条记录后
+    # 才武装，防止早期零星失败误杀。
+    # 取 0.10 的理由：已知问题里的失败率通常是个位数百分比（见 docs/PERF_TEST_PLAN.md 的
+    # finish_reason=length 空响应），10% 留了足够余量，不会误触发。
+    failed_request_threshold: 0.10
+
+    # 计时模式。agentic_replay = 按录制的时间轴回放多轮 agent 对话
+    # （保留 turn 间 delay、lane 回收、tool_calls 等语义）。
+    # 这是本数据集唯一的正确模式；普通 mode 会把每行当独立请求，丢掉会话结构。
+    timing_mode: agentic_replay
+
+    # ---- WARMUP DISABLED (deliberate) --------------------------------
+    # AGENTIC_REPLAY always synthesizes a WARMUP phase; there is no
+    # --no-warmup switch. But the phase sends ZERO requests when every
+    # trajectory has no turn strictly before t*:
+    #   trajectory_source.py:622  t* = start + ratio * duration
+    #   trajectory_source.py:93   warmup_turn_index = next-1 if next>=1 else None
+    #   agentic_replay.py:724     `if not prepared:` -> signal_sending_complete
+    # With min_ratio == max_ratio == 0.0, t* == t0, so next_turn_index is 0
+    # and every lane contributes nothing. Warmup then completes instantly
+    # without dispatching.
+    #
+    # We WANT this: AIPerf hardcodes _WARMUP_MAX_TOKENS = 1
+    # (agentic_replay.py:86). At max_tokens=1 this DeepSeek deployment
+    # returns empty `content` ~4/6 times (it emits reasoning tokens
+    # instead), which RequestRecord.valid rejects, which fails the root
+    # warmup credit and aborts the whole run. Warmup is a cache-priming
+    # convenience here, not part of the measurement, so it is dropped.
+    #
+    # Both ratios MUST stay 0.0. Any non-zero value re-samples t* inside
+    # the trace and re-enables warmup dispatch at max_tokens=1.
+    #
+    # 每条轨迹回放起点的随机下界（占轨迹总时长的比例，0~1）。
+    # 0.0 = 从轨迹**最开头**（第 0 轮）开始回放。
+    # 默认值是 0.25（从 25%~75% 之间随机切入），会丢掉前 25% 的轮次；
+    # 全量回放要覆盖完整语料，所以设为 0.0。
+    #
+    # 这个值同时也是**关闭 warmup 的开关**（配合下面的 max_ratio=0.0）：
+    # t* = start + ratio * duration，令两者都为 0 则 t* = t0，
+    # warmup_turn_index 恒为 None，warmup 发出 0 个请求即完成。
+    trajectory_start_min_ratio: 0.0
+
+    # 每条轨迹回放起点的随机上界（占轨迹总时长的比例，0~1）。
+    # 必须和 min_ratio 一起设为 0.0：任何非零值都会在轨迹内部重新采样
+    # t*，从而重新启用 max_tokens=1 的 warmup 派发（见上面的详细说明）。
+    trajectory_start_max_ratio: 0.0
+
+    # 全局空闲间隔上限（秒）。当所有 lane 都在等待、没有请求在飞时，
+    # 把所有待发请求的定时器整体前移，保证下一个请求在 10s 内到达。
+    # 与 inter_turn_delay_cap_seconds 的区别：后者压缩**单个 session 内**
+    # 的 turn 间隔；这个压缩的是**全局**「所有 lane 同时空转」的等待。
+    # 10s 与上面的 inter_turn_delay_cap_seconds 保持一致，避免出现
+    # 「单 turn 只等 10s，但整体调度又空转 300s」的漏网。
+    system_idle_gap_cap_seconds: 10
+
+    # warmup_requests_per_lane is deliberately UNSET. Setting it flips
+    # _cache_warmup_enabled=True (agentic_replay.py:280), routing the empty
+    # baseline into _start_accelerated_warmup() -- which re-applies
+    # max_tokens=1 and reintroduces the failure.
+    # agentic_warmup_grace_period is unset for the same reason (it only
+    # sizes the warmup barrier we no longer have).
+
+
+  server_metrics:
+    # 服务端指标（SGLang 的 /metrics Prometheus 端点）采集开关。
+    #
+    # 为什么开：客户端只能看到「请求花了多久」，看不到「时间花在哪」。
+    # 服务端侧才能区分 prefill 排队 vs 实际计算，这是判断瓶颈的关键。
+    # 已验证两个端点都返回 200：
+    #   prefill 127.0.0.1:6541/metrics
+    #   decode  127.0.0.1:8020/metrics
+    # 注意：proxy :1025/metrics 通常无；只采 P/D worker。
+    enabled: true
+
+    urls:
+      - http://1.1.1.5:1659/metrics   # prefill
+      - http://127.0.0.1:8020/metrics   # decode
+
+    # 抓取间隔由环境变量 AIPERF_SERVER_METRICS_COLLECTION_INTERVAL 控制
+    # （默认 0.333s ≈ 3Hz，aiperf/common/environment.py:1074）。
+    #
+    # ⚠️ **踩坑提醒：默认 0.333s + json 格式可能把客户端拖垮。**
+    # /metrics 单次响应随集群规模可达数百 KB，3Hz × 2 端点 = 每秒数 MB，
+    # 全部在内存里累积，一档 30min 会产出数百 MB 的 server_metrics_export.json；
+    # 采集线程持续吃满一个核，GIL 被长期占据，可能拖慢主流程日志与请求落盘。
+    #
+    # 因此两个运行脚本默认导出 AIPERF_SERVER_METRICS_COLLECTION_INTERVAL=1.0
+    # （1Hz），输出降到约 1/3。需要更细的时序曲线时用环境变量覆盖：
+    #   export AIPERF_SERVER_METRICS_COLLECTION_INTERVAL=0.5
+    #
+    # 重要：这些是**集群整体**累计值，包含生产流量。我们的测试流量只占其中
+    # 一部分（测试流量只占其中一小部分），所以绝对值
+    # 不能直接用，但「测试期间的增量 / 测试期间的时长」这个差分是可信的。
+    #
+    # formats 只要 csv：json 会把同一份数据重复序列化一遍，是 834MB 的主因。
+    # 下游 delta_server_metrics.py 读的是 .prom 快照，不依赖这个文件。
+    formats: [csv]
+
+  artifacts:
+    # 产物根目录。${KIT_DIR} 由 materialize_config.py 展开成测试包根目录，
+    # 即产物默认落在 <解包目录>/artifacts/ 下，与 README.md / config / dataset /
+    # docs / scripts 平级。
+    # 实际运行时两个 shell 脚本会额外传 --output-artifact-dir 指向带时间戳的
+    # 子目录，这里的值只作为兜底默认值（也可用 ARTIFACT_DIR 环境变量覆盖）。
+    dir: /nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/artifacts/dataset_items_v2
+
+    # 汇总指标导出格式。json = profile_export_aiperf.json（另有 csv）。
+    summary: [json]
+
+    # 逐请求原始记录导出格式。jsonl = 每行一条请求的完整记录，
+    # 含 metadata / metrics / error，用于事后逐条排查。
+    records: [jsonl]
+
+    # 时序切片粒度（秒）。1.0 = 每秒切一片，
+    # 输出 profile_export_aiperf_timeslices.*，用于看并发/吞吐随时间的曲线。
+    # 粒度越细文件越大（本次 1s 粒度约 3MB）。
+    sliceDuration: 1.0

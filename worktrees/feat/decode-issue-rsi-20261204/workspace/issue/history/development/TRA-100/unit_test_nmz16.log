@@ -1,0 +1,744 @@
+
+UNIT_TEST_START part=w8a8 at=2026-12-07T02:38:09.033864+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 HIP_VISIBLE_DEVICES=0 host_baseline_bytes=2150400 args=[]
+[31mDENIED: Cannot resolve path: [0m
+UNIT_TEST_RESULT part=w8a8 exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2150400 host_sampled_peak_delta_bytes=0 passed=False
+
+UNIT_TEST_START part=w8a8 at=2026-12-07T02:41:26.056902+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=[]
+[2026-12-07 02:41:28] HCU adapter active
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 734, in set_device
+    torch._C._cuda_setDevice(device)
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 574, in _lazy_init
+    torch._C._cuda_init()
+RuntimeError: No CUDA GPUs are available
+UNIT_TEST_RESULT part=w8a8 exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2154496 host_sampled_peak_delta_bytes=4096 passed=False
+
+UNIT_TEST_START part=w8a8 at=2026-12-07T02:45:53.611459+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=[]
+[2026-12-07 02:45:56] HCU adapter active
+UNIT_TEST_BEGIN pci=0000:b1:00.0 arch=gfx938:sramecc+:xnack- torch=2.13.0 HIP=7.2.26365 allocator_limit_bytes=2300000000 args=['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-100/test_tra100.py']
+# device=BW1101 arch=gfx938:sramecc+:xnack- CUs=64
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+layer,m,n,k,policy,route,native_graph_us,test_graph_us,speedup,mismatches,changed_mismatches,max_bf16_ulp,lightop_table
+fused_wqa_wkv,6,1792,5120,auto,bmm0,35.864,36.408,0.9851,0,0,0,unavailable
+fused_wqa_wkv,6,1792,5120,0,bmm0,35.864,36.192,0.9909,0,0,0,unavailable
+fused_wqa_wkv,6,1792,5120,1,bmm1,35.864,41.776,0.8585,0,0,0,unavailable
+# fastest fused_wqa_wkv M=6: mode=0 graph_us=36.192
+fused_wqa_wkv,12,1792,5120,auto,bmm0,35.880,36.456,0.9842,0,0,0,unavailable
+fused_wqa_wkv,12,1792,5120,0,bmm0,35.880,36.192,0.9914,0,0,0,unavailable
+fused_wqa_wkv,12,1792,5120,1,bmm1,35.880,42.696,0.8404,0,0,0,unavailable
+# fastest fused_wqa_wkv M=12: mode=0 graph_us=36.192
+fused_wqa_wkv,18,1792,5120,auto,bmm0,36.168,36.392,0.9938,0,0,0,unavailable
+fused_wqa_wkv,18,1792,5120,0,bmm0,36.168,36.392,0.9938,0,0,0,unavailable
+fused_wqa_wkv,18,1792,5120,1,bmm1,36.168,42.328,0.8545,0,0,0,unavailable
+# fastest fused_wqa_wkv M=18: mode=0 graph_us=36.392
+fused_wqa_wkv,24,1792,5120,auto,bmm0,36.224,36.456,0.9936,0,0,0,unavailable
+fused_wqa_wkv,24,1792,5120,0,bmm0,36.224,36.592,0.9899,0,0,0,unavailable
+fused_wqa_wkv,24,1792,5120,1,bmm1,36.224,42.392,0.8545,0,0,0,unavailable
+# fastest fused_wqa_wkv M=24: mode=0 graph_us=36.456
+fused_wqa_wkv,30,1792,5120,auto,bmm0,36.304,36.560,0.9930,0,0,0,unavailable
+fused_wqa_wkv,30,1792,5120,0,bmm0,36.304,36.696,0.9893,0,0,0,unavailable
+fused_wqa_wkv,30,1792,5120,1,bmm1,36.304,46.496,0.7808,0,0,0,unavailable
+# fastest fused_wqa_wkv M=30: mode=0 graph_us=36.560
+fused_wqa_wkv,36,1792,5120,auto,bmm0,36.248,39.120,0.9266,0,0,0,unavailable
+fused_wqa_wkv,36,1792,5120,0,bmm0,36.248,39.184,0.9251,0,0,0,unavailable
+fused_wqa_wkv,36,1792,5120,1,bmm1,36.248,41.640,0.8705,0,0,0,unavailable
+# fastest fused_wqa_wkv M=36: mode=0 graph_us=39.120
+fused_wqa_wkv,42,1792,5120,auto,bmm0,36.296,39.120,0.9278,0,0,0,unavailable
+fused_wqa_wkv,42,1792,5120,0,bmm0,36.296,39.120,0.9278,0,0,0,unavailable
+fused_wqa_wkv,42,1792,5120,1,bmm1,36.296,41.808,0.8682,0,0,0,unavailable
+# fastest fused_wqa_wkv M=42: mode=0 graph_us=39.120
+fused_wqa_wkv,48,1792,5120,auto,bmm0,36.352,39.352,0.9238,0,0,0,unavailable
+fused_wqa_wkv,48,1792,5120,0,bmm0,36.352,39.568,0.9187,0,0,0,unavailable
+fused_wqa_wkv,48,1792,5120,1,bmm1,36.352,42.216,0.8611,0,0,0,unavailable
+# fastest fused_wqa_wkv M=48: mode=0 graph_us=39.352
+fused_wqa_wkv,60,1792,5120,auto,bmm0,36.320,39.928,0.9096,0,0,0,unavailable
+fused_wqa_wkv,60,1792,5120,0,bmm0,36.320,40.440,0.8981,0,0,0,unavailable
+fused_wqa_wkv,60,1792,5120,1,bmm1,36.320,42.176,0.8612,0,0,0,unavailable
+# fastest fused_wqa_wkv M=60: mode=0 graph_us=39.928
+fused_wqa_wkv,72,1792,5120,auto,bmm1,61.016,52.216,1.1685,0,0,0,unavailable
+fused_wqa_wkv,72,1792,5120,0,bmm0,61.016,45.448,1.3425,0,0,0,unavailable
+fused_wqa_wkv,72,1792,5120,1,bmm1,61.016,52.568,1.1607,0,0,0,unavailable
+# fastest fused_wqa_wkv M=72: mode=0 graph_us=45.448
+fused_wqa_wkv,84,1792,5120,auto,bmm1,61.096,52.832,1.1564,0,0,0,unavailable
+fused_wqa_wkv,84,1792,5120,0,bmm0,61.096,45.544,1.3415,0,0,0,unavailable
+fused_wqa_wkv,84,1792,5120,1,bmm1,61.096,53.192,1.1486,0,0,0,unavailable
+# fastest fused_wqa_wkv M=84: mode=0 graph_us=45.544
+fused_wqa_wkv,96,1792,5120,auto,bmm1,60.816,53.960,1.1271,0,0,0,unavailable
+fused_wqa_wkv,96,1792,5120,0,bmm0,60.816,45.712,1.3304,0,0,0,unavailable
+fused_wqa_wkv,96,1792,5120,1,bmm1,60.816,54.080,1.1246,0,0,0,unavailable
+# fastest fused_wqa_wkv M=96: mode=0 graph_us=45.712
+fused_wqa_wkv,108,1792,5120,auto,bmm1,60.880,54.032,1.1267,0,0,0,unavailable
+fused_wqa_wkv,108,1792,5120,0,bmm0,60.880,51.544,1.1811,0,0,0,unavailable
+fused_wqa_wkv,108,1792,5120,1,bmm1,60.880,53.936,1.1287,0,0,0,unavailable
+# fastest fused_wqa_wkv M=108: mode=0 graph_us=51.544
+fused_wqa_wkv,120,1792,5120,auto,bmm1,61.048,55.328,1.1034,0,0,0,unavailable
+fused_wqa_wkv,120,1792,5120,0,bmm0,61.048,55.056,1.1088,0,0,0,unavailable
+fused_wqa_wkv,120,1792,5120,1,bmm1,61.048,55.400,1.1019,0,0,0,unavailable
+# fastest fused_wqa_wkv M=120: mode=0 graph_us=55.056
+fused_wqa_wkv,144,1792,5120,auto,bmm1,80.464,55.024,1.4623,0,0,0,unavailable
+fused_wqa_wkv,144,1792,5120,0,bmm0,80.464,55.720,1.4441,0,0,0,unavailable
+fused_wqa_wkv,144,1792,5120,1,bmm1,80.464,55.552,1.4484,0,0,0,unavailable
+# fastest fused_wqa_wkv M=144: mode=1 graph_us=55.024
+fused_wqa_wkv,168,1792,5120,auto,bmm1,80.744,72.320,1.1165,0,0,0,unavailable
+fused_wqa_wkv,168,1792,5120,0,bmm0,80.744,66.616,1.2121,0,0,0,unavailable
+fused_wqa_wkv,168,1792,5120,1,bmm1,80.744,72.784,1.1094,0,0,0,unavailable
+# fastest fused_wqa_wkv M=168: mode=0 graph_us=66.616
+fused_wqa_wkv,192,1792,5120,auto,bmm1,80.664,72.776,1.1084,0,0,0,unavailable
+fused_wqa_wkv,192,1792,5120,0,bmm0,80.664,76.888,1.0491,0,0,0,unavailable
+fused_wqa_wkv,192,1792,5120,1,bmm1,80.664,73.360,1.0996,0,0,0,unavailable
+# fastest fused_wqa_wkv M=192: mode=1 graph_us=72.776
+fused_wqa_wkv,216,1792,5120,auto,bmm1,80.560,92.280,0.8730,0,0,0,unavailable
+fused_wqa_wkv,216,1792,5120,0,bmm0,80.560,89.040,0.9048,0,0,0,unavailable
+fused_wqa_wkv,216,1792,5120,1,bmm1,80.560,92.408,0.8718,0,0,0,unavailable
+# fastest fused_wqa_wkv M=216: mode=0 graph_us=89.040
+fused_wqa_wkv,240,1792,5120,auto,bmm1,80.552,95.480,0.8437,0,0,0,unavailable
+fused_wqa_wkv,240,1792,5120,0,bmm0,80.552,93.312,0.8633,0,0,0,unavailable
+fused_wqa_wkv,240,1792,5120,1,bmm1,80.552,95.536,0.8432,0,0,0,unavailable
+# fastest fused_wqa_wkv M=240: mode=0 graph_us=93.312
+fused_wqa_wkv,252,1792,5120,auto,bmm1,80.800,97.584,0.8280,0,0,0,unavailable
+fused_wqa_wkv,252,1792,5120,0,bmm0,80.800,94.896,0.8515,0,0,0,unavailable
+fused_wqa_wkv,252,1792,5120,1,bmm1,80.800,97.376,0.8298,0,0,0,unavailable
+# fastest fused_wqa_wkv M=252: mode=0 graph_us=94.896
+Traceback (most recent call last):
+  File "<string>", line 24, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-100/test_tra100.py", line 295, in <module>
+    main()
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-100/test_tra100.py", line 289, in main
+    verify_shape(args, name, m, weight, weight_scale, op, witness, stream, table)
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-100/test_tra100.py", line 201, in verify_shape
+    raise AssertionError("replay operands did not change the reference output")
+AssertionError: replay operands did not change the reference output
+UNIT_TEST_MEMORY peak_allocated_bytes=27073024 peak_reserved_bytes=56623104
+UNIT_TEST_RESULT part=w8a8 exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=294195200 host_sampled_peak_delta_bytes=292044800 passed=False
+
+UNIT_TEST_START part=w8a8_m1_fixture_probe at=2026-12-07T02:54:10.675964+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=['--rows', '1']
+[2026-12-07 02:54:13] HCU adapter active
+UNIT_TEST_BEGIN pci=0000:b1:00.0 arch=gfx938:sramecc+:xnack- torch=2.13.0 HIP=7.2.26365 allocator_limit_bytes=2300000000 args=['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-100/test_tra100.py', '--rows', '1']
+FIXTURE_PROBE M=1 uses the second (nonzero) row of a two-row synthetic input
+# device=BW1101 arch=gfx938:sramecc+:xnack- CUs=64
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+layer,m,n,k,policy,route,native_graph_us,test_graph_us,speedup,mismatches,changed_mismatches,max_bf16_ulp,lightop_table
+fused_wqa_wkv,1,1792,5120,auto,fallback,35.480,35.360,1.0034,0,0,0,unavailable
+attention_wq_b,1,32768,1280,auto,fallback,55.160,55.008,1.0028,0,0,0,unavailable
+indexer_wq_b,1,4096,1280,auto,fallback,13.704,14.496,0.9454,0,0,0,unavailable
+wo_b,1,5120,8192,auto,fallback,68.856,68.888,0.9995,0,0,0,unavailable
+shared_gate_up,1,4608,5120,auto,fallback,45.496,45.472,1.0005,0,0,0,unavailable
+shared_down,1,5120,2304,auto,fallback,24.144,24.056,1.0037,0,0,0,unavailable
+engram_wkv,1,25600,6144,auto,fallback,195.816,195.920,0.9995,0,0,0,unavailable
+PASS: all requested INT8 cases, switch-off and changed-input Graph replay
+UNIT_TEST_MEMORY peak_allocated_bytes=169889792 peak_reserved_bytes=184549376
+UNIT_TEST_RETURNED
+UNIT_TEST_RESULT part=w8a8_m1_fixture_probe exit=0 completion_marker=True host_baseline_bytes=2150400 host_sampled_peak_bytes=413159424 host_sampled_peak_delta_bytes=411009024 passed=True
+
+UNIT_TEST_START part=w8a8_excluding_m1_fixture at=2026-12-07T02:55:37.832169+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=['--rows', '6', '12', '18', '24', '30', '36', '42', '48', '60', '72', '84', '96', '108', '120', '144', '168', '192', '216', '240', '252', '5', '16', '17', '253', '256']
+[2026-12-07 02:55:40] HCU adapter active
+UNIT_TEST_BEGIN pci=0000:b1:00.0 arch=gfx938:sramecc+:xnack- torch=2.13.0 HIP=7.2.26365 allocator_limit_bytes=2300000000 args=['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-100/test_tra100.py', '--rows', '6', '12', '18', '24', '30', '36', '42', '48', '60', '72', '84', '96', '108', '120', '144', '168', '192', '216', '240', '252', '5', '16', '17', '253', '256']
+# device=BW1101 arch=gfx938:sramecc+:xnack- CUs=64
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+layer,m,n,k,policy,route,native_graph_us,test_graph_us,speedup,mismatches,changed_mismatches,max_bf16_ulp,lightop_table
+fused_wqa_wkv,6,1792,5120,auto,bmm0,35.856,36.208,0.9903,0,0,0,unavailable
+fused_wqa_wkv,6,1792,5120,0,bmm0,35.856,36.224,0.9898,0,0,0,unavailable
+fused_wqa_wkv,6,1792,5120,1,bmm1,35.856,41.528,0.8634,0,0,0,unavailable
+# fastest fused_wqa_wkv M=6: mode=0 graph_us=36.208
+fused_wqa_wkv,12,1792,5120,auto,bmm0,35.904,36.232,0.9909,0,0,0,unavailable
+fused_wqa_wkv,12,1792,5120,0,bmm0,35.904,36.248,0.9905,0,0,0,unavailable
+fused_wqa_wkv,12,1792,5120,1,bmm1,35.904,42.584,0.8431,0,0,0,unavailable
+# fastest fused_wqa_wkv M=12: mode=0 graph_us=36.232
+fused_wqa_wkv,18,1792,5120,auto,bmm0,36.144,36.224,0.9978,0,0,0,unavailable
+fused_wqa_wkv,18,1792,5120,0,bmm0,36.144,36.256,0.9969,0,0,0,unavailable
+fused_wqa_wkv,18,1792,5120,1,bmm1,36.144,42.168,0.8571,0,0,0,unavailable
+# fastest fused_wqa_wkv M=18: mode=0 graph_us=36.224
+fused_wqa_wkv,24,1792,5120,auto,bmm0,35.928,36.168,0.9934,0,0,0,unavailable
+fused_wqa_wkv,24,1792,5120,0,bmm0,35.928,36.296,0.9899,0,0,0,unavailable
+fused_wqa_wkv,24,1792,5120,1,bmm1,35.928,42.200,0.8514,0,0,0,unavailable
+# fastest fused_wqa_wkv M=24: mode=0 graph_us=36.168
+fused_wqa_wkv,30,1792,5120,auto,bmm0,35.952,36.384,0.9881,0,0,0,unavailable
+fused_wqa_wkv,30,1792,5120,0,bmm0,35.952,36.392,0.9879,0,0,0,unavailable
+fused_wqa_wkv,30,1792,5120,1,bmm1,35.952,46.264,0.7771,0,0,0,unavailable
+# fastest fused_wqa_wkv M=30: mode=0 graph_us=36.384
+fused_wqa_wkv,36,1792,5120,auto,bmm0,35.984,38.768,0.9282,0,0,0,unavailable
+fused_wqa_wkv,36,1792,5120,0,bmm0,35.984,38.728,0.9291,0,0,0,unavailable
+fused_wqa_wkv,36,1792,5120,1,bmm1,35.984,41.336,0.8705,0,0,0,unavailable
+# fastest fused_wqa_wkv M=36: mode=0 graph_us=38.728
+fused_wqa_wkv,42,1792,5120,auto,bmm0,36.056,38.872,0.9276,0,0,0,unavailable
+fused_wqa_wkv,42,1792,5120,0,bmm0,36.056,38.880,0.9274,0,0,0,unavailable
+fused_wqa_wkv,42,1792,5120,1,bmm1,36.056,41.552,0.8677,0,0,0,unavailable
+# fastest fused_wqa_wkv M=42: mode=0 graph_us=38.872
+fused_wqa_wkv,48,1792,5120,auto,bmm0,36.024,39.272,0.9173,0,0,0,unavailable
+fused_wqa_wkv,48,1792,5120,0,bmm0,36.024,39.256,0.9177,0,0,0,unavailable
+fused_wqa_wkv,48,1792,5120,1,bmm1,36.024,41.808,0.8617,0,0,0,unavailable
+# fastest fused_wqa_wkv M=48: mode=0 graph_us=39.256
+fused_wqa_wkv,60,1792,5120,auto,bmm0,36.064,39.816,0.9058,0,0,0,unavailable
+fused_wqa_wkv,60,1792,5120,0,bmm0,36.064,39.992,0.9018,0,0,0,unavailable
+fused_wqa_wkv,60,1792,5120,1,bmm1,36.064,41.864,0.8615,0,0,0,unavailable
+# fastest fused_wqa_wkv M=60: mode=0 graph_us=39.816
+fused_wqa_wkv,72,1792,5120,auto,bmm1,61.000,52.008,1.1729,0,0,0,unavailable
+fused_wqa_wkv,72,1792,5120,0,bmm0,61.000,45.288,1.3469,0,0,0,unavailable
+fused_wqa_wkv,72,1792,5120,1,bmm1,61.000,52.280,1.1668,0,0,0,unavailable
+# fastest fused_wqa_wkv M=72: mode=0 graph_us=45.288
+fused_wqa_wkv,84,1792,5120,auto,bmm1,60.872,52.696,1.1552,0,0,0,unavailable
+fused_wqa_wkv,84,1792,5120,0,bmm0,60.872,45.360,1.3420,0,0,0,unavailable
+fused_wqa_wkv,84,1792,5120,1,bmm1,60.872,52.832,1.1522,0,0,0,unavailable
+# fastest fused_wqa_wkv M=84: mode=0 graph_us=45.360
+fused_wqa_wkv,96,1792,5120,auto,bmm1,60.912,53.456,1.1395,0,0,0,unavailable
+fused_wqa_wkv,96,1792,5120,0,bmm0,60.912,45.376,1.3424,0,0,0,unavailable
+fused_wqa_wkv,96,1792,5120,1,bmm1,60.912,53.464,1.1393,0,0,0,unavailable
+# fastest fused_wqa_wkv M=96: mode=0 graph_us=45.376
+fused_wqa_wkv,108,1792,5120,auto,bmm1,60.872,53.680,1.1340,0,0,0,unavailable
+fused_wqa_wkv,108,1792,5120,0,bmm0,60.872,51.552,1.1808,0,0,0,unavailable
+fused_wqa_wkv,108,1792,5120,1,bmm1,60.872,53.632,1.1350,0,0,0,unavailable
+# fastest fused_wqa_wkv M=108: mode=0 graph_us=51.552
+fused_wqa_wkv,120,1792,5120,auto,bmm1,61.104,55.264,1.1057,0,0,0,unavailable
+fused_wqa_wkv,120,1792,5120,0,bmm0,61.104,55.064,1.1097,0,0,0,unavailable
+fused_wqa_wkv,120,1792,5120,1,bmm1,61.104,55.240,1.1062,0,0,0,unavailable
+# fastest fused_wqa_wkv M=120: mode=0 graph_us=55.064
+fused_wqa_wkv,144,1792,5120,auto,bmm1,80.368,54.592,1.4722,0,0,0,unavailable
+fused_wqa_wkv,144,1792,5120,0,bmm0,80.368,55.688,1.4432,0,0,0,unavailable
+fused_wqa_wkv,144,1792,5120,1,bmm1,80.368,54.632,1.4711,0,0,0,unavailable
+# fastest fused_wqa_wkv M=144: mode=1 graph_us=54.592
+fused_wqa_wkv,168,1792,5120,auto,bmm1,80.464,72.096,1.1161,0,0,0,unavailable
+fused_wqa_wkv,168,1792,5120,0,bmm0,80.464,66.640,1.2074,0,0,0,unavailable
+fused_wqa_wkv,168,1792,5120,1,bmm1,80.464,72.128,1.1156,0,0,0,unavailable
+# fastest fused_wqa_wkv M=168: mode=0 graph_us=66.640
+fused_wqa_wkv,192,1792,5120,auto,bmm1,80.632,72.744,1.1084,0,0,0,unavailable
+fused_wqa_wkv,192,1792,5120,0,bmm0,80.632,76.624,1.0523,0,0,0,unavailable
+fused_wqa_wkv,192,1792,5120,1,bmm1,80.632,72.920,1.1058,0,0,0,unavailable
+# fastest fused_wqa_wkv M=192: mode=1 graph_us=72.744
+fused_wqa_wkv,216,1792,5120,auto,bmm1,80.648,92.208,0.8746,0,0,0,unavailable
+fused_wqa_wkv,216,1792,5120,0,bmm0,80.648,88.880,0.9074,0,0,0,unavailable
+fused_wqa_wkv,216,1792,5120,1,bmm1,80.648,92.256,0.8742,0,0,0,unavailable
+# fastest fused_wqa_wkv M=216: mode=0 graph_us=88.880
+fused_wqa_wkv,240,1792,5120,auto,bmm1,80.600,95.600,0.8431,0,0,0,unavailable
+fused_wqa_wkv,240,1792,5120,0,bmm0,80.600,93.072,0.8660,0,0,0,unavailable
+fused_wqa_wkv,240,1792,5120,1,bmm1,80.600,95.512,0.8439,0,0,0,unavailable
+# fastest fused_wqa_wkv M=240: mode=0 graph_us=93.072
+fused_wqa_wkv,252,1792,5120,auto,bmm1,80.480,97.400,0.8263,0,0,0,unavailable
+fused_wqa_wkv,252,1792,5120,0,bmm0,80.480,94.744,0.8494,0,0,0,unavailable
+fused_wqa_wkv,252,1792,5120,1,bmm1,80.480,97.392,0.8264,0,0,0,unavailable
+# fastest fused_wqa_wkv M=252: mode=0 graph_us=94.744
+fused_wqa_wkv,5,1792,5120,auto,fallback,35.856,35.704,1.0043,0,0,0,unavailable
+fused_wqa_wkv,16,1792,5120,auto,fallback,35.920,35.768,1.0042,0,0,0,unavailable
+fused_wqa_wkv,17,1792,5120,auto,fallback,35.920,35.768,1.0042,0,0,0,unavailable
+fused_wqa_wkv,253,1792,5120,auto,fallback,80.368,80.672,0.9962,0,0,0,unavailable
+fused_wqa_wkv,256,1792,5120,auto,fallback,80.648,80.616,1.0004,0,0,0,unavailable
+attention_wq_b,6,32768,1280,auto,bmm1,55.928,37.520,1.4906,0,0,0,unavailable
+attention_wq_b,6,32768,1280,0,bmm0,55.928,35.440,1.5781,0,0,0,unavailable
+attention_wq_b,6,32768,1280,1,bmm1,55.928,37.736,1.4821,0,0,0,unavailable
+# fastest attention_wq_b M=6: mode=0 graph_us=35.440
+attention_wq_b,12,32768,1280,auto,bmm1,56.080,37.928,1.4786,0,0,0,unavailable
+attention_wq_b,12,32768,1280,0,bmm0,56.080,35.968,1.5592,0,0,0,unavailable
+attention_wq_b,12,32768,1280,1,bmm1,56.080,38.000,1.4758,0,0,0,unavailable
+# fastest attention_wq_b M=12: mode=0 graph_us=35.968
+attention_wq_b,18,32768,1280,auto,bmm1,56.336,47.992,1.1739,0,0,0,unavailable
+attention_wq_b,18,32768,1280,0,bmm0,56.336,49.704,1.1334,0,0,0,unavailable
+attention_wq_b,18,32768,1280,1,bmm1,56.336,47.896,1.1762,0,0,0,unavailable
+# fastest attention_wq_b M=18: mode=1 graph_us=47.896
+attention_wq_b,24,32768,1280,auto,bmm1,56.512,48.536,1.1643,0,0,0,unavailable
+attention_wq_b,24,32768,1280,0,bmm0,56.512,50.568,1.1175,0,0,0,unavailable
+attention_wq_b,24,32768,1280,1,bmm1,56.512,48.696,1.1605,0,0,0,unavailable
+# fastest attention_wq_b M=24: mode=1 graph_us=48.536
+attention_wq_b,30,32768,1280,auto,bmm1,56.664,48.344,1.1721,0,0,0,unavailable
+attention_wq_b,30,32768,1280,0,bmm0,56.664,50.680,1.1181,0,0,0,unavailable
+attention_wq_b,30,32768,1280,1,bmm1,56.664,48.456,1.1694,0,0,0,unavailable
+# fastest attention_wq_b M=30: mode=1 graph_us=48.344
+attention_wq_b,36,32768,1280,auto,bmm1,53.616,66.704,0.8038,0,0,0,unavailable
+attention_wq_b,36,32768,1280,0,bmm0,53.616,70.520,0.7603,0,0,0,unavailable
+attention_wq_b,36,32768,1280,1,bmm1,53.616,66.912,0.8013,0,0,0,unavailable
+# fastest attention_wq_b M=36: mode=1 graph_us=66.704
+attention_wq_b,42,32768,1280,auto,bmm1,53.520,67.224,0.7961,0,0,0,unavailable
+attention_wq_b,42,32768,1280,0,bmm0,53.520,70.688,0.7571,0,0,0,unavailable
+attention_wq_b,42,32768,1280,1,bmm1,53.520,67.408,0.7940,0,0,0,unavailable
+# fastest attention_wq_b M=42: mode=1 graph_us=67.224
+attention_wq_b,48,32768,1280,auto,bmm1,53.832,67.984,0.7918,0,0,0,unavailable
+attention_wq_b,48,32768,1280,0,bmm0,53.832,71.944,0.7482,0,0,0,unavailable
+attention_wq_b,48,32768,1280,1,bmm1,53.832,68.048,0.7911,0,0,0,unavailable
+# fastest attention_wq_b M=48: mode=1 graph_us=67.984
+attention_wq_b,60,32768,1280,auto,bmm1,53.760,87.208,0.6165,0,0,0,unavailable
+attention_wq_b,60,32768,1280,0,bmm0,53.760,92.624,0.5804,0,0,0,unavailable
+attention_wq_b,60,32768,1280,1,bmm1,53.760,87.344,0.6155,0,0,0,unavailable
+# fastest attention_wq_b M=60: mode=1 graph_us=87.208
+attention_wq_b,72,32768,1280,auto,bmm1,83.288,105.592,0.7888,0,0,0,unavailable
+attention_wq_b,72,32768,1280,0,bmm0,83.288,111.344,0.7480,0,0,0,unavailable
+attention_wq_b,72,32768,1280,1,bmm1,83.288,105.776,0.7874,0,0,0,unavailable
+# fastest attention_wq_b M=72: mode=1 graph_us=105.592
+attention_wq_b,84,32768,1280,auto,bmm1,83.872,124.496,0.6737,0,0,0,unavailable
+attention_wq_b,84,32768,1280,0,bmm0,83.872,131.784,0.6364,0,0,0,unavailable
+attention_wq_b,84,32768,1280,1,bmm1,83.872,124.720,0.6725,0,0,0,unavailable
+# fastest attention_wq_b M=84: mode=1 graph_us=124.496
+attention_wq_b,96,32768,1280,auto,bmm1,84.024,127.160,0.6608,0,0,0,unavailable
+attention_wq_b,96,32768,1280,0,bmm0,84.024,134.840,0.6231,0,0,0,unavailable
+attention_wq_b,96,32768,1280,1,bmm1,84.024,127.264,0.6602,0,0,0,unavailable
+# fastest attention_wq_b M=96: mode=1 graph_us=127.160
+attention_wq_b,108,32768,1280,auto,bmm1,85.040,145.264,0.5854,0,0,0,unavailable
+attention_wq_b,108,32768,1280,0,bmm0,85.040,154.592,0.5501,0,0,0,unavailable
+attention_wq_b,108,32768,1280,1,bmm1,85.040,145.424,0.5848,0,0,0,unavailable
+# fastest attention_wq_b M=108: mode=1 graph_us=145.264
+attention_wq_b,120,32768,1280,auto,bmm1,85.512,165.344,0.5172,0,0,0,unavailable
+attention_wq_b,120,32768,1280,0,bmm0,85.512,176.544,0.4844,0,0,0,unavailable
+attention_wq_b,120,32768,1280,1,bmm1,85.512,165.776,0.5158,0,0,0,unavailable
+# fastest attention_wq_b M=120: mode=1 graph_us=165.344
+attention_wq_b,144,32768,1280,auto,bmm1,112.488,185.424,0.6067,0,0,0,unavailable
+attention_wq_b,144,32768,1280,0,bmm0,112.488,200.088,0.5622,0,0,0,unavailable
+attention_wq_b,144,32768,1280,1,bmm1,112.488,185.896,0.6051,0,0,0,unavailable
+# fastest attention_wq_b M=144: mode=1 graph_us=185.424
+attention_wq_b,168,32768,1280,auto,bmm1,113.280,226.736,0.4996,0,0,0,unavailable
+attention_wq_b,168,32768,1280,0,bmm0,113.280,246.784,0.4590,0,0,0,unavailable
+attention_wq_b,168,32768,1280,1,bmm1,113.280,226.768,0.4995,0,0,0,unavailable
+# fastest attention_wq_b M=168: mode=1 graph_us=226.736
+attention_wq_b,192,32768,1280,auto,bmm1,113.536,253.376,0.4481,0,0,0,unavailable
+attention_wq_b,192,32768,1280,0,bmm0,113.536,274.712,0.4133,0,0,0,unavailable
+attention_wq_b,192,32768,1280,1,bmm1,113.536,253.608,0.4477,0,0,0,unavailable
+# fastest attention_wq_b M=192: mode=1 graph_us=253.376
+attention_wq_b,216,32768,1280,auto,bmm1,114.104,297.456,0.3836,0,0,0,unavailable
+attention_wq_b,216,32768,1280,0,bmm0,114.104,324.200,0.3520,0,0,0,unavailable
+attention_wq_b,216,32768,1280,1,bmm1,114.104,297.984,0.3829,0,0,0,unavailable
+# fastest attention_wq_b M=216: mode=1 graph_us=297.456
+attention_wq_b,240,32768,1280,auto,bmm1,114.784,316.968,0.3621,0,0,0,unavailable
+attention_wq_b,240,32768,1280,0,bmm0,114.784,352.760,0.3254,0,0,0,unavailable
+attention_wq_b,240,32768,1280,1,bmm1,114.784,317.056,0.3620,0,0,0,unavailable
+# fastest attention_wq_b M=240: mode=1 graph_us=316.968
+attention_wq_b,252,32768,1280,auto,bmm1,115.376,351.096,0.3286,0,0,0,unavailable
+attention_wq_b,252,32768,1280,0,bmm0,115.376,376.536,0.3064,0,0,0,unavailable
+attention_wq_b,252,32768,1280,1,bmm1,115.376,350.952,0.3288,0,0,0,unavailable
+# fastest attention_wq_b M=252: mode=1 graph_us=350.952
+attention_wq_b,5,32768,1280,auto,fallback,55.816,55.992,0.9969,0,0,0,unavailable
+attention_wq_b,16,32768,1280,auto,fallback,56.424,56.280,1.0026,0,0,0,unavailable
+attention_wq_b,17,32768,1280,auto,fallback,56.464,56.432,1.0006,0,0,0,unavailable
+attention_wq_b,253,32768,1280,auto,fallback,115.768,115.352,1.0036,0,0,0,unavailable
+attention_wq_b,256,32768,1280,auto,fallback,115.872,115.648,1.0019,0,0,0,unavailable
+indexer_wq_b,6,4096,1280,auto,bmm0,13.696,11.664,1.1742,0,0,0,unavailable
+indexer_wq_b,6,4096,1280,0,bmm0,13.696,11.632,1.1774,0,0,0,unavailable
+indexer_wq_b,6,4096,1280,1,bmm1,13.696,13.384,1.0233,0,0,0,unavailable
+# fastest indexer_wq_b M=6: mode=0 graph_us=11.632
+indexer_wq_b,12,4096,1280,auto,bmm0,12.328,11.736,1.0504,0,0,0,unavailable
+indexer_wq_b,12,4096,1280,0,bmm0,12.328,11.680,1.0555,0,0,0,unavailable
+indexer_wq_b,12,4096,1280,1,bmm1,12.328,13.496,0.9135,0,0,0,unavailable
+# fastest indexer_wq_b M=12: mode=0 graph_us=11.680
+indexer_wq_b,18,4096,1280,auto,bmm1,12.328,13.608,0.9059,0,0,0,unavailable
+indexer_wq_b,18,4096,1280,0,bmm0,12.328,13.144,0.9379,0,0,0,unavailable
+indexer_wq_b,18,4096,1280,1,bmm1,12.328,13.608,0.9059,0,0,0,unavailable
+# fastest indexer_wq_b M=18: mode=0 graph_us=13.144
+indexer_wq_b,24,4096,1280,auto,bmm1,12.448,13.688,0.9094,0,0,0,unavailable
+indexer_wq_b,24,4096,1280,0,bmm0,12.448,13.184,0.9442,0,0,0,unavailable
+indexer_wq_b,24,4096,1280,1,bmm1,12.448,13.672,0.9105,0,0,0,unavailable
+# fastest indexer_wq_b M=24: mode=0 graph_us=13.184
+indexer_wq_b,30,4096,1280,auto,bmm1,12.448,13.800,0.9020,0,0,0,unavailable
+indexer_wq_b,30,4096,1280,0,bmm0,12.448,13.264,0.9385,0,0,0,unavailable
+indexer_wq_b,30,4096,1280,1,bmm1,12.448,13.752,0.9052,0,0,0,unavailable
+# fastest indexer_wq_b M=30: mode=0 graph_us=13.264
+indexer_wq_b,36,4096,1280,auto,bmm1,12.528,15.976,0.7842,0,0,0,unavailable
+indexer_wq_b,36,4096,1280,0,bmm0,12.528,15.264,0.8208,0,0,0,unavailable
+indexer_wq_b,36,4096,1280,1,bmm1,12.528,16.000,0.7830,0,0,0,unavailable
+# fastest indexer_wq_b M=36: mode=0 graph_us=15.264
+indexer_wq_b,42,4096,1280,auto,bmm1,12.576,16.120,0.7801,0,0,0,unavailable
+indexer_wq_b,42,4096,1280,0,bmm0,12.576,15.320,0.8209,0,0,0,unavailable
+indexer_wq_b,42,4096,1280,1,bmm1,12.576,15.992,0.7864,0,0,0,unavailable
+# fastest indexer_wq_b M=42: mode=0 graph_us=15.320
+indexer_wq_b,48,4096,1280,auto,bmm1,12.640,16.064,0.7868,0,0,0,unavailable
+indexer_wq_b,48,4096,1280,0,bmm0,12.640,15.360,0.8229,0,0,0,unavailable
+indexer_wq_b,48,4096,1280,1,bmm1,12.640,16.056,0.7872,0,0,0,unavailable
+# fastest indexer_wq_b M=48: mode=0 graph_us=15.360
+indexer_wq_b,60,4096,1280,auto,bmm1,12.696,16.696,0.7604,0,0,0,unavailable
+indexer_wq_b,60,4096,1280,0,bmm0,12.696,17.888,0.7097,0,0,0,unavailable
+indexer_wq_b,60,4096,1280,1,bmm1,12.696,16.680,0.7612,0,0,0,unavailable
+# fastest indexer_wq_b M=60: mode=1 graph_us=16.680
+indexer_wq_b,72,4096,1280,auto,bmm1,19.048,20.168,0.9445,0,0,0,unavailable
+indexer_wq_b,72,4096,1280,0,bmm0,19.048,20.296,0.9385,0,0,0,unavailable
+indexer_wq_b,72,4096,1280,1,bmm1,19.048,20.136,0.9460,0,0,0,unavailable
+# fastest indexer_wq_b M=72: mode=1 graph_us=20.136
+indexer_wq_b,84,4096,1280,auto,bmm1,19.136,21.792,0.8781,0,0,0,unavailable
+indexer_wq_b,84,4096,1280,0,bmm0,19.136,23.216,0.8243,0,0,0,unavailable
+indexer_wq_b,84,4096,1280,1,bmm1,19.136,21.672,0.8830,0,0,0,unavailable
+# fastest indexer_wq_b M=84: mode=1 graph_us=21.672
+indexer_wq_b,96,4096,1280,auto,bmm1,19.248,21.680,0.8878,0,0,0,unavailable
+indexer_wq_b,96,4096,1280,0,bmm0,19.248,23.360,0.8240,0,0,0,unavailable
+indexer_wq_b,96,4096,1280,1,bmm1,19.248,21.704,0.8868,0,0,0,unavailable
+# fastest indexer_wq_b M=96: mode=1 graph_us=21.680
+indexer_wq_b,108,4096,1280,auto,bmm1,19.328,27.808,0.6951,0,0,0,unavailable
+indexer_wq_b,108,4096,1280,0,bmm0,19.328,27.832,0.6945,0,0,0,unavailable
+indexer_wq_b,108,4096,1280,1,bmm1,19.328,27.752,0.6965,0,0,0,unavailable
+# fastest indexer_wq_b M=108: mode=1 graph_us=27.752
+indexer_wq_b,120,4096,1280,auto,bmm1,19.456,29.216,0.6659,0,0,0,unavailable
+indexer_wq_b,120,4096,1280,0,bmm0,19.456,30.328,0.6415,0,0,0,unavailable
+indexer_wq_b,120,4096,1280,1,bmm1,19.456,29.120,0.6681,0,0,0,unavailable
+# fastest indexer_wq_b M=120: mode=1 graph_us=29.120
+indexer_wq_b,144,4096,1280,auto,bmm1,25.104,31.024,0.8092,0,0,0,unavailable
+indexer_wq_b,144,4096,1280,0,bmm0,25.104,32.248,0.7785,0,0,0,unavailable
+indexer_wq_b,144,4096,1280,1,bmm1,25.104,31.016,0.8094,0,0,0,unavailable
+# fastest indexer_wq_b M=144: mode=1 graph_us=31.016
+indexer_wq_b,168,4096,1280,auto,bmm1,25.280,36.864,0.6858,0,0,0,unavailable
+indexer_wq_b,168,4096,1280,0,bmm0,25.280,38.240,0.6611,0,0,0,unavailable
+indexer_wq_b,168,4096,1280,1,bmm1,25.280,36.920,0.6847,0,0,0,unavailable
+# fastest indexer_wq_b M=168: mode=1 graph_us=36.864
+indexer_wq_b,192,4096,1280,auto,bmm1,25.496,38.320,0.6653,0,0,0,unavailable
+indexer_wq_b,192,4096,1280,0,bmm0,25.496,41.032,0.6214,0,0,0,unavailable
+indexer_wq_b,192,4096,1280,1,bmm1,25.496,38.272,0.6662,0,0,0,unavailable
+# fastest indexer_wq_b M=192: mode=1 graph_us=38.272
+indexer_wq_b,216,4096,1280,auto,bmm1,25.888,44.704,0.5791,0,0,0,unavailable
+indexer_wq_b,216,4096,1280,0,bmm0,25.888,47.432,0.5458,0,0,0,unavailable
+indexer_wq_b,216,4096,1280,1,bmm1,25.888,44.312,0.5842,0,0,0,unavailable
+# fastest indexer_wq_b M=216: mode=1 graph_us=44.312
+indexer_wq_b,240,4096,1280,auto,bmm1,26.152,46.792,0.5589,0,0,0,unavailable
+indexer_wq_b,240,4096,1280,0,bmm0,26.152,50.632,0.5165,0,0,0,unavailable
+indexer_wq_b,240,4096,1280,1,bmm1,26.152,46.744,0.5595,0,0,0,unavailable
+# fastest indexer_wq_b M=240: mode=1 graph_us=46.744
+indexer_wq_b,252,4096,1280,auto,bmm1,26.312,49.256,0.5342,0,0,0,unavailable
+indexer_wq_b,252,4096,1280,0,bmm0,26.312,54.112,0.4863,0,0,0,unavailable
+indexer_wq_b,252,4096,1280,1,bmm1,26.312,49.240,0.5344,0,0,0,unavailable
+# fastest indexer_wq_b M=252: mode=1 graph_us=49.240
+indexer_wq_b,5,4096,1280,auto,fallback,12.328,12.312,1.0013,0,0,0,unavailable
+indexer_wq_b,16,4096,1280,auto,fallback,12.400,12.384,1.0013,0,0,0,unavailable
+indexer_wq_b,17,4096,1280,auto,fallback,12.408,12.368,1.0032,0,0,0,unavailable
+indexer_wq_b,253,4096,1280,auto,fallback,26.296,26.280,1.0006,0,0,0,unavailable
+indexer_wq_b,256,4096,1280,auto,fallback,26.528,26.304,1.0085,0,0,0,unavailable
+wo_b,6,5120,8192,auto,bmm0,69.248,61.184,1.1318,0,0,0,unavailable
+wo_b,6,5120,8192,0,bmm0,69.248,61.136,1.1327,0,0,0,unavailable
+wo_b,6,5120,8192,1,bmm1,69.248,67.048,1.0328,0,0,0,unavailable
+# fastest wo_b M=6: mode=0 graph_us=61.136
+wo_b,12,5120,8192,auto,bmm0,69.144,61.568,1.1231,0,0,0,unavailable
+wo_b,12,5120,8192,0,bmm0,69.144,61.672,1.1212,0,0,0,unavailable
+wo_b,12,5120,8192,1,bmm1,69.144,68.544,1.0088,0,0,0,unavailable
+# fastest wo_b M=12: mode=0 graph_us=61.568
+wo_b,18,5120,8192,auto,bmm1,69.344,88.024,0.7878,0,0,0,unavailable
+wo_b,18,5120,8192,0,bmm0,69.344,71.648,0.9678,0,0,0,unavailable
+wo_b,18,5120,8192,1,bmm1,69.344,88.080,0.7873,0,0,0,unavailable
+# fastest wo_b M=18: mode=0 graph_us=71.648
+wo_b,24,5120,8192,auto,bmm1,69.304,91.064,0.7610,0,0,0,unavailable
+wo_b,24,5120,8192,0,bmm0,69.304,73.248,0.9462,0,0,0,unavailable
+wo_b,24,5120,8192,1,bmm1,69.304,91.024,0.7614,0,0,0,unavailable
+# fastest wo_b M=24: mode=0 graph_us=73.248
+wo_b,30,5120,8192,auto,bmm1,69.400,94.040,0.7380,0,0,0,unavailable
+wo_b,30,5120,8192,0,bmm0,69.400,74.104,0.9365,0,0,0,unavailable
+wo_b,30,5120,8192,1,bmm1,69.400,93.760,0.7402,0,0,0,unavailable
+# fastest wo_b M=30: mode=0 graph_us=74.104
+wo_b,36,5120,8192,auto,bmm1,69.472,85.224,0.8152,0,0,0,unavailable
+wo_b,36,5120,8192,0,bmm0,69.472,86.232,0.8056,0,0,0,unavailable
+wo_b,36,5120,8192,1,bmm1,69.472,85.072,0.8166,0,0,0,unavailable
+# fastest wo_b M=36: mode=1 graph_us=85.072
+wo_b,42,5120,8192,auto,bmm1,69.472,86.856,0.7999,0,0,0,unavailable
+wo_b,42,5120,8192,0,bmm0,69.472,87.008,0.7985,0,0,0,unavailable
+wo_b,42,5120,8192,1,bmm1,69.472,86.896,0.7995,0,0,0,unavailable
+# fastest wo_b M=42: mode=1 graph_us=86.856
+wo_b,48,5120,8192,auto,bmm1,69.432,87.560,0.7930,0,0,0,unavailable
+wo_b,48,5120,8192,0,bmm0,69.432,87.608,0.7925,0,0,0,unavailable
+wo_b,48,5120,8192,1,bmm1,69.432,87.656,0.7921,0,0,0,unavailable
+# fastest wo_b M=48: mode=1 graph_us=87.560
+wo_b,60,5120,8192,auto,bmm1,69.464,119.744,0.5801,0,0,0,unavailable
+wo_b,60,5120,8192,0,bmm0,69.464,104.568,0.6643,0,0,0,unavailable
+wo_b,60,5120,8192,1,bmm1,69.464,119.608,0.5808,0,0,0,unavailable
+# fastest wo_b M=60: mode=0 graph_us=104.568
+wo_b,72,5120,8192,auto,bmm1,96.720,153.712,0.6292,0,0,0,unavailable
+wo_b,72,5120,8192,0,bmm0,96.720,137.096,0.7055,0,0,0,unavailable
+wo_b,72,5120,8192,1,bmm1,96.720,153.792,0.6289,0,0,0,unavailable
+# fastest wo_b M=72: mode=0 graph_us=137.096
+wo_b,84,5120,8192,auto,bmm1,96.808,152.432,0.6351,0,0,0,unavailable
+wo_b,84,5120,8192,0,bmm0,96.808,149.032,0.6496,0,0,0,unavailable
+wo_b,84,5120,8192,1,bmm1,96.808,152.312,0.6356,0,0,0,unavailable
+# fastest wo_b M=84: mode=0 graph_us=149.032
+wo_b,96,5120,8192,auto,bmm1,96.800,154.376,0.6270,0,0,0,unavailable
+wo_b,96,5120,8192,0,bmm0,96.800,150.704,0.6423,0,0,0,unavailable
+wo_b,96,5120,8192,1,bmm1,96.800,154.184,0.6278,0,0,0,unavailable
+# fastest wo_b M=96: mode=0 graph_us=150.704
+wo_b,108,5120,8192,auto,bmm1,97.056,177.128,0.5479,0,0,0,unavailable
+wo_b,108,5120,8192,0,bmm0,97.056,165.048,0.5880,0,0,0,unavailable
+wo_b,108,5120,8192,1,bmm1,97.056,177.032,0.5482,0,0,0,unavailable
+# fastest wo_b M=108: mode=0 graph_us=165.048
+wo_b,120,5120,8192,auto,bmm1,97.072,181.640,0.5344,0,0,0,unavailable
+wo_b,120,5120,8192,0,bmm0,97.072,181.600,0.5345,0,0,0,unavailable
+wo_b,120,5120,8192,1,bmm1,97.072,181.680,0.5343,0,0,0,unavailable
+# fastest wo_b M=120: mode=0 graph_us=181.600
+wo_b,144,5120,8192,auto,bmm1,128.192,208.864,0.6138,0,0,0,unavailable
+wo_b,144,5120,8192,0,bmm0,128.192,210.592,0.6087,0,0,0,unavailable
+wo_b,144,5120,8192,1,bmm1,128.192,208.744,0.6141,0,0,0,unavailable
+# fastest wo_b M=144: mode=1 graph_us=208.744
+wo_b,168,5120,8192,auto,bmm1,128.168,244.936,0.5233,0,0,0,unavailable
+wo_b,168,5120,8192,0,bmm0,128.168,241.000,0.5318,0,0,0,unavailable
+wo_b,168,5120,8192,1,bmm1,128.168,244.048,0.5252,0,0,0,unavailable
+# fastest wo_b M=168: mode=0 graph_us=241.000
+wo_b,192,5120,8192,auto,bmm1,130.912,270.072,0.4847,0,0,0,unavailable
+wo_b,192,5120,8192,0,bmm0,130.912,286.912,0.4563,0,0,0,unavailable
+wo_b,192,5120,8192,1,bmm1,130.912,270.072,0.4847,0,0,0,unavailable
+# fastest wo_b M=192: mode=1 graph_us=270.072
+wo_b,216,5120,8192,auto,bmm1,128.720,299.632,0.4296,0,0,0,unavailable
+wo_b,216,5120,8192,0,bmm0,128.720,334.848,0.3844,0,0,0,unavailable
+wo_b,216,5120,8192,1,bmm1,128.720,299.664,0.4295,0,0,0,unavailable
+# fastest wo_b M=216: mode=1 graph_us=299.632
+wo_b,240,5120,8192,auto,bmm1,128.808,329.360,0.3911,0,0,0,unavailable
+wo_b,240,5120,8192,0,bmm0,128.808,333.648,0.3861,0,0,0,unavailable
+wo_b,240,5120,8192,1,bmm1,128.808,329.176,0.3913,0,0,0,unavailable
+# fastest wo_b M=240: mode=1 graph_us=329.176
+wo_b,252,5120,8192,auto,bmm1,128.992,333.080,0.3873,0,0,0,unavailable
+wo_b,252,5120,8192,0,bmm0,128.992,337.984,0.3817,0,0,0,unavailable
+wo_b,252,5120,8192,1,bmm1,128.992,333.216,0.3871,0,0,0,unavailable
+# fastest wo_b M=252: mode=1 graph_us=333.080
+wo_b,5,5120,8192,auto,fallback,69.376,69.376,1.0000,0,0,0,unavailable
+wo_b,16,5120,8192,auto,fallback,69.280,69.392,0.9984,0,0,0,unavailable
+wo_b,17,5120,8192,auto,fallback,69.400,69.344,1.0008,0,0,0,unavailable
+wo_b,253,5120,8192,auto,fallback,128.960,128.880,1.0006,0,0,0,unavailable
+wo_b,256,5120,8192,auto,fallback,128.936,128.824,1.0009,0,0,0,unavailable
+shared_gate_up,6,4608,5120,auto,bmm0,45.800,41.304,1.1089,0,0,0,unavailable
+shared_gate_up,6,4608,5120,0,bmm0,45.800,41.416,1.1059,0,0,0,unavailable
+shared_gate_up,6,4608,5120,1,bmm1,45.800,43.400,1.0553,0,0,0,unavailable
+# fastest shared_gate_up M=6: mode=0 graph_us=41.304
+shared_gate_up,12,4608,5120,auto,bmm0,45.960,44.216,1.0394,0,0,0,unavailable
+shared_gate_up,12,4608,5120,0,bmm0,45.960,43.376,1.0596,0,0,0,unavailable
+shared_gate_up,12,4608,5120,1,bmm1,45.960,46.936,0.9792,0,0,0,unavailable
+# fastest shared_gate_up M=12: mode=0 graph_us=43.376
+shared_gate_up,18,4608,5120,auto,bmm1,45.960,59.632,0.7707,0,0,0,unavailable
+shared_gate_up,18,4608,5120,0,bmm0,45.960,57.960,0.7930,0,0,0,unavailable
+shared_gate_up,18,4608,5120,1,bmm1,45.960,60.584,0.7586,0,0,0,unavailable
+# fastest shared_gate_up M=18: mode=0 graph_us=57.960
+shared_gate_up,24,4608,5120,auto,bmm1,46.120,60.344,0.7643,0,0,0,unavailable
+shared_gate_up,24,4608,5120,0,bmm0,46.120,58.336,0.7906,0,0,0,unavailable
+shared_gate_up,24,4608,5120,1,bmm1,46.120,59.920,0.7697,0,0,0,unavailable
+# fastest shared_gate_up M=24: mode=0 graph_us=58.336
+shared_gate_up,30,4608,5120,auto,bmm1,46.056,62.568,0.7361,0,0,0,unavailable
+shared_gate_up,30,4608,5120,0,bmm0,46.056,59.768,0.7706,0,0,0,unavailable
+shared_gate_up,30,4608,5120,1,bmm1,46.056,63.040,0.7306,0,0,0,unavailable
+# fastest shared_gate_up M=30: mode=0 graph_us=59.768
+shared_gate_up,36,4608,5120,auto,bmm1,45.952,56.264,0.8167,0,0,0,unavailable
+shared_gate_up,36,4608,5120,0,bmm0,45.952,59.696,0.7698,0,0,0,unavailable
+shared_gate_up,36,4608,5120,1,bmm1,45.952,56.176,0.8180,0,0,0,unavailable
+# fastest shared_gate_up M=36: mode=1 graph_us=56.176
+shared_gate_up,42,4608,5120,auto,bmm1,45.992,57.384,0.8015,0,0,0,unavailable
+shared_gate_up,42,4608,5120,0,bmm0,45.992,59.800,0.7691,0,0,0,unavailable
+shared_gate_up,42,4608,5120,1,bmm1,45.992,57.312,0.8025,0,0,0,unavailable
+# fastest shared_gate_up M=42: mode=1 graph_us=57.312
+shared_gate_up,48,4608,5120,auto,bmm1,46.088,57.856,0.7966,0,0,0,unavailable
+shared_gate_up,48,4608,5120,0,bmm0,46.088,61.472,0.7497,0,0,0,unavailable
+shared_gate_up,48,4608,5120,1,bmm1,46.088,57.888,0.7962,0,0,0,unavailable
+# fastest shared_gate_up M=48: mode=1 graph_us=57.856
+shared_gate_up,60,4608,5120,auto,bmm1,46.056,82.688,0.5570,0,0,0,unavailable
+shared_gate_up,60,4608,5120,0,bmm0,46.056,76.736,0.6002,0,0,0,unavailable
+shared_gate_up,60,4608,5120,1,bmm1,46.056,81.520,0.5650,0,0,0,unavailable
+# fastest shared_gate_up M=60: mode=0 graph_us=76.736
+shared_gate_up,72,4608,5120,auto,bmm1,63.024,76.960,0.8189,0,0,0,unavailable
+shared_gate_up,72,4608,5120,0,bmm0,63.024,80.552,0.7824,0,0,0,unavailable
+shared_gate_up,72,4608,5120,1,bmm1,63.024,76.784,0.8208,0,0,0,unavailable
+# fastest shared_gate_up M=72: mode=1 graph_us=76.784
+shared_gate_up,84,4608,5120,auto,bmm1,63.192,98.112,0.6441,0,0,0,unavailable
+shared_gate_up,84,4608,5120,0,bmm0,63.192,90.720,0.6966,0,0,0,unavailable
+shared_gate_up,84,4608,5120,1,bmm1,63.192,98.176,0.6437,0,0,0,unavailable
+# fastest shared_gate_up M=84: mode=0 graph_us=90.720
+shared_gate_up,96,4608,5120,auto,bmm1,63.192,99.600,0.6345,0,0,0,unavailable
+shared_gate_up,96,4608,5120,0,bmm0,63.192,92.776,0.6811,0,0,0,unavailable
+shared_gate_up,96,4608,5120,1,bmm1,63.192,99.520,0.6350,0,0,0,unavailable
+# fastest shared_gate_up M=96: mode=0 graph_us=92.776
+shared_gate_up,108,4608,5120,auto,bmm1,63.376,100.656,0.6296,0,0,0,unavailable
+shared_gate_up,108,4608,5120,0,bmm0,63.376,100.016,0.6337,0,0,0,unavailable
+shared_gate_up,108,4608,5120,1,bmm1,63.376,100.320,0.6317,0,0,0,unavailable
+# fastest shared_gate_up M=108: mode=0 graph_us=100.016
+shared_gate_up,120,4608,5120,auto,bmm1,63.352,115.720,0.5475,0,0,0,unavailable
+shared_gate_up,120,4608,5120,0,bmm0,63.352,111.224,0.5696,0,0,0,unavailable
+shared_gate_up,120,4608,5120,1,bmm1,63.352,115.640,0.5478,0,0,0,unavailable
+# fastest shared_gate_up M=120: mode=0 graph_us=111.224
+shared_gate_up,144,4608,5120,auto,bmm1,83.584,130.936,0.6384,0,0,0,unavailable
+shared_gate_up,144,4608,5120,0,bmm0,83.584,129.664,0.6446,0,0,0,unavailable
+shared_gate_up,144,4608,5120,1,bmm1,83.584,130.792,0.6391,0,0,0,unavailable
+# fastest shared_gate_up M=144: mode=0 graph_us=129.664
+shared_gate_up,168,4608,5120,auto,bmm1,83.672,155.440,0.5383,0,0,0,unavailable
+shared_gate_up,168,4608,5120,0,bmm0,83.672,154.680,0.5409,0,0,0,unavailable
+shared_gate_up,168,4608,5120,1,bmm1,83.672,155.448,0.5383,0,0,0,unavailable
+# fastest shared_gate_up M=168: mode=0 graph_us=154.680
+shared_gate_up,192,4608,5120,auto,bmm1,83.816,159.000,0.5271,0,0,0,unavailable
+shared_gate_up,192,4608,5120,0,bmm0,83.816,167.632,0.5000,0,0,0,unavailable
+shared_gate_up,192,4608,5120,1,bmm1,83.816,159.072,0.5269,0,0,0,unavailable
+# fastest shared_gate_up M=192: mode=1 graph_us=159.000
+shared_gate_up,216,4608,5120,auto,bmm1,84.064,178.136,0.4719,0,0,0,unavailable
+shared_gate_up,216,4608,5120,0,bmm0,84.064,192.080,0.4377,0,0,0,unavailable
+shared_gate_up,216,4608,5120,1,bmm1,84.064,178.248,0.4716,0,0,0,unavailable
+# fastest shared_gate_up M=216: mode=1 graph_us=178.136
+shared_gate_up,240,4608,5120,auto,bmm1,83.968,197.640,0.4249,0,0,0,unavailable
+shared_gate_up,240,4608,5120,0,bmm0,83.968,206.936,0.4058,0,0,0,unavailable
+shared_gate_up,240,4608,5120,1,bmm1,83.968,197.536,0.4251,0,0,0,unavailable
+# fastest shared_gate_up M=240: mode=1 graph_us=197.536
+shared_gate_up,252,4608,5120,auto,bmm1,84.320,205.792,0.4097,0,0,0,unavailable
+shared_gate_up,252,4608,5120,0,bmm0,84.320,219.640,0.3839,0,0,0,unavailable
+shared_gate_up,252,4608,5120,1,bmm1,84.320,205.760,0.4098,0,0,0,unavailable
+# fastest shared_gate_up M=252: mode=1 graph_us=205.760
+shared_gate_up,5,4608,5120,auto,fallback,45.952,45.928,1.0005,0,0,0,unavailable
+shared_gate_up,16,4608,5120,auto,fallback,45.952,45.744,1.0045,0,0,0,unavailable
+shared_gate_up,17,4608,5120,auto,fallback,45.960,45.864,1.0021,0,0,0,unavailable
+shared_gate_up,253,4608,5120,auto,fallback,84.400,84.064,1.0040,0,0,0,unavailable
+shared_gate_up,256,4608,5120,auto,fallback,84.352,84.248,1.0012,0,0,0,unavailable
+shared_down,6,5120,2304,auto,bmm0,24.224,21.144,1.1457,0,0,0,unavailable
+shared_down,6,5120,2304,0,bmm0,24.224,21.368,1.1337,0,0,0,unavailable
+shared_down,6,5120,2304,1,bmm1,24.224,22.568,1.0734,0,0,0,unavailable
+# fastest shared_down M=6: mode=0 graph_us=21.144
+shared_down,12,5120,2304,auto,bmm0,24.520,21.264,1.1531,0,0,0,unavailable
+shared_down,12,5120,2304,0,bmm0,24.520,21.216,1.1557,0,0,0,unavailable
+shared_down,12,5120,2304,1,bmm1,24.520,22.720,1.0792,0,0,0,unavailable
+# fastest shared_down M=12: mode=0 graph_us=21.216
+shared_down,18,5120,2304,auto,bmm1,24.352,25.320,0.9618,0,0,0,unavailable
+shared_down,18,5120,2304,0,bmm0,24.352,24.152,1.0083,0,0,0,unavailable
+shared_down,18,5120,2304,1,bmm1,24.352,25.280,0.9633,0,0,0,unavailable
+# fastest shared_down M=18: mode=0 graph_us=24.152
+shared_down,24,5120,2304,auto,bmm1,24.424,25.576,0.9550,0,0,0,unavailable
+shared_down,24,5120,2304,0,bmm0,24.424,23.976,1.0187,0,0,0,unavailable
+shared_down,24,5120,2304,1,bmm1,24.424,25.496,0.9580,0,0,0,unavailable
+# fastest shared_down M=24: mode=0 graph_us=23.976
+shared_down,30,5120,2304,auto,bmm1,24.352,25.592,0.9515,0,0,0,unavailable
+shared_down,30,5120,2304,0,bmm0,24.352,24.136,1.0089,0,0,0,unavailable
+shared_down,30,5120,2304,1,bmm1,24.352,25.632,0.9501,0,0,0,unavailable
+# fastest shared_down M=30: mode=0 graph_us=24.136
+shared_down,36,5120,2304,auto,bmm1,24.600,25.680,0.9579,0,0,0,unavailable
+shared_down,36,5120,2304,0,bmm0,24.600,28.384,0.8667,0,0,0,unavailable
+shared_down,36,5120,2304,1,bmm1,24.600,25.704,0.9571,0,0,0,unavailable
+# fastest shared_down M=36: mode=1 graph_us=25.680
+shared_down,42,5120,2304,auto,bmm1,24.496,25.832,0.9483,0,0,0,unavailable
+shared_down,42,5120,2304,0,bmm0,24.496,28.448,0.8611,0,0,0,unavailable
+shared_down,42,5120,2304,1,bmm1,24.496,25.800,0.9495,0,0,0,unavailable
+# fastest shared_down M=42: mode=1 graph_us=25.800
+shared_down,48,5120,2304,auto,bmm1,24.640,26.072,0.9451,0,0,0,unavailable
+shared_down,48,5120,2304,0,bmm0,24.640,28.512,0.8642,0,0,0,unavailable
+shared_down,48,5120,2304,1,bmm1,24.640,26.064,0.9454,0,0,0,unavailable
+# fastest shared_down M=48: mode=1 graph_us=26.064
+shared_down,60,5120,2304,auto,bmm1,24.544,34.672,0.7079,0,0,0,unavailable
+shared_down,60,5120,2304,0,bmm0,24.544,33.704,0.7282,0,0,0,unavailable
+shared_down,60,5120,2304,1,bmm1,24.544,34.632,0.7087,0,0,0,unavailable
+# fastest shared_down M=60: mode=0 graph_us=33.704
+shared_down,72,5120,2304,auto,bmm1,32.856,46.224,0.7108,0,0,0,unavailable
+shared_down,72,5120,2304,0,bmm0,32.856,45.296,0.7254,0,0,0,unavailable
+shared_down,72,5120,2304,1,bmm1,32.856,46.272,0.7101,0,0,0,unavailable
+# fastest shared_down M=72: mode=0 graph_us=45.296
+shared_down,84,5120,2304,auto,bmm1,32.944,48.232,0.6830,0,0,0,unavailable
+shared_down,84,5120,2304,0,bmm0,32.944,49.112,0.6708,0,0,0,unavailable
+shared_down,84,5120,2304,1,bmm1,32.944,48.128,0.6845,0,0,0,unavailable
+# fastest shared_down M=84: mode=1 graph_us=48.128
+shared_down,96,5120,2304,auto,bmm1,32.792,48.280,0.6792,0,0,0,unavailable
+shared_down,96,5120,2304,0,bmm0,32.792,49.184,0.6667,0,0,0,unavailable
+shared_down,96,5120,2304,1,bmm1,32.792,48.288,0.6791,0,0,0,unavailable
+# fastest shared_down M=96: mode=1 graph_us=48.280
+shared_down,108,5120,2304,auto,bmm1,33.104,51.344,0.6447,0,0,0,unavailable
+shared_down,108,5120,2304,0,bmm0,33.104,53.136,0.6230,0,0,0,unavailable
+shared_down,108,5120,2304,1,bmm1,33.104,51.368,0.6444,0,0,0,unavailable
+# fastest shared_down M=108: mode=1 graph_us=51.344
+shared_down,120,5120,2304,auto,bmm1,32.984,54.968,0.6001,0,0,0,unavailable
+shared_down,120,5120,2304,0,bmm0,32.984,61.176,0.5392,0,0,0,unavailable
+shared_down,120,5120,2304,1,bmm1,32.984,55.048,0.5992,0,0,0,unavailable
+# fastest shared_down M=120: mode=1 graph_us=54.968
+shared_down,144,5120,2304,auto,bmm1,43.400,62.264,0.6970,0,0,0,unavailable
+shared_down,144,5120,2304,0,bmm0,43.400,68.624,0.6324,0,0,0,unavailable
+shared_down,144,5120,2304,1,bmm1,43.400,62.080,0.6991,0,0,0,unavailable
+# fastest shared_down M=144: mode=1 graph_us=62.080
+shared_down,168,5120,2304,auto,bmm1,43.424,76.024,0.5712,0,0,0,unavailable
+shared_down,168,5120,2304,0,bmm0,43.424,83.160,0.5222,0,0,0,unavailable
+shared_down,168,5120,2304,1,bmm1,43.424,75.944,0.5718,0,0,0,unavailable
+# fastest shared_down M=168: mode=1 graph_us=75.944
+shared_down,192,5120,2304,auto,bmm1,43.528,84.280,0.5165,0,0,0,unavailable
+shared_down,192,5120,2304,0,bmm0,43.528,90.920,0.4788,0,0,0,unavailable
+shared_down,192,5120,2304,1,bmm1,43.528,84.248,0.5167,0,0,0,unavailable
+# fastest shared_down M=192: mode=1 graph_us=84.248
+shared_down,216,5120,2304,auto,bmm1,43.744,96.664,0.4525,0,0,0,unavailable
+shared_down,216,5120,2304,0,bmm0,43.744,103.816,0.4214,0,0,0,unavailable
+shared_down,216,5120,2304,1,bmm1,43.744,96.688,0.4524,0,0,0,unavailable
+# fastest shared_down M=216: mode=1 graph_us=96.664
+shared_down,240,5120,2304,auto,bmm1,44.000,102.832,0.4279,0,0,0,unavailable
+shared_down,240,5120,2304,0,bmm0,44.000,110.056,0.3998,0,0,0,unavailable
+shared_down,240,5120,2304,1,bmm1,44.000,102.824,0.4279,0,0,0,unavailable
+# fastest shared_down M=240: mode=1 graph_us=102.824
+shared_down,252,5120,2304,auto,bmm1,43.928,109.624,0.4007,0,0,0,unavailable
+shared_down,252,5120,2304,0,bmm0,43.928,115.752,0.3795,0,0,0,unavailable
+shared_down,252,5120,2304,1,bmm1,43.928,109.464,0.4013,0,0,0,unavailable
+# fastest shared_down M=252: mode=1 graph_us=109.464
+shared_down,5,5120,2304,auto,fallback,24.232,24.224,1.0003,0,0,0,unavailable
+shared_down,16,5120,2304,auto,fallback,24.584,24.344,1.0099,0,0,0,unavailable
+shared_down,17,5120,2304,auto,fallback,24.312,24.280,1.0013,0,0,0,unavailable
+shared_down,253,5120,2304,auto,fallback,44.048,43.984,1.0015,0,0,0,unavailable
+shared_down,256,5120,2304,auto,fallback,44.240,43.944,1.0067,0,0,0,unavailable
+engram_wkv,6,25600,6144,auto,bmm1,196.344,158.688,1.2373,0,0,0,unavailable
+engram_wkv,6,25600,6144,0,bmm0,196.344,157.888,1.2436,0,0,0,unavailable
+engram_wkv,6,25600,6144,1,bmm1,196.344,159.128,1.2339,0,0,0,unavailable
+# fastest engram_wkv M=6: mode=0 graph_us=157.888
+engram_wkv,12,25600,6144,auto,bmm1,196.424,161.176,1.2187,0,0,0,unavailable
+engram_wkv,12,25600,6144,0,bmm0,196.424,162.272,1.2105,0,0,0,unavailable
+engram_wkv,12,25600,6144,1,bmm1,196.424,161.024,1.2198,0,0,0,unavailable
+# fastest engram_wkv M=12: mode=1 graph_us=161.024
+engram_wkv,18,25600,6144,auto,bmm1,196.504,210.608,0.9330,0,0,0,unavailable
+engram_wkv,18,25600,6144,0,bmm0,196.504,211.336,0.9298,0,0,0,unavailable
+engram_wkv,18,25600,6144,1,bmm1,196.504,210.440,0.9338,0,0,0,unavailable
+# fastest engram_wkv M=18: mode=1 graph_us=210.440
+engram_wkv,24,25600,6144,auto,bmm1,196.688,215.064,0.9146,0,0,0,unavailable
+engram_wkv,24,25600,6144,0,bmm0,196.688,215.424,0.9130,0,0,0,unavailable
+engram_wkv,24,25600,6144,1,bmm1,196.688,214.856,0.9154,0,0,0,unavailable
+# fastest engram_wkv M=24: mode=1 graph_us=214.856
+engram_wkv,30,25600,6144,auto,bmm1,196.536,219.344,0.8960,0,0,0,unavailable
+engram_wkv,30,25600,6144,0,bmm0,196.536,218.736,0.8985,0,0,0,unavailable
+engram_wkv,30,25600,6144,1,bmm1,196.536,219.112,0.8970,0,0,0,unavailable
+# fastest engram_wkv M=30: mode=0 graph_us=218.736
+engram_wkv,36,25600,6144,auto,bmm1,180.648,279.816,0.6456,0,0,0,unavailable
+engram_wkv,36,25600,6144,0,bmm0,180.648,279.792,0.6457,0,0,0,unavailable
+engram_wkv,36,25600,6144,1,bmm1,180.648,280.040,0.6451,0,0,0,unavailable
+# fastest engram_wkv M=36: mode=0 graph_us=279.792
+engram_wkv,42,25600,6144,auto,bmm1,180.736,284.256,0.6358,0,0,0,unavailable
+engram_wkv,42,25600,6144,0,bmm0,180.736,289.648,0.6240,0,0,0,unavailable
+engram_wkv,42,25600,6144,1,bmm1,180.736,284.584,0.6351,0,0,0,unavailable
+# fastest engram_wkv M=42: mode=1 graph_us=284.256
+engram_wkv,48,25600,6144,auto,bmm1,180.800,287.096,0.6298,0,0,0,unavailable
+engram_wkv,48,25600,6144,0,bmm0,180.800,299.368,0.6039,0,0,0,unavailable
+engram_wkv,48,25600,6144,1,bmm1,180.800,287.120,0.6297,0,0,0,unavailable
+# fastest engram_wkv M=48: mode=1 graph_us=287.096
+engram_wkv,60,25600,6144,auto,bmm1,180.864,354.896,0.5096,0,0,0,unavailable
+engram_wkv,60,25600,6144,0,bmm0,180.864,353.336,0.5119,0,0,0,unavailable
+engram_wkv,60,25600,6144,1,bmm1,180.864,354.848,0.5097,0,0,0,unavailable
+# fastest engram_wkv M=60: mode=0 graph_us=353.336
+engram_wkv,72,25600,6144,auto,bmm1,326.512,422.552,0.7727,0,0,0,unavailable
+engram_wkv,72,25600,6144,0,bmm0,326.512,417.272,0.7825,0,0,0,unavailable
+engram_wkv,72,25600,6144,1,bmm1,326.512,422.472,0.7729,0,0,0,unavailable
+# fastest engram_wkv M=72: mode=0 graph_us=417.272
+engram_wkv,84,25600,6144,auto,bmm1,326.912,487.519,0.6706,0,0,0,unavailable
+engram_wkv,84,25600,6144,0,bmm0,326.912,488.159,0.6697,0,0,0,unavailable
+engram_wkv,84,25600,6144,1,bmm1,326.912,487.639,0.6704,0,0,0,unavailable
+# fastest engram_wkv M=84: mode=1 graph_us=487.519
+engram_wkv,96,25600,6144,auto,bmm1,327.376,496.719,0.6591,0,0,0,unavailable
+engram_wkv,96,25600,6144,0,bmm0,327.376,502.391,0.6516,0,0,0,unavailable
+engram_wkv,96,25600,6144,1,bmm1,327.376,496.615,0.6592,0,0,0,unavailable
+# fastest engram_wkv M=96: mode=1 graph_us=496.615
+engram_wkv,108,25600,6144,auto,bmm1,327.720,562.399,0.5827,0,0,0,unavailable
+engram_wkv,108,25600,6144,0,bmm0,327.720,567.983,0.5770,0,0,0,unavailable
+engram_wkv,108,25600,6144,1,bmm1,327.720,562.159,0.5830,0,0,0,unavailable
+# fastest engram_wkv M=108: mode=1 graph_us=562.159
+engram_wkv,120,25600,6144,auto,bmm1,328.792,631.583,0.5206,0,0,0,unavailable
+engram_wkv,120,25600,6144,0,bmm0,328.792,649.631,0.5061,0,0,0,unavailable
+engram_wkv,120,25600,6144,1,bmm1,328.792,631.415,0.5207,0,0,0,unavailable
+# fastest engram_wkv M=120: mode=1 graph_us=631.415
+engram_wkv,144,25600,6144,auto,bmm1,400.488,716.799,0.5587,0,0,0,unavailable
+engram_wkv,144,25600,6144,0,bmm0,400.488,730.991,0.5479,0,0,0,unavailable
+engram_wkv,144,25600,6144,1,bmm1,400.488,716.807,0.5587,0,0,0,unavailable
+# fastest engram_wkv M=144: mode=1 graph_us=716.799
+engram_wkv,168,25600,6144,auto,bmm1,400.712,854.455,0.4690,0,0,0,unavailable
+engram_wkv,168,25600,6144,0,bmm0,400.712,877.799,0.4565,0,0,0,unavailable
+engram_wkv,168,25600,6144,1,bmm1,400.712,854.383,0.4690,0,0,0,unavailable
+# fastest engram_wkv M=168: mode=1 graph_us=854.383
+engram_wkv,192,25600,6144,auto,bmm1,401.464,928.743,0.4323,0,0,0,unavailable
+engram_wkv,192,25600,6144,0,bmm0,401.464,966.231,0.4155,0,0,0,unavailable
+engram_wkv,192,25600,6144,1,bmm1,401.464,928.639,0.4323,0,0,0,unavailable
+# fastest engram_wkv M=192: mode=1 graph_us=928.639
+engram_wkv,216,25600,6144,auto,bmm1,401.799,1062.079,0.3783,0,0,0,unavailable
+engram_wkv,216,25600,6144,0,bmm0,401.799,1115.703,0.3601,0,0,0,unavailable
+engram_wkv,216,25600,6144,1,bmm1,401.799,1062.255,0.3783,0,0,0,unavailable
+# fastest engram_wkv M=216: mode=1 graph_us=1062.079
+engram_wkv,240,25600,6144,auto,bmm1,405.455,1136.079,0.3569,0,0,0,unavailable
+engram_wkv,240,25600,6144,0,bmm0,405.455,1202.591,0.3372,0,0,0,unavailable
+engram_wkv,240,25600,6144,1,bmm1,405.455,1136.271,0.3568,0,0,0,unavailable
+# fastest engram_wkv M=240: mode=1 graph_us=1136.079
+engram_wkv,252,25600,6144,auto,bmm1,407.519,1219.367,0.3342,0,0,0,unavailable
+engram_wkv,252,25600,6144,0,bmm0,407.519,1278.103,0.3188,0,0,0,unavailable
+engram_wkv,252,25600,6144,1,bmm1,407.519,1219.095,0.3343,0,0,0,unavailable
+# fastest engram_wkv M=252: mode=1 graph_us=1219.095
+engram_wkv,5,25600,6144,auto,fallback,195.968,196.136,0.9991,0,0,0,unavailable
+engram_wkv,16,25600,6144,auto,fallback,196.504,196.544,0.9998,0,0,0,unavailable
+engram_wkv,17,25600,6144,auto,fallback,196.560,196.616,0.9997,0,0,0,unavailable
+engram_wkv,253,25600,6144,auto,fallback,406.416,407.040,0.9985,0,0,0,unavailable
+engram_wkv,256,25600,6144,auto,fallback,406.584,406.064,1.0013,0,0,0,unavailable
+PASS: all requested INT8 cases, switch-off and changed-input Graph replay
+UNIT_TEST_MEMORY peak_allocated_bytes=363871232 peak_reserved_bytes=459276288
+UNIT_TEST_RETURNED
+UNIT_TEST_RESULT part=w8a8_excluding_m1_fixture exit=0 completion_marker=True host_baseline_bytes=2150400 host_sampled_peak_bytes=709464064 host_sampled_peak_delta_bytes=707313664 passed=True

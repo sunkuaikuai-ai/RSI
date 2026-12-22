@@ -1,0 +1,66 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_fixed_int8_scatter.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_fixed_int8_scatter.py
+index 69ae323e05e59c0a9a55ac837bd265a7b81fdce5..4baebfbce12324f96d0356c7733051ba7eea6dad 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_fixed_int8_scatter.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_fixed_int8_scatter.py
+@@ -13,6 +13,21 @@ def _aligned_starts(counts, starts, EXPERTS: tl.constexpr, BLOCK: tl.constexpr,
+     tl.store(starts + expert, tl.cumsum(padded) - padded, expert < EXPERTS)
+ 
+ 
++@triton.jit
++def _init_fixed_int8_scatter(
++    counts, starts, dest_scales, indices, rows, dest_scale_stride,
++    EXPERTS: tl.constexpr, BLOCK_E: tl.constexpr, ALIGN: tl.constexpr,
++    BLOCK_M: tl.constexpr,
++):
++    program = tl.program_id(0)
++    if program == 0:
++        _aligned_starts(counts, starts, EXPERTS, BLOCK_E, ALIGN)
++    else:
++        row = (program - 1) * BLOCK_M + tl.arange(0, BLOCK_M)
++        tl.store(dest_scales + row * dest_scale_stride, 0.0, row < rows)
++        tl.store(indices + row, -1, row < rows)
++
++
+ @triton.jit
+ def _scatter_fixed_int8(
+     data, scales, routes, starts, dest_data, dest_scales, indices, inverse,
+@@ -47,7 +62,13 @@ def scatter_fixed_int8(data, scales, routes, counts, starts, dest_data,
+     rows, hidden = data.shape
+     experts = counts.numel()
+     topk = routes.shape[1]
+-    _aligned_starts[(1,)](counts, starts, experts, triton.next_power_of_2(experts), alignment)
++    aligned_rows = dest_data.shape[0]
++    block_m = 1024
++    # Stream order completes the starts and padding stores before scatter.
++    _init_fixed_int8_scatter[(1 + triton.cdiv(aligned_rows, block_m),)](
++        counts, starts, dest_scales, indices, aligned_rows, dest_scales.stride(0),
++        experts, triton.next_power_of_2(experts), alignment, block_m,
++    )
+     _scatter_fixed_int8[(min(rows, 8192),)](
+         data, scales, routes, starts, dest_data, dest_scales, indices, inverse,
+         rows, data.stride(0), scales.stride(0), routes.stride(0), routes.stride(1),
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+index 5686b38615f4d89940c1e2e019f2db533a0124b9..c4b1fb5ae9de96a9c0653fad1cb8a4ecd8fe8b3e 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+@@ -228,16 +228,18 @@ def deepgemm_moe_permute(*,aq,aq_scale,topk_ids,local_num_experts,expert_map,exp
+         counts = counts.to(torch.int32)
+     if not counts.is_contiguous():
+         counts = counts.contiguous()
+-    scale = torch.zeros((aligned, 1), dtype=torch.float32, device=aq_out.device)
+-    indices = torch.full((aligned,), -1, dtype=torch.int32, device=aq_out.device)
+     inverse = torch.empty(topk_ids.shape, dtype=torch.int32, device=aq_out.device)
+     starts = torch.empty((local_num_experts,), dtype=torch.int32, device=aq_out.device)
+     if isinstance(expert_tokens_meta, FixedHTInt8ExpertTokens):
+         from .ct_w4a8_fixed_int8_scatter import scatter_fixed_int8
+ 
++        scale = torch.empty((aligned, 1), dtype=torch.float32, device=aq_out.device)
++        indices = torch.empty((aligned,), dtype=torch.int32, device=aq_out.device)
+         scatter_fixed_int8(aq, token_scale, topk_ids, counts, starts,
+                            aq_out, scale, indices, inverse, alignment)
+     else:
++        scale = torch.zeros((aligned, 1), dtype=torch.float32, device=aq_out.device)
++        indices = torch.full((aligned,), -1, dtype=torch.int32, device=aq_out.device)
+         ep_scatter(recv_x=aq, recv_x_scale=token_scale, recv_topk=topk_ids,
+             num_recv_tokens_per_expert=counts, expert_start_loc=starts, expert_map=expert_map,
+             output_tensor=aq_out, output_tensor_scale=scale, m_indices=indices,

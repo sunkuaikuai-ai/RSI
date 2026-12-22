@@ -1,0 +1,37 @@
+/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/_subclasses/functional_tensor.py:362: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:84.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+W1205 03:28:13.014000 3721778 torch/multiprocessing/spawn.py:165] Terminating process 3721785 via signal SIGTERM
+W1205 03:28:13.015000 3721778 torch/multiprocessing/spawn.py:165] Terminating process 3721786 via signal SIGTERM
+W1205 03:28:13.015000 3721778 torch/multiprocessing/spawn.py:165] Terminating process 3721787 via signal SIGTERM
+W1205 03:28:13.016000 3721778 torch/multiprocessing/spawn.py:165] Terminating process 3721789 via signal SIGTERM
+W1205 03:28:13.016000 3721778 torch/multiprocessing/spawn.py:165] Terminating process 3721791 via signal SIGTERM
+W1205 03:28:13.016000 3721778 torch/multiprocessing/spawn.py:165] Terminating process 3721794 via signal SIGTERM
+W1205 03:28:13.016000 3721778 torch/multiprocessing/spawn.py:165] Terminating process 3721796 via signal SIGTERM
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/L/check_host.py", line 263, in <module>
+    mp.start_processes(worker, args=(str(Path(directory) / 'gloo'), directory),
+  File "/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/multiprocessing/spawn.py", line 296, in start_processes
+    while not context.join():
+              ^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/multiprocessing/spawn.py", line 211, in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+torch.multiprocessing.spawn.ProcessRaisedException: 
+
+-- Process 5 terminated with the following error:
+Traceback (most recent call last):
+  File "/public2/home/laibao/.cache/uv/archive-v0/7Vdfemnf6k_POmJAqC9DB/torch/multiprocessing/spawn.py", line 87, in _wrap
+    fn(i, *args)
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/L/check_host.py", line 187, in worker
+    mod, NativeAttention, NativeIndexer = install_base(rank, view)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/L/check_host.py", line 160, in install_base
+    source = CORE.read_text()
+             ^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/vllm/vllm/models/deepseek_v41/attention.py'
+

@@ -1,0 +1,93 @@
+{
+  "issue": "TRA-169",
+  "version": "v3",
+  "title": "Eliminate PyTorch mbtopk fallback for wide prefill contexts via 2-Stage Split-K fast_topk512",
+  "baseline": {
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c"
+  },
+  "deployment_notes": {
+    "requires_process_restart": true,
+    "reason": "v41_indexer_activation.check_health() pins v41_fp8_indexer.resolver_owner() and the SHA-256 digest of _digest_paths() (which includes fp4_indexer_lightop.py, v41_fp8_indexer.py, and indexer_topk_lightop.py). Updating files inside the container via rsipod and restarting P workers avoids ExtensionCommitError.",
+    "parity_script": "verify_gpu_parity.py",
+    "zero_cpp_rebuild": true
+  },
+  "targets": [
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.indexer_prefill_wide_topk_triton",
+      "relative_path": "adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py",
+      "repo_relative_path": "hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py",
+      "symbols": [
+        "_unsorted_indices",
+        "_merge_split_topk",
+        "select_wide_prefill_topk"
+      ],
+      "lines": "12-204",
+      "in_v41_fp4_digest_paths": false,
+      "imported_by": [
+        "hcu_vllm_das.fp4_indexer_lightop.execute (dynamic via optional_adapter_module)",
+        "hcu_adapter.features.dsv41.v41_fp8_indexer.build.<locals>.local_topk (lazy import)"
+      ]
+    },
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.indexer_topk_lightop",
+      "relative_path": "adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py",
+      "repo_relative_path": "hcu_adapter/kernels/indexer_topk_lightop.py",
+      "symbols": [
+        "_topk_live_scores",
+        "_split_live_scores",
+        "_validate_candidates_inputs",
+        "_split_topk_plan",
+        "select_split_topk_candidates",
+        "select_topk_candidates"
+      ],
+      "lines": "41-57, 109-236",
+      "in_v41_fp4_digest_paths": true,
+      "imported_by": [
+        "hcu_adapter.kernels.indexer_prefill_wide_topk_triton",
+        "hcu_adapter.kernels.indexer_prefill_candidates_triton"
+      ]
+    },
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.features.dsv41.v41_fp8_indexer",
+      "relative_path": "adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py",
+      "repo_relative_path": "hcu_adapter/features/dsv41/v41_fp8_indexer.py",
+      "symbols": [
+        "build",
+        "build.<locals>.local_topk"
+      ],
+      "lines": "313-328",
+      "in_v41_fp4_digest_paths": true,
+      "imported_by": [
+        "hcu_vllm_das.v41_indexer",
+        "hcu_vllm_das.v41_indexer_activation"
+      ]
+    },
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.fp4_indexer_lightop",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py",
+      "symbols": [
+        "execute"
+      ],
+      "lines": "568, 583-593",
+      "in_v41_fp4_digest_paths": true,
+      "imported_by": [
+        "hcu_vllm_das.v41_indexer",
+        "hcu_vllm_das.fp4_indexer",
+        "hcu_vllm_das.v41_indexer_activation"
+      ]
+    }
+  ],
+  "auxiliary_files": [
+    "adapter-das/tests/kernels/test_dsv41_pc_prefill.py",
+    "adapter-das/tests/test_wide_prefill_topk_cpu.py",
+    "adapter-das/tests/manifests/cpu_contracts.json",
+    "vllm-hcu/tests/vllm033/test_tra169_wide_prefill_topk.py"
+  ]
+}

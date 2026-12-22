@@ -1,0 +1,759 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+"""vLLM v0.25.1 target DeepEP prepare/finalize behavior plus HCU deltas.
+
+The adapters install these functions only after the corresponding DeepEP
+module has loaded.  Keeping all vLLM/DeepEP references behind the ``module``
+argument avoids importing optional communication libraries eagerly.
+"""
+
+from __future__ import annotations
+
+import functools
+import importlib
+import inspect
+
+from vllm.platforms import current_platform
+
+
+@functools.lru_cache(maxsize=1)
+def _require_slimquant_w4a8_hipc_runtime() -> None:
+    required_ops = {
+        "deepgemm": (
+            "pack_w4a8_moe_hipc_weight",
+            "view_w4a8_moe_hipc_weight_n32_layout",
+            "m_grouped_w4a8_gemm_nt_contiguous_hipc",
+            "m_grouped_w4a8_gemm_nt_masked_hipc",
+        ),
+        "lightop.activation": (
+            "fuse_silu_mul_quant",
+            "fuse_silu_mul_quant_ep",
+        ),
+        "lightop": (
+            "fuse_silu_mul_clamp_quant",
+            "fuse_silu_mul_clamp_quant_ep",
+        ),
+    }
+    missing: list[str] = []
+    for module_name, op_names in required_ops.items():
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            missing.append(module_name)
+            continue
+        missing.extend(
+            f"{module_name}.{name}"
+            for name in op_names
+            if not callable(getattr(module, name, None))
+        )
+    if missing:
+        raise RuntimeError(
+            "SlimQuant W4A8 deepep_auto requires HIPC DeepGEMM/LightOP "
+            f"operators; missing {', '.join(missing)}"
+        )
+
+
+def slimquant_w4a8_uses_deepep_auto(moe_config: object) -> bool:
+    """Validate and classify the SlimQuant W4A8 MoE execution route.
+
+    Pure TP and all-gather/reduce-scatter DP+EP remain owned by the
+    quantization method's AITER/Triton expert path.  ``deepep_auto`` selects
+    the synchronized HIPC DeepGEMM contract; fixed DeepEP layouts must not
+    fall through to the standard expert kernel.
+    """
+
+    parallel_config = getattr(moe_config, "moe_parallel_config", None)
+    if parallel_config is None:
+        return False
+
+    dp_size = getattr(parallel_config, "dp_size", 1)
+    pcp_size = getattr(parallel_config, "pcp_size", 1)
+    use_ep = bool(getattr(parallel_config, "use_ep", False))
+    all2all_backend = getattr(parallel_config, "all2all_backend", None)
+    auto_kernels = getattr(
+        parallel_config,
+        "use_deepep_auto_kernels",
+        None,
+    )
+    is_dp_ep = dp_size > 1 and use_ep
+
+    fixed_deepep_backends = {
+        "deepep_high_throughput",
+        "deepep_low_latency",
+    }
+    supported_dp_ep_backends = {
+        "allgather_reducescatter",
+        "deepep_auto",
+    }
+    if all2all_backend in fixed_deepep_backends or (
+        is_dp_ep and all2all_backend not in supported_dp_ep_backends
+    ):
+        raise ValueError(
+            "SlimQuant W4A8 DP+EP requires all2all_backend='deepep_auto' "
+            "or 'allgather_reducescatter'; fixed or "
+            "incompatible all-to-all "
+            f"backend {all2all_backend!r} is unsupported"
+        )
+
+    if all2all_backend != "deepep_auto":
+        if auto_kernels is True:
+            raise ValueError(
+                "SlimQuant W4A8 has incompatible use_deepep_auto_kernels "
+                f"metadata for all2all_backend={all2all_backend!r}"
+            )
+        return False
+
+    if not (use_ep and (dp_size > 1 or pcp_size > 1)):
+        raise ValueError(
+            "SlimQuant W4A8 deepep_auto requires dp_size > 1 or "
+            "pcp_size > 1, with expert parallelism enabled"
+        )
+    if auto_kernels is False:
+        raise ValueError(
+            "SlimQuant W4A8 deepep_auto has incompatible "
+            "use_deepep_auto_kernels metadata"
+        )
+    moe_backend = getattr(moe_config, "moe_backend", "auto")
+    if moe_backend not in ("auto", "deep_gemm"):
+        raise ValueError(
+            "SlimQuant W4A8 deepep_auto requires moe_backend='auto' or "
+            f"'deep_gemm', got {moe_backend!r}"
+        )
+    from vllm.config import get_current_vllm_config_or_none
+    from vllm_hcu.deepseek_v4_runtime import model_architectures
+
+    vllm_config = get_current_vllm_config_or_none()
+    if vllm_config is None:
+        vllm_config = getattr(moe_config, "_hcu_vllm_config", None)
+    architectures = model_architectures(vllm_config)
+    if not architectures:
+        architectures = tuple(
+            getattr(moe_config, "_hcu_model_architectures", ())
+        )
+    supported_architectures = {
+        "DeepseekV4ForCausalLM",
+        "DeepSeekV4MTPModel",
+        # GLM's DSA model is implemented by vLLM as a direct
+        # DeepseekV2ForCausalLM subclass and uses the same SiLU routed-expert
+        # contract.  Channel SlimQuant checkpoints therefore share the
+        # DeepEP W4A8 packing and DeepGEMM execution path.
+        "GlmMoeDsaForCausalLM",
+        # Qwen4Exp uses the same SiLU routed-expert contract. Both entry
+        # points are needed because --language-model-only selects the causal
+        # LM wrapper while the checkpoint advertises the conditional wrapper.
+        "Qwen4ExpForCausalLM",
+        "Qwen4ExpForConditionalGeneration",
+    }
+    if supported_architectures.isdisjoint(architectures):
+        raise ValueError(
+            "SlimQuant W4A8 deepep_auto is validated only for DeepSeek-V4 "
+            "and its native MTP draft, GLM MoE DSA, or Qwen4Exp; "
+            f"got architectures={architectures!r}"
+        )
+    activation = getattr(moe_config, "activation", None)
+    activation_name = getattr(activation, "value", activation)
+    if activation_name != "silu":
+        raise ValueError(
+            "SlimQuant W4A8 deepep_auto supports only SiLU activation; "
+            f"got {activation_name!r}"
+        )
+    if not current_platform.is_rocm():
+        raise RuntimeError(
+            "SlimQuant W4A8 deepep_auto requires the HCU ROCm runtime"
+        )
+    _require_slimquant_w4a8_hipc_runtime()
+    return True
+
+
+def _has_hcu_low_latency_dispatch_abi(buffer) -> bool:
+    dispatch = getattr(buffer, "low_latency_dispatch", None)
+    if dispatch is None:
+        return False
+    try:
+        parameters = inspect.signature(dispatch).parameters
+    except (TypeError, ValueError):
+        return False
+    names = tuple(parameters)
+    return (
+        names[:5]
+        == (
+            "x",
+            "topk_idx",
+            "topk_weight",
+            "num_max_dispatch_tokens_per_rank",
+            "num_experts",
+        )
+        and {
+            "quant_type",
+            "quant_group_size",
+            "fp8_round_scale",
+            "async_finish",
+            "return_recv_hook",
+        }.issubset(parameters)
+        and "use_fp8" not in parameters
+    )
+
+
+def _claim_ll_buffer_cleanup(buffer) -> bool:
+    """Return True for the first LL dispatch on ``buffer`` in this forward.
+
+    DeepEP auto latches one mode per forward, and LL kernels re-zero their
+    next buffer themselves, so only HT traffic from an earlier forward can
+    leave the shared buffer dirty.  One clean per forward (captured into the
+    FULL graph when capturing) is enough; repeating it per MoE layer only adds
+    two EP-wide barriers per layer.
+    """
+    from vllm.forward_context import get_forward_context, is_forward_context_available
+
+    if not is_forward_context_available():
+        return True
+    context = get_forward_context()
+    cleaned = getattr(context, "_vllm_hcu_ll_cleaned_buffers", None)
+    if cleaned is None:
+        cleaned = set()
+        context._vllm_hcu_ll_cleaned_buffers = cleaned
+    key = id(buffer)
+    if key in cleaned:
+        return False
+    cleaned.add(key)
+    return True
+
+
+def _uses_post_dispatch_channel_fp8_quant(quant_config) -> bool:
+    """Whether HCU DeepGEMM quantizes Channel-FP8 after routing."""
+
+    return bool(
+        getattr(
+            quant_config,
+            "_vllm_hcu_channel_fp8_deepgemm",
+            False,
+        )
+        and quant_config.use_fp8_w8a8
+        and quant_config.is_per_act_token
+        and not quant_config.is_block_quantized
+    )
+
+
+def ht_do_dispatch(
+    module,
+    self,
+    tokens,
+    token_scales,
+    rank_topk_ids,
+    rank_topk_weights,
+    num_experts,
+    a1_scale,
+    quant_config,
+    defer_input_quant,
+):
+    has_scales = token_scales is not None
+    previous_event = module.dbo_get_previous_event(self.buffer.capture)
+    module.dbo_yield_and_switch_from_compute_to_comm()
+    (
+        num_tokens_per_rank,
+        num_tokens_per_rdma_rank,
+        dispatch_expert_num_tokens,
+        is_token_in_rank,
+        event,
+    ) = self.buffer.get_dispatch_layout(
+        topk_idx=rank_topk_ids,
+        num_experts=num_experts,
+        previous_event=previous_event,
+        async_finish=False,
+        allocate_on_comm_stream=False,
+    )
+    token_data = (tokens, token_scales) if has_scales else tokens
+    post_dispatch_channel_fp8 = _uses_post_dispatch_channel_fp8_quant(
+        quant_config
+    )
+    expert_alignment = (
+        1
+        if post_dispatch_channel_fp8
+        else (
+            256
+            if (
+                (quant_config.use_int8_w8a8 or quant_config.use_fp8_w8a8)
+                and quant_config.is_per_act_token
+                and not quant_config.is_block_quantized
+            )
+            else 1
+        )
+    )
+    (
+        token_data,
+        expert_topk_ids,
+        expert_topk_weights,
+        expert_num_tokens_per_expert_list,
+        handle,
+        event,
+    ) = self.buffer.dispatch(
+        x=token_data,
+        handle=None,
+        num_tokens_per_rank=num_tokens_per_rank,
+        num_tokens_per_rdma_rank=num_tokens_per_rdma_rank,
+        is_token_in_rank=is_token_in_rank,
+        num_tokens_per_expert=dispatch_expert_num_tokens,
+        topk_idx=rank_topk_ids,
+        topk_weights=rank_topk_weights,
+        # Channel-FP8 DeepGEMM performs its own expert permutation below.
+        # Preserve the aligned tuple-dispatch contract for Channel-INT8 and
+        # every other per-token quantization path.
+        expert_alignment=expert_alignment,
+        config=self._get_dispatch_config(),
+        previous_event=previous_event,
+        async_finish=self.async_prepare and not module.dbo_enabled(),
+        allocate_on_comm_stream=False,
+    )
+    self.handles[module.dbo_current_ubatch_id()] = handle
+    module.dbo_switch_to_compute_sync()
+    return lambda: self._receiver(
+        event,
+        has_scales,
+        token_data,
+        expert_topk_ids,
+        num_experts,
+        expert_num_tokens_per_expert_list,
+        expert_topk_weights,
+        a1_scale,
+        quant_config,
+        defer_input_quant=defer_input_quant,
+    )
+
+
+def _bind_ht_exact_layout(meta, rows, top_k, counts):
+    """Bind actual physical counts to a full unpadded received HT batch."""
+    counts = tuple(int(c) for c in counts)
+    total = sum(counts)
+    if not counts or not all(0 <= c <= rows for c in counts):
+        return False
+    # With expert_alignment=1, every received row has at least one local
+    # expert and at most top_k. Reject padded/stale/corrupt count metadata.
+    if not rows <= total <= rows * top_k:
+        return False
+    exact_m = sum(((c + 255) // 256) * 256 for c in counts)
+    meta._hcu_deepep_ht_layout = (rows, top_k, len(counts), exact_m)
+    return True
+
+
+def ht_receiver(
+    module,
+    self,
+    event,
+    has_scales,
+    token_data,
+    expert_topk_ids,
+    num_experts,
+    expert_num_tokens_per_expert_list,
+    expert_topk_weights,
+    a1_scale,
+    quant_config,
+    defer_input_quant,
+):
+    if event.event is not None:
+        event.current_stream_wait()
+    if has_scales:
+        expert_x, expert_x_scale = token_data
+    else:
+        expert_x, expert_x_scale = token_data, None
+    if expert_topk_ids is None:
+        raise RuntimeError("DeepEP HT dispatch did not return expert_topk_ids")
+    expert_topk_ids = module.torch.where(
+        expert_topk_ids == -1,
+        num_experts - 1 if self.rank_expert_offset == 0 else 0,
+        expert_topk_ids + self.rank_expert_offset,
+    )
+    expert_tokens_meta = module.mk.ExpertTokensMetadata.make_from_list(
+        expert_num_tokens_per_expert_list,
+        device=expert_x.device,
+    )
+    post_dispatch_channel_fp8 = _uses_post_dispatch_channel_fp8_quant(
+        quant_config
+    )
+    # DeepEP reports physical per-rank expert counts for exactly these rows.
+    # Offset conversion above preserves local expert ownership; EPLB routing
+    # to physical slots has already occurred before dispatch. Bind the cache
+    # to the full received shape so chunks/remaps cannot reuse it accidentally.
+    if post_dispatch_channel_fp8:
+        from vllm_hcu.platforms import envs as henvs
+        if henvs.optional_custom_op_enabled(henvs.VLLM_HCU_DEEPEP_HT_EXACT_LAYOUT):
+            rows, top_k = expert_topk_ids.shape
+            local_experts = len(expert_num_tokens_per_expert_list)
+            if (
+                0 < local_experts < num_experts
+                and self.rank_expert_offset >= 0
+                and self.rank_expert_offset % local_experts == 0
+                and self.rank_expert_offset + local_experts <= num_experts
+            ):
+                if _bind_ht_exact_layout(
+                    expert_tokens_meta, rows, top_k,
+                    expert_num_tokens_per_expert_list,
+                ):
+                    from vllm.logger import init_logger
+                    init_logger("vllm.hcu.deepep").info_once(
+                        "DeepEP HT exact layout enabled from physical dispatch counts."
+                    )
+    if (
+        not defer_input_quant
+        and not quant_config.is_block_quantized
+        and (
+            not quant_config.is_per_act_token
+            or post_dispatch_channel_fp8
+        )
+    ):
+        expert_x_scale = None
+        if expert_x.numel() != 0:
+            expert_x, expert_x_scale = module.moe_kernel_quantize_input(
+                expert_x,
+                a1_scale,
+                quant_dtype=quant_config.quant_dtype,
+                per_act_token_quant=quant_config.per_act_token_quant,
+                block_shape=quant_config.block_shape,
+                is_scale_swizzled=quant_config.is_scale_swizzled,
+            )
+    return (
+        expert_x,
+        expert_x_scale,
+        expert_tokens_meta,
+        expert_topk_ids,
+        expert_topk_weights,
+    )
+
+
+def ht_prepare_async(
+    module,
+    self,
+    a1,
+    topk_weights,
+    topk_ids,
+    num_experts,
+    expert_map,
+    apply_router_weight_on_input,
+    quant_config,
+    defer_input_quant=False,
+):
+    if apply_router_weight_on_input:
+        if topk_ids.size(1) != 1:
+            raise ValueError("DeepEP HT apply_router_weight_on_input requires topk=1")
+        a1 = a1 * topk_weights.to(a1.dtype)
+    post_dispatch_channel_fp8 = _uses_post_dispatch_channel_fp8_quant(
+        quant_config
+    )
+    if (
+        (
+            quant_config.is_block_quantized
+            or (
+                quant_config.is_per_act_token
+                and not post_dispatch_channel_fp8
+            )
+        )
+        and not defer_input_quant
+    ):
+        a1q, a1q_scale = module.moe_kernel_quantize_input(
+            a1,
+            quant_config.a1_scale,
+            quant_dtype=quant_config.quant_dtype,
+            per_act_token_quant=quant_config.per_act_token_quant,
+            block_shape=quant_config.block_shape,
+        )
+        if a1q_scale is not None and a1q_scale.numel() == 1:
+            a1q_scale = a1q_scale.view(1, 1)
+        a1_post_scale = None
+    else:
+        a1q = a1
+        a1q_scale = None
+        a1_post_scale = (
+            quant_config.a1_gscale
+            if quant_config.quant_dtype == "nvfp4"
+            else quant_config.a1_scale
+        )
+    return self._do_dispatch(
+        tokens=a1q,
+        token_scales=a1q_scale,
+        rank_topk_ids=topk_ids,
+        rank_topk_weights=topk_weights,
+        num_experts=num_experts,
+        a1_scale=a1_post_scale,
+        quant_config=quant_config,
+        defer_input_quant=defer_input_quant,
+    )
+
+
+def ll_init(
+    original,
+    self,
+    buffer,
+    max_tokens_per_rank,
+    num_dispatchers,
+    use_fp8_dispatch=False,
+    global_to_physical=None,
+    physical_to_global=None,
+    local_expert_global_ids=None,
+    use_int8_dispatch=False,
+):
+    if use_fp8_dispatch and use_int8_dispatch:
+        raise ValueError("DeepEP LL dispatch cannot enable FP8 and INT8 simultaneously")
+    original(
+        self,
+        buffer,
+        max_tokens_per_rank,
+        num_dispatchers,
+        use_fp8_dispatch,
+        global_to_physical,
+        physical_to_global,
+        local_expert_global_ids,
+    )
+    self.use_int8_dispatch = bool(use_int8_dispatch)
+    self._vllm_hcu_clean_low_latency_buffer = False
+    self._hcu_low_latency_dispatch_abi = _has_hcu_low_latency_dispatch_abi(buffer)
+
+
+def ll_do_quant(module, self, x, a1_dtype, quant_config, expert_num_tokens=None):
+    if self.use_fp8_dispatch:
+        block_k = (
+            quant_config.block_shape[1]
+            if quant_config.block_shape is not None
+            else None
+        )
+        if block_k == module.DEEPEP_QUANT_BLOCK_SIZE or (
+            block_k is None and quant_config.per_act_token_quant
+        ):
+            if not isinstance(x, tuple) or len(x) != 2:
+                raise RuntimeError("DeepEP LL FP8 dispatch did not return data and scales")
+            x, x_scales = x
+            if block_k is None:
+                x_scales = module.normalize_batched_scales_shape(x_scales, x.size(0))
+            return x, x_scales
+        x_fp8, x_scales = x
+        x = module.dequant_fp8(x_fp8, x_scales).to(dtype=a1_dtype)
+    elif self.use_int8_dispatch:
+        if not isinstance(x, tuple) or len(x) != 2:
+            raise RuntimeError("DeepEP LL INT8 dispatch did not return data and scales")
+        return x
+
+    q_dtype = quant_config.quant_dtype
+    if q_dtype == "nvfp4" and module.envs.VLLM_DEEPEPLL_NVFP4_DISPATCH:
+        if not isinstance(x, tuple):
+            raise RuntimeError("DeepEP LL NVFP4 dispatch did not return data and scales")
+        x_scales = x[1]
+        x = x[0].permute(2, 0, 1)
+        num_experts, _, _ = x.shape
+    else:
+        if q_dtype == "nvfp4":
+            q_dtype = None
+        if not isinstance(x, module.torch.Tensor):
+            raise RuntimeError("DeepEP LL unquantized dispatch returned a non-tensor")
+        num_experts, _, hidden_dim = x.size()
+        if (
+            q_dtype == module.torch.int8
+            and quant_config.per_act_token_quant
+            and expert_num_tokens is not None
+        ):
+            from vllm.model_executor.layers.fused_moe import utils as moe_utils
+
+            try:
+                x, x_scales = moe_utils._int8_quantize(
+                    x,
+                    quant_config.a1_scale,
+                    True,
+                    quant_config.block_shape,
+                    expert_num_tokens=expert_num_tokens,
+                )
+            except TypeError as exc:
+                raise RuntimeError(
+                    "HCU DeepEP INT8 requires the atomic MoE utils patch with "
+                    "expert_num_tokens support"
+                ) from exc
+        else:
+            x = x.view((-1, hidden_dim))
+            x, x_scales = module.moe_kernel_quantize_input(
+                x,
+                quant_config.a1_scale,
+                q_dtype,
+                quant_config.per_act_token_quant,
+                quant_config.block_shape,
+            )
+            x = x.view((num_experts, -1, hidden_dim))
+    if q_dtype is not None and q_dtype != "nvfp4":
+        if x_scales is None:
+            raise RuntimeError("DeepEP LL quantization did not return scales")
+        x_scales = module.normalize_batched_scales_shape(x_scales, num_experts)
+    return x, x_scales
+
+
+def ll_receiver(
+    module,
+    self,
+    expert_x,
+    expert_num_tokens,
+    a1_scale,
+    a1_dtype,
+    quant_config,
+):
+    expert_x, expert_x_scale = self._do_quant(
+        expert_x,
+        a1_dtype,
+        quant_config,
+        expert_num_tokens,
+    )
+    expert_tokens_meta = module.mk.ExpertTokensMetadata(
+        expert_num_tokens=expert_num_tokens,
+        expert_num_tokens_cpu=None,
+    )
+    return expert_x, expert_x_scale, expert_tokens_meta, None, None
+
+
+def ll_prepare_async(
+    module,
+    original,
+    self,
+    a1,
+    topk_weights,
+    topk_ids,
+    num_experts,
+    expert_map,
+    apply_router_weight_on_input,
+    quant_config,
+    defer_input_quant=False,
+):
+    from vllm_hcu.platforms import envs as henvs
+
+    hcu_dispatch_abi = getattr(self, "_hcu_low_latency_dispatch_abi", None)
+    if hcu_dispatch_abi is None:
+        hcu_dispatch_abi = _has_hcu_low_latency_dispatch_abi(
+            getattr(self, "buffer", None)
+        )
+        self._hcu_low_latency_dispatch_abi = hcu_dispatch_abi
+    use_hcu_api = bool(
+        hcu_dispatch_abi
+        or (
+            henvs.VLLM_HCU_USE_CUSTOM_OPS
+            and henvs.VLLM_HCU_DPSK_V4_DEEPEP_LL_USE_HCU_DISPATCH_API
+        )
+    )
+    if not self.use_int8_dispatch and not use_hcu_api:
+        return original(
+            self,
+            a1,
+            topk_weights,
+            topk_ids,
+            num_experts,
+            expert_map,
+            apply_router_weight_on_input,
+            quant_config,
+            defer_input_quant,
+        )
+    if defer_input_quant:
+        raise NotImplementedError("HCU DeepEP LL dispatch does not support defer_input_quant")
+    hidden_size = a1.size(1)
+    if hidden_size not in self.SUPPORTED_HIDDEN_SIZES:
+        raise ValueError(f"DeepEP LL unsupported hidden size {hidden_size}")
+    if self.use_fp8_dispatch and hidden_size % 128 != 0:
+        raise ValueError("DeepEP LL FP8 dispatch requires hidden size divisible by 128")
+
+    use_nvfp4 = bool(
+        quant_config.quant_dtype == "nvfp4"
+        and module.envs.VLLM_DEEPEPLL_NVFP4_DISPATCH
+    )
+    qc_scale = quant_config.a1_gscale if use_nvfp4 else quant_config.a1_scale
+    has_per_token_scales = (
+        qc_scale.numel() != 1
+        if qc_scale is not None
+        else (
+            quant_config.a2_scale.numel() != 1
+            if quant_config.a2_scale is not None
+            else False
+        )
+    )
+    if not use_nvfp4 and has_per_token_scales:
+        raise ValueError("DeepEP LL cannot dispatch externally supplied per-token scales")
+    if apply_router_weight_on_input:
+        if topk_ids.size(1) != 1:
+            raise ValueError("DeepEP LL apply_router_weight_on_input requires topk=1")
+        a1 = a1 * topk_weights.to(a1.dtype)
+
+    dispatch_topk_ids = self._map_global_to_physical_ids(topk_ids)
+    quant_type = (
+        3
+        if self.use_ue8m0_dispatch
+        else 1
+        if self.use_int8_dispatch
+        else 2
+        if self.use_fp8_dispatch
+        else 0
+    )
+    quant_group_size = 0
+    if self.use_fp8_dispatch:
+        block_k = quant_config.block_shape[1] if quant_config.block_shape else None
+        quant_group_size = (
+            0
+            if block_k is None and quant_config.per_act_token_quant
+            else module.DEEPEP_QUANT_BLOCK_SIZE
+        )
+    if getattr(
+        self, "_vllm_hcu_clean_low_latency_buffer", False
+    ) and _claim_ll_buffer_cleanup(self.buffer):
+        cleanup = getattr(self.buffer, "clean_low_latency_buffer", None)
+        if not callable(cleanup):
+            raise RuntimeError(
+                "HCU DeepEP LL buffer does not expose clean_low_latency_buffer"
+            )
+        cleanup(
+            self.max_tokens_per_rank,
+            hidden_size,
+            num_experts,
+            quant_group_size,
+        )
+    try:
+        if use_hcu_api:
+            result = self.buffer.low_latency_dispatch(
+                a1,
+                dispatch_topk_ids,
+                topk_weights,
+                self.max_tokens_per_rank,
+                num_experts,
+                quant_type=quant_type,
+                quant_group_size=quant_group_size,
+                fp8_round_scale=self.use_ue8m0_dispatch,
+                async_finish=False,
+                return_recv_hook=True,
+            )
+        else:
+            # Compatibility with the HCU DeepEP v0.15-style API used by the
+            # legacy INT8 path.  This branch is entered only for explicit INT8.
+            result = self.buffer.low_latency_dispatch(
+                a1,
+                dispatch_topk_ids,
+                topk_weights,
+                self.max_tokens_per_rank,
+                num_experts,
+                quant_type=1,
+                fp8_round_scale=False,
+                async_finish=False,
+                return_recv_hook=True,
+            )
+    except (TypeError, AttributeError) as exc:
+        raise RuntimeError(
+            "HCU DeepEP LL dispatch was enabled, but the installed DeepEP "
+            "buffer does not expose the required HCU dispatch API"
+        ) from exc
+    expert_x, expert_num_tokens, handle, _, hook = result
+    self.handles[module.dbo_current_ubatch_id()] = handle
+    return hook, lambda: self._receiver(
+        expert_x,
+        expert_num_tokens,
+        quant_config.a1_scale,
+        a1.dtype,
+        quant_config,
+    )
+
+
+__all__ = [
+    "ht_do_dispatch",
+    "ht_prepare_async",
+    "ht_receiver",
+    "ll_do_quant",
+    "ll_init",
+    "ll_prepare_async",
+    "ll_receiver",
+    "slimquant_w4a8_uses_deepep_auto",
+]

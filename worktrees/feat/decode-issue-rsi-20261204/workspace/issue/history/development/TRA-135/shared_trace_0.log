@@ -1,0 +1,38 @@
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+mode 0 replay allocation delta 0
+HIP_PROF:on Thu Dec 10 17:39:42 2026
+HIP_PROF:process id '687398'
+HIP_PROF:db file '/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/ext_cache/shared_trace_0/run.db'
+HIP_PROF:out put file '/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/ext_cache/shared_trace_0/run'
+HIP_PROF:profiling ' python3 -u /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-135/profile_shared.py'
+HIP_PROF:process begin
+HIP_PROF:process end run total cost:23(s)
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+HIP_PROF:HIP API statistics
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|Name                                                          |Calls          |TotalDurationNs            |AverageNs                  |Percentage                 |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|hipStreamSynchronize                                          |1              |1564060                    |1564060                    |91.8173023185915           |
+|hipGraphLaunch                                                |1              |138148                     |138148                     |8.1099041473529            |
+|hipGetDevice                                                  |5              |900                        |180                        |0.0528340166532821         |
+|hipProfilerStop                                               |1              |340                        |340                        |0.019959517402351          |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|Total                                                         |8              |1703448                    |212931                     |100.0                      |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+HIP_PROF:HIPOPS API statistics
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|Name                                                          |Calls          |TotalDurationNs            |AverageNs                  |Percentage                 |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|void (anonymous namespace)::v30_ck_2buf<2, 3, 1, 4, true, f...|80             |1430558                    |17881                      |85.9463447399125           |
+|void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8...|40             |233920                     |5848                       |14.0536552600875           |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|Total                                                         |120            |1664478                    |13870                      |100.0                      |
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+HIP_PROF:dump json trace (0/128)HIP_PROF:dump json trace (0/128)HIP_PROF:dump json trace (0/128)HIP_PROF:dump json trace (8/128)HIP_PROF:dump json trace (8/128)HIP_PROF:dump json trace (128/128)
+HIP_PROF:finish

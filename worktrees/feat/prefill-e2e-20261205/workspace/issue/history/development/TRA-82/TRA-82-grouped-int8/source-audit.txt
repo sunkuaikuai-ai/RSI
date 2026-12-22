@@ -1,0 +1,24 @@
+947c66a38e6e539961da3640e49b04ba48da2dae
+6a1648f1389a5aeb3ca8bf8886215ccccdb494ba
+8f64168 quantization/v41_int8_projections.py
+171b5185bcf0df629b1adf786b2359023aeb917e747637b81c40f8d964b94333  -
+8f64168 w4a8_projections.py
+09737c6059e4bdf01efa8c3d5e863a11a3065ebbaced2eee77eac56e4aa8e79c  -
+947c66a quantization/v41_int8_projections.py
+171b5185bcf0df629b1adf786b2359023aeb917e747637b81c40f8d964b94333  -
+947c66a w4a8_projections.py
+09737c6059e4bdf01efa8c3d5e863a11a3065ebbaced2eee77eac56e4aa8e79c  -
+088df50 hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+ed41ff196b2a003c5862ea9c9bb731b43a2498e393b66536697095d9f5a44ac3  -
+6a1648f hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+ed41ff196b2a003c5862ea9c9bb731b43a2498e393b66536697095d9f5a44ac3  -
+c440c089fe vllm/models/deepseek_v41/amd/rocm.py
+079cab8a88d936c8a651fa2c158ea422e82c32c99b4ef765946e3e63492d5156  -
+ac16089 vllm/models/deepseek_v41/amd/rocm.py
+079cab8a88d936c8a651fa2c158ea422e82c32c99b4ef765946e3e63492d5156  -
+   957	    def _wo_b_after_wo_a(self, zf: torch.Tensor) -> torch.Tensor:
+   958	        if self._wo_b_scale is not None and zf.dim() == 2:
+   959	            return self._bpre_attn_gemm(
+   960	                self.wo_b.weight, self._wo_b_scale, zf, self.wo_b.reduce_results
+   961	            )
+   962	        return self.wo_b(zf)

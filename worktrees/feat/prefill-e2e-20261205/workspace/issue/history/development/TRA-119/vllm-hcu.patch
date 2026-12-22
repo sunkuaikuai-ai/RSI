@@ -1,0 +1,94 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+index 8fc5467..830bb69 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+@@ -8,6 +8,7 @@ record count is not 64. Prefill gathers directly from the allocator pages.
+ from __future__ import annotations
+ 
+ from dataclasses import dataclass
++from functools import lru_cache
+ import inspect
+ from importlib import import_module
+ 
+@@ -17,6 +18,7 @@ from vllm.triton_utils import tl, triton
+ from vllm.v1.attention.backends.mla.indexer import DeepseekV32IndexerMetadata
+ from .adapter_api import optional_adapter_module
+ from .dsa_prefill_pages import active_prefill_pages
++from .environment import _flag
+ from .fp4_workspace import prefill_chunk_rows, workspace_bytes
+ 
+ 
+@@ -479,6 +481,28 @@ def _gather_prefill_chunk(flat, chunk, page_records, gather):
+     return gather(flat, slots, page_records)
+ 
+ 
++@lru_cache(maxsize=1)
++def _native_prefill_topk():
++    module = optional_adapter_module('lightop._fp4_prefill_topk')
++    return getattr(module, 'prefill_topk', None)
++
++
++def _select_prefill(logits, lengths, out, bank, block_size, write, bounded, wide, select):
++    # Scorer columns already start at local K=0. A pending bank write must
++    # still run the original writer if its specialized helper declined.
++    if (logits.is_cuda and (bank is None or not write)
++            and _flag('VLLM_HCU_FP4_PREFILL_TOPK', default=True)):
++        native = _native_prefill_topk()
++        if native is not None and native(logits, None, lengths, out, bank, block_size):
++            return
++    starts = torch.zeros_like(lengths)
++    if wide and not bounded:
++        kernel = optional_adapter_module('hcu_adapter.kernels.indexer_prefill_wide_topk_triton')
++        if kernel is not None and kernel.select_wide_prefill_topk(logits, starts, lengths, out):
++            return
++    select(logits, starts, lengths, out, bank, block_size, write, bounded=bounded)
++
++
+ def execute(layer, hidden, query, weights):
+     context = get_forward_context()
+     if not isinstance(context.attn_metadata, dict):
+@@ -553,32 +577,20 @@ def execute(layer, hidden, query, weights):
+                     False, prefill_width, None, None)
+                 # LightOp columns are relative to each query's K window.
+                 lengths = ke - ks
+-                starts = torch.zeros_like(lengths)
+                 bank = None if candidates is None else candidates[row_start:row_end]
+                 selected = out[row_start:row_end]
+-                if bank is not None:
+-                    if layer.candidate_write:
+-                        kernel = optional_adapter_module(
+-                            'hcu_adapter.kernels.indexer_prefill_candidates_triton')
+-                        write_blocks = getattr(kernel, 'write_prefill_candidate_blocks', None)
+-                        if write_blocks is not None and write_blocks(
+-                                logits, lengths, bank, layer.candidate_block_size):
+-                            # The writer selects positions from the full causal
+-                            # window. Only subsequent layers use the block mask.
+-                            bank = None
+-                    _select(logits, starts, lengths, selected, bank,
+-                            layer.candidate_block_size, layer.candidate_write, bounded=True)
+-                else:
+-                    compact = False
+-                    if pages is not None and pages.has_cached_prefix:
+-                        kernel = optional_adapter_module(
+-                            'hcu_adapter.kernels.indexer_prefill_wide_topk_triton')
+-                        compact = kernel is not None and kernel.select_wide_prefill_topk(
+-                            logits, starts, lengths, selected)
+-                    if not compact:
+-                        _select(logits, starts, lengths, selected, None,
+-                                layer.candidate_block_size, False)
+-                del logits, lengths, starts
++                bounded = bank is not None
++                if bounded and layer.candidate_write:
++                    kernel = optional_adapter_module(
++                        'hcu_adapter.kernels.indexer_prefill_candidates_triton')
++                    write_blocks = getattr(kernel, 'write_prefill_candidate_blocks', None)
++                    if write_blocks is not None and write_blocks(
++                            logits, lengths, bank, layer.candidate_block_size):
++                        bank = None
++                _select_prefill(logits, lengths, selected, bank, layer.candidate_block_size,
++                                layer.candidate_write if bounded else False, bounded,
++                                pages is not None and pages.has_cached_prefix, _select)
++                del logits, lengths
+         del gathered
+     if meta.num_decode_tokens:
+         n = meta.num_decode_tokens

@@ -1,0 +1,455 @@
+diff --git a/csrc/kernels/topk/adaptive_topk.h b/csrc/kernels/topk/adaptive_topk.h
+index 9e10ec0f..4b83e22b 100644
+--- a/csrc/kernels/topk/adaptive_topk.h
++++ b/csrc/kernels/topk/adaptive_topk.h
+@@ -736,8 +736,15 @@ using Scan512 = hipcub::BlockScan<int, kFastFinalizeThreads>;
+ using RangeReduce512 = hipcub::BlockReduce<adaptive_topk_detail::KeyRange, kFastFinalizeThreads>;
+ 
+ // 100% branchless exact ordered key (matches adaptive_topk_detail::key bit-for-bit)
++template <bool Indexer>
+ __device__ __forceinline__ uint32_t fast_key(float value) {
+   const uint32_t bits = __float_as_uint(value);
++  if constexpr (Indexer) {
++    // The indexer promotes all NaNs and treats both signed zeros as one rank.
++    const uint32_t magnitude = bits & 0x7fffffffu;
++    if (magnitude > 0x7f800000u) return UINT_MAX;
++    if (magnitude == 0) return 0x80000000u;
++  }
+   return (bits & 0x80000000u) ? ~bits : (bits | 0x80000000u);
+ }
+ 
+@@ -950,7 +957,7 @@ __device__ void fast_exact_select_regs_512(
+   __syncthreads();
+ }
+ 
+-template <bool SelectingID>
++template <bool SelectingID, bool Indexer>
+ __device__ uint32_t fast_refine_uncached_512(
+     const float* row_ptr, int n, FastShared512& s, int rank, uint32_t score_boundary = 0) {
+   using namespace adaptive_topk_detail;
+@@ -966,7 +973,7 @@ __device__ uint32_t fast_refine_uncached_512(
+       uint32_t candidate_key = 0;
+       bool valid = i < n;
+       if (valid) {
+-        const uint32_t sk = fast_key(row_ptr[i]);
++        const uint32_t sk = fast_key<Indexer>(row_ptr[i]);
+         candidate_key = SelectingID ? ~static_cast<uint32_t>(i) : sk;
+         if constexpr (SelectingID) valid = (sk == score_boundary);
+         valid = valid && ((candidate_key & mask) == prefix);
+@@ -998,22 +1005,23 @@ __device__ uint32_t fast_refine_uncached_512(
+   return result;
+ }
+ 
++template <bool Indexer>
+ __device__ void fast_exact_select_uncached_512(const float* row_ptr, int n, FastShared512& s) {
+   using namespace adaptive_topk_detail;
+   const int tid = threadIdx.x;
+-  const uint32_t boundary = fast_refine_uncached_512<false>(row_ptr, n, s, kFastK);
++  const uint32_t boundary = fast_refine_uncached_512<false, Indexer>(row_ptr, n, s, kFastK);
+   const int ties_needed = s.rank;
+   const int ties_present = s.active;
+   __syncthreads();
+   uint32_t min_id_key = 0;
+   if (ties_present > ties_needed) {
+-    min_id_key = fast_refine_uncached_512<true>(row_ptr, n, s, ties_needed, boundary);
++    min_id_key = fast_refine_uncached_512<true, Indexer>(row_ptr, n, s, ties_needed, boundary);
+   }
+   if (tid == 0) s.emitted = 0;
+   __syncthreads();
+   for (int base = 0; base < n; base += kFastFinalizeThreads) {
+     const int i = base + tid;
+-    const uint32_t value = i < n ? fast_key(row_ptr[i]) : 0u;
++    const uint32_t value = i < n ? fast_key<Indexer>(row_ptr[i]) : 0u;
+     const bool keep = i < n && (value > boundary ||
+         (value == boundary && ~static_cast<uint32_t>(i) >= min_id_key));
+     const int out = reserve_wave(keep, &s.emitted);
+@@ -1042,7 +1050,7 @@ __device__ __forceinline__ bool resolve_row_bounds(
+ } // namespace fast_topk512_detail
+ 
+ // Stage 1: 256-thread, 2 KiB LDS, 1024 float4-chunk sampling (4096 samples, target=1600, p_miss < 1e-6!)
+-template <bool PhysicalPages>
++template <bool PhysicalPages, bool Indexer = false>
+ __global__ __launch_bounds__(fast_topk512_detail::kFastProposalThreads)
+ void fast_topk512_proposal_kernel(
+     const float* __restrict__ scores, int64_t score_stride, int width,
+@@ -1080,10 +1088,10 @@ void fast_topk512_proposal_kernel(
+   uint32_t samples[16];
+ #pragma unroll
+   for (int c = 0; c < 4; ++c) {
+-    samples[c * 4 + 0] = fast_key(vs[c].x);
+-    samples[c * 4 + 1] = fast_key(vs[c].y);
+-    samples[c * 4 + 2] = fast_key(vs[c].z);
+-    samples[c * 4 + 3] = fast_key(vs[c].w);
++    samples[c * 4 + 0] = fast_key<Indexer>(vs[c].x);
++    samples[c * 4 + 1] = fast_key<Indexer>(vs[c].y);
++    samples[c * 4 + 2] = fast_key<Indexer>(vs[c].z);
++    samples[c * 4 + 3] = fast_key<Indexer>(vs[c].w);
+   }
+   // Target ~1600 candidates (dead-center of [512, 3072]: 5 sigma margin on BOTH sides!)
+   const int target_rank = ::min(kFastSamples, ::max(1,
+@@ -1093,7 +1101,7 @@ void fast_topk512_proposal_kernel(
+ }
+ 
+ // Stage 2: Register-buffered zero-atomic-loop 2x-float4 streaming compact (1 global atomic/CTA, 48 B LDS, Occ=8-10!)
+-template <bool PhysicalPages>
++template <bool PhysicalPages, bool Indexer = false>
+ __global__ __launch_bounds__(fast_topk512_detail::kFastCompactThreads)
+ void fast_topk512_compact_kernel(
+     const float* __restrict__ scores, int64_t score_stride, int width,
+@@ -1161,7 +1169,7 @@ void fast_topk512_compact_kernel(
+   }
+ 
+   auto check_elem_int = [&](float x, int id) {
+-    const uint32_t k = fast_key(x);
++    const uint32_t k = fast_key<Indexer>(x);
+     local_eq += (k == pivot);
+     if (__builtin_expect(k > pivot, 0)) {
+       my_k[my_n] = k;
+@@ -1174,7 +1182,7 @@ void fast_topk512_compact_kernel(
+   auto check_elem_fp32 = [&](float x, int id) {
+     local_eq += (x == pivot_f);
+     if (__builtin_expect(!(x <= pivot_f), 0)) {
+-      const uint32_t k = fast_key(x);
++      const uint32_t k = fast_key<Indexer>(x);
+       if (k > pivot) {
+         my_k[my_n] = k;
+         my_id[my_n] = id;
+@@ -1313,7 +1321,7 @@ void fast_topk512_compact_kernel(
+ }
+ 
+ // Stage 3: 512-thread register-resident finalize + raw/mapped/page output
+-template <bool PhysicalPages>
++template <bool PhysicalPages, bool Indexer = false>
+ __global__ __launch_bounds__(fast_topk512_detail::kFastFinalizeThreads)
+ void fast_topk512_finalize_kernel(
+     const float* __restrict__ scores, int64_t score_stride, int width,
+@@ -1349,7 +1357,7 @@ void fast_topk512_finalize_kernel(
+ #pragma unroll
+     for (int j = 0; j < 6; ++j) {
+       const int idx = tid + j * kFastFinalizeThreads;
+-      rk[j] = (idx < n) ? fast_key(row_ptr[idx]) : 0u;
++      rk[j] = (idx < n) ? fast_key<Indexer>(row_ptr[idx]) : 0u;
+       ri[j] = idx;
+     }
+     fast_exact_select_regs_512(rk, ri, n, s);
+@@ -1377,7 +1385,7 @@ void fast_topk512_finalize_kernel(
+       const uint32_t pivot = pivots[row];
+       for (int base = 0; base < n && s.eq_used < kFastK - gt; base += kFastFinalizeThreads) {
+         const int i = base + tid;
+-        const int match = (i < n && fast_key(row_ptr[i]) == pivot) ? 1 : 0;
++        const int match = (i < n && fast_key<Indexer>(row_ptr[i]) == pivot) ? 1 : 0;
+         int pos = 0, total = 0;
+         Scan512(s.temp.scan).ExclusiveSum(match, pos, total);
+         __syncthreads();
+@@ -1390,7 +1398,7 @@ void fast_topk512_finalize_kernel(
+         __syncthreads();
+       }
+     } else {
+-      fast_exact_select_uncached_512(row_ptr, n, s);
++      fast_exact_select_uncached_512<Indexer>(row_ptr, n, s);
+     }
+   }
+ 
+diff --git a/csrc/kernels/topk/fuse_topk_transform.cu b/csrc/kernels/topk/fuse_topk_transform.cu
+index daa1001e..3612942b 100644
+--- a/csrc/kernels/topk/fuse_topk_transform.cu
++++ b/csrc/kernels/topk/fuse_topk_transform.cu
+@@ -1241,7 +1241,7 @@ inline bool use_fast_topk512() {
+   return enabled;
+ }
+ 
+-template <bool PhysicalPages>
++template <bool PhysicalPages, bool Indexer = false>
+ void launch_fast_topk512_impl(
+     const at::Tensor& score, const int32_t* lengths_ptr,
+     const int32_t* row_starts_ptr,
+@@ -1252,7 +1252,7 @@ void launch_fast_topk512_impl(
+   const int width = static_cast<int>(score.size(1));
+   if (rows == 0) return;
+   if (width <= fast_topk512_detail::kFastCandCap) {
+-    fast_topk512_finalize_kernel<PhysicalPages>
++    fast_topk512_finalize_kernel<PhysicalPages, Indexer>
+         <<<static_cast<uint32_t>(rows), fast_topk512_detail::kFastFinalizeThreads, 0, stream>>>(
+             score.data_ptr<float>(), score.stride(0), width,
+             lengths_ptr, row_starts_ptr,
+@@ -1278,18 +1278,18 @@ void launch_fast_topk512_impl(
+   const int max_splits = std::max(1, std::min(32, (width + 4095) / 4096));
+   const int num_splits = std::min(max_splits, std::max(2, static_cast<int>((target_ctas + rows - 1) / rows)));
+ 
+-  fast_topk512_proposal_kernel<PhysicalPages>
++  fast_topk512_proposal_kernel<PhysicalPages, Indexer>
+       <<<static_cast<uint32_t>(rows), fast_topk512_detail::kFastProposalThreads, 0, stream>>>(
+           score.data_ptr<float>(), score.stride(0), width,
+           lengths_ptr, row_starts_ptr, page_width, page_bits,
+           pv_ptr, gt_ptr, eq_ptr);
+-  fast_topk512_compact_kernel<PhysicalPages>
++  fast_topk512_compact_kernel<PhysicalPages, Indexer>
+       <<<dim3(static_cast<uint32_t>(num_splits), static_cast<uint32_t>(rows)),
+          fast_topk512_detail::kFastCompactThreads, 0, stream>>>(
+           score.data_ptr<float>(), score.stride(0), width,
+           lengths_ptr, row_starts_ptr, page_width, page_bits,
+           pv_ptr, ck_ptr, ci_ptr, gt_ptr, eq_ptr);
+-  fast_topk512_finalize_kernel<PhysicalPages>
++  fast_topk512_finalize_kernel<PhysicalPages, Indexer>
+       <<<static_cast<uint32_t>(rows), fast_topk512_detail::kFastFinalizeThreads, 0, stream>>>(
+           score.data_ptr<float>(), score.stride(0), width,
+           lengths_ptr, row_starts_ptr,
+@@ -3408,6 +3408,34 @@ at::Tensor adaptive_top256_logical_ids(const at::Tensor& scores, const at::Tenso
+ #endif
+ }
+ 
++bool try_indexer_topk512(const at::Tensor& scores, const at::Tensor& lengths, at::Tensor& ids) {
++#ifdef USE_ROCM
++  const char* enabled = std::getenv("LIGHTOP_INDEXER_RAW_TOPK512");
++  if ((enabled && std::strcmp(enabled, "0") == 0) || !use_fast_topk512() ||
++      scores.dim() != 2 || scores.size(1) <= 4096) return false;
++  const auto rows = scores.size(0);
++  TORCH_CHECK(scores.is_cuda() && scores.scalar_type() == at::kFloat &&
++              scores.stride(1) == 1 && scores.stride(0) >= scores.size(1) &&
++              scores.size(1) <= INT_MAX - 4096 && rows <= INT_MAX / 512,
++              "Invalid indexer Top512 score layout");
++  TORCH_CHECK(lengths.device() == scores.device() && lengths.scalar_type() == at::kInt &&
++              lengths.dim() == 1 && lengths.size(0) == rows && lengths.is_contiguous(),
++              "Expected one contiguous int32 prefix length per row");
++  TORCH_CHECK(ids.device() == scores.device() && ids.scalar_type() == at::kInt &&
++              ids.dim() == 2 && ids.size(0) == rows && ids.size(1) == 512 &&
++              ids.is_contiguous() && !ids.is_alias_of(scores) && !ids.is_alias_of(lengths),
++              "Expected independent contiguous int32 indexer output [rows,512]");
++  const c10::cuda::CUDAGuard guard(scores.device());
++  if (at::cuda::getCurrentDeviceProperties()->warpSize != 64) return false;
++  launch_fast_topk512_impl<false, true>(
++      scores, lengths.data_ptr<int>(), nullptr, nullptr, 0, 0, 0, nullptr, nullptr,
++      ids.data_ptr<int>(), at::cuda::getCurrentCUDAStream().stream());
++  return true;
++#else
++  return false;
++#endif
++}
++
+ void topk_transform_ragged_v2_interface(
+     const at::Tensor& score,
+     const at::Tensor& lengths,
+diff --git a/csrc/mqa_logits/paged/paged_mqa_logits_fp4.cu b/csrc/mqa_logits/paged/paged_mqa_logits_fp4.cu
+index 4c0b51dd..4f15de77 100644
+--- a/csrc/mqa_logits/paged/paged_mqa_logits_fp4.cu
++++ b/csrc/mqa_logits/paged/paged_mqa_logits_fp4.cu
+@@ -58,6 +58,7 @@
+ #include <hip/hip_runtime.h>
+ #include <climits>
+ #include <cstdlib>
++#include <cstring>
+ #include <mutex>
+ #include <stdexcept>
+ #include <string>
+@@ -159,6 +160,11 @@ inline bool fp4_req6_env_enabled() {
+     return enabled;
+ }
+ 
++inline bool use_request_grid() {
++    const char* value = std::getenv("LIGHTOP_FP4_REQUEST_GRID");
++    return !value || std::strcmp(value, "0") != 0;
++}
++
+ inline bool use_fp4_req6_schedule(
+     const Fp4DeviceInfo& info, int64_t block_kv, int64_t rows_per_request) {
+     return info.logical_sms == 256 && rows_per_request == 6 &&
+@@ -959,13 +965,34 @@ __device__ __forceinline__ float head_sum_lds(const floatx4* acc, const float* w
+     return s;
+ }
+ 
+-// H=32, R=6 VGPR-resident q_f8, k8[4] decoded once per tile + C=3 6-way interleaved MMAC, 0 spills.
+-template<bool Persistent>
++// The MMAC emits four heads per lane at stride four. Transpose the
++// weights once per request so each group can read an aligned vector.
++template<bool Packed>
++__device__ __forceinline__ float req6_head_sum(const floatx4 (&acc)[2],
++                                              const float* w, int group) {
++    if constexpr (!Packed) return head_sum_lds<2>(acc, w, group);
++    using F2 = float __attribute__((ext_vector_type(2)));
++    F2 sum = {0.f, 0.f};
++    #pragma unroll
++    for (int h = 0; h < 2; ++h) {
++        floatx4 weight = reinterpret_cast<const floatx4*>(w)[h * 4 + group];
++        floatx4 v = __builtin_elementwise_max(acc[h], floatx4{0.f,0.f,0.f,0.f});
++        sum = __builtin_elementwise_fma(v.xy, weight.xy, sum);
++        sum = __builtin_elementwise_fma(v.zw, weight.zw, sum);
++    }
++    float result = sum.x + sum.y;
++    result += __shfl_xor(result, 16, 64);
++    result += __shfl_xor(result, 32, 64);
++    return result;
++}
++
++// All six rows reuse the same decoded K fragments across their MMACs.
++template<bool Persistent, bool Packed = false, bool RequestGrid = false>
+ __attribute__((amdgpu_flat_work_group_size(256, 256)))
+ __global__ void fp4_paged_logits_req6_gfx938(const Args a) {
+ #if defined(__gfx938__)
+-    constexpr int H = 32, R = 6, HT = H / 16, C = 3, G = R / C;
+-    __shared__ float s_w[R][H];
++    constexpr int H = 32, R = 6, HT = H / 16, C = RequestGrid ? 2 : 3, G = R / C;
++    __shared__ __align__(16) float s_w[R][H];
+     __shared__ int s_q_pq[R], s_q_smin[R], s_q_smax[R];
+     __shared__ uint8_t s_q_fp8_ok[R];
+ 
+@@ -974,7 +1001,37 @@ __global__ void fp4_paged_logits_req6_gfx938(const Args a) {
+     const int row = lane & 15, group = lane >> 4;
+ 
+     int r, begin_split, end_r, end_split;
+-    if constexpr (Persistent) {
++    if constexpr (RequestGrid) {
++        // All waves derive the same interval from the live request lengths.
++        // The public metadata may describe individual rows, pairs or requests.
++        // For this small grid each lane owns one request in the prefix scan.
++        const int first_route = blockIdx.y * 8;
++        const int count = min(a.routes - first_route, 8);
++        int reach = 0;
++        if (lane < count) {
++            #pragma unroll
++            for (int i = 0; i < R; ++i)
++                reach = max(reach, visible_len<64>(a, (first_route + lane) * R + i));
++        }
++        int prefix = (reach + kSplitKV - 1) / kSplitKV;
++        #pragma unroll
++        for (int d = 1; d < 8; d *= 2) {
++            const int n = __shfl_up(prefix, d, 64);
++            if (lane >= d) prefix += n;
++        }
++        const int total = __shfl(prefix, count - 1, 64);
++        const int start = int(int64_t(total) * blockIdx.x / gridDim.x);
++        const int end = int(int64_t(total) * (blockIdx.x + 1) / gridDim.x);
++        if (start == end) return;
++        r = __popcll(__ballot(lane < count && prefix <= start));
++        end_r = __popcll(__ballot(lane < count && prefix <= end));
++        const int prev = __shfl(prefix, max(r-1, 0), 64);
++        const int last = __shfl(prefix, max(end_r-1, 0), 64);
++        begin_split = __builtin_amdgcn_readfirstlane(start - (r ? prev : 0));
++        end_split = __builtin_amdgcn_readfirstlane(end - (end_r ? last : 0));
++        r += first_route;
++        end_r += first_route;
++    } else if constexpr (Persistent) {
+         r = a.schedule[blockIdx.x * 2];
+         begin_split = a.schedule[blockIdx.x * 2 + 1];
+         end_r = a.schedule[blockIdx.x * 2 + 2];
+@@ -990,7 +1047,17 @@ __global__ void fp4_paged_logits_req6_gfx938(const Args a) {
+     int loaded = -1, min_q_pq = 0, max_q_pq = 0, q_pq[R];
+     bool all_q_fp8_ok = false;
+ 
+-    for (; r < a.routes && r <= end_r; ++r, begin_split = 0) {
++    int first_split = 0, split_stride = 1;
++    if constexpr (Persistent && !RequestGrid) {
++        if (a.schedule[2 * gridDim.x] != a.routes) {
++            r = 0;
++            end_r = a.routes - 1;
++            begin_split = first_split = blockIdx.x;
++            end_split = INT_MAX;
++            split_stride = gridDim.x;
++        }
++    }
++    for (; r < a.routes && r <= end_r; ++r, begin_split = first_split) {
+         const int first = r * R;
+         int visible[R], reach = 0, table_row = first;
+ #pragma unroll
+@@ -1005,8 +1072,11 @@ __global__ void fp4_paged_logits_req6_gfx938(const Args a) {
+ 
+         if (loaded != first) {
+             __syncthreads();
+-            for (int idx = tid; idx < R * H; idx += 256)
+-                s_w[idx / H][idx % H] = a.weights[(first + idx / H) * a.w_stride + (idx % H)];
++            for (int idx = tid; idx < R * H; idx += 256) {
++                const int h = idx % H;
++                const int dest = Packed ? (h & 16) + ((h & 3) << 2) + ((h & 15) >> 2) : h;
++                s_w[idx / H][dest] = a.weights[(first + idx / H) * a.w_stride + h];
++            }
+             all_q_fp8_ok = true;
+             min_q_pq = 255;
+             max_q_pq = 0;
+@@ -1049,7 +1119,7 @@ __global__ void fp4_paged_logits_req6_gfx938(const Args a) {
+         }
+ 
+         const int* bt = a.block_table + table_row * a.bt_stride;
+-        for (int split = begin_split; split < stop; ++split) {
++        for (int split = begin_split; split < stop; split += split_stride) {
+             const int base = split * kSplitKV + wave * (kTile * kTilesPerWave);
+             if (base >= reach) continue;
+ 
+@@ -1105,7 +1175,7 @@ __global__ void fp4_paged_logits_req6_gfx938(const Args a) {
+ #pragma unroll
+                     for (int ci = 0; ci < C; ++ci) {
+                         const int ri = g * C + ci;
+-                        const float logit = head_sum_lds<HT>(acc[ci], s_w[ri], group) * pow2(q_pq[ri] + pk_for_pow2 - 127);
++                        const float logit = req6_head_sum<Packed>(acc[ci], s_w[ri], group) * pow2(q_pq[ri] + pk_for_pow2 - 127);
+                         if (group == tile) my_logit[ri] = logit;
+                     }
+                 }
+@@ -1196,7 +1266,7 @@ __global__ void fp4_paged_logits_req6_gfx938(const Args a) {
+                                     k8v, reg_qf8[i][h][k], acc[h], false, false);
+                             }
+                         }
+-                        logit = head_sum_lds<HT>(acc, s_w[i], group) * pow2(ei);
++                        logit = req6_head_sum<Packed>(acc, s_w[i], group) * pow2(ei);
+                     } else {
+                         const int qmin_i = s_q_smin[i], qmax_i = s_q_smax[i], need_i = 130 - qmin_i;
+                         const bool need_shift = (need_i > 128) || (kmin < max(need_i, 2)) || (kmax > 252);
+@@ -1213,7 +1283,7 @@ __global__ void fp4_paged_logits_req6_gfx938(const Args a) {
+                                 acc[h] = mmac_bf16(kbf, qbf, acc[h]);
+                             }
+                         }
+-                        logit = head_sum_lds<HT>(acc, s_w[i], group);
++                        logit = req6_head_sum<Packed>(acc, s_w[i], group);
+                         if (shift > 0) logit = ldexpf(logit, -shift);
+                     }
+                     if (group == 0 && t < visible[i]) a.out[qr * a.out_stride + t] = logit;
+@@ -1332,7 +1402,21 @@ torch::Tensor paged_mqa_logits_fp4(
+         grid = dim3(static_cast<unsigned>((max_context_len + kSplitKV - 1) / kSplitKV), static_cast<unsigned>(routes));
+     }
+     if (use_req6) {
+-        if (persistent) fp4_paged_logits_req6_gfx938<true><<<grid, 256, 0, stream>>>(a);
++        const char* packed = std::getenv("LIGHTOP_FP4_PACKED_REDUCE");
++        if (persistent && use_request_grid()) {
++            const unsigned groups = (routes + 7) / 8;
++            // At long contexts, three CTAs per physical CU amortize Q setup
++            // for small batches. Eight requests sustain a larger grid.
++            const unsigned budget = max_context_len >= 32768 && routes <= 8
++                ? (routes <= 5 ? 192 : 512) : 256;
++            const dim3 request_grid((budget + groups - 1) / groups, groups);
++            if (!packed || packed[0] != '0')
++                fp4_paged_logits_req6_gfx938<true,true,true><<<request_grid, 256, 0, stream>>>(a);
++            else
++                fp4_paged_logits_req6_gfx938<true,false,true><<<request_grid, 256, 0, stream>>>(a);
++        } else if (persistent && (!packed || packed[0] != '0')) {
++            fp4_paged_logits_req6_gfx938<true,true><<<grid, 256, 0, stream>>>(a);
++        } else if (persistent) fp4_paged_logits_req6_gfx938<true><<<grid, 256, 0, stream>>>(a);
+         else            fp4_paged_logits_req6_gfx938<false><<<grid, 256, 0, stream>>>(a);
+         TORCH_CHECK(hipGetLastError() == hipSuccess, "paged_mqa_logits_fp4: launch failed");
+         return out;
+@@ -1404,7 +1488,8 @@ torch::Tensor get_paged_mqa_logits_fp4_metadata(
+     TORCH_CHECK(num_sms == device_info.physical_cus,
+                 "get_paged_mqa_logits_fp4_metadata: num_sms must match the "
+                 "physical CU count (", device_info.physical_cus, ")");
+-    const bool req6 = use_fp4_req6_schedule(device_info, block_kv, rows_per_request);
++    const bool req6 = use_fp4_req6_schedule(device_info, block_kv, rows_per_request) &&
++        (!use_request_grid() || batch64 > kPagedMqaLogitsFp4MaxScheduleRows);
+     const bool pair = !req6 && rows_per_request > 1 &&
+         batch64 / rows_per_request >= kPagedMqaLogitsFp4PairMinRequests;
+     const int64_t routes64 = req6 ? (batch64 / 6) :
+diff --git a/csrc/pybind/export.cpp b/csrc/pybind/export.cpp
+index 7ba3ef25..72982559 100644
+--- a/csrc/pybind/export.cpp
++++ b/csrc/pybind/export.cpp
+@@ -1081,6 +1081,7 @@ void fast_topk_transform_ragged_interface(
+     const at::Tensor& topk_indices_offset,
+     std::optional<at::Tensor> row_starts_opt);
+ at::Tensor adaptive_top256_logical_ids(const at::Tensor& scores, const at::Tensor& lengths, bool sort_indices);
++bool try_indexer_topk512(const at::Tensor& scores, const at::Tensor& lengths, at::Tensor& ids);
+ void topk_transform_ragged_v2_interface(
+     const at::Tensor& score,
+     const at::Tensor& lengths,
+@@ -2206,6 +2207,7 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
+  m.attr("supports_ragged_top256") = true;
+  m.def("adaptive_top256_logical_ids", &at::native::adaptive_top256_logical_ids,
+        py::arg("scores"), py::arg("lengths"), py::arg("sort_indices") = false);
++ m.def("try_indexer_topk512", &at::native::try_indexer_topk512);
+  m.def("topk_transform_ragged_v2_interface", &at::native::topk_transform_ragged_v2_interface, "Fused HIP ragged TopK and additive index transform");
+  m.def(
+      "fast_kpool_topk_transform_interface",

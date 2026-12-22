@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "ci/l0_gate.py", line 799, in <module>
+    sys.exit(main())
+  File "ci/l0_gate.py", line 773, in main
+    check_ops_import_depth(r)
+  File "ci/l0_gate.py", line 340, in check_ops_import_depth
+    window = "\n".join(lines[max(0, node.lineno - 3): node.end_lineno])
+AttributeError: 'ImportFrom' object has no attribute 'end_lineno'
+exit_code=1

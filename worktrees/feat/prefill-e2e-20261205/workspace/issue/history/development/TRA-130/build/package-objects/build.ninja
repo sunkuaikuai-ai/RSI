@@ -1,0 +1,28 @@
+ninja_required_version = 1.3
+cxx = c++
+nvcc = /opt/dtk/bin/hipcc
+
+cflags = -fno-strict-overflow -Wsign-compare -DNDEBUG -O3 -fPIC -I/usr/local/lib/python3.12/site-packages/torch/include -I/usr/local/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -I/usr/local/lib/python3.12/site-packages/torch/include/THH -I/opt/dtk/include -I/usr/local/include/python3.12 -c
+post_cflags = -fPIC -D__HIP_PLATFORM_HCC__=1 -D__HIP_PLATFORM_AMD__=1 -DUSE_ROCM=1 -O3 -DTORCH_API_INCLUDE_EXTENSION_H -DROCM_VERSION=70226 -DTORCH_EXTENSION_NAME=_dsv41_prep -std=c++17
+cuda_cflags = -I/usr/local/lib/python3.12/site-packages/torch/include -I/usr/local/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -I/usr/local/lib/python3.12/site-packages/torch/include/THH -I/opt/dtk/include -I/usr/local/include/python3.12 -c
+cuda_post_cflags = -fPIC -D__HIP_PLATFORM_HCC__=1 -D__HIP_PLATFORM_AMD__=1 -DUSE_ROCM=1 -DCUDA_HAS_FP16=1 -O3 -ffp-contract=off -DTORCH_API_INCLUDE_EXTENSION_H -DROCM_VERSION=70226 -DTORCH_EXTENSION_NAME=_dsv41_prep --offload-arch=gfx936 -fno-gpu-rdc --gpu-max-threads-per-block=1024 -std=c++17
+ldflags = 
+
+rule compile
+  command = $cxx -MMD -MF $out.d $cflags -c $in -o $out $post_cflags
+  description = Compiling $in
+  depfile = $out.d
+  deps = gcc
+
+rule cuda_compile
+  command = $nvcc  $cuda_cflags -c $in -o $out $cuda_post_cflags
+  description = Compiling $in
+
+
+
+build /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-130/build/package-objects/csrc/kernels/mla/dsv41_indexer_prep.o: cuda_compile /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-130/build/package-src/csrc/kernels/mla/dsv41_indexer_prep.hip
+
+
+
+
+

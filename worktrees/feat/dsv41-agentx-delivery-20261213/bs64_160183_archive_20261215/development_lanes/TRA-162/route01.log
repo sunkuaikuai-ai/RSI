@@ -1,0 +1,21 @@
+[2026-12-13 17:13:10] HCU adapter active
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+
+==================================== ERRORS ====================================
+_____________________ ERROR collecting TRA-162/test_fit.py _____________________
+ImportError while importing test module '/rsi/workspace/issue/development/_lanes/TRA-162/test_fit.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/rsi/workspace/issue/development/_lanes/TRA-162/test_fit.py:6: in <module>
+    from fast_case import native_scheduler, request, RequestStatus
+E   ModuleNotFoundError: No module named 'fast_case'
+=========================== short test summary info ============================
+ERROR ../rsi/workspace/issue/development/_lanes/TRA-162/test_fit.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+14 warnings, 1 error in 6.66s

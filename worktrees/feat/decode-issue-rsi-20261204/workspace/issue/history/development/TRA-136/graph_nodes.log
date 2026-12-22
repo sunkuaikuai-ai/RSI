@@ -1,0 +1,14 @@
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+known empty HIP kernel HIP node types {200: 1} PyTorch allocation delta 0
+known empty cooperative HIP kernel HIP node types {200: 1} PyTorch allocation delta 0
+mHC HIP node types {200: 79} PyTorch allocation delta 0
+WO-A HIP node types {200: 40} PyTorch allocation delta 0
+Draft QKV HIP node types {200: 2} PyTorch allocation delta 0
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-136/graph_nodes.py", line 55, in <module>
+    audit('Draft QKV', [qkv_call(6, True) for _ in range(3)], 3, ordinary)
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-136/graph_nodes.py", line 39, in audit
+    assert sum(types.values()) == expected and len(types) == 1 and delta == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

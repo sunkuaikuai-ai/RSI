@@ -1,0 +1,122 @@
+TRA-170_v5 offline checks 2026-12-16
+
+=== tests/replay_tra170.py with pinned Core and Delivery Git objects, Python 3.11 ===
+test_cold_replacement_has_fresh_fifo_and_cache (test_tra170_undo_lifecycle.FenceTests.test_cold_replacement_has_fresh_fifo_and_cache) ... ok
+test_empty_registration_failure_is_observed (test_tra170_undo_lifecycle.FenceTests.test_empty_registration_failure_is_observed) ... ok
+test_fifo_including_registration_and_cancellation (test_tra170_undo_lifecycle.FenceTests.test_fifo_including_registration_and_cancellation) ... ok
+test_first_query_error (test_tra170_undo_lifecycle.FenceTests.test_first_query_error) ... ok
+test_future_cancelled (test_tra170_undo_lifecycle.FenceTests.test_future_cancelled) ... ok
+test_late_query_error (test_tra170_undo_lifecycle.FenceTests.test_late_query_error) ... ok
+test_poll_error_is_sticky (test_tra170_undo_lifecycle.FenceTests.test_poll_error_is_sticky) ... ok
+test_publish_failure_and_queryless_fallback (test_tra170_undo_lifecycle.FenceTests.test_publish_failure_and_queryless_fallback) ... ok
+test_timeout_blocks_later_ready_and_cancel (test_tra170_undo_lifecycle.FenceTests.test_timeout_blocks_later_ready_and_cancel) ... ok
+test_abandoned_prepare_drain_holds_mapped_table (test_tra170_undo_lifecycle.PrefetchTests.test_abandoned_prepare_drain_holds_mapped_table) ... ok
+test_event_record_error_and_failed_drain_block_reuse (test_tra170_undo_lifecycle.PrefetchTests.test_event_record_error_and_failed_drain_block_reuse) ... ok
+test_failed_teardown_retains_mapped_storage (test_tra170_undo_lifecycle.PrefetchTests.test_failed_teardown_retains_mapped_storage) ... ok
+test_group_change_consumes_event_before_validation (test_tra170_undo_lifecycle.PrefetchTests.test_group_change_consumes_event_before_validation) ... ok
+test_launch_error_drains_stream (test_tra170_undo_lifecycle.PrefetchTests.test_launch_error_drains_stream) ... ok
+test_repeat_prepare_then_bad_shape (test_tra170_undo_lifecycle.PrefetchTests.test_repeat_prepare_then_bad_shape) ... ok
+test_build_error_balances_pin (test_tra170_undo_lifecycle.TransferTests.test_build_error_balances_pin) ... ok
+test_cancel_after_result_before_delivery (test_tra170_undo_lifecycle.TransferTests.test_cancel_after_result_before_delivery) ... ok
+test_cancel_during_dma_keeps_pin_and_stops_worker (test_tra170_undo_lifecycle.TransferTests.test_cancel_during_dma_keeps_pin_and_stops_worker) ... ok
+test_cancel_queued_build (test_tra170_undo_lifecycle.TransferTests.test_cancel_queued_build) ... ok
+test_cancel_running_build (test_tra170_undo_lifecycle.TransferTests.test_cancel_running_build) ... ok
+test_dma_exception_cannot_be_expired_as_success (test_tra170_undo_lifecycle.TransferTests.test_dma_exception_cannot_be_expired_as_success) ... ok
+test_executor_rejected (test_tra170_undo_lifecycle.TransferTests.test_executor_rejected) ... ok
+test_shutdown_joins_running_sender_job (test_tra170_undo_lifecycle.TransferTests.test_shutdown_joins_running_sender_job) ... ok
+test_success_returns_one_completion (test_tra170_undo_lifecycle.TransferTests.test_success_returns_one_completion) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.479s
+
+OK
+Core Engram background and inline lookup, mapped lifetime and single wait passed
+Core c440c089fe9621c5b03e1618cf86a13e95de8bf1 Plugin 0f5b844bd82e8701312a5f7b42b96d094ef88a9c numpy 2.4.6
+D timeout retained P pages. Delivery/Core parity: 7 descriptor cases.
+CPU target entry coverage 23 / 23
+CPU function calls (includes coroutine resumes) [('<module>', 26), ('HcuV41PcpEngram', 6), ('HcuV41PcpEngram._group', 9), ('HcuV41PcpEngram._prefetch_lookup', 8), ('HcuV41PcpEngram.embed', 2), ('HcuV41PcpEngram.prepare_embeddings', 9), ('OwnerWorker', 20), ('OwnerWorker._build_owner_descriptors', 25), ('OwnerWorker._build_owner_descriptors.<locals>.<dictcomp>', 13), ('OwnerWorker._build_owner_descriptors.<locals>.<genexpr>', 27), ('OwnerWorker._build_owner_descriptors.<locals>.<listcomp>', 13), ('OwnerWorker._build_transfer_params', 27), ('OwnerWorker._build_transfer_params.<locals>.<listcomp>', 2), ('OwnerWorker._cache_page_count', 14), ('OwnerWorker._check_sender', 80), ('OwnerWorker._publish_prefill_handoff', 6), ('OwnerWorker._record_send_reqs_ordered', 23), ('OwnerWorker._send_done', 13), ('OwnerWorker._start_load_kv_async_fence', 13), ('OwnerWorker.close_l3_store', 1), ('OwnerWorker.get_finished', 11), ('OwnerWorker.send_kv_to_decode', 25), ('OwnerWorker.shutdown', 1), ('OwnerWorker.start_load_kv', 20), ('OwnerWorker.start_load_kv.<locals>.<genexpr>', 24), ('OwnerWorker.unregister_kv_caches', 6), ('PeerRegions', 20), ('PeerRegions.__init__', 16), ('_as_int64_block_array', 12), ('_build_owner_transfer_params_sync', 7), ('_build_owner_transfer_params_sync.<locals>.<genexpr>', 14), ('_drain_prefetch', 2), ('_engram_prefetch_events', 27), ('_engram_prefetch_stream', 8), ('_engram_prefetch_streams', 8), ('_wait_prefetch', 13)]
+EXIT 0
+
+=== tests/test_tra170_hotfix.py, CPU-only torch and pytest, actual Core method bodies with fake streams and synthetic transfer regions ===
+2.12.1+cpu 9.2.0 2.4.6
+........                                                                 [100%]
+8 passed in 0.20s
+cuda_initialized False
+EXIT 0
+
+=== Clean git archive, git apply --check, apply, byte comparison, reverse check, and structural gates ===
+vllm-hcu 0f5b844bd82e8701312a5f7b42b96d094ef88a9c apply, compare, reverse check OK
+['tools/check_production_boundary.py']
+production boundary clean: 457 Python files
+['tools/check_production_boundary.py', '--package-root', 'adapter_extension/src/hcu_vllm_das']
+production boundary clean: 343 Python files
+EXIT 0
+
+=== Temporary seven-lane integration using integrate.combine and integrate.offline ===
+Temporary overlay: ['TRA-169_v5', 'TRA-170_v5', 'TRA-173_v5', 'TRA-174_v5', 'TRA-175_v2', 'TRA-176a_v3', 'TRA-176b_v2']
+adapter-das 12 files, clean patch and hash check
+vllm-hcu 20 files, clean patch and hash check
+adapter-das ['-m', 'tools.cpu_contracts', 'check']
+cpu contracts: 174 cpu / 130 gpu test files classified
+rc 0
+adapter-das ['ci/l0_gate.py', '--strict']
+l0 gate: scanned 877 py / 56 sh / 1089 text files
+l0 gate: GREEN (0 warn)
+rc 0
+vllm-hcu ['tools/check_production_boundary.py']
+production boundary clean: 457 Python files
+rc 0
+vllm-hcu ['tools/check_production_boundary.py', '--package-root', 'adapter_extension/src/hcu_vllm_das']
+production boundary clean: 343 Python files
+rc 0
+adapter-das ['-S', 'tests/test_wide_prefill_topk_cpu.py', '-v']
+test_direct_dispatch_and_native_rejection (__main__.WidePrefillTopkContractTests.test_direct_dispatch_and_native_rejection) ... ok
+test_exact_ieee_parity_across_adversarial_edge_cases (__main__.WidePrefillTopkContractTests.test_exact_ieee_parity_across_adversarial_edge_cases) ... ok
+test_fp8_local_topk_routes_unbounded_wide_rows_away_from_mbtopk (__main__.WidePrefillTopkContractTests.test_fp8_local_topk_routes_unbounded_wide_rows_away_from_mbtopk) ... ok
+test_late_positive_zeros_replace_early_negative_zeros (__main__.WidePrefillTopkContractTests.test_late_positive_zeros_replace_early_negative_zeros) ... ok
+test_lightop_scratch_encoding (__main__.WidePrefillTopkContractTests.test_lightop_scratch_encoding) ... ok
+test_native_call_keeps_rows_and_full_width (__main__.WidePrefillTopkContractTests.test_native_call_keeps_rows_and_full_width) ... ok
+test_native_nan_cutoffs_preserve_indices (__main__.WidePrefillTopkContractTests.test_native_nan_cutoffs_preserve_indices) ... ok
+test_wide_fallback_reaches_torch_topk (__main__.WidePrefillTopkContractTests.test_wide_fallback_reaches_torch_topk) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.226s
+
+OK
+rc 0
+adapter-das ['-S', 'tests/test_tra173_compressor_prefill_cpu.py', '-v']
+test_allocator_padding_is_diagnostic_only (__main__.CompressorMemoryTests.test_allocator_padding_is_diagnostic_only) ... ok
+test_rejects_nonzero_post_release_deltas (__main__.CompressorMemoryTests.test_rejects_nonzero_post_release_deltas) ... ok
+test_rejects_oversized_storage_and_extra_live_allocations (__main__.CompressorMemoryTests.test_rejects_oversized_storage_and_extra_live_allocations) ... ok
+test_ast_and_decode_path_invariants (__main__.CompressorPrefillCpuContractTests.test_ast_and_decode_path_invariants) ... ok
+test_compressor_contract_registration (__main__.CompressorPrefillCpuContractTests.test_compressor_contract_registration) ... ok
+test_decode_splitk_and_prefill_dispatch_contracts (__main__.CompressorPrefillCpuContractTests.test_decode_splitk_and_prefill_dispatch_contracts) ... ok
+test_prebuilt_hipblaslt_dispatch (__main__.CompressorPrefillCpuContractTests.test_prebuilt_hipblaslt_dispatch) ... ok
+test_prefill_addressing_and_tail_mask_numerical_oracle (__main__.CompressorPrefillCpuContractTests.test_prefill_addressing_and_tail_mask_numerical_oracle) ... ok
+test_prefill_swizzle_bijection_and_bounds_safety (__main__.CompressorPrefillCpuContractTests.test_prefill_swizzle_bijection_and_bounds_safety) ... ok
+test_supported_admission_and_rejection_boundaries (__main__.CompressorPrefillCpuContractTests.test_supported_admission_and_rejection_boundaries) ... ok
+test_supported_rejects_guards_and_non_gfx938 (__main__.CompressorPrefillCpuContractTests.test_supported_rejects_guards_and_non_gfx938) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.262s
+
+OK
+rc 0
+adapter-das ['-S', 'tests/test_tra174_grouped_int8_prefill_cpu.py', '-v']
+test_ast_projection_and_threshold_helpers (__main__.TestTra174GroupedInt8PrefillCpu.test_ast_projection_and_threshold_helpers) ... ok
+test_batched_hip_uses_one_token_major_gemm_and_existing_epilogue (__main__.TestTra174GroupedInt8PrefillCpu.test_batched_hip_uses_one_token_major_gemm_and_existing_epilogue) ... ok
+test_contract_rejection_and_scaled_mm_fallback (__main__.TestTra174GroupedInt8PrefillCpu.test_contract_rejection_and_scaled_mm_fallback) ... ok
+test_decode_path_m1_to_48_unchanged (__main__.TestTra174GroupedInt8PrefillCpu.test_decode_path_m1_to_48_unchanged) ... ok
+test_env_override_threshold (__main__.TestTra174GroupedInt8PrefillCpu.test_env_override_threshold) ... ok
+test_large_prefill_calls_scheme_a_quantized (__main__.TestTra174GroupedInt8PrefillCpu.test_large_prefill_calls_scheme_a_quantized) ... ok
+test_quantize_reference_edge_cases (__main__.TestTra174GroupedInt8PrefillCpu.test_quantize_reference_edge_cases) ... ok
+test_small_prefill_below_threshold_returns_none (__main__.TestTra174GroupedInt8PrefillCpu.test_small_prefill_below_threshold_returns_none) ... ok
+test_threshold_default_invalid_and_disabled_routes (__main__.TestTra174GroupedInt8PrefillCpu.test_threshold_default_invalid_and_disabled_routes) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.089s
+
+OK
+rc 0
+
+EXIT 0

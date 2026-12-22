@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "ticket": "TRA-174_v4",
+  "title": "Grouped INT8 WO-A Scheme-A and guarded WO-B routing",
+  "requires_process_restart": true,
+  "restart_rationale": [
+    "Adapter imports logging and os and adds a cached threshold parser and JIT kernels.",
+    "Plugin records method identities at import. Restart workers with both modules installed."
+  ],
+  "issue": "TRA-174_v4",
+  "id": "TRA-174_v4",
+  "status": "offline_candidate",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "read_only_context": {
+    "vllm": "c440c089fe9621c5b03e1618cf86a13e95de8bf1"
+  },
+  "env_switch": {
+    "name": "HCU_DSV41_WOA_PREFILL_MIN_ROWS",
+    "default": 2048,
+    "disabled": [
+      "0",
+      "off",
+      "false"
+    ],
+    "positive": "1 to 2147483647, up to 10 ASCII decimal digits, M > 48 only",
+    "invalid": "warn and use 2048",
+    "empty": "use 2048"
+  },
+  "modules": {
+    "hcu_adapter.kernels.dsv41_grouped_int8_triton": {
+      "module": "hcu_adapter.kernels.dsv41_grouped_int8_triton",
+      "repo": "adapter-das",
+      "base_commit": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "path": "hcu_adapter/kernels/dsv41_grouped_int8_triton.py",
+      "source_file": "adapter-das/hcu_adapter/kernels/dsv41_grouped_int8_triton.py",
+      "base_hash": "5b4e1e6cda7c21ad",
+      "base_sha256": "5b4e1e6cda7c21add6419cc5e557c508b0aee36864a983ffa3c1d3fab7ca42c2",
+      "new_sha256": "6ce25d51550249a5e1e7dddcee3de610311638c0bc7b4f8b7aca2a63d5c65d76",
+      "on": [
+        "worker"
+      ],
+      "requires_process_restart": true,
+      "outside_changes": true,
+      "targets": [
+        [
+          "grouped_projection_quantized",
+          234
+        ]
+      ],
+      "added": [
+        [
+          "_quant_group_major_int8",
+          237
+        ],
+        [
+          "_interleave_quant_8_groups_int8",
+          261
+        ],
+        [
+          "_prefill_scheme_a_quantized",
+          305
+        ],
+        [
+          "_prefill_min_rows",
+          358
+        ]
+      ],
+      "removed": [],
+      "new_imports": [
+        "logging",
+        "os"
+      ],
+      "added_globals": {},
+      "target_details": [
+        {
+          "name": "_quant_group_major_int8",
+          "new_line": 237,
+          "kind": "added_triton_jit",
+          "decorator_line": 236
+        },
+        {
+          "name": "_interleave_quant_8_groups_int8",
+          "new_line": 261,
+          "kind": "added_triton_jit",
+          "decorator_line": 260
+        },
+        {
+          "name": "_prefill_scheme_a_quantized",
+          "new_line": 305,
+          "kind": "added"
+        },
+        {
+          "name": "_prefill_min_rows",
+          "new_line": 358,
+          "kind": "added",
+          "decorator_line": 357
+        },
+        {
+          "name": "grouped_projection_quantized",
+          "new_line": 376,
+          "kind": "modified",
+          "base_line": 234
+        }
+      ],
+      "file": "hcu_adapter/kernels/dsv41_grouped_int8_triton.py",
+      "derived_from": "TRA-174_v2",
+      "source_version_sha256": "bf4e02ac6a536d83c20e48e3aa5b224d357e311fb42a89282aff0c89350cc0fa"
+    },
+    "hcu_vllm_das.quantization.v41_int8_projections": {
+      "module": "hcu_vllm_das.quantization.v41_int8_projections",
+      "repo": "vllm-hcu",
+      "base_commit": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "path": "adapter_extension/src/hcu_vllm_das/quantization/v41_int8_projections.py",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/quantization/v41_int8_projections.py",
+      "base_hash": "3a5ead8391dfa10a",
+      "base_sha256": "3a5ead8391dfa10a0ea85c9a936474912e289e990bf010057beaf523f335a2d4",
+      "new_sha256": "53677ed68da74d302f270e4ff03220a19014f8f248575abfa7def79c5f9ee29e",
+      "on": [
+        "worker"
+      ],
+      "requires_process_restart": true,
+      "outside_changes": true,
+      "targets": [
+        [
+          "_can_bypass_wo_b",
+          25
+        ],
+        [
+          "_int8_o_proj",
+          83
+        ]
+      ],
+      "added": [
+        [
+          "_bound_to",
+          28
+        ]
+      ],
+      "removed": [],
+      "new_imports": [],
+      "added_globals": {
+        "_CT_APPLY": 23,
+        "_SCHEME_APPLY": 24,
+        "_KERNEL_APPLY": 25
+      },
+      "target_details": [
+        {
+          "name": "_bound_to",
+          "new_line": 28,
+          "kind": "added"
+        },
+        {
+          "name": "_can_bypass_wo_b",
+          "new_line": 33,
+          "kind": "modified",
+          "base_line": 25
+        },
+        {
+          "name": "_int8_o_proj",
+          "new_line": 97,
+          "kind": "modified",
+          "base_line": 83
+        }
+      ],
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/quantization/v41_int8_projections.py",
+      "file": "adapter_extension/src/hcu_vllm_das/quantization/v41_int8_projections.py",
+      "derived_from": "TRA-174_v3",
+      "source_version_sha256": "9a863c78d49177c1747978c45c394a571d2c1080b25ac9a15d53a000fd9aabcd"
+    }
+  },
+  "tests": [
+    "adapter-das/tests/test_tra174_grouped_int8_prefill_cpu.py",
+    "vllm-hcu/tests/vllm033/test_tra174_cached_prefix_routing.py",
+    "test_offline.py"
+  ],
+  "gpu_verifier": "verify_gpu_parity.py",
+  "cpu_contracts": "adapter-das/tests/manifests/cpu_contracts.json"
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "ticket": "TRA-174",
+  "title": "[AgentX BS64] Prefill WO-A Grouped INT8 optimization (Scheme A hipBLASLt I8BS + Scheme B tuned Triton + optional WO-B quant fusion)",
+  "requires_process_restart": false,
+  "restart_rationale": [
+    "Single-file production hot-swap of adapter-das/hcu_adapter/kernels/dsv41_grouped_int8_triton.py only; vllm-hcu is unmodified.",
+    "vllm-hcu/adapter_extension/src/hcu_vllm_das/quantization/v41_int8_projections.py:96 invokes kernel.try_grouped_projection(...) dynamically on the module object returned by optional_adapter_module('hcu_adapter.kernels.dsv41_grouped_int8_triton'), and rsibox.swap updates try_grouped_projection.__code__ in place even across pre-bound references.",
+    "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_indexer_activation.py:42-71 (_digest_paths()) does NOT list dsv41_grouped_int8_triton.py, so health/digest checks remain valid without process restart.",
+    "rsibox.core.livelab.kernel.swap analyze() and stage_and_apply() verified outside_changes=false, new_error=null, removed=[], targets=[['try_grouped_projection', 186]] -> status='ok', changes=34, zero blocking findings.",
+    "All Decode kernels (_fast_in_quant_int8, _grouped_int8_decode_sk1, _grouped_int8_splitk_s1, _grouped_int8_splitk_s2_bf16, _grouped_int8_splitk_s2_quant) and Decode entrypoints (grouped_projection, grouped_projection_quantized) are unmodified, preserving captured Decode HIP graphs."
+  ],
+  "modules": [
+    {
+      "module": "hcu_adapter.kernels.dsv41_grouped_int8_triton",
+      "repo": "adapter-das",
+      "base_commit": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "path": "hcu_adapter/kernels/dsv41_grouped_int8_triton.py",
+      "targets": [
+        ["try_grouped_projection", 186]
+      ],
+      "added": [
+        ["_quant_group_major_int8", 183],
+        ["_grouped_int8_prefill", 207],
+        ["_interleave_8_groups_bf16", 276],
+        ["_interleave_quant_8_groups_int8", 312],
+        ["_quant_bf16_8192_int8", 357],
+        ["_prefill_inputs_valid", 375],
+        ["_prefill_impl_mode", 387],
+        ["_scaled_mm_provider", 394],
+        ["_quantize_group_major", 403],
+        ["_run_scheme_a_group_mms", 414],
+        ["_try_grouped_projection_baseline", 434],
+        ["_try_grouped_projection_scheme_a", 455],
+        ["_prefill_tile_config", 469],
+        ["_try_grouped_projection_scheme_b", 475],
+        ["try_grouped_projection_quantized", 505]
+      ],
+      "removed": [],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false,
+      "ab_switch_env": {
+        "name": "HCU_DSV41_WOA_PREFILL_IMPL",
+        "default": "scheme_b",
+        "values": ["scheme_b", "scheme_a", "auto", "baseline"]
+      },
+      "bonus_followup_note": "try_grouped_projection_quantized(x, weight, scale, *, impl=None) is staged in dsv41_grouped_int8_triton.py with zero impact on existing vllm-hcu callers; if GPU benchmark on 160 confirms net gain on WO-A + WO-B dynamic quant, a minimal follow-up in v41_int8_projections.py:96 can adopt it."
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+2026-12-07 09:50:05 - evalscope - INFO: Running with native backend
+2026-12-07 09:50:06 - evalscope - INFO: Dump task config to /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-84/humaneval/configs/task_config.yaml
+2026-12-07 09:50:06 - evalscope - INFO: {
+    "model_id": "dsv41-flash",
+    "model_args": {},
+    "model_task": "text_generation",
+    "chat_template": null,
+    "datasets": [
+        "humaneval"
+    ],
+    "dataset_args": {
+        "humaneval": {
+            "local_path": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/humaneval"
+        }
+    },
+    "dataset_dir": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/cache",
+    "dataset_hub": "modelscope",
+    "repeats": 1,
+    "eval_type": "openai_api",
+    "eval_backend": "Native",
+    "eval_config": null,
+    "limit": 164,
+    "eval_batch_size": 32,
+    "use_cache": null,
+    "rerun_review": false,
+    "work_dir": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-84/humaneval",
+    "no_timestamp": true,
+    "enable_progress_tracker": false,
+    "ignore_errors": false,
+    "debug": false,
+    "dry_run": false,
+    "seed": 42,
+    "api_url": "http://127.0.0.1:1659/v1",
+    "api_key": "**********",
+    "timeout": null,
+    "stream": null,
+    "judge": {
+        "strategy": "auto",
+        "models": [],
+        "contract": {
+            "system_prompt": null,
+            "prompt_template": null,
+            "score_mapping": null,
+            "score_type": "pattern"
+        },
+        "repeats": 1,
+        "position_swap": "auto",
+        "aggregation": "mean",
+        "min_valid_judges": 1
+    },
+    "analysis_report": false,
+    "collect_perf": true,
+    "use_sandbox": false,
+    "sandbox_type": "docker",
+    "sandbox_manager_config": {},
+    "evalscope_version": "1.15.0",
+    "model": "dsv41-flash",
+    "generation_config": {
+        "timeout": 1800.0,
+        "batch_size": 32,
+        "stream": true,
+        "max_tokens": 16000,
+        "temperature": 0.0,
+        "extra_body": {
+            "chat_template_kwargs": {
+                "thinking": false
+            }
+        }
+    },
+    "sandbox": {
+        "enabled": false,
+        "engine": "docker",
+        "default_config": {},
+        "manager_config": {},
+        "pool_size": null
+    },
+    "agent_config": null
+}
+2026-12-07 09:50:06 - evalscope - INFO: Start loading benchmark dataset: humaneval
+2026-12-07 09:50:06 - evalscope - WARNING: humaneval: 164 samples to evaluate (1 subset, --limit=164 per subset). Remove `--limit` for a formal evaluation.
+2026-12-07 09:50:06 - evalscope - INFO: Subsets of humaneval: ['openai_humaneval']
+2026-12-07 09:50:06 - evalscope - INFO: Loading model for prediction...
+2026-12-07 09:50:06 - evalscope - INFO: Creating model dsv41-flash with eval_type=openai_api base_url=http://127.0.0.1:1659/v1, config={'timeout': 1800.0, 'retries': 5, 'retry_interval': 10, 'batch_size': 32, 'stream': True, 'max_tokens': 16000, 'temperature': 0.0, 'anthropic_cache_strategy': 'evaluation', 'extra_body': {'chat_template_kwargs': {'thinking': False}}}, model_args={}
+2026-12-07 09:50:06 - evalscope - INFO: Model loaded successfully.
+2026-12-07 09:51:06 - evalscope - INFO: Evaluating[humaneval]  47%| 77/164 [Elapsed: 01:00 < Remaining: 00:50,  1.71it/s]
+2026-12-07 09:52:06 - evalscope - INFO: Evaluating[humaneval]  99%| 163/164 [Elapsed: 02:00 < Remaining: 00:01,  1.13s/it]
+2026-12-07 09:52:57 - evalscope - INFO: Evaluating[humaneval] 100%| 164/164 [Elapsed: 02:51 < Remaining: 00:00,  7.75s/it]
+2026-12-07 09:52:57 - evalscope - INFO: humaneval: predictions complete, aggregating scores...
+2026-12-07 09:52:57 - evalscope - INFO: Aggregating scores for subset: openai_humaneval
+2026-12-07 09:52:57 - evalscope - INFO: Generating report...
+2026-12-07 09:52:57 - evalscope - INFO: 
+humaneval report table:
+┌─────────────┬───────────┬────────────────┬──────────────────┬───────┬───────────┬─────────┐
+│ Model       │ Dataset   │ Metric         │ Subset           │   Num │ Correct   │ Score   │
+├─────────────┼───────────┼────────────────┼──────────────────┼───────┼───────────┼─────────┤
+│ dsv41-flash │ HumanEval │ Accuracy ↑     │ openai_humaneval │   164 │ 158       │ 96.3%   │
+├─────────────┼───────────┼────────────────┼──────────────────┼───────┼───────────┼─────────┤
+│ dsv41-flash │ HumanEval │ Pass@k ↑ · k 1 │ openai_humaneval │   164 │ -         │ 96.3%   │
+└─────────────┴───────────┴────────────────┴──────────────────┴───────┴───────────┴─────────┘ 
+
+2026-12-07 09:52:57 - evalscope - INFO: Skipping report analysis (`analysis_report=False`).
+2026-12-07 09:52:57 - evalscope - INFO: Dump report to: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-84/humaneval/reports/dsv41-flash/humaneval.json 
+
+2026-12-07 09:52:57 - evalscope - INFO: 
+humaneval perf table:
+Model        Dataset      Num  Avg Lat    Avg TTFT    Avg TPOT    Avg Thpt      Avg In    Avg Out
+-----------  ---------  -----  ---------  ----------  ----------  ----------  --------  ---------
+dsv41-flash  HumanEval    164  10.639 s   1294.7 ms   106.6 ms    8.35 tok/s       163         89
+
+2026-12-07 09:52:57 - evalscope - INFO: Benchmark humaneval evaluation finished.
+2026-12-07 09:52:57 - evalscope - INFO: Running[eval] 100%| 1/1 [Elapsed: 02:51 < Remaining: 00:00, 171.18s/benchmark]
+2026-12-07 09:52:57 - evalscope - INFO: Overall report table: 
+┌─────────────┬───────────┬────────────────┬──────────────────┬───────┬───────────┬─────────┐
+│ Model       │ Dataset   │ Metric         │ Subset           │   Num │ Correct   │ Score   │
+├─────────────┼───────────┼────────────────┼──────────────────┼───────┼───────────┼─────────┤
+│ dsv41-flash │ HumanEval │ Accuracy ↑     │ openai_humaneval │   164 │ 158       │ 96.3%   │
+├─────────────┼───────────┼────────────────┼──────────────────┼───────┼───────────┼─────────┤
+│ dsv41-flash │ HumanEval │ Pass@k ↑ · k 1 │ openai_humaneval │   164 │ -         │ 96.3%   │
+└─────────────┴───────────┴────────────────┴──────────────────┴───────┴───────────┴─────────┘ 
+
+2026-12-07 09:52:57 - evalscope - INFO: Overall perf table: 
+Model        Dataset      Num  Avg Lat    Avg TTFT    Avg TPOT    Avg Thpt      Avg In    Avg Out
+-----------  ---------  -----  ---------  ----------  ----------  ----------  --------  ---------
+dsv41-flash  HumanEval    164  10.639 s   1294.7 ms   106.6 ms    8.35 tok/s       163         89 
+
+2026-12-07 09:52:58 - evalscope - INFO: HTML report generated: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-84/humaneval/reports/report.html
+2026-12-07 09:52:58 - evalscope - INFO: Finished evaluation for dsv41-flash on ['humaneval']
+2026-12-07 09:52:58 - evalscope - INFO: Output directory: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-84/humaneval

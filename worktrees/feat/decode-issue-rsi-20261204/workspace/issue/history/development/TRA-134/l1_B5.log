@@ -1,0 +1,33 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       28.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       29.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       27.0C    151.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+5       48.0C    549.0W     manual   800.0W     95%        78.1%     0.0%      0.0%      Normal   
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       27.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-134/l1.py", line 153, in <module>
+    (check_a if arg.parse_args().track=='A' else check_b)()
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-134/l1.py", line 100, in check_b
+    base_topk = base_adapter('indexer_topk_lightop').select_topk
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-134/l1.py", line 23, in base_adapter
+    spec.loader.exec_module(mod)
+  File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/verify_base/adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py", line 15, in <module>
+    from .indexer_topk_post_triton import _supported_device
+ImportError: attempted relative import with no known parent package

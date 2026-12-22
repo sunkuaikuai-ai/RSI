@@ -1,0 +1,20 @@
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.....................................ssssssssssssssssssssssssssssssssss  [100%]
+=============================== warnings summary ===============================
+tests/kernels/test_int8_scaled_mm_cpp.py::test_projection_and_lm_head_match_current_provider_exactly[6-32768-1280]
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+
+tests/kernels/test_int8_scaled_mm_cpp.py::test_projection_and_lm_head_match_current_provider_exactly[6-32768-1280]
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+
+tests/kernels/test_int8_scaled_mm_cpp.py::test_projection_and_lm_head_match_current_provider_exactly[6-32768-1280]
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+37 passed, 34 skipped, 3 warnings in 427.96s (0:07:07)

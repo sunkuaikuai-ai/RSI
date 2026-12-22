@@ -1,0 +1,107 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+PIDs for KFD processes:
+
+PID: 233018
+	PASID: 32772
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 1
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 636910
+	PASID: 32769
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 1
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 643148
+	PASID: 32771
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 1
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 645578
+	PASID: 32775
+	HCU Node(Include CPU sort): ['6'] 
+	HCU Index: ['4'] 
+	GPUID: ['11573'] 
+	PCI BUS: ['0000:b8:00.0'] 
+	VRAM USED(MiB): 132677
+	VRAM USED(%): 90
+	SDMA USED: 0
+
+PID: 455323
+	PASID: 32781
+	HCU Node(Include CPU sort): ['2'] 
+	HCU Index: ['0'] 
+	GPUID: ['12428'] 
+	PCI BUS: ['0000:30:00.0'] 
+	VRAM USED(MiB): 2383
+	VRAM USED(%): 2
+	SDMA USED: 0
+
+PID: 451307
+	PASID: 32780
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 0
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 238423
+	PASID: 32778
+	HCU Node(Include CPU sort): ['7'] 
+	HCU Index: ['5'] 
+	GPUID: ['37257'] 
+	PCI BUS: ['0000:bf:00.0'] 
+	VRAM USED(MiB): 140598
+	VRAM USED(%): 95
+	SDMA USED: 0
+
+================================================================================================
+======================================== End of SMI Log ========================================
+2.13.0 7.2.26365 _CudaDeviceProperties(name='BW1100', major=9, minor=3, gcnArchName='gfx938:sramecc+:xnack-', total_memory=147440MB, multi_processor_count=64, uuid=30303034-3563-3735-3337-316331303837, pci_bus_id=134, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB) /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/_lanes_20261210/TRA-126/vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_query_rope.py
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:59] profiler_stop
+off {'void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::nat': 5, 'void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long': 1, 'Memcpy DtoD (Device -> Device)': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<cha': 2, 'void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIt': 1, 'void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::nat': 1}
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:59] profiler_stop
+on {'_rotate_query': 1}
+T=640 H=32 D=128 rope=torch.float32 pos=torch.int64 bit_exact=PASS median_gpu_ms={'off': 0.1568, 'on': 0.06848} launches_(kernel,memcpy)={'off': (11, 1), 'on': (1, 0)}
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:59] profiler_stop
+off {'void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::nat': 5, 'void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long': 1, 'Memcpy DtoD (Device -> Device)': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<cha': 2, 'void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIt': 1, 'void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::nat': 1}
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:52] profiler_start
+on {'_rotate_query': 1}
+T=768 H=32 D=128 rope=torch.float32 pos=torch.int64 bit_exact=PASS median_gpu_ms={'off': 0.18, 'on': 0.07696} launches_(kernel,memcpy)={'off': (11, 1), 'on': (1, 0)}
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:59] profiler_stop
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:59] profiler_stop
+off {'void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::nat': 5, 'void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long': 1, 'Memcpy DtoD (Device -> Device)': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<cha': 2, 'void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIt': 1, 'void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::nat': 1}
+on {'_rotate_query': 1}
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 11:46:46 490373:490373 SyncActivityProfilerHandler.cpp:59] profiler_stop
+T=4096 H=32 D=128 rope=torch.float32 pos=torch.int64 bit_exact=PASS median_gpu_ms={'off': 0.570879, 'on': 0.15856} launches_(kernel,memcpy)={'off': (11, 1), 'on': (1, 0)}
+USDT:2026-12-10 11:46:47 490373:490373 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 11:46:47 490373:490373 SyncActivityProfilerHandler.cpp:59] profiler_stop
+off {'void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::nat': 5, 'void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl<at::native::di': 1, 'void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16tofloat32_copy_kernel_cuda(at:': 1, 'Memcpy DtoD (Device -> Device)': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<cha': 2, 'void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)': 1, 'void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIt': 1, 'void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::nat': 1}
+USDT:2026-12-10 11:46:47 490373:490373 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 11:46:47 490373:490373 SyncActivityProfilerHandler.cpp:59] profiler_stop
+on {'_rotate_query': 1}
+T=768 H=32 D=128 rope=torch.bfloat16 pos=torch.int32 bit_exact=PASS median_gpu_ms={'off': 0.19888, 'on': 0.0792} launches_(kernel,memcpy)={'off': (13, 1), 'on': (1, 0)}
+strided fallback PASS

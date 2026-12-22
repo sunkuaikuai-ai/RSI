@@ -1,0 +1,40 @@
+../../../../../ifb/p/test_prof_p/20261208_205917_WVzNWl/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796734982666369694.pt.trace.json.gz
+step markers []
+101 4096 _per_token_quant_int8
+202 105 void deep_ep::layout::get_dispatch_layout<256, 4, 8>(long const*, int*, int*, int*, bool*, int, int, int, int)
+202 9 void deep_ep::intranode::notify_dispatch<8, 128>(int const*, int*, int const*, int*, long*, int, int, int, bool const*, int*, int*, int, int, void**, int**
+202 48 void deep_ep::intranode::dispatch<8, 1024, false>(HIP_vector_type<int, 4u>*, float*, int*, long*, float*, int*, int*, HIP_vector_type<int, 4u> const*, floa
+101 52 _count_expert_num_tokens
+101 205 void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<
+101 205 void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char
+101 1 _aligned_starts
+101 8192 _scatter_fixed_int8
+101 9 void gfx936_gfx938_shared::m_grouped_w4a8_gemm_nt_contiguous_wasp_bm128_bn512_bk64::w4a8_wasp_kernel<__hip_bfloat16>(gfx936_gfx938_shared::m_grouped_w4a8_g
+101 1 void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<i
+101 1 void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<int>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<i
+101 1 void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<int, int, int, at::native::BitwiseAndFunctor<int> >, std::array<char*, 2ul> >(i
+101 1 void at::native::reduce_kernel<512, 1, at::native::ReduceOp<int, at::native::func_wrapper_t<int, at::native::sum_functor<int, int, int>::operator()(at::Ten
+101 4096 void at::native::swiglu_clamp_quant_2d_wave_kernel<2304, 4>(c10::BFloat16 const*, signed char*, float*, long, float, int const*)
+101 10 void gfx936_gfx938_shared::m_grouped_w4a8_gemm_nt_contiguous_wasp_bm128_bn512_bk64::w4a8_wasp_kernel<__hip_bfloat16>(gfx936_gfx938_shared::m_grouped_w4a8_g
+101 1024 _fixed_ht_gather_5120_kernel
+101 4096 void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, b
+202 25 void deep_ep::intranode::cached_notify_combine_kernel<8, false>(void**, int*, int, int, int, int**, int)
+202 48 void deep_ep::intranode::combine<hip_bfloat16, 8, 1024, false>(hip_bfloat16*, float*, hip_bfloat16 const*, float const*, hip_bfloat16 const*, hip_bfloat16 
+101 13824 Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM5_bias_channelwise
+101 4096 void vllm::act_and_mul_kernel<c10::BFloat16, __hip_bfloat162, &(c10::BFloat16 vllm::silu_kernel<c10::BFloat16>(c10::BFloat16 const&, float)), &(__hip_bfloa
+101 4096 void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 256, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, b
+101 15360 Cijk_Alik_Bljk_I8BS_MT256x256x128_TT16_8_WG16_32_1_MFWGS768_AddDepth64_StoreUseLds_WGM1_bias_channelwise
+101 10240 void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10
+101 4096 _mhc_post_5120
+101 16 ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)
+101 24576 void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::
+execute_context_6(32768)_generation_0(0) 50351 [('rms', 82, 4.6106), ('quant512', 123, 9.7319), ('quant128', 48, 1.1243), ('act', 40, 4.2155), ('quant256', 40, 2.494)]
+rms_next_on_stream Counter({'void at::native::per_token_dynamic_quant_int8_kernel': 40, 'Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_16_1_WGM8': 40, 'void at::native::vectorized_elementwise_kernel': 1, 'end': 1})
+execute_context_6(32768)_generation_0(0) 80273 [('rms', 82, 4.6042), ('quant512', 123, 9.7707), ('quant128', 48, 1.1228), ('act', 40, 4.2976), ('quant256', 40, 2.5728)]
+rms_next_on_stream Counter({'void at::native::per_token_dynamic_quant_int8_kernel': 40, 'Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_16_1_WGM8': 40, 'void at::native::vectorized_elementwise_kernel': 1, 'end': 1})
+CPU full step 1 41 2.767477 ms vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm | vllm/models/deepseek_v41/attention.py(961): _fused_wqa_wkv_gemm | vllm/model_executor/layers/linear.py(616): forward
+CPU full step 1 40 4.012278 ms hcu_vllm_das/quantization/v41_int8_projections.py(23): _int8_o_proj | vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a | vllm/model_executor/layers/linear.py(1799): forward
+CPU full step 1 40 2.701556 ms vllm/model_executor/layers/fused_moe/runner/shared_experts.py(179): forward | vllm/models/deepseek_v4/amd/model.py(179): forward | vllm/model_executor/layers/linear.py(616): forward
+CPU full step 1 2 0.250558 ms vllm/models/deepseek_v41/amd/model.py(295): forward | vllm/models/deepseek_v41/common/engram.py(1750): forward | vllm/model_executor/layers/linear.py(616): forward
+WQA contexts 40 2.661558 ('vllm/models/deepseek_v41/amd/model.py(857): _run_layers',)
+WQA contexts 1 0.105919 ('vllm/models/deepseek_v41/amd/model.py(457): write_kv',)

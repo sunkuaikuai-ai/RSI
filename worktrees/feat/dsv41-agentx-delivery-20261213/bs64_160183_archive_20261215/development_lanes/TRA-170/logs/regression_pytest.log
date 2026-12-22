@@ -1,0 +1,35 @@
+        ____        
+ _   __/ / /___ ___ 
+| | / / / / __ `__ \
+| |/ / / / / / / / /
+|___/_/_/_/ /_/ /_/ 
+                    
+dtk    : dtk2610
+built  : 20261203-2249
+[31mNOTE:[0m Device may fail to load. Please use [32m--device=/dev/kfd --device=/dev/dri[0m to load the device.
+[31mNOTE:[0m Make sure the user is in the 39 group.
+For more information, please go to https://developer.sourcefind.cn/
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 76%]
+...........................................................s......... [ 95%]
+..................                                                       [100%]
+=============================== warnings summary ===============================
+vllm_repo/vllm/__init__.py:7
+  /vllm_repo/vllm/__init__.py:7: RuntimeWarning: Failed to read commit hash:
+  No module named 'vllm._version'
+    from .version import __version__, __version_tuple__  # isort:skip
+
+usr/local/lib/python3.12/site-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] work/adapter-das/tests/adapter/test_engram_host_mapping.py:34: requires an idle HCU and SGLang with adapter bootstrap
+374 passed, 1 skipped, 15 warnings, 3 subtests passed in 154.39s (0:02:34)

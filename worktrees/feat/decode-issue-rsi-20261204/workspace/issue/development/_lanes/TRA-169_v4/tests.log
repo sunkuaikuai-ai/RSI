@@ -1,0 +1,212 @@
+$ python3.12 -B - <<'PY'
+import ast
+from hashlib import sha256
+import importlib.util
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import verify_gpu_parity as parity
+
+print(sys.version)
+for module in ('torch', 'triton', 'pytest'):
+    print(module, importlib.util.find_spec(module))
+for p in sorted(Path('.').rglob('*.py')):
+    compile(p.read_bytes(), str(p), 'exec')
+    print('compiled', p)
+for p in sorted(Path('.').rglob('*.json')):
+    json.loads(p.read_bytes())
+    print('parsed', p)
+spec = json.loads(Path('rsipod_targets.json').read_text())
+manifest = json.loads(Path('manifest.json').read_text())
+assert spec['version'] == manifest['version'] == 'v4'
+assert spec['requires_process_restart'] and manifest['requires_process_restart']
+assert spec['deployment_notes']['requires_process_restart'] and not spec['deployment_notes']['hot_reload_safe']
+assert manifest['baseline'] == spec['baseline']
+assert {t['module']:t['relative_path'] for t in spec['targets']} == parity.RUNTIME_MODULES
+assert len(manifest['files']) == len(spec['targets']) == 4
+for entry, target in zip(manifest['files'], spec['targets'], strict=True):
+    assert all(target[k] == v for k,v in entry.items())
+    path = Path(entry['relative_path'])
+    repo = entry['repo']
+    assert path == Path(repo) / entry['repo_relative_path']
+    base = manifest['baseline']
+    source = subprocess.check_output(['git','-C', str(Path(base['worktree']) / repo),
+                                      'show', base[repo] + ':' + entry['repo_relative_path']])
+    assert sha256(source).hexdigest() == entry['base_sha256']
+    assert sha256(path.read_bytes()).hexdigest() == entry['sha256']
+    nodes = {n.name: n for n in ast.walk(ast.parse(path.read_bytes())) if isinstance(n, ast.FunctionDef)}
+    spans = []
+    for symbol in target['symbols']:
+        node = nodes[symbol.split('.')[-1]]
+        span = f'{node.lineno}-{node.end_lineno}'
+        assert target['symbol_lines'][symbol] == span
+        spans.append(span)
+    assert ', '.join(spans) == target['lines']
+    print('verified', path, target['sha256'], target['lines'])
+assert all(Path(p).is_file() for p in spec['auxiliary_files'])
+for p in (Path('verify_gpu_parity.py'), Path('adapter-das/tests/kernels/test_dsv41_pc_prefill.py')):
+    tree = ast.parse(p.read_text())
+    negative = [n for n in ast.walk(tree) if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub)
+                and isinstance(n.operand, ast.Constant) and n.operand.value == 4194303]
+    assert len(negative) >= 2
+    assert not any(isinstance(n, ast.Constant) and n.value == 0xffc00001 for n in ast.walk(tree))
+    for n in negative:
+        assert struct.pack('<i', ast.literal_eval(n)) == bytes.fromhex('0100c0ff')
+    print('signed NaN write/check sites', p, sorted(n.lineno for n in negative))
+cases = list(parity._fp4_cases())
+for mb in (32,128):
+    assert {length for budget,_,k,_,length in cases if budget == mb and k == 512 and length is not None} == {0,511,512,513,524288}
+assert {k for _,_,k,_,_ in cases} == {512,1024,2048}
+print('FP4 matrix definition checked', len(cases), 'cases before pages variants, no GPU execution')
+PY
+3.12.13 (main, Mar 10 2026, 18:17:25) [Clang 21.1.4 ]
+torch None
+triton None
+pytest None
+compiled adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py
+compiled adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py
+compiled adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py
+compiled adapter-das/tests/kernels/test_dsv41_pc_prefill.py
+compiled adapter-das/tests/test_wide_prefill_topk_cpu.py
+compiled test_verify_gpu_parity.py
+compiled verify_gpu_parity.py
+compiled vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+compiled vllm-hcu/tests/vllm033/test_tra169_wide_prefill_topk.py
+parsed adapter-das/tests/manifests/cpu_contracts.json
+parsed manifest.json
+parsed rsipod_targets.json
+verified adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py ec2ea6ac5dc8a9c78030e0d526c4d43051d6f93562e94fbd197f6787466aaed6 12-76, 80-165, 168-204
+verified adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py bd931a258c705b128564d62f91ed832fc5837d43e2a03622d5e5fcb8b2527594 19-27, 32-41, 45-56, 109-129, 132-146, 149-162, 165-194, 197-230
+verified adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py 39dee1ed805d354a35ec3ac9a80507c6839bbdcc0dd048f5a4dabd46637121b0 313-347
+verified vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py 2c56d9cccc10427a984455028982976873105056dfcf5d1b3ab686028bb5b988 479-661
+signed NaN write/check sites verify_gpu_parity.py [295, 325, 422, 429, 555, 556]
+signed NaN write/check sites adapter-das/tests/kernels/test_dsv41_pc_prefill.py [169, 170]
+FP4 matrix definition checked 24 cases before pages variants, no GPU execution
+EXIT 0
+$ python3.12 -B adapter-das/tests/test_wide_prefill_topk_cpu.py -v
+test_exact_ieee_parity_across_adversarial_edge_cases (__main__.WidePrefillTopkContractTests.test_exact_ieee_parity_across_adversarial_edge_cases) ... ok
+test_fp8_local_topk_routes_unbounded_wide_rows_away_from_mbtopk (__main__.WidePrefillTopkContractTests.test_fp8_local_topk_routes_unbounded_wide_rows_away_from_mbtopk) ... ok
+test_lightop_scratch_encoding (__main__.WidePrefillTopkContractTests.test_lightop_scratch_encoding) ... ok
+test_live_scores_grid_and_overflow_guard (__main__.WidePrefillTopkContractTests.test_live_scores_grid_and_overflow_guard) ... ok
+test_max_logits_mb_32_memory_budget_invariant (__main__.WidePrefillTopkContractTests.test_max_logits_mb_32_memory_budget_invariant) ... ok
+test_p04_split_plans_and_device_rejection (__main__.WidePrefillTopkContractTests.test_p04_split_plans_and_device_rejection) ... ok
+test_split_nan_cutoffs_preserve_indices (__main__.WidePrefillTopkContractTests.test_split_nan_cutoffs_preserve_indices) ... ok
+test_wide_fallback_reaches_torch_topk (__main__.WidePrefillTopkContractTests.test_wide_fallback_reaches_torch_topk) ... ok
+test_wide_topk_admits_rows_below_128_and_preserves_stable_order (__main__.WidePrefillTopkContractTests.test_wide_topk_admits_rows_below_128_and_preserves_stable_order) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.541s
+
+OK
+EXIT 0
+$ python3.12 -B vllm-hcu/tests/vllm033/test_tra169_wide_prefill_topk.py -v
+test_other_k_and_candidate_read (__main__.Tra169WidePrefillDispatchTests.test_other_k_and_candidate_read) ... ok
+test_real_chunk_loop_masks_only_declined_wide_rows (__main__.Tra169WidePrefillDispatchTests.test_real_chunk_loop_masks_only_declined_wide_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.563s
+
+OK
+EXIT 0
+$ python3.12 -B test_verify_gpu_parity.py -v
+test_cross_repo_import_error_propagates (__main__.CandidateBindingTests.test_cross_repo_import_error_propagates) ... ok
+test_explicit_skip_uses_only_adapter (__main__.CandidateBindingTests.test_explicit_skip_uses_only_adapter) ... ok
+test_matching_installed_sources (__main__.CandidateBindingTests.test_matching_installed_sources) ... ok
+test_missing_duplicate_or_corrupt_input_fails_before_import (__main__.CandidateBindingTests.test_missing_duplicate_or_corrupt_input_fails_before_import) ... ok
+test_mixed_plugin_fails (__main__.CandidateBindingTests.test_mixed_plugin_fails) ... ok
+test_old_installed_sources_fail (__main__.CandidateBindingTests.test_old_installed_sources_fail) ... ok
+test_stale_cached_leaf_fails (__main__.CandidateBindingTests.test_stale_cached_leaf_fails) ... ok
+test_verified_sparse_overlay_beats_regular_packages (__main__.CandidateBindingTests.test_verified_sparse_overlay_beats_regular_packages) ... ok
+test_wrong_selector_owner_fails (__main__.CandidateBindingTests.test_wrong_selector_owner_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.605s
+
+OK
+EXIT 0
+$ python3.12 -B - <<'PY'
+import io
+import os
+from pathlib import Path
+import json
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+lane = Path.cwd()
+base = json.loads(Path('rsipod_targets.json').read_text())['baseline']
+with tempfile.TemporaryDirectory(dir=lane) as work:
+    for repo in ('adapter-das', 'vllm-hcu'):
+        root = Path(work) / repo
+        git = ['git', '-C', str(Path(base['worktree']) / repo)]
+        commit = base[repo]
+        data = subprocess.check_output([*git, 'archive', '--format=tar', commit])
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            archive.extractall(root, filter='data')
+        for path in sorted(Path(repo).rglob('*')):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(repo)
+            target = root / rel
+            if target.exists():
+                original = subprocess.check_output([*git, 'show', f'{commit}:{rel}'])
+                assert target.read_bytes() == original and original != path.read_bytes(), rel
+                if path.name == 'cpu_contracts.json':
+                    expected = json.loads(original)
+                    expected['cpu'].insert(expected['cpu'].index('tests/vendor/test_flash_attn.py'),
+                                           'tests/test_wide_prefill_topk_cpu.py')
+                    assert json.loads(path.read_text()) == expected
+            else:
+                assert path.name in ('test_wide_prefill_topk_cpu.py', 'test_tra169_wide_prefill_topk.py')
+            print('overlay', path, flush=True)
+            shutil.copyfile(path, target)
+        if repo == 'adapter-das':
+            commands = [['ci/l0_gate.py', '--strict'], ['-m', 'unittest', '-v',
+                        'tests.test_indexpool_top511_gfx936_admission', 'tests.test_wide_prefill_topk_cpu']]
+        else:
+            commands = [['tests/vllm033/test_tra169_wide_prefill_topk.py', '-v']]
+        for command in commands:
+            print(repo, 'python3.12 -B', *command, flush=True)
+            subprocess.run(['python3.12', '-B', *command], cwd=root, check=True,
+                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1'))
+PY
+overlay adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py
+overlay adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py
+overlay adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py
+overlay adapter-das/tests/kernels/test_dsv41_pc_prefill.py
+overlay adapter-das/tests/manifests/cpu_contracts.json
+overlay adapter-das/tests/test_wide_prefill_topk_cpu.py
+adapter-das python3.12 -B ci/l0_gate.py --strict
+l0 gate: scanned 873 py / 56 sh / 1085 text files
+l0 gate: GREEN (0 warn)
+adapter-das python3.12 -B -m unittest -v tests.test_indexpool_top511_gfx936_admission tests.test_wide_prefill_topk_cpu
+test_only_flash_select_groups_uses_new_predicate (tests.test_indexpool_top511_gfx936_admission.FlashTop511DeviceTests.test_only_flash_select_groups_uses_new_predicate) ... ok
+test_qualified_93680_and_original_device_decision (tests.test_indexpool_top511_gfx936_admission.FlashTop511DeviceTests.test_qualified_93680_and_original_device_decision) ... ok
+test_exact_ieee_parity_across_adversarial_edge_cases (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_exact_ieee_parity_across_adversarial_edge_cases) ... ok
+test_fp8_local_topk_routes_unbounded_wide_rows_away_from_mbtopk (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_fp8_local_topk_routes_unbounded_wide_rows_away_from_mbtopk) ... ok
+test_lightop_scratch_encoding (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_lightop_scratch_encoding) ... ok
+test_live_scores_grid_and_overflow_guard (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_live_scores_grid_and_overflow_guard) ... ok
+test_max_logits_mb_32_memory_budget_invariant (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_max_logits_mb_32_memory_budget_invariant) ... ok
+test_p04_split_plans_and_device_rejection (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_p04_split_plans_and_device_rejection) ... ok
+test_split_nan_cutoffs_preserve_indices (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_split_nan_cutoffs_preserve_indices) ... ok
+test_wide_fallback_reaches_torch_topk (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_wide_fallback_reaches_torch_topk) ... ok
+test_wide_topk_admits_rows_below_128_and_preserves_stable_order (tests.test_wide_prefill_topk_cpu.WidePrefillTopkContractTests.test_wide_topk_admits_rows_below_128_and_preserves_stable_order) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.547s
+
+OK
+overlay vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+overlay vllm-hcu/tests/vllm033/test_tra169_wide_prefill_topk.py
+vllm-hcu python3.12 -B tests/vllm033/test_tra169_wide_prefill_topk.py -v
+test_other_k_and_candidate_read (__main__.Tra169WidePrefillDispatchTests.test_other_k_and_candidate_read) ... ok
+test_real_chunk_loop_masks_only_declined_wide_rows (__main__.Tra169WidePrefillDispatchTests.test_real_chunk_loop_masks_only_declined_wide_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.611s
+
+OK
+EXIT 0

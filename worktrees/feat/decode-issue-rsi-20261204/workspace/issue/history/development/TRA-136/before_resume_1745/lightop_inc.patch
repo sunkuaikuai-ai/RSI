@@ -1,0 +1,57 @@
+diff --git a/csrc/kernels/mhc_stage2_dual.cu b/csrc/kernels/mhc_stage2_dual.cu
+index 1b66c358..3c4f6b66 100644
+--- a/csrc/kernels/mhc_stage2_dual.cu
++++ b/csrc/kernels/mhc_stage2_dual.cu
+@@ -58,6 +58,14 @@ __device__ __forceinline__ float dpp_sum4(float v) {
+   return v;
+ }
+ 
++// In a row-major 4x4 tile, XOR 4 and XOR 8 select the same partners
++// as XOR 1 and XOR 2 after transposition, in the same addition order.
++__device__ __forceinline__ float column_sum4(float v) {
++  v += __int_as_float(__builtin_amdgcn_ds_swizzle(__float_as_int(v), 0x101f));
++  v += __int_as_float(__builtin_amdgcn_mov_dpp(__float_as_int(v), 0x128, 0xf, 0xf, true));
++  return v;
++}
++
+ __device__ __forceinline__ float dpp_max4(float v) {
+   v = fmaxf(v, dpp_xor1(v));
+   v = fmaxf(v, dpp_xor2(v));
+@@ -206,29 +214,21 @@ __global__ __launch_bounds__(1024) void mhc_stage2_dual_kernel(
+       post_out[row * 4 + tid] = post_mult * fast_rcp_nr(1.0f + expf(-v_post));
+     }
+ 
+-    const int r = tid >> 2;
+-    const int c = tid & 3;
+-    const int tlane = c * 4 + r;  // 4x4 transpose lane index within wave0
+-
+     float val = s_mix[8 + tid] * rsqrt_v * s2 + base_ptr[8 + tid];
+     const float rmax = dpp_max4(val);
+     val = expf(val - rmax);
+     const float rsum = dpp_sum4(val);
+     val = val * fast_rcp_nr(rsum) + hc_eps;
+ 
+-    // Column normalization via register transpose + 1-cycle DPP4 sum.
+-    float tv = __shfl(val, tlane, 64);
+-    const float csum = dpp_sum4(tv);
+-    tv = tv * fast_rcp_nr(csum + hc_eps);
+-    val = __shfl(tv, tlane, 64);
+-
++    // The native transposes force each product to round before the next
++    // reduction. Preserve those FP32 boundaries with the direct lane mapping.
++    asm("" : "+v"(val));
++    val = val * fast_rcp_nr(column_sum4(val) + hc_eps);
+     for (int it = 1; it < iters; ++it) {
+-      const float rs = dpp_sum4(val);
+-      val = val * fast_rcp_nr(rs + hc_eps);
+-      float tv2 = __shfl(val, tlane, 64);
+-      const float cs2 = dpp_sum4(tv2);
+-      tv2 = tv2 * fast_rcp_nr(cs2 + hc_eps);
+-      val = __shfl(tv2, tlane, 64);
++      asm("" : "+v"(val));
++      val = val * fast_rcp_nr(dpp_sum4(val) + hc_eps);
++      asm("" : "+v"(val));
++      val = val * fast_rcp_nr(column_sum4(val) + hc_eps);
+     }
+     comb_out[row * 16 + tid] = val;
+   }

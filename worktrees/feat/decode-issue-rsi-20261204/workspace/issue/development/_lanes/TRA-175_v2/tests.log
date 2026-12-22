@@ -1,0 +1,278 @@
+$ python3.12 -B -m unittest -v test_tra175_max_logits_cpu
+test_effective_launch_args_without_service (test_tra175_max_logits_cpu.ColdstartTests.test_effective_launch_args_without_service) ... yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+ok
+test_standalone_patch_regeneration_and_final_hash (test_tra175_max_logits_cpu.ColdstartTests.test_standalone_patch_regeneration_and_final_hash) ... patching file wheel_p.sh
+ok
+test_missing_changed_and_mixed_sources_fail_closed (test_tra175_max_logits_cpu.OverlayTests.test_missing_changed_and_mixed_sources_fail_closed) ... ok
+test_sparse_sources_and_preload_guard (test_tra175_max_logits_cpu.OverlayTests.test_sparse_sources_and_preload_guard) ... ok
+test_all_rows_and_strict_mode (test_tra175_max_logits_cpu.ParityTests.test_all_rows_and_strict_mode) ... ok
+test_fifth_row_lower_score_and_last_row_signed_zero (test_tra175_max_logits_cpu.ParityTests.test_fifth_row_lower_score_and_last_row_signed_zero) ... ok
+test_invalid_duplicate_padding_and_reference (test_tra175_max_logits_cpu.ParityTests.test_invalid_duplicate_padding_and_reference) ... ok
+test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) ... 
+  test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=2, width=98304, kwargs={}) ... ERROR
+  test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=84, width=98304, kwargs={}) ... ERROR
+  test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=85, width=98304, kwargs={}) ... ERROR
+  test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=85, width=98308, kwargs={}) ... ERROR
+  test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=84, width=98304, kwargs={'split': False}) ... ERROR
+  test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=84, width=98304, kwargs={'finish': False}) ... ERROR
+  test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=84, width=98304, kwargs={'finish': False, 'native': False}) ... ERROR
+test_mixed_tail_and_profiler_counts (test_tra175_max_logits_cpu.RouteTests.test_mixed_tail_and_profiler_counts) ... ERROR
+test_chunk_loop_equivalence_across_budgets (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_chunk_loop_equivalence_across_budgets) ... ok
+test_int32_bounds_and_wide_topk_routing_safety (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_int32_bounds_and_wide_topk_routing_safety) ... ok
+test_prefill_chunk_rows_across_widths_and_budgets (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_prefill_chunk_rows_across_widths_and_budgets) ... ok
+test_staged_artifacts_syntax_and_patch_contract (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_staged_artifacts_syntax_and_patch_contract) ... ok
+test_workspace_bytes_kv_budget_impact_32_64_128_256_512 (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_workspace_bytes_kv_budget_impact_32_64_128_256_512) ... ok
+
+======================================================================
+ERROR: test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=2, width=98304, kwargs={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 425, in test_boundaries_rejections_and_true_fallbacks
+    result = self.run_chunks(wide, torch, rows, width, rows, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 406, in run_chunks
+    chunks, *_ = verify._run_chunked_fp4_pass(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 352, in _run_chunked_fp4_pass
+    _dispatch_topk(
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 275, in _dispatch_topk
+    if wide_mod.select_wide_prefill_topk(logits, starts, lengths, out, bounded=True):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 245, in select
+    success = original(logits, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-169_v4/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py", line 198, in select_wide_prefill_topk
+    values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+                                                             ^^^^^^^
+TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+======================================================================
+ERROR: test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=84, width=98304, kwargs={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 425, in test_boundaries_rejections_and_true_fallbacks
+    result = self.run_chunks(wide, torch, rows, width, rows, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 406, in run_chunks
+    chunks, *_ = verify._run_chunked_fp4_pass(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 352, in _run_chunked_fp4_pass
+    _dispatch_topk(
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 275, in _dispatch_topk
+    if wide_mod.select_wide_prefill_topk(logits, starts, lengths, out, bounded=True):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 245, in select
+    success = original(logits, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-169_v4/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py", line 198, in select_wide_prefill_topk
+    values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+                                                             ^^^^^^^
+TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+======================================================================
+ERROR: test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=85, width=98304, kwargs={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 425, in test_boundaries_rejections_and_true_fallbacks
+    result = self.run_chunks(wide, torch, rows, width, rows, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 406, in run_chunks
+    chunks, *_ = verify._run_chunked_fp4_pass(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 352, in _run_chunked_fp4_pass
+    _dispatch_topk(
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 275, in _dispatch_topk
+    if wide_mod.select_wide_prefill_topk(logits, starts, lengths, out, bounded=True):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 245, in select
+    success = original(logits, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-169_v4/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py", line 198, in select_wide_prefill_topk
+    values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+                                                             ^^^^^^^
+TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+======================================================================
+ERROR: test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=85, width=98308, kwargs={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 425, in test_boundaries_rejections_and_true_fallbacks
+    result = self.run_chunks(wide, torch, rows, width, rows, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 406, in run_chunks
+    chunks, *_ = verify._run_chunked_fp4_pass(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 352, in _run_chunked_fp4_pass
+    _dispatch_topk(
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 275, in _dispatch_topk
+    if wide_mod.select_wide_prefill_topk(logits, starts, lengths, out, bounded=True):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 245, in select
+    success = original(logits, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-169_v4/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py", line 198, in select_wide_prefill_topk
+    values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+                                                             ^^^^^^^
+TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+======================================================================
+ERROR: test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=84, width=98304, kwargs={'split': False})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 425, in test_boundaries_rejections_and_true_fallbacks
+    result = self.run_chunks(wide, torch, rows, width, rows, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 406, in run_chunks
+    chunks, *_ = verify._run_chunked_fp4_pass(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 352, in _run_chunked_fp4_pass
+    _dispatch_topk(
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 275, in _dispatch_topk
+    if wide_mod.select_wide_prefill_topk(logits, starts, lengths, out, bounded=True):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 245, in select
+    success = original(logits, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-169_v4/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py", line 198, in select_wide_prefill_topk
+    values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+                                                             ^^^^^^^
+TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+======================================================================
+ERROR: test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=84, width=98304, kwargs={'finish': False})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 425, in test_boundaries_rejections_and_true_fallbacks
+    result = self.run_chunks(wide, torch, rows, width, rows, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 406, in run_chunks
+    chunks, *_ = verify._run_chunked_fp4_pass(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 352, in _run_chunked_fp4_pass
+    _dispatch_topk(
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 275, in _dispatch_topk
+    if wide_mod.select_wide_prefill_topk(logits, starts, lengths, out, bounded=True):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 245, in select
+    success = original(logits, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-169_v4/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py", line 198, in select_wide_prefill_topk
+    values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+                                                             ^^^^^^^
+TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+======================================================================
+ERROR: test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) (rows=84, width=98304, kwargs={'finish': False, 'native': False})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 425, in test_boundaries_rejections_and_true_fallbacks
+    result = self.run_chunks(wide, torch, rows, width, rows, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 406, in run_chunks
+    chunks, *_ = verify._run_chunked_fp4_pass(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 352, in _run_chunked_fp4_pass
+    _dispatch_topk(
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 275, in _dispatch_topk
+    if wide_mod.select_wide_prefill_topk(logits, starts, lengths, out, bounded=True):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 245, in select
+    success = original(logits, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-169_v4/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py", line 198, in select_wide_prefill_topk
+    values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+                                                             ^^^^^^^
+TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+======================================================================
+ERROR: test_mixed_tail_and_profiler_counts (test_tra175_max_logits_cpu.RouteTests.test_mixed_tail_and_profiler_counts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 433, in test_mixed_tail_and_profiler_counts
+    summary = self.run_chunks(wide, torch, 4096, 98304, capacity)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/test_tra175_max_logits_cpu.py", line 406, in run_chunks
+    chunks, *_ = verify._run_chunked_fp4_pass(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 352, in _run_chunked_fp4_pass
+    _dispatch_topk(
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 275, in _dispatch_topk
+    if wide_mod.select_wide_prefill_topk(logits, starts, lengths, out, bounded=True):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/wave34_review_fixes_20261216/work/TRA-175_v2/verify_tra175_max_logits.py", line 245, in select
+    success = original(logits, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/development/_lanes/TRA-169_v3/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py", line 198, in select_wide_prefill_topk
+    values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+                                                             ^^^^^^^
+TypeError: '<' not supported between instances of 'MagicMock' and 'int'
+
+----------------------------------------------------------------------
+Ran 14 tests in 5.407s
+
+FAILED (errors=8)
+exit 1
+$ bash -n coldstart/wheel_p.sh
+exit 0
+$ python3.12 -B -c 'from pathlib import Path; [compile(p.read_bytes(), str(p), "exec") for p in Path(".").glob("*.py")]'
+exit 0
+$ python3.12 -B -m unittest -v test_tra175_max_logits_cpu.RouteTests
+test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) ... ok
+test_mixed_tail_and_profiler_counts (test_tra175_max_logits_cpu.RouteTests.test_mixed_tail_and_profiler_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.192s
+
+OK
+exit 0
+$ python3.12 -B -m unittest -v test_tra175_max_logits_cpu
+test_effective_launch_args_without_service (test_tra175_max_logits_cpu.ColdstartTests.test_effective_launch_args_without_service) ... yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+yp_bind_client_create_v3: RPC: Remote system error - Operation not permitted
+ok
+test_final_p_script_digest (test_tra175_max_logits_cpu.ColdstartTests.test_final_p_script_digest) ... ok
+test_standalone_patch_regeneration_and_final_hash (test_tra175_max_logits_cpu.ColdstartTests.test_standalone_patch_regeneration_and_final_hash) ... patching file wheel_p.sh
+ok
+test_missing_changed_and_mixed_sources_fail_closed (test_tra175_max_logits_cpu.OverlayTests.test_missing_changed_and_mixed_sources_fail_closed) ... ok
+test_sparse_sources_and_preload_guard (test_tra175_max_logits_cpu.OverlayTests.test_sparse_sources_and_preload_guard) ... ok
+test_wrong_plugin_owner_fails_before_sweep (test_tra175_max_logits_cpu.OverlayTests.test_wrong_plugin_owner_fails_before_sweep) ... ok
+test_all_rows_and_strict_mode (test_tra175_max_logits_cpu.ParityTests.test_all_rows_and_strict_mode) ... ok
+test_fifth_row_lower_score_and_last_row_signed_zero (test_tra175_max_logits_cpu.ParityTests.test_fifth_row_lower_score_and_last_row_signed_zero) ... ok
+test_invalid_duplicate_padding_and_reference (test_tra175_max_logits_cpu.ParityTests.test_invalid_duplicate_padding_and_reference) ... ok
+test_boundaries_rejections_and_true_fallbacks (test_tra175_max_logits_cpu.RouteTests.test_boundaries_rejections_and_true_fallbacks) ... ok
+test_gate_shapes_on_both_companions (test_tra175_max_logits_cpu.RouteTests.test_gate_shapes_on_both_companions) ... ok
+test_mixed_tail_and_profiler_counts (test_tra175_max_logits_cpu.RouteTests.test_mixed_tail_and_profiler_counts) ... ok
+test_chunk_loop_equivalence_across_budgets (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_chunk_loop_equivalence_across_budgets) ... ok
+test_int32_bounds_and_wide_topk_routing_safety (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_int32_bounds_and_wide_topk_routing_safety) ... ok
+test_prefill_chunk_rows_across_widths_and_budgets (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_prefill_chunk_rows_across_widths_and_budgets) ... ok
+test_staged_artifacts_syntax_and_patch_contract (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_staged_artifacts_syntax_and_patch_contract) ... ok
+test_workspace_bytes_kv_budget_impact_32_64_128_256_512 (test_tra175_max_logits_cpu.Tra175MaxLogitsCpuTests.test_workspace_bytes_kv_budget_impact_32_64_128_256_512) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 5.531s
+
+OK
+exit 0
+$ bash -n coldstart/wheel_p.sh
+exit 0
+$ python3.12 -B -c 'from pathlib import Path; [compile(p.read_bytes(), str(p), "exec") for p in Path(".").glob("*.py")]'
+exit 0
+$ python3.12 -B -c 'import sys, importlib.util as u; print(sys.version); print({m: u.find_spec(m) for m in ("torch", "triton")})'
+3.12.13 (main, Mar 10 2026, 18:17:25) [Clang 21.1.4 ]
+{'torch': None, 'triton': None}
+exit 0
+$ sha256sum ../../../_lanes/TRA-170_v3/coldstart/wheel_p.sh coldstart/wheel_p.sh wheel_p_max_logits.patch
+c36c8f4d72c06fe021a0bb23409616426c12beebe22050cab868cb1ecd5fde28  ../../../_lanes/TRA-170_v3/coldstart/wheel_p.sh
+d9ce1ed9c491d07cd3e834a96ecf74a814dd19c27b555d11aa6d107ad4155f3c  coldstart/wheel_p.sh
+d8f6f546a14dc7e0918e260cdda2d98c6542d8101883f72f18fe386491a39a70  wheel_p_max_logits.patch
+exit 0

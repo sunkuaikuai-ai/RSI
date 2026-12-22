@@ -1,0 +1,88 @@
+diff --git a/hcu_adapter/kernels/fp4_staging_triton.py b/hcu_adapter/kernels/fp4_staging_triton.py
+index ce50a9c..3ff8ff7 100644
+--- a/hcu_adapter/kernels/fp4_staging_triton.py
++++ b/hcu_adapter/kernels/fp4_staging_triton.py
+@@ -7,6 +7,7 @@ interleaved 68-byte records. Invalid logical positions reproduce the existing
+ native gather's slot-zero bytes. No quantization or score arithmetic changes.
+ """
+ from functools import lru_cache
++import os
+ 
+ import torch
+ import triton
+@@ -76,6 +77,40 @@ def _stage_fp4_live_pages(Cache, Table, Lengths, Pages, OutTable,
+                   row * PAGES_PER_ROW + page)
+ 
+ 
++@triton.jit
++def _stage_fp4_word_pages(Cache, Table, Lengths, Pages, OutTable,
++                          CACHE_PITCH: tl.constexpr, TABLE_ROW: tl.constexpr,
++                          TABLE_INNER: tl.constexpr, OUT_ROW: tl.constexpr,
++                          OUT_PAGE: tl.constexpr, OUT_TABLE_ROW: tl.constexpr,
++                          OUT_TABLE_COL: tl.constexpr, RECORDS: tl.constexpr,
++                          COUNT: tl.constexpr):
++    row = tl.program_id(0).to(tl.int64)
++    length = tl.minimum(tl.load(Lengths + row), COUNT * 64)
++    src = Cache.to(tl.pointer_type(tl.uint32))
++    dst = Pages.to(tl.pointer_type(tl.uint32)) + row * OUT_ROW
++    x = tl.arange(0, 1024)
++    y = tl.arange(0, 64)
++    for page in range(tl.program_id(1), tl.cdiv(length, 64), tl.num_programs(1)):
++        pos = page.to(tl.int64) * 64
++        first = tl.load(Table + row * TABLE_ROW + pos // RECORDS * TABLE_INNER).to(tl.int64)
++        if RECORDS == 32:
++            second = tl.load(Table + row * TABLE_ROW + (pos // 32 + 1) * TABLE_INNER,
++                             mask=pos + 32 < length, other=0).to(tl.int64)
++            data_page = tl.where(x < 512, first, second)
++            scale_page = tl.where(y < 32, first, second)
++        else:
++            data_page = first
++            scale_page = first
++        record = (pos + x // 16) % RECORDS
++        data = tl.where(pos + x // 16 < length,
++                        data_page * CACHE_PITCH + record * 16, 0) + x % 16
++        scale = tl.where(pos + y < length, scale_page * CACHE_PITCH + (pos + y) % RECORDS, 0)
++        out = dst + page.to(tl.int64) * OUT_PAGE
++        tl.store(out + x, tl.load(src + data))
++        tl.store(out + 1024 + y, tl.load(src + RECORDS * 16 + scale))
++        tl.store(OutTable + row * OUT_TABLE_ROW + page * OUT_TABLE_COL, row * COUNT + page)
++
++
+ @lru_cache(maxsize=None)
+ def _supported_device(index):
+     props = torch.cuda.get_device_properties(index)
+@@ -119,6 +154,16 @@ def stage_decode_pages(cache, table, lengths, pages, out_table, *, live_only=Fal
+             # to hide memory latency; short pools retain their natural bound.
+             # Bounds remain device lengths, including on graph replay.
+             grid = (pages.shape[0], min(pages.shape[1], triton.cdiv(sms * 16, pages.shape[0])))
++            if (os.getenv('LIGHTOP_FP4_WORD_STAGE', '1') != '0'
++                    and (cache.data_ptr() | pages.data_ptr() | cache.stride(0)
++                         | pages.stride(0) | pages.stride(1)) % 4 == 0):
++                _stage_fp4_word_pages[grid](
++                    cache, table, lengths, pages, out_table,
++                    cache.stride(0) // 4, table.stride(0), table.stride(1),
++                    pages.stride(0) // 4, pages.stride(1) // 4,
++                    out_table.stride(0), out_table.stride(1), cache.shape[1],
++                    pages.shape[1], num_warps=4)
++                return True
+             kernel = _stage_fp4_live_pages
+         else:
+             grid, kernel = (pages.shape[0], pages.shape[1]), _stage_fp4_pages
+diff --git a/hcu_adapter/kernels/indexer_topk_lightop.py b/hcu_adapter/kernels/indexer_topk_lightop.py
+index 0c1edb6..010ac11 100644
+--- a/hcu_adapter/kernels/indexer_topk_lightop.py
++++ b/hcu_adapter/kernels/indexer_topk_lightop.py
+@@ -131,6 +131,13 @@ def select_topk_candidates(logits, starts, ends, k, *, valid_lengths=None):
+     except ImportError:
+         return None
+     rows, width = logits.shape
++    if valid_lengths is not None and k == 512 and width > 4096:
++        from lightop import fuse_topk_transform
++        native = getattr(getattr(fuse_topk_transform, 'op', None), 'try_indexer_topk512', None)
++        if callable(native):
++            indices = torch.empty((rows, k), dtype=torch.int32, device=logits.device)
++            if native(logits, valid_lengths, indices):
++                return indices
+     pitch = max(k, triton.cdiv(width, 4) * 4)
+     scores = torch.empty((rows, pitch), dtype=torch.float32, device=logits.device)
+     lengths = (torch.empty((rows,), dtype=torch.int32, device=logits.device)

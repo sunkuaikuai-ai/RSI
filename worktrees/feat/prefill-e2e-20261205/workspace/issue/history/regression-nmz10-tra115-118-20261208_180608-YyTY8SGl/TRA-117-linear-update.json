@@ -1,0 +1,83 @@
+{
+  "id": "e1c968cb-f862-46dc-bc47-c5422038ccdf",
+  "identifier": "TRA-117",
+  "title": "[DSV4.1F][Prefill][通信] 同层 PCP8 KV all_gather 独立通信流异步化并与 wq_b GEMM 重叠",
+  "description": "### 现象与根因\n\n* **实测现象**：`da973f1` Step 3 中全步 RCCL `ncclDevKernel` 共 `48.55 ms` 全部跑在主计算流 `tid=101` 上（`0%` 重叠）。其中同层 PCP8 压缩 KV `all_gather`（`adapter-das/hcu_adapter/kernels/pcp_fork.py:510`）累计 `21.45 ms`（前段全量层单次 `0.27~0.60 ms`，后段 replay 层单次 `0.10~0.23 ms`）。\n* **时序错位根因**：Trace 显示每层压缩 `kv` 在 `wq_b` 大 GEMM（单层 `~0.98 ms`）之前就已产出，但当前代码等到外层 `_run_parallel_input_projections` 算完 `wq_b`、进入 `_fused_qnorm_rope_kv_insert` 后，才在主流同步发起 `get_pcp_group().all_gather(kv.contiguous(), dim=0)`。\n\n### 实施方案与改动范围（Scope：`adapter-das`、`vllm-hcu`）\n\n1. **建立专用 PCP KV 异步子通信组（防 RCCL 死锁红线）**：\n   * 初始化阶段通过 `torch.distributed.new_group()` 为异步 KV `all_gather` 创建**独立的 PCP** `ProcessGroup` 与专用 HIP Stream（严禁与主流或其他异步流共用同一个 RCCL communicator，避免多流并发入队抢锁死锁）。\n2. **提前发起异步** `all_gather` **并与** `wq_b` **重叠**：\n   * 在 Attention 输入投影钩子（`v41_pcp_layer_split.py:_run_parallel_input_projections` / `pcp_fork.py`）中，`kv` 压缩张量一产出即通过 event 同步交由独立 KV 通信流发起 `all_gather`（对输入输出做好 `record_stream`）；\n   * 主流紧接着并行执行同层 `wq_b` GEMM（`~0.98 ms`）与 `q_rope` 准备；\n   * 进入 `_fused_qnorm_rope_kv_insert` 执行 `fused_deepseek_v4_kv_rope_insert` 前，主流 wait 异步 `all_gather` 完成事件。\n3. **跨卡一致性保障**：\n   * 确保全部 8 个 PCP rank（包括 `count == 0` 的空本地 query rank 及 SWA replay 阶段）在每一层严格以完全一致的条件与顺序入队集合通信。\n\n### 预期收益\n\n* 同层 `0.27 ms` 级 `KV all_gather` 基本被 `0.98 ms` `wq_b` 掩盖，单步预计净省 `16 ~ 19 ms`（Full-step MFU `+1.0 ~ 1.2 pp`）。\n\n### 验收标准\n\n* 多 rank（含空 query rank、continuation chunk、SWA replay 切换）单测与长稳压测零 RCCL Hang；\n* `nmz10` 8 卡 Trace 验证 `KV all_gather` 运行在独立 stream 并与同层 `wq_b` GEMM 时间重叠；\n* 4K / 64K 3 轮无采样 `64/64` 吞吐正收益且 HumanEval `164/164 >= 156`。\n\n+++ Agent notes\n\n* 基线节点与提交：`nmz10` 8×gfx938（64 CU/卡），`vllm-hcu@da973f1` / `adapter-das@d914558`（采样时 `7297d0c`） / `lightop@064ef606`\n* 基线 Trace：`workspace/ifb/p/test_prof_p/20261207_134443_MYAbb6/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796623038684731380.pt.trace.json.gz`\n* 基线指标（rank0 step 3 `execute_context_6(32768)_generation_0(0)`，HCUSim `TC ideal = 285.30 ms`）：Full-step `714.94 ms`（MFU `39.91%`），Main-body `664.27 ms`（MFU `42.95%`）；无采样 3 轮均值 64K `6.8372 RPS`（P95 `2774.1 ms`）、4K `12.4852 RPS`（P95 `1511.1 ms`），HumanEval `158/164`\n* 仓库红线：仅允许修改 `vllm-hcu`、`adapter-das`、`lightop`；严禁修改 `vllm` Core、`DeepGEMM`、`FlashMLA`、`DeepEP`，不开启 `--async-scheduling`。\n\n+++",
+  "url": "https://linear.app/vllm-opt/issue/TRA-117/dsv41fprefill通信-同层-pcp8-kv-all-gather-独立通信流异步化并与-wq-b-gemm-重叠",
+  "branchName": "a3305372007/tra-117-dsv41fprefill通信-同层-pcp8-kv-all_gather",
+  "priority": 2,
+  "estimate": null,
+  "dueDate": null,
+  "createdAt": "2026-12-08T03:06:54.820Z",
+  "updatedAt": "2026-12-08T11:04:59.668Z",
+  "startedAt": null,
+  "completedAt": "2026-12-08T11:04:59.654Z",
+  "canceledAt": null,
+  "archivedAt": null,
+  "snoozedUntilAt": null,
+  "trashed": null,
+  "state": {
+    "id": "539eebcd-005d-439e-af3a-f3f923122e76",
+    "name": "Done"
+  },
+  "creator": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "name": "laibao"
+  },
+  "assignee": null,
+  "delegate": null,
+  "team": {
+    "id": "32714e94-77b7-45c0-a3df-21c51210906e",
+    "key": "TRA",
+    "name": "vllm"
+  },
+  "project": {
+    "id": "fc8958e0-78d9-4490-8a8a-7be02897853e",
+    "name": "DSV4.1F 推理优化"
+  },
+  "labels": {
+    "nodes": []
+  },
+  "cycle": null,
+  "projectMilestone": null,
+  "parent": null,
+  "children": {
+    "nodes": []
+  },
+  "relations": {
+    "nodes": [
+      {
+        "id": "1425523a-2a86-4ece-a0e3-8b42a0b78045",
+        "type": "related",
+        "relatedIssue": {
+          "id": "f60fea7b-87cb-4edc-b359-355e183abe72",
+          "identifier": "TRA-92"
+        }
+      }
+    ]
+  },
+  "inverseRelations": {
+    "nodes": []
+  },
+  "subscribers": {
+    "nodes": [
+      {
+        "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+        "name": "laibao"
+      }
+    ]
+  },
+  "sharedAccess": {
+    "isShared": false,
+    "sharedWithCount": 0,
+    "viewerHasOnlySharedAccess": false
+  },
+  "comments": {
+    "nodes": [
+      {
+        "id": "b0e4186e-4fcb-41ab-a7f2-32dde99bf615",
+        "body": "## TRA-117 nmz10 PCP8 verification\n\nThe initial lazy RCCL group failed a 32 MiB allocation. Preinitializing its gather before KV sizing recovered the same fixed node and container. Three formal pairs on the recovered service passed. 64K gains were small and within run-to-run spread. The slow third 4K A arm inflated aggregate 4K gains. The first two pairs also met the 4K bound. The repaired 64K witness recorded 640 enqueues and 640 waits on every rank. HumanEval met the inclusive 156/164 gate.\n\n| Workload | A RPS | B RPS | RPS change | A P95 TTFT | B P95 TTFT | TTFT gain |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| 4K | 11.4220 | 12.7663 | +11.77% | 2058.8 ms | 1437.7 ms | +30.17% |\n| 64K | 6.8125 | 6.8237 | +0.16% | 2789.7 ms | 2781.0 ms | +0.31% |\n\nEach formal batch completed 64/64 requests with zero failures.\n\n64K witness hits by rank\n\n- Rank 0 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 1 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 2 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 3 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 4 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 5 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 6 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 7 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n\nHumanEval scored 156/164 against nmz10:1659.\n\nLocal commits `f13dc7982d9b05dc5a2f823a6b3001af707093fc`, `2279a87298bba1de5add91913c2f6766a4566d59`.\n\nEvidence `regression-nmz10-tra115-118-20261208_180608-YyTY8SGl/TRA-117-retry-performance.json`."
+      }
+    ]
+  }
+}

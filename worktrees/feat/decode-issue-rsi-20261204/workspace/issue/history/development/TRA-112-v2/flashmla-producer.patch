@@ -1,0 +1,221 @@
+diff --git a/csrc/gfx93/decode/sparse_fp8/config.h b/csrc/gfx93/decode/sparse_fp8/config.h
+index 6cb104c..000998c 100644
+--- a/csrc/gfx93/decode/sparse_fp8/config.h
++++ b/csrc/gfx93/decode/sparse_fp8/config.h
+@@ -201,9 +201,11 @@ public:
+     static __device__ __forceinline__ uint16_t
+     float2bf16(float s);
+ 
++    template<bool Q_IN_LDS = false>
+     static __device__ __forceinline__ void
+     compute_attn_1rowblock_splitkv_sparse_mla_fp8(const SparseAttnDecodeParams &params, const DecodingSchedMeta& sched_meta, int batch_idx);
+ 
++    template<bool Q_IN_LDS = false>
+     static __device__ __forceinline__ void
+     devfunc(const SparseAttnDecodeParams &params);
+ 
+diff --git a/csrc/gfx93/decode/sparse_fp8/splitkv_mla.cuh b/csrc/gfx93/decode/sparse_fp8/splitkv_mla.cuh
+index fa0e5a1..46765cc 100644
+--- a/csrc/gfx93/decode/sparse_fp8/splitkv_mla.cuh
++++ b/csrc/gfx93/decode/sparse_fp8/splitkv_mla.cuh
+@@ -11,11 +11,18 @@
+ #include "softmax.h"
+ #include <cstring>
+ #include <atomic>
++#include <cstdlib>
+ using namespace cute;
+ 
+ namespace gfx93::decode::sparse_fp8 {
+ #define CUDART_L2E_F            1.442695041F
+ 
++constexpr int kSparseTileLdsBytes = 32768;
++
++#if defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__)
++inline bool current_device_is_gfx938();
++#endif
++
+ #if defined(__gfx928__)
+ // gfx928 Q-load fallback 的 LDS 写入由 lgkmcnt 跟踪（原 buffer_load...lds 由 vmcnt 原子跟踪）。
+ // readback 前必须等到 LDS 写入完成，否则读到未写完的残留数据 → NaN/Inf。
+@@ -309,6 +316,7 @@ KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::float2bf16(float s) {
+ }
+ 
+ template<ModelType MODEL_TYPE, int NUM_HEADS, bool HAVE_TOPK_LENGTH>
++template<bool Q_IN_LDS>
+ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute_attn_1rowblock_splitkv_sparse_mla_fp8(const SparseAttnDecodeParams &params, const DecodingSchedMeta& sched_meta, int batch_idx) {
+     using Element = cutlass::bfloat16_t;
+     using index_t = int64_t;
+@@ -367,9 +375,18 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+     int next_raw_token = args.start_block_idx < args.end_block_idx ? raw_token_of(args.start_block_idx) : -1;
+ 
+     // 需要的最大空间为 16 * 576 * 2
+-    Element* s_q = reinterpret_cast<Element *>(shared_memory);
++    Element* s_q = reinterpret_cast<Element *>(shared_memory + (Q_IN_LDS ? kSparseTileLdsBytes : 0));
+ 
+-    if constexpr (IS_V32_LIKE) {
++    if constexpr (Q_IN_LDS) {
++        static_assert(MODEL_TYPE == ModelType::MODEL1 && NUM_HEADS == 64 && HAVE_TOPK_LENGTH);
++        // Keep Q beyond the reused K/V and softmax region for the whole request.
++        const auto q_ptr = gQ.data().get();
++        lds_direct_copy_q(q_ptr, params, s_q, head_block_idx, lane_idx, warp_idx, 0, 0);
++        lds_direct_copy_q(q_ptr, params, s_q, head_block_idx, lane_idx, warp_idx, 1, 0);
++        lds_direct_copy_q(q_ptr, params, s_q, head_block_idx, lane_idx, warp_idx, 0, 1);
++        lds_direct_copy_q(q_ptr, params, s_q, head_block_idx, lane_idx, warp_idx, 1, 1);
++        asm volatile("s_waitcnt vmcnt(0) \n\t s_barrier" ::: "memory");
++    } else if constexpr (IS_V32_LIKE) {
+         const auto q_ptr = gQ.data().get();
+         lds_direct_copy_q(q_ptr, params, s_q, head_block_idx, lane_idx, warp_idx, 0, 0);
+         lds_direct_copy_q(q_ptr, params, s_q, head_block_idx, lane_idx, warp_idx, 1, 0);
+@@ -522,6 +539,23 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+     struct IsOrigBlock {};
+     struct IsExtraBlock {};
+ 
++    auto gemm_qk = [&](int k, const auto& k_fragment, auto& scores) {
++        if constexpr (Q_IN_LDS) {
++            auto q_fragment = make_fragment_like(tSrQ(_, _, 0));
++            // The original Q staging produces two planes of [8 MMA K slices, 64 lanes, 8 values].
++            const Element* q_lo = s_q + (k * 64 + lane_idx) * 8;
++            const Element* q_hi = q_lo + BLOCK_M * HEAD_DIM_K / 2;
++            #pragma unroll
++            for (int i = 0; i < 8; ++i) {
++                q_fragment(i, 0) = q_lo[i];
++                q_fragment(i + 8, 0) = q_hi[i];
++            }
++            cute::gemm(tiled_mma, q_fragment, k_fragment, scores);
++        } else {
++            cute::gemm(tiled_mma, tSrQ(_, _, k), k_fragment, scores);
++        }
++    };
++
+     // 消费一个已预取到寄存器的 block：QK -> mask -> softmax -> PV
+     auto consume_block_pf = [&](int block_idx, const PfKV& pf, int token, auto is_extra_block_t) {
+         // Experiment: sched_barrier is a compiler constraint; runtime synchronization is retained.
+@@ -558,7 +592,7 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+             for (int j = 8; j < 16; j++) {
+                 tOsV(j - 8, 0, (k_idx - 4) * 2 + 1) = tSrK(j, 0, k_idx);
+             }
+-            cute::gemm(tiled_mma, tSrQ(_, _, k_idx), tSrK(_, _, k_idx), acc_s);
++            gemm_qk(k_idx, tSrK(_, _, k_idx), acc_s);
+         }
+         if constexpr (IS_MODEL1) {
+             // MODEL1 family: k_idx 7 = rope (dims 448..511), which also belongs to V.
+@@ -583,7 +617,7 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+                     tSrK(j, 0, 7) = cutlass::bfloat16_t::bitcast(pf.rope1.data_array[j - 8]);
+                 }
+             }
+-            cute::gemm(tiled_mma, tSrQ(_, _, 7), tSrK(_, _, 7), acc_s);
++            gemm_qk(7, tSrK(_, _, 7), acc_s);
+             #pragma unroll
+             for (int j = 0; j < 8; j++) {
+                 tOsV(j, 0, 6) = tSrK(j, 0, 7);
+@@ -624,7 +658,7 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+             for (int j = 8; j < 16; j++) {
+                 tOsV(j - 8, 0, k_idx * 2 + 1) = tSrK(j, 0, k_idx);
+             }
+-            cute::gemm(tiled_mma, tSrQ(_, _, k_idx), tSrK(_, _, k_idx), acc_s);
++            gemm_qk(k_idx, tSrK(_, _, k_idx), acc_s);
+         }
+         __syncthreads();
+         __builtin_amdgcn_sched_barrier(0);
+@@ -646,7 +680,7 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+                 tSrK(j + 2, 0, 8) = rst2;
+                 tSrK(j + 3, 0, 8) = rst3;
+             }
+-            cute::gemm(tiled_mma, tSrQ(_, _, 8), tSrK(_, _, 8), acc_s);
++            gemm_qk(8, tSrK(_, _, 8), acc_s);
+         } else if constexpr (IS_V32_LIKE) {
+             // V32: k_idx 8 = rope (dims 512..575)，不属于 V
+             for (int j = 0; j < 8; j++) {
+@@ -655,7 +689,7 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+             for (int j = 8; j < 16; j++) {
+                 tSrK(j, 0, 8) = cutlass::bfloat16_t::bitcast(pf.rope1.data_array[j - 8]);
+             }
+-            cute::gemm(tiled_mma, tSrQ(_, _, 8), tSrK(_, _, 8), acc_s);
++            gemm_qk(8, tSrK(_, _, 8), acc_s);
+         }
+         __builtin_amdgcn_sched_barrier(0);
+         asm volatile("s_waitcnt lgkmcnt(0) \n\t s_barrier\n\t");
+@@ -811,8 +845,14 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+                     for (int ni = 0; ni < size<2>(acc_o); ++ni) {
+                         col = (laneId / 16) * 2 + ni * 128 + (warpId % 2) * 8 + (warpId / 2) * 64;
+                         for (int i = 0; i < 4; i ++) {
+-                            gOaccum(row, col) = acc_o(i, mi, ni);
+-                            gOaccum(row, col + 1) = acc_o(i + 4, mi, ni);
++                            if constexpr (Q_IN_LDS) {
++                                // Contiguous D512 scratch and an even column align both FP32 values.
++                                *reinterpret_cast<float2*>(&gOaccum(row, col)) =
++                                    {acc_o(i, mi, ni), acc_o(i + 4, mi, ni)};
++                            } else {
++                                gOaccum(row, col) = acc_o(i, mi, ni);
++                                gOaccum(row, col + 1) = acc_o(i + 4, mi, ni);
++                            }
+                             col += 16;
+                         }
+                     }
+@@ -827,6 +867,7 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::compute
+ 
+ 
+ template<ModelType MODEL_TYPE, int NUM_HEADS, bool HAVE_TOPK_LENGTH>
++template<bool Q_IN_LDS>
+ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::devfunc(const SparseAttnDecodeParams &params) {
+     const int partition_idx = blockIdx.z;
+     DecodingSchedMeta sched_meta = params.tile_scheduler_metadata_ptr[partition_idx];
+@@ -836,7 +877,7 @@ __device__ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::devfunc
+         if (batch_idx > sched_meta.begin_req_idx) {
+             __syncthreads();  
+         }
+-        compute_attn_1rowblock_splitkv_sparse_mla_fp8(params, sched_meta, batch_idx);
++        compute_attn_1rowblock_splitkv_sparse_mla_fp8<Q_IN_LDS>(params, sched_meta, batch_idx);
+     }
+ }
+ 
+@@ -879,6 +920,24 @@ flash_fwd_splitkv_mla_fp8_sparse_kernel(const SparseAttnDecodeParams params) {
+ #endif
+ }
+ 
++template<typename Kernel>
++__global__ void __launch_bounds__(Kernel::NUM_THREADS, 1)
++flash_fwd_splitkv_mla_fp8_model1_lds_q_kernel(const SparseAttnDecodeParams params) {
++#if defined(__gfx938__)
++    Kernel::template devfunc<true>(params);
++#endif
++}
++
++#if defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__)
++inline bool use_model1_lds_q(const SparseAttnDecodeParams& p, const char* enabled) {
++    return enabled && std::strcmp(enabled, "1") == 0
++        && p.b >= 24 && p.b <= 30 && p.s_q == 1 && p.h_q == 64
++        && p.topk == 128 && p.topk_length && p.extra_topk == 512
++        && p.extra_kv && p.extra_indices && p.extra_topk_length
++        && p.lse_accum && p.num_sm_parts == 64;
++}
++#endif
++
+ template<typename Kernel>
+ __global__ void __launch_bounds__(Kernel::NUM_THREADS, 1)
+ flash_fwd_fixed_splitkv_mla_fp8_sparse_kernel(const SparseAttnDecodeParams params) {
+@@ -924,9 +983,21 @@ void KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>::run(const SparseAt
+         KU_ASSERT((params.topk_length != nullptr) == HAVE_TOPK_LENGTH, "V3.2 topk_length must match the HAVE_TOPK_LENGTH instantiation");
+         KU_ASSERT(params.stride_kv_row == 656);
+     }
+-    auto mla_kernel = &flash_fwd_splitkv_mla_fp8_sparse_kernel<KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>>;
+-    constexpr size_t smem_size = 32768; // lds复用
+-    mla_kernel<<<dim3(NUM_M_BLOCKS, params.s_q, params.num_sm_parts), NUM_THREADS, smem_size, params.stream>>>(params);
++    using Kernel = KernelTemplate<MODEL_TYPE, NUM_HEADS, HAVE_TOPK_LENGTH>;
++    const dim3 grid(NUM_M_BLOCKS, params.s_q, params.num_sm_parts);
++#if defined(__HIP_PLATFORM_AMD__) || defined(__HIPCC__)
++    if constexpr (MODEL_TYPE == ModelType::MODEL1 && NUM_HEADS == 64 && HAVE_TOPK_LENGTH) {
++        const char* enabled = std::getenv("FLASH_MLA_MODEL1_LDS_Q");
++        if (use_model1_lds_q(params, enabled) && current_device_is_gfx938()) {
++            auto kernel = &flash_fwd_splitkv_mla_fp8_model1_lds_q_kernel<Kernel>;
++            constexpr size_t smem_size = kSparseTileLdsBytes + BLOCK_M * HEAD_DIM_K * sizeof(Element);
++            kernel<<<grid, NUM_THREADS, smem_size, params.stream>>>(params);
++            return;
++        }
++    }
++#endif
++    auto mla_kernel = &flash_fwd_splitkv_mla_fp8_sparse_kernel<Kernel>;
++    mla_kernel<<<grid, NUM_THREADS, kSparseTileLdsBytes, params.stream>>>(params);
+ }
+ 
+ template<ModelType MODEL_TYPE, int NUM_HEADS, bool HAVE_TOPK_LENGTH>

@@ -1,0 +1,32 @@
+--- a/wheel_p.sh
++++ b/wheel_p.sh
+@@ -29,11 +29,22 @@
+ export VLLM_ENGINE_READY_TIMEOUT_S=3600
+ export HIP_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+ export PYTHONUNBUFFERED=1
++export OMP_NUM_THREADS="${AX_OMP_THREADS:-1}"
++export MKL_NUM_THREADS=1
++export OPENBLAS_NUM_THREADS=1
++numa_args=()
++if [[ "${AX_NUMA_BIND:-1}" == "1" ]]; then
++  numa_args=(
++    --numa-bind
++    --numa-bind-nodes 0 0 0 0 1 1 1 1
++    --numa-bind-cpus 4-13,100-109 14-23,110-119 24-35,120-131 36-47,132-143 48-59,144-155 60-71,156-167 72-83,168-179 84-95,180-191
++  )
++fi
+ spec='{"method":"dspark","num_speculative_tokens":5,"enforce_eager":true,"moe_backend":"deep_gemm"}'
+ engram='{"cpu_offload":true,"dp_shared_memory":false,"embedding_across_dp":false,"use_thp":false}'
+ extra="$(printf '{"hcu_static_eplb":{"num_redundant_experts":64,"static_dispatch_policy":"locality_fair","expert_map_path":"%s"},"hcu_dsv41_w4a8_ht_fixed_capacity":true,"hcu_dsv41_w4a8_ht_sender_int8":true,"hcu_prefill_batch_wait_ms":8}' "${map_path}")"
+ kv="$(printf '{"kv_connector":"HcuLayerSplitMooncakeConnector","kv_connector_module_path":"hcu_vllm_das.mooncake_layer_split","kv_role":"kv_producer","kv_load_failure_policy":"fail","kv_connector_extra_config":{"mooncake_protocol":"rdma","device_name":"%s","hcu_dspark_context":true,"hcu_sender_wait_slots":160}}' "${PD_RDMA_HCA}")"
+-echo "prefill ${SERVED_NAME} @ ${PD_RDMA_IP}:${PD_PREFILL_PORT}  hca=${PD_RDMA_HCA}  log=${run_dir}/prefill.log"
++echo "prefill ${SERVED_NAME} @ ${PD_RDMA_IP}:${PD_PREFILL_PORT}  hca=${PD_RDMA_HCA}  omp=${OMP_NUM_THREADS}  numa=${AX_NUMA_BIND:-1}  log=${run_dir}/prefill.log"
+ vllm serve "${model}" \
+   --served-model-name "${SERVED_NAME}" \
+   --host 0.0.0.0 --port "${PD_PREFILL_PORT}" \
+@@ -51,4 +62,5 @@
+   --engram-config "${engram}" \
+   --additional-config "${extra}" \
+   --kv-transfer-config "${kv}" \
++  "${numa_args[@]}" \
+   2>&1 | tee "${run_dir}/prefill.log"

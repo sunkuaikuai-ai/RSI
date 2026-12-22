@@ -1,0 +1,61 @@
+diff --git a/hcu_adapter/kernels/mla_sparse_prefill_dtk.py b/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
+index b00c0bfb024c19aac4b44d986c5a796589e54282..771595d5003335ceb53bb9c9eb9d381de2b256e4 100644
+--- a/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
++++ b/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
+@@ -8,7 +8,11 @@
+ """
+ from __future__ import annotations
+ 
++import sys
++
+ import torch
++import triton
++import triton.language as tl
+ 
+ SUPPORTED_ARCHES = frozenset({'gfx936', 'gfx938'})
+ SUPPORTED_HEADS = frozenset({4, 8, 16, 64, 128})
+@@ -19,6 +23,30 @@
+         return False
+     return (torch.cuda.get_device_properties(q.device).gcnArchName.split(':')[0]
+             in SUPPORTED_ARCHES)
++
++
++@triton.jit(do_not_specialize=['rows'])
++def _mask_prefill_selectors(indices, lengths, prepared, rows,
++                            WIDTH: tl.constexpr, BLOCK_WIDTH: tl.constexpr):
++    row = tl.program_id(0) * 4 + tl.arange(0, 4)
++    col = tl.arange(0, BLOCK_WIDTH)
++    length = tl.load(lengths + row, row < rows, other=0)
++    offset = row[:, None].to(tl.int64) * WIDTH + col[None, :]
++    in_bounds = (row[:, None] < rows) & (col[None, :] < WIDTH)
++    value = tl.load(indices + offset, in_bounds & (col[None, :] < length[:, None]),
++                    other=-1)
++    tl.store(prepared + offset, value, in_bounds)
++
++
++def _can_fuse_prefill_mask(q, dense, lengths, provider):
++    vendor = sys.modules.get('flash_mla.flash_mla_interface')
++    return (vendor is not None
++            and provider is getattr(vendor, 'flash_mla_sparse_fwd', None)
++            and q.shape[1] == 64 and dense.shape[-1] in (128, 640)
++            and dense.is_contiguous() and lengths.is_contiguous()
++            and torch.cuda.get_device_properties(q.device).gcnArchName.split(':', 1)[0] == 'gfx938'
++            and torch.cuda.current_device() == q.device.index
++            and not torch.cuda.is_current_stream_capturing())
+ 
+ 
+ def try_prefill(q, kv, indices, topk_length, scale, head_dim, nope_head_dim,
+@@ -61,6 +89,13 @@
+     dense = indices.reshape(q.shape[0], 1, -1)
+     if topk_length is None:
+         dense = dense.clone()
++    elif _can_fuse_prefill_mask(q, dense, topk_length, provider):
++        rows, _, width = dense.shape
++        prepared = torch.empty_like(dense, memory_format=torch.contiguous_format)
++        _mask_prefill_selectors[(triton.cdiv(rows, 4),)](
++            dense, topk_length, prepared, rows, width, triton.next_power_of_2(width),
++            num_warps=4)
++        dense = prepared
+     else:
+         columns = torch.arange(dense.shape[-1], device=q.device)
+         dense = torch.where(columns[None, None, :] < topk_length[:, None, None],

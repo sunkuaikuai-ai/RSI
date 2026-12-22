@@ -1,0 +1,4100 @@
+{
+  "ranks": [
+    {
+      "rank": 0,
+      "path": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796476973697884199.pt.trace.json.gz",
+      "sha256": "78d023faf838e63b2e9149b483c9e04857bea3d79e4903821c4a3ce3dabe28f1",
+      "steps": [
+        {
+          "phase": "execute_context_1(6656)_generation_0(0)",
+          "phase_start_us": 5619932003977.684,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 1649.28,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 59109,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 494.719,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2715,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 59154,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 493.919,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2716,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 59199,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 492.958,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2717,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 59244,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 494.558,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2718,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM1",
+            "correlation": 59638,
+            "grid": [
+              15360,
+              26,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 4791.192
+          },
+          "gather_rows_per_rank": [
+            832,
+            832,
+            832,
+            832
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_5(32768)_generation_0(0)",
+          "phase_start_us": 5619932803491.801,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2321.305,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 142859,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2273.596,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2833,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 142904,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2293.916,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2834,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 142949,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2292.156,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2835,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 142994,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2295.836,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2836,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 143479,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 21774.847
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619933786812.372,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2342.596,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 229397,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2258.236,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2932,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 229442,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2293.916,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2933,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 229487,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2295.996,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2934,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 229532,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2295.836,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2935,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 229928,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 22113.726
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619934798637.637,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2350.206,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 316136,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2257.596,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3031,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 316181,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2293.916,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3032,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 316226,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2296.795,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3033,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 316271,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2295.995,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3034,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 316667,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 21892.287
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619935806471.827,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2364.845,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 403716,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2255.196,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3130,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 403761,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2299.356,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3131,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 403806,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2291.356,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3132,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 403851,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2294.236,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3133,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 404247,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 21717.088
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        }
+      ]
+    },
+    {
+      "rank": 1,
+      "path": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep1_rank1.1796476975117230005.pt.trace.json.gz",
+      "sha256": "767e9af42cb2a96fac5042057ecc6909f45e6a08fced140e555ca3e547d998c4",
+      "steps": [
+        {
+          "phase": "execute_context_1(6656)_generation_0(0)",
+          "phase_start_us": 5619932004868.207,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 1794.499,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56106,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2836.475,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2715,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56151,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 496.318,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2716,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56196,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 495.999,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2717,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56241,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 495.999,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2718,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM1",
+            "correlation": 56635,
+            "grid": [
+              15360,
+              26,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 4792.632
+          },
+          "gather_rows_per_rank": [
+            832,
+            832,
+            832,
+            832
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_5(32768)_generation_0(0)",
+          "phase_start_us": 5619932801402.052,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2564.124,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131691,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13363.661,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2833,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131736,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2293.116,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2834,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131781,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2294.875,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2835,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131826,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2293.596,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2836,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 132353,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21742.37
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619933785980.075,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2477.075,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 212640,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13465.101,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2932,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 212685,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.356,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2933,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 212730,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2294.236,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2934,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 212775,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.356,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2935,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 213257,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 22128.609
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619934797873.938,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2497.675,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 293508,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13206.541,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3031,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 293553,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2297.916,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3032,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 293598,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2293.596,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3033,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 293643,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2291.196,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3034,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 294039,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 22006.849
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619935806247.514,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2504.015,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 375155,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13222.381,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3130,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 375200,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2299.516,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3131,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 375245,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2294.076,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3132,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 375290,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.836,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3133,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 375686,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21704.609
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "path": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep2_rank2.1796476976089749043.pt.trace.json.gz",
+      "sha256": "03563aaa699282c34870d948adfe1fbf7ca5650de1fb1586dd22abae6e65a62f",
+      "steps": [
+        {
+          "phase": "execute_context_1(6656)_generation_0(0)",
+          "phase_start_us": 5619932005325.365,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 1820.969,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 54314,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2821.115,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2715,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 54359,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 518.078,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2716,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 54404,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 512.638,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2717,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 54449,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 499.678,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2718,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM1",
+            "correlation": 54843,
+            "grid": [
+              15360,
+              26,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 4784.312
+          },
+          "gather_rows_per_rank": [
+            832,
+            832,
+            832,
+            832
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_5(32768)_generation_0(0)",
+          "phase_start_us": 5619932801337.234,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2357.515,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 129904,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13484.94,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2833,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 129949,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2327.196,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2834,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 129994,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2301.916,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2835,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 130039,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2294.236,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2836,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 130435,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21720.448
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619933786555.404,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2298.615,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 210286,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13569.259,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2932,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 210331,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2327.035,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2933,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 210376,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2306.716,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2934,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 210421,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2304.636,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2935,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 210817,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21991.328
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619934798220.52,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2447.054,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 284994,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13194.22,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3031,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 285039,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2328.475,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3032,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 285084,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2308.795,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3033,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 285129,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.035,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3034,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 285525,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21878.528
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619935806347.077,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2429.765,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 360602,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13210.38,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3130,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 360647,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2325.116,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3131,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 360692,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2309.116,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3132,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 360737,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2299.036,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3133,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 361133,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 22106.368
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "path": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep3_rank3.1796476977694615152.pt.trace.json.gz",
+      "sha256": "14dc90c3aa337240baacebdf1776500ca705be7019cb4c4750dcdfa29c6be420",
+      "steps": [
+        {
+          "phase": "execute_context_1(6656)_generation_0(0)",
+          "phase_start_us": 5619932004374.431,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 1786.919,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 57578,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2836.796,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2715,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 57623,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 513.119,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2716,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 57668,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 495.678,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2717,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 57713,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 497.279,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2718,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM1",
+            "correlation": 58107,
+            "grid": [
+              15360,
+              26,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 4770.235
+          },
+          "gather_rows_per_rank": [
+            832,
+            832,
+            832,
+            832
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_5(32768)_generation_0(0)",
+          "phase_start_us": 5619932801611.194,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2565.905,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 133518,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13406.068,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2833,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 133563,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2309.597,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2834,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 133608,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.837,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2835,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 133653,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2294.077,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2836,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 134049,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21929.902
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619933786087.249,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2536.634,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 214623,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13435.348,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2932,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 214668,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2313.437,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2933,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 214713,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2296.957,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2934,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 214758,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2297.757,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2935,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 215154,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21811.021
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619934797982.574,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2630.793,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 289533,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13139.669,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3031,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 289578,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2315.837,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3032,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 289623,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.197,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3033,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 289668,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.997,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3034,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 290064,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21615.181
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619935805861.004,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2668.783,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 365333,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13088.148,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3130,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 365378,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2310.717,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3131,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 365423,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2296.477,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3132,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 365468,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.838,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3133,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 365864,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21741.582
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "path": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep4_rank4.1796476976215199837.pt.trace.json.gz",
+      "sha256": "6d8a7f24f3a0d5f8a7c8be5b28542eef2225a6c5216d95615a4d90319ecb1aea",
+      "steps": [
+        {
+          "phase": "execute_context_1(6656)_generation_0(0)",
+          "phase_start_us": 5619932003912.813,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 1757.769,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 57538,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2803.837,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2715,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 57583,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 522.559,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2716,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 57628,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 515.679,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2717,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 57673,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 510.878,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2718,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM1",
+            "correlation": 58067,
+            "grid": [
+              15360,
+              26,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 4783.996
+          },
+          "gather_rows_per_rank": [
+            832,
+            832,
+            832,
+            832
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_5(32768)_generation_0(0)",
+          "phase_start_us": 5619932801129.685,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2523.245,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 133348,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13284.312,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2833,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 133393,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2336.638,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2834,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 133438,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2321.278,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2835,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 133483,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2300.958,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2836,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 133879,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 22120.467
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619933791318.244,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2633.333,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 207756,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13267.832,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2932,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 207801,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2339.838,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2933,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 207846,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2320.158,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2934,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 207891,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2305.918,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2935,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 208287,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21810.547
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619934798137.92,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2620.864,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 282684,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13063.352,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3031,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 282729,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2334.558,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3032,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 282774,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2320.318,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3033,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 282819,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2310.078,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3034,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 283215,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21787.027
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619935805750.871,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2714.133,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 358488,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13064.312,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3130,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 358533,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2343.678,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3131,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 358578,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2317.278,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3132,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 358623,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2305.758,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3133,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 359097,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21803.987
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "path": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep5_rank5.1796476975801110687.pt.trace.json.gz",
+      "sha256": "d20292abb56b87671654aa3f0308272cd3a6819b19afa4d9ae2c6c506a1106e5",
+      "steps": [
+        {
+          "phase": "execute_context_1(6656)_generation_0(0)",
+          "phase_start_us": 5619932004255.299,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 1772.859,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56308,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2852.635,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2715,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56353,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 498.719,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2716,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56398,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 497.759,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2717,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56443,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 496.318,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2718,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM1",
+            "correlation": 56837,
+            "grid": [
+              15360,
+              26,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 4789.432
+          },
+          "gather_rows_per_rank": [
+            832,
+            832,
+            832,
+            832
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_5(32768)_generation_0(0)",
+          "phase_start_us": 5619932801569.67,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2481.794,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131962,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13399.34,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2833,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 132007,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2298.876,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2834,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 132052,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2296.956,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2835,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 132097,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2294.556,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2836,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 132493,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21743.968
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619933786188.043,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2538.785,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 206757,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13334.38,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2932,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 206802,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2301.915,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2933,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 206847,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2301.755,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2934,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 206892,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2292.476,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2935,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 207288,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 22297.567
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619934798106.878,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2563.554,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 281539,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13106.38,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3031,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 281584,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2296.476,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3032,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 281629,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2299.035,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3033,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 281674,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2294.875,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3034,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 282070,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21953.408
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619935806018.617,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2593.814,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 357157,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13082.861,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3130,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 357202,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2303.196,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3131,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 357247,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2295.356,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3132,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 357292,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2298.396,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3133,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 357688,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21715.328
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "path": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep6_rank6.1796476976411968211.pt.trace.json.gz",
+      "sha256": "50043c3457cc54264d35fe32816b352f4f0738d0d21559aba958a58f55d25e13",
+      "steps": [
+        {
+          "phase": "execute_context_1(6656)_generation_0(0)",
+          "phase_start_us": 5619932004135.979,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 1794.139,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56298,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2754.235,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2715,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56343,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 499.518,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2716,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56388,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 506.398,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2717,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 56433,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 515.838,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2718,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM1",
+            "correlation": 56827,
+            "grid": [
+              15360,
+              26,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 4780.312
+          },
+          "gather_rows_per_rank": [
+            832,
+            832,
+            832,
+            832
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_5(32768)_generation_0(0)",
+          "phase_start_us": 5619932801479.64,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2700.204,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131820,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13172.939,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2833,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131865,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2310.716,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2834,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131910,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2325.756,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2835,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 131955,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2315.995,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2836,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 132351,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21810.846
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619933786167.642,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2812.753,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 206422,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 13089.419,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2932,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 206467,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2320.955,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2933,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 206512,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2319.516,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2934,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 206557,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2319.836,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2935,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 206953,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 22030.045
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619934797619.918,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2760.753,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 281048,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 12890.539,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3031,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 281093,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2308.475,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3032,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 281138,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2325.276,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3033,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 281183,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2317.596,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3034,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 281579,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 21702.046
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619935805878.124,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2784.833,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 356480,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 12896.62,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3130,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 356525,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2314.555,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3131,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 356570,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2327.195,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3132,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 356615,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 133,
+              "gpu_us": 2313.436,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3133,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 357011,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 133,
+            "gpu_us": 22006.206
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "path": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep7_rank7.1796476976108075120.pt.trace.json.gz",
+      "sha256": "d6eb0b6cd3cbbc532a87fb44de05acfcb88ca9d32cfddb0ce3e36bf80af006ed",
+      "steps": [
+        {
+          "phase": "execute_context_1(6656)_generation_0(0)",
+          "phase_start_us": 5619932004610.011,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 1727.239,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 54564,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2897.916,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2715,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 54609,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 497.278,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2716,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 54654,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 495.838,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2717,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 54699,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 494.559,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 4259840,
+              "Out msg nelems": 34078720,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2718,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM1",
+            "correlation": 55093,
+            "grid": [
+              15360,
+              26,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 4785.114
+          },
+          "gather_rows_per_rank": [
+            832,
+            832,
+            832,
+            832
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_5(32768)_generation_0(0)",
+          "phase_start_us": 5619932801489.926,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2433.095,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 129947,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 13484.943,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2833,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 129992,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2293.916,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2834,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 130037,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2291.996,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2835,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 130082,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2295.037,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2836,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 130478,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 21750.693
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619933785939.431,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2495.045,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 204515,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 13421.263,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2932,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 204560,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2291.677,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2933,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 204605,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2297.756,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2934,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 204650,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2293.596,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 2935,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 205046,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 21802.532
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619934797980.186,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2499.845,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 279080,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 13188.944,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3031,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 279125,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2290.076,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3032,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 279170,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2299.996,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3033,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 279215,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2296.797,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3034,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 279611,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 22162.373
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        },
+        {
+          "phase": "execute_context_6(32768)_generation_0(0)",
+          "phase_start_us": 5619935806045.685,
+          "runner": "vllm/v1/worker/gpu/model_runner.py(2147): sample_tokens",
+          "restore": "vllm/v1/worker/gpu/pcp_manager.py(882): restore_for_sampling",
+          "restore_cpu_us": 2511.135,
+          "four_gathers": [
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 354387,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 13196.783,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3130,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 354432,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2294.396,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3131,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 354477,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2291.196,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3132,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            },
+            {
+              "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+              "correlation": 354522,
+              "grid": [
+                32,
+                1,
+                1
+              ],
+              "stream": 101,
+              "gpu_us": 2294.077,
+              "Collective name": "_allgather_base",
+              "In msg nelems": 20971520,
+              "Out msg nelems": 167772160,
+              "Group size": 8,
+              "dtype": "BFloat16",
+              "Seq": 3133,
+              "Process Group Ranks": "[0, 1, 2, 3, 4, 5, 6, 7]"
+            }
+          ],
+          "wrapper": "hcu_vllm_das/dspark_graph.py(369): wrapped",
+          "projection": {
+            "name": "Cijk_Alik_Bljk_BBH_MT256x256x16_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT16_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_32_1_WGM4",
+            "correlation": 354918,
+            "grid": [
+              15360,
+              128,
+              1
+            ],
+            "stream": 101,
+            "gpu_us": 21752.773
+          },
+          "gather_rows_per_rank": [
+            4096,
+            4096,
+            4096,
+            4096
+          ],
+          "prompt_logprobs_compute_logits_calls": 0,
+          "draft_query_calls": 0
+        }
+      ]
+    }
+  ]
+}

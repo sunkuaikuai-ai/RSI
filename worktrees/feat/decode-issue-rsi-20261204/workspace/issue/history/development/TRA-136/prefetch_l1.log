@@ -1,0 +1,44 @@
+6       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+Invalid address access: 0x7fb6c6d80000, Error code: 1.
+
+>>>>>>>> KERNEL VMFault !!!! <<<<<<
+
+>>>>>>>> PID: 655961, SIGNAL: 0 FaultAddress 0 !!!! <<<<<<
+c 0
+Queue at 0x7fbf66b54000 inactivated due to async error:
+	HSA_STATUS_ERROR_MEMORY_APERTURE_VIOLATION: The agent attempted to access memory beyond the largest legal address.
+The 1st VMFault Analysis was dumped to file /var/log/hymgr//1stVMFaultAnalysis_655961_3982111728021856.txt
+>>>>>>>> PID: 655961, SIGNAL: 0 FaultAddress 0 !!!! <<<<<<
+
+>>>>>>>> FOR DEVICE 0x55ced1e7d040 <<<<<<
+
+
+===========================================================================================
+=========> HOSTQUEUE <0x55cf1b19bec0>: VMFault HSA QUEUE ANALYSIS, PID <655961> <=========
+HOSTQUEUE <0x55cf1b19bec0>: base_address 0x7fb68f000000
+HOSTQUEUE <0x55cf1b19bec0>: hsa queue id 2, stream id 1
+HOSTQUEUE <0x55cf1b19bec0>: get hsa queue W/R ptr: write index: 2, read index: 1
+
+HOSTQUEUE <0x55cf1b19bec0>: >>>>>>>> DUMP AQL 0x7fbf66b5c000 PACKET WITH INDEX 1 <<<<<<<<<
+HOSTQUEUE <0x55cf1b19bec0>: >>>>>>>> MATCH BARRIER AND COMMAND <<<<<<<<<
+HOSTQUEUE <0x55cf1b19bec0>: header: 0x1503
+HOSTQUEUE <0x55cf1b19bec0>: dep_signal[0]: 0x7fbeb45fce00
+HOSTQUEUE <0x55cf1b19bec0>: dep_signal[1]: 0x0
+HOSTQUEUE <0x55cf1b19bec0>: dep_signal[2]: 0x0
+HOSTQUEUE <0x55cf1b19bec0>: dep_signal[3]: 0x0
+HOSTQUEUE <0x55cf1b19bec0>: dep_signal[4]: 0x0
+HOSTQUEUE <0x55cf1b19bec0>: completion_signal: 0x7fbeb45fe100
+
+
+
+===========================================================================================
+=========> HOSTQUEUE <0x55cf11d13820>: VMFault HSA QUEUE ANALYSIS, PID <655961> <=========
+HOSTQUEUE <0x55cf11d13820>: base_address 0x7fb6a8200000
+HOSTQUEUE <0x55cf11d13820>: hsa queue id 1, stream id 0
+HOSTQUEUE <0x55cf11d13820>: get hsa queue W/R ptr: write index: 14, read index: 14
+HOSTQUEUE <0x55cf11d13820>: all command executed
+
+>>>>>>>> KERNEL VMFault Analysis END !!!! <<<<<<
+
+=========> HW QUEUE INFO ANALYSIS <==========
+timeout: the monitored command dumped core

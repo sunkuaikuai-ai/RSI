@@ -1,0 +1,35 @@
+{
+  "outcome": "pass",
+  "scope": "stock Python builders, simulated CPU tensors and collectives",
+  "tra80_txn": "txn-a6cf8a0d",
+  "committed_pcp_sha256": "a84baccf7ca076a0b484cb1b5d61002e5e10f587b6cfcb9375e8578cbf0d3ddb",
+  "disk_hash_rejected": true,
+  "shadow_prepare_line_map": null,
+  "shadow": {
+    "full_rank_shots": {
+      "4k": 2,
+      "64k": 2
+    },
+    "comparisons_per_rank_per_shot": {
+      "swa_positions": 2,
+      "ring_keys": 1
+    },
+    "passed": true
+  },
+  "witness": {
+    "vllm.v1.worker.gpu.pcp_manager:_tra81_shadow_begin:83": 56,
+    "vllm.v1.worker.gpu.pcp_manager:_tra81_shadow_compare:126": 96,
+    "vllm.v1.worker.gpu.pcp_manager:_set_local_pcp_metadata_layout:180": 56,
+    "vllm.v1.worker.gpu.pcp_manager:PCPManager.partition_batch:468": 56,
+    "vllm.v1.worker.gpu.pcp_manager:PCPManager.prepare_attn:771": 56,
+    "vllm.models.deepseek_v41.sparse_mla:_local_pcp_cache_positions:55": 64,
+    "vllm.models.deepseek_v41.sparse_mla:DeepseekV41SparseSWAMetadataBuilder.build:78": 168,
+    "vllm.models.deepseek_v41.compressor:CompressorMetadataBuilder.build:119": 56,
+    "hcu_adapter.kernels.pcp_dspark:_local_pcp_ring_keys:43": 32,
+    "hcu_adapter.kernels.pcp_dspark:_tra81_shadow_ring_result:56": 88,
+    "hcu_adapter.kernels.pcp_dspark:HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks:63": 56
+  },
+  "injected_mismatch_stock_output_kept": true,
+  "core_abstained": true,
+  "worker_fingerprint_restored": true
+}

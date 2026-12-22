@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "version": "0.33.0",
+  "commit": "4ba787ec9959e566d3b587a796dff07673324da5",
+  "files": {
+    "pyproject.toml": "7472ebabeb4b8d248c3afd1202808a84573ab7795bb8a1b7ae63e378d3c40df9",
+    "tests/conftest.py": "388d69ea0e3554cc1eaea47bd08f34326c19489f4cf54fba1591749903363514",
+    "tests/kernels/attention/conftest.py": "d4a82c6446f9dcdcc80a10ff52c38a2a9ee02c53ab5b3721c42f9ec57486c35f",
+    "tests/kernels/attention/test_cache.py": "91e74a2e35c9330d3ea1e02a5608a1211ad72c2dc46e9d07a5944c039aadb5f1",
+    "tests/kernels/conftest.py": "3fffc162c72f8904f803c8c62559e655e2a954571ffedf242dbdb0a6b2e38b22",
+    "tests/kernels/core/test_activation.py": "c1028b168f5ecab5fb49e6d82cfe9377836c55e15a4b6b15adade5ad4c85dec1",
+    "tests/kernels/core/test_layernorm.py": "13e87255cc2ee2ce693f3f3befcba0f3ef4890686bb1da03fa09e2459b293eec",
+    "tests/kernels/core/test_rotary_embedding.py": "8aa49c72d3232586f7f5329c99279e4d1d6ea9d2b20de6b3632bea97d7e0e995"
+  },
+  "cases": [
+    {
+      "id": "activation",
+      "nodeids": [
+        "tests/kernels/core/test_activation.py::test_act_and_mul[cuda:0-0-dtype0-512-7-silu_and_mul]",
+        "tests/kernels/core/test_activation.py::test_act_and_mul[cuda:0-0-dtype0-512-83-silu_and_mul]",
+        "tests/kernels/core/test_activation.py::test_act_and_mul[cuda:0-0-dtype1-512-7-silu_and_mul]",
+        "tests/kernels/core/test_activation.py::test_act_and_mul[cuda:0-0-dtype1-512-83-silu_and_mul]"
+      ],
+      "timeout": 600,
+      "mode": "observe"
+    },
+    {
+      "id": "rmsnorm",
+      "nodeids": [
+        "tests/kernels/core/test_layernorm.py::test_rms_norm[False-cuda:0-0-dtype0-False-768-7]",
+        "tests/kernels/core/test_layernorm.py::test_rms_norm[True-cuda:0-0-dtype0-False-768-7]",
+        "tests/kernels/core/test_layernorm.py::test_rms_norm[False-cuda:0-0-dtype0-True-768-7]",
+        "tests/kernels/core/test_layernorm.py::test_rms_norm[True-cuda:0-0-dtype0-True-768-7]",
+        "tests/kernels/core/test_layernorm.py::test_rms_norm[False-cuda:0-0-dtype1-False-768-7]",
+        "tests/kernels/core/test_layernorm.py::test_rms_norm[True-cuda:0-0-dtype1-False-768-7]",
+        "tests/kernels/core/test_layernorm.py::test_rms_norm[False-cuda:0-0-dtype1-True-768-7]",
+        "tests/kernels/core/test_layernorm.py::test_rms_norm[True-cuda:0-0-dtype1-True-768-7]"
+      ],
+      "timeout": 600,
+      "mode": "observe"
+    },
+    {
+      "id": "rope",
+      "nodeids": [
+        "tests/kernels/core/test_rotary_embedding.py::test_rotary_embedding_opcheck[dtype0-True-True-11-32-32-False-11-cuda]",
+        "tests/kernels/core/test_rotary_embedding.py::test_rotary_embedding_opcheck[dtype0-True-True-11-32-32-True-11-cuda]",
+        "tests/kernels/core/test_rotary_embedding.py::test_rotary_embedding_opcheck[dtype1-True-True-11-32-32-False-11-cuda]",
+        "tests/kernels/core/test_rotary_embedding.py::test_rotary_embedding_opcheck[dtype1-True-True-11-32-32-True-11-cuda]"
+      ],
+      "timeout": 600,
+      "mode": "observe"
+    },
+    {
+      "id": "kv-cache",
+      "nodeids": [
+        "tests/kernels/attention/test_cache.py::test_reshape_and_cache[auto-cuda:0-0-dtype0-1024-8-64-8-42]",
+        "tests/kernels/attention/test_cache.py::test_reshape_and_cache[fp8-cuda:0-0-dtype0-1024-8-64-8-42]",
+        "tests/kernels/attention/test_cache.py::test_reshape_and_cache_flash[cuda-tensor-NHD-auto-cuda:0-0-dtype0-1024-8-64-8-42]",
+        "tests/kernels/attention/test_cache.py::test_reshape_and_cache_flash[cuda-tensor-NHD-fp8-cuda:0-0-dtype0-1024-8-64-8-42]"
+      ],
+      "timeout": 600,
+      "mode": "observe"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+begin ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796536678590773636.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep1_rank1.1796536686617625937.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep2_rank2.1796536687007460290.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep3_rank3.1796536687096049923.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep5_rank5.1796536686858530653.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep4_rank4.1796536688443098231.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep6_rank6.1796536687110815101.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep7_rank7.1796536686743146563.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261205_082152_fMa4FR/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796430623358507395.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261205_190727_ghtbRr/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796470014306672629.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261205_190727_ghtbRr/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796474228667791378.pt.trace.json.gz
+begin ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796476973697884199.pt.trace.json.gz
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/lib64/python3.8/concurrent/futures/process.py", line 239, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "/usr/lib64/python3.8/concurrent/futures/process.py", line 198, in _process_chunk
+    return [fn(*args) for args in chunk]
+  File "/usr/lib64/python3.8/concurrent/futures/process.py", line 198, in <listcomp>
+    return [fn(*args) for args in chunk]
+  File "issue/history/development/TRA-83/audit_trace.py", line 125, in audit
+    digest = hashlib.file_digest(source, 'sha256').hexdigest()
+AttributeError: module 'hashlib' has no attribute 'file_digest'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "issue/history/development/TRA-83/audit_trace.py", line 141, in <module>
+    if __name__ == '__main__':
+  File "issue/history/development/TRA-83/audit_trace.py", line 137, in main
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+  File "/usr/lib64/python3.8/concurrent/futures/process.py", line 484, in _chain_from_iterable_of_lists
+    for element in iterable:
+  File "/usr/lib64/python3.8/concurrent/futures/_base.py", line 619, in result_iterator
+    yield fs.pop().result()
+  File "/usr/lib64/python3.8/concurrent/futures/_base.py", line 444, in result
+    return self.__get_result()
+  File "/usr/lib64/python3.8/concurrent/futures/_base.py", line 389, in __get_result
+    raise self._exception
+AttributeError: module 'hashlib' has no attribute 'file_digest'

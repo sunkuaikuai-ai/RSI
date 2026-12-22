@@ -1,0 +1,876 @@
+{
+  "outcome": "pass",
+  "stock": {
+    "64K prefix hit 58880": {
+      "wire_bytes": 523737,
+      "transport": "shm"
+    },
+    "first chunk and independent requests": {
+      "wire_bytes": 1046634,
+      "transport": "shm"
+    },
+    "minimum 4K": {
+      "wire_bytes": 33843,
+      "transport": "shm"
+    },
+    "mixed wire and int32 bounds": {
+      "wire_bytes": 34205,
+      "transport": "shm"
+    }
+  },
+  "candidate": {
+    "64K prefix hit 58880": {
+      "wire_bytes": 263483,
+      "transport": "shm"
+    },
+    "first chunk and independent requests": {
+      "wire_bytes": 525754,
+      "transport": "shm"
+    },
+    "minimum 4K": {
+      "wire_bytes": 17707,
+      "transport": "shm"
+    },
+    "mixed wire and int32 bounds": {
+      "wire_bytes": 17829,
+      "transport": "shm"
+    },
+    "ZMQ overflow mock": {
+      "wire_bytes": 263483,
+      "transport": "overflow"
+    },
+    "cached continuation": {
+      "wire_bytes": 965,
+      "transport": "shm"
+    },
+    "same-object token fields": "stock",
+    "empty": "stock",
+    "short": "stock",
+    "resumed with generated suffix": "stock",
+    "unequal equal-length lists": "stock",
+    "int32 overflow": "stock",
+    "embeds": "stock",
+    "mixed token/embeds mask": "stock",
+    "multimodal": "stock",
+    "use_v2_model_runner": "stock",
+    "scheduler_config.async_scheduling": "stock",
+    "kv_transfer_config": "stock",
+    "ec_transfer_config": "stock",
+    "model_config.enforce_eager": "stock",
+    "speculative_config.method": "stock",
+    "parallel_config.pipeline_parallel_size": "stock",
+    "parallel_config.prefill_context_parallel_size": "stock"
+  },
+  "stock_replay_after_undo": {
+    "64K prefix hit 58880": {
+      "wire_bytes": 523737,
+      "transport": "shm"
+    },
+    "first chunk and independent requests": {
+      "wire_bytes": 1046634,
+      "transport": "shm"
+    },
+    "minimum 4K": {
+      "wire_bytes": 33843,
+      "transport": "shm"
+    },
+    "mixed wire and int32 bounds": {
+      "wire_bytes": 34205,
+      "transport": "shm"
+    }
+  },
+  "base_function_fingerprinted": "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406",
+  "has_inflight_rollback_compatibility": true,
+  "rsi": {
+    "prepare": {
+      "ok": true,
+      "findings": [],
+      "staged": {
+        "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair:104": {
+          "added": true
+        },
+        "vllm.v1.executor.multiproc_executor:_pack_long_prompt_for_rpc:110": {
+          "added": true
+        },
+        "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406": {
+          "changed": true,
+          "base_hash": "fd3c0b78ac2f3586",
+          "new_hash": "35d4b3bca09e13b9",
+          "functions": 1,
+          "via": 1
+        }
+      },
+      "timings": {
+        "vllm.v1.executor.multiproc_executor": {
+          "scan": "namespace",
+          "locate_s": 5.7e-05,
+          "analyze_s": 0.078708,
+          "parse_s": 0.016888,
+          "compile_s": 0.015224,
+          "parse_compile_s": 0.032112,
+          "suspended": false,
+          "live_frames_s": 0.000113,
+          "compare_s": 0.032445,
+          "stage_s": 0.082301
+        }
+      },
+      "targets": {
+        "vllm.v1.executor.multiproc_executor": [
+          [
+            "MultiprocExecutor.execute_model",
+            406
+          ]
+        ]
+      },
+      "txn": "tra79-int32-offline"
+    },
+    "validate": {
+      "ok": true,
+      "findings": [],
+      "checked": 1,
+      "txn": "tra79-int32-offline"
+    },
+    "commit": {
+      "ok": true,
+      "findings": [],
+      "changes": 36,
+      "journal": [
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "multiprocessing"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "os"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "pickle"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "array"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "copy"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "queue"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "signal"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "threading"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "time"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "traceback"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "weakref"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "deque"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Callable"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Sequence"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "InvalidStateError"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "ThreadPoolExecutor"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "suppress"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "dataclass"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Enum"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "auto"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "partial"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Connection"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "BaseProcess"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "LockType"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Thread"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "cast"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "cloudpickle"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "torch"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair:104"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.executor.multiproc_executor:_pack_long_prompt_for_rpc:110"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406"
+        },
+        {
+          "kind": "code",
+          "target": "MultiprocExecutor.execute_model",
+          "name": "MultiprocExecutor.execute_model"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_Int32PromptList"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_int32_prompt_wire_pair"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_pack_long_prompt_for_rpc"
+        }
+      ],
+      "timings": {
+        "quiesce_wait_s": 2e-06,
+        "apply_s": 0.000612,
+        "cells_s": 4.2e-05,
+        "commit_s": 0.000654,
+        "committed_mono": 1655088.687440858
+      },
+      "txn": "tra79-int32-offline"
+    },
+    "proof": {
+      "ok": true,
+      "findings": [],
+      "hashes": {
+        "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406": [
+          "35d4b3bca09e13b9"
+        ]
+      },
+      "witness": {
+        "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair:104": 7,
+        "vllm.v1.executor.multiproc_executor:_pack_long_prompt_for_rpc:110": 24,
+        "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406": 24
+      },
+      "witness_capture": {
+        "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair:104": 0,
+        "vllm.v1.executor.multiproc_executor:_pack_long_prompt_for_rpc:110": 0,
+        "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406": 0
+      }
+    },
+    "undo": {
+      "ok": true,
+      "findings": [],
+      "undone": 36,
+      "txn": "tra79-int32-offline"
+    },
+    "at_base": {
+      "ok": true,
+      "findings": [],
+      "pending_txns": [],
+      "journal_len": 0,
+      "modules": {
+        "vllm.v1.executor.multiproc_executor": [
+          "a2b1a717d944fee5",
+          "a2b1a717d944fee5"
+        ]
+      },
+      "extra_names": {},
+      "missing_names": {},
+      "extra_attrs": {},
+      "engine_names": {},
+      "lazy_imports": {},
+      "poisoned": false
+    },
+    "reinstall": {
+      "prepare": {
+        "ok": true,
+        "findings": [],
+        "staged": {
+          "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair:104": {
+            "added": true
+          },
+          "vllm.v1.executor.multiproc_executor:_pack_long_prompt_for_rpc:110": {
+            "added": true
+          },
+          "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406": {
+            "changed": true,
+            "base_hash": "fd3c0b78ac2f3586",
+            "new_hash": "35d4b3bca09e13b9",
+            "functions": 1,
+            "via": 1
+          }
+        },
+        "timings": {
+          "vllm.v1.executor.multiproc_executor": {
+            "scan": "namespace",
+            "locate_s": 8.2e-05,
+            "analyze_s": 0.089657,
+            "parse_s": 0.028897,
+            "compile_s": 0.015056,
+            "parse_compile_s": 0.043953,
+            "suspended": false,
+            "live_frames_s": 0.00011,
+            "compare_s": 0.032088,
+            "stage_s": 0.090581
+          }
+        },
+        "targets": {
+          "vllm.v1.executor.multiproc_executor": [
+            [
+              "MultiprocExecutor.execute_model",
+              406
+            ]
+          ]
+        },
+        "txn": "tra79-int32-offline-reinstall"
+      },
+      "validate": {
+        "ok": true,
+        "findings": [],
+        "checked": 1,
+        "txn": "tra79-int32-offline-reinstall"
+      },
+      "commit": {
+        "ok": true,
+        "findings": [],
+        "changes": 36,
+        "journal": [
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "multiprocessing"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "os"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "pickle"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "array"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "copy"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "queue"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "signal"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "threading"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "time"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "traceback"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "weakref"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "deque"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "Callable"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "Sequence"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "InvalidStateError"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "ThreadPoolExecutor"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "suppress"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "dataclass"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "Enum"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "auto"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "partial"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "Connection"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "BaseProcess"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "LockType"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "Thread"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "cast"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "cloudpickle"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "torch"
+          },
+          {
+            "kind": "object",
+            "target": "dict",
+            "name": "__rsipod_hit__"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair:104"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "vllm.v1.executor.multiproc_executor:_pack_long_prompt_for_rpc:110"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406"
+          },
+          {
+            "kind": "code",
+            "target": "MultiprocExecutor.execute_model",
+            "name": "MultiprocExecutor.execute_model"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_Int32PromptList"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_int32_prompt_wire_pair"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_pack_long_prompt_for_rpc"
+          }
+        ],
+        "timings": {
+          "quiesce_wait_s": 2e-06,
+          "apply_s": 0.000583,
+          "cells_s": 3.8e-05,
+          "commit_s": 0.000621,
+          "committed_mono": 1655107.226895429
+        },
+        "txn": "tra79-int32-offline-reinstall"
+      },
+      "proof": {
+        "ok": true,
+        "findings": [],
+        "hashes": {
+          "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406": [
+            "35d4b3bca09e13b9"
+          ]
+        },
+        "witness": {
+          "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair:104": 1,
+          "vllm.v1.executor.multiproc_executor:_pack_long_prompt_for_rpc:110": 1,
+          "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406": 1
+        },
+        "witness_capture": {
+          "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair:104": 0,
+          "vllm.v1.executor.multiproc_executor:_pack_long_prompt_for_rpc:110": 0,
+          "vllm.v1.executor.multiproc_executor:MultiprocExecutor.execute_model:406": 0
+        }
+      },
+      "undo": {
+        "ok": true,
+        "findings": [],
+        "undone": 36,
+        "txn": "tra79-int32-offline-reinstall"
+      }
+    }
+  },
+  "worker_roles": {
+    "committed": [
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "committed",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "committed",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "committed",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "committed",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "committed",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "committed",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "committed",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "committed",
+        "abstain": true
+      }
+    ],
+    "undone": [
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "undone",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "undone",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "undone",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "undone",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "undone",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "undone",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "undone",
+        "abstain": true
+      },
+      {
+        "ok": true,
+        "findings": [],
+        "txn": "tra79-int32-offline",
+        "state": "undone",
+        "abstain": true
+      }
+    ]
+  },
+  "workload_witness_parser": "pass",
+  "microbench": [
+    {
+      "reqs": 8,
+      "tokens_per_request": 4096,
+      "case": "stock",
+      "wire_bytes": 263108,
+      "median_us": {
+        "pack": 0.505,
+        "dumps": 1080.851,
+        "dumps_prepacked": 1077.745,
+        "loads_stock_list_abi": 1326.66,
+        "total": 2409.835
+      },
+      "n": 90
+    },
+    {
+      "reqs": 8,
+      "tokens_per_request": 4096,
+      "case": "int32_single_wire_list_abi",
+      "wire_bytes": 133213,
+      "median_us": {
+        "pack": 767.737,
+        "dumps": 63.605,
+        "dumps_prepacked": 56.47,
+        "loads_stock_list_abi": 683.212,
+        "total": 1510.689
+      },
+      "n": 90
+    },
+    {
+      "reqs": 1,
+      "tokens_per_request": 65536,
+      "case": "stock",
+      "wire_bytes": 523729,
+      "median_us": {
+        "pack": 1.72,
+        "dumps": 2336.476,
+        "dumps_prepacked": 2327.546,
+        "loads_stock_list_abi": 2723.264,
+        "total": 5062.635
+      },
+      "n": 90
+    },
+    {
+      "reqs": 1,
+      "tokens_per_request": 65536,
+      "case": "int32_single_wire_list_abi",
+      "wire_bytes": 263475,
+      "median_us": {
+        "pack": 1473.429,
+        "dumps": 54.58,
+        "dumps_prepacked": 46.404,
+        "loads_stock_list_abi": 1299.06,
+        "total": 2828.884
+      },
+      "n": 90
+    },
+    {
+      "reqs": 4,
+      "tokens_per_request": 65536,
+      "case": "stock",
+      "wire_bytes": 2091214,
+      "median_us": {
+        "pack": 5.58,
+        "dumps": 9413.778,
+        "dumps_prepacked": 9248.703,
+        "loads_stock_list_abi": 11106.311,
+        "total": 20527.905
+      },
+      "n": 90
+    },
+    {
+      "reqs": 4,
+      "tokens_per_request": 65536,
+      "case": "int32_single_wire_list_abi",
+      "wire_bytes": 1050278,
+      "median_us": {
+        "pack": 6106.976,
+        "dumps": 368.769,
+        "dumps_prepacked": 292.589,
+        "loads_stock_list_abi": 8608.696,
+        "total": 15084.836
+      },
+      "n": 90
+    },
+    {
+      "reqs": 8,
+      "tokens_per_request": 65536,
+      "case": "stock",
+      "wire_bytes": 4182563,
+      "median_us": {
+        "pack": 7.995,
+        "dumps": 19109.26,
+        "dumps_prepacked": 19052.961,
+        "loads_stock_list_abi": 22574.517,
+        "total": 41859.536
+      },
+      "n": 90
+    },
+    {
+      "reqs": 8,
+      "tokens_per_request": 65536,
+      "case": "int32_single_wire_list_abi",
+      "wire_bytes": 2099347,
+      "median_us": {
+        "pack": 11982.178,
+        "dumps": 674.163,
+        "dumps_prepacked": 543.498,
+        "loads_stock_list_abi": 11054.522,
+        "total": 23882.895
+      },
+      "n": 90
+    }
+  ],
+  "python": "3.12.13 (main, Mar 10 2026, 18:17:25) [Clang 21.1.4 ]"
+}

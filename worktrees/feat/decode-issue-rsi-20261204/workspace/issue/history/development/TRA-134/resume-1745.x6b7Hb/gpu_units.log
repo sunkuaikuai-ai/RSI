@@ -1,0 +1,47 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       28.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       29.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       28.0C    158.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       26.0C    151.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+5       29.0C    149.0W     manual   800.0W     40%        0.0%      0.0%      0.0%      Normal   
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       27.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+4e27582d5f63620735a95b810cb938ffd428f112ceed1431cf449de820bf73f7  py_overlay/flash_mla/_tra134_flashmla.cpython-312-x86_64-linux-gnu.so
+0f9ee3c6c85e804816d26eae88e9d79437b8c5c1138a96b2bf28088c2eafc727  py_overlay/lightop/_tra134_lightop.cpython-312-x86_64-linux-gnu.so
+f4ae72860e27ba1916150d94420ba255bb75bee27f24c9d7836973d73ac90788  build_flashmla/_tra134_flashmla.cpython-312-x86_64-linux-gnu.so
+82f22089c6ddf47f9716b6e8ea595b3be33380637a50e10779b0ca8e975ac3b9  build_lightop/_tra134_lightop.cpython-312-x86_64-linux-gnu.so
+........................................................................ [ 23%]
+........................................................................ [ 47%]
+........................................................................ [ 71%]
+...................................................................ssss. [ 95%]
+.............                                                            [100%]
+=============================== warnings summary ===============================
+py_overlay/lightop/rmsnorm.py:574
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+
+py_overlay/lightop/rmsnorm.py:575
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+
+py_overlay/lightop/rmsnorm.py:576
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+    assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+
+::test_parity[64-1-16]
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/lightop/test/ci_tests/test_paged_mqa_logits_fp4.py:85: UserWarning: Specified kernel cache directory could not be created! This disables kernel caching. Specified directory is /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/ext_cache/xdg/torch/kernels. This warning will appear only once per process. (Triggered internally at /builds/dcutoolkit/deeplearing/pytorch/aten/src/ATen/native/hip/jit_utils.cpp:1507.)
+    v = (x / torch.exp2(exps)).clamp(-6, 6)
+
+tests/kernels/test_fp4_staging_launch.py::test_copy_and_changed_metadata_graph[0-0-32]
+tests/kernels/test_fp4_staging_launch.py::test_copy_and_changed_metadata_graph[0-0-128]
+  /usr/local/lib/python3.12/site-packages/torch/cuda/graphs.py:169: UserWarning: The CUDA Graph is empty. This usually means that the graph was attempted to be captured on wrong device or stream. (Triggered internally at /builds/dcutoolkit/deeplearing/pytorch/aten/src/ATen/hip/HIPGraph.cpp:212.)
+    super().capture_end()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+297 passed, 4 skipped, 6 warnings in 38.79s

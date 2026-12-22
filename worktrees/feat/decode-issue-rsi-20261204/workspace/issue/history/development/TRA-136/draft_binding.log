@@ -1,0 +1,114 @@
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+[2026-12-10 14:57:50] HCU adapter active
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:612: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:613: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:614: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+Current platform cuda does not have 'fn' attribute.
+HCU DSV41: Engram EDP independent-group guard installed
+HCU DSV41: DSpark FULL-graph bridge installed
+Load asm moe tuned csv: /usr/local/lib/python3.12/site-packages/aiter/configs/tuned_fmoe_asm_w8a8_channel.csv
+(MainProcess pid=592649) WARNING 12-10 14:58:42 [interface.py:1484] Unknown vLLM environment variable detected: VLLM_HCU_USE_CUSTOM_OPS
+(MainProcess pid=592649) WARNING 12-10 14:58:42 [interface.py:1484] Unknown vLLM environment variable detected: VLLM_HCU_DSPARK_ALLOW_DECODE_BENCH
+(MainProcess pid=592649) INFO 12-10 14:59:24 [model.py:744] Resolved architecture: DeepseekV41ForCausalLM
+(MainProcess pid=592649) INFO 12-10 14:59:24 [model.py:769] Defaulting to tokenizer_mode='deepseek_v41' for DeepseekV41ForCausalLM
+(MainProcess pid=592649) INFO 12-10 14:59:24 [model.py:2170] Using max model len 4096
+(MainProcess pid=592649) WARNING 12-10 14:59:24 [model.py:1116] Model does not support mm_device_do_normalize, forcing mm_device_do_normalize = False.
+(MainProcess pid=592649) INFO 12-10 14:59:24 [model.py:744] Resolved architecture: DeepseekV41ForCausalLM
+(MainProcess pid=592649) INFO 12-10 14:59:24 [model.py:2170] Using max model len 1048576
+(MainProcess pid=592649) INFO 12-10 15:00:10 [speculative.py:1799] Overriding draft model max model len from 1048576 to 4096
+(MainProcess pid=592649) INFO 12-10 15:00:10 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=256.
+(MainProcess pid=592649) INFO 12-10 15:00:10 [vllm.py:1490] Resolved Engram configuration: EngramConfig(cpu_offload=True, embedding_across_dp=False, dp_shared_memory=False, use_thp=False)
+(MainProcess pid=592649) WARNING 12-10 15:00:10 [vllm.py:1778] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=592649) INFO 12-10 15:00:10 [vllm.py:848] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(MainProcess pid=592649) INFO 12-10 15:00:10 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['native'])
+(MainProcess pid=592649) WARNING 12-10 15:00:10 [vllm.py:2360] max_num_scheduled_tokens is set to 256 based on the speculative decoding settings. This may lead to suboptimal performance. Consider increasing max_num_batched_tokens to accommodate the additional draft token slots, or decrease num_speculative_tokens.
+(MainProcess pid=592649) INFO 12-10 15:00:10 [vllm.py:2005] Cudagraph is disabled under eager mode
+(MainProcess pid=592649) INFO 12-10 15:00:10 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+config HcuDSV41CTW4A8Config
+(MainProcess pid=592649) INFO 12-10 15:00:10 [parallel_state.py:1929] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/ext_cache/tmp/tmptmror0m5/dist backend=nccl
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1210 15:00:10.667308 592649 ProcessGroupNCCL.cpp:1769] [PG ID 0 PG GUID 0 Rank 0] HeartbeatMonitor environments: TORCH_NCCL_ENABLE_MONITORING (Whether to kill program when no watchdog heartbeat detected): 1, TORCH_NCCL_DUMP_ON_TIMEOUT: 1, TORCH_NCCL_WAIT_TIMEOUT_DUMP_MILSEC: 15000, TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC: 480, TORCH_NCCL_COORD_CHECK_MILSEC: 1000, TORCH_NCCL_LOG_CPP_STACK_ON_UNCLEAN_SHUTDOWN: 1
+I1210 15:00:10.667322 592649 ProcessGroupNCCL.cpp:2108] [PG ID 0 PG GUID 0 Rank 0] PGNCCL Watchdog environments: TORCH_NCCL_RETHROW_CUDA_ERRORS: 1, TORCH_NCCL_PROPAGATE_ERROR: 0, TORCH_NCCL_DESYNC_DEBUG: 0
+I1210 15:00:10.667402 592649 ProcessGroupNCCL.cpp:1022] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 0
+I1210 15:00:10.667407 592649 ProcessGroupNCCL.cpp:1033] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL environments: NCCL version: 2.27.7, TORCH_NCCL_ASYNC_ERROR_HANDLING: 3, TORCH_NCCL_ENABLE_TIMING: 0, TORCH_NCCL_BLOCKING_WAIT: 0, TORCH_DISTRIBUTED_DEBUG: OFF, TORCH_NCCL_USE_TENSOR_REGISTER_ALLOCATOR_HOOK: 0, TORCH_NCCL_TRACE_BUFFER_SIZE: 2000, TORCH_NCCL_NAN_CHECK: 0, TORCH_NCCL_CUDA_EVENT_CACHE: 1
+I1210 15:00:10.667725 592649 ProcessGroupNCCL.cpp:1022] [PG ID 1 PG GUID 1 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 1
+I1210 15:00:10.682664 592649 ProcessGroupNCCL.cpp:1022] [PG ID 2 PG GUID 3 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 3
+I1210 15:00:10.686455 592649 ProcessGroupNCCL.cpp:1022] [PG ID 3 PG GUID 5 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 5
+I1210 15:00:10.689899 592649 ProcessGroupNCCL.cpp:1022] [PG ID 4 PG GUID 7 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 7
+I1210 15:00:10.693182 592649 ProcessGroupNCCL.cpp:1022] [PG ID 5 PG GUID 9 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 9
+I1210 15:00:10.696266 592649 ProcessGroupNCCL.cpp:1022] [PG ID 6 PG GUID 11 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 11
+I1210 15:00:10.699050 592649 ProcessGroupNCCL.cpp:1022] [PG ID 7 PG GUID 13 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 13
+(MainProcess pid=592649) INFO 12-10 15:00:10 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(MainProcess pid=592649) INFO 12-10 15:00:10 [__init__.py:868] Selected TritonInt8ScaledMMLinearKernel for CompressedTensorsW8A8Int8
+(MainProcess pid=592649) INFO 12-10 15:00:10 [attention.py:170] Using DeepSeek's fp8_ds_mla KV cache format.
+(MainProcess pid=592649) WARNING 12-10 15:00:10 [attention.py:554] Prefix-cache SWA replay is off on ROCm (the sparse SWA metadata builders forward replay_start, but the window clamp it relies on lives in the FlashInfer and FlashMLA prefill kernels, so the padded slots fault); the sliding-window cache takes part in prefix caching instead.
+(MainProcess pid=592649) INFO 12-10 15:00:11 [qkv_split.py:219] HCU Q/KV split admitted after native preflight
+(MainProcess pid=592649) WARNING 12-10 15:00:11 [w4a8_projections.py:286] DSV4.1 grouped channel INT8 WO-A skipped because this adapter build has no hcu_adapter.kernels.grouped_int8_wo_a_triton
+(MainProcess pid=592649) INFO 12-10 15:00:11 [w4a8_projections.py:307] DSV4.1 grouped channel INT8 WO-A: 3 layers
+(MainProcess pid=592649) INFO 12-10 15:00:11 [w4a8_projections.py:101] DSV4.1 channel INT8 vocabulary projection: model.markov_head.markov_w2
+model.layers.40.attn {'query': True, 'gate': True, 'norm': False} <class 'hcu_adapter.features.dsv41.dsv41_int8_linear.HcuDSV41Int8LinearMethod'> <class 'hcu_vllm_das.rms_norm.HcuRMSNorm'> <class 'vllm.model_executor.kernels.linear.scaled_mm.triton.TritonInt8ScaledMMLinearKernel'>
+I1210 15:00:11.258852 592649 ProcessGroupNCCL.cpp:1541] [PG ID 2 PG GUID 3 Rank 0] Starting to destroy process group, flushing operations.
+I1210 15:00:11.258869 592649 ProcessGroupNCCL.cpp:1568] [PG ID 2 PG GUID 3 Rank 0] Operations flushed, joining watchdog thread.
+I1210 15:00:11.258941 592649 ProcessGroupNCCL.cpp:2138] [PG ID 2 PG GUID 3 Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 15:00:11.258948 592649 ProcessGroupNCCL.cpp:1579] [PG ID 2 PG GUID 3 Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 15:00:11.258950 592649 ProcessGroupNCCL.cpp:1587] [PG ID 2 PG GUID 3 Rank 0] Destroy complete.
+I1210 15:00:11.258983 592649 ProcessGroupNCCL.cpp:1592] [PG ID 2 PG GUID 3 Rank 0] ProcessGroupNCCL destructor entered.
+I1210 15:00:11.259029 592649 ProcessGroupNCCL.cpp:1798] [PG ID 2 PG GUID 3 Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+I1210 15:00:11.266469 592649 ProcessGroupNCCL.cpp:1541] [PG ID 3 PG GUID 5 Rank 0] Starting to destroy process group, flushing operations.
+I1210 15:00:11.266477 592649 ProcessGroupNCCL.cpp:1568] [PG ID 3 PG GUID 5 Rank 0] Operations flushed, joining watchdog thread.
+I1210 15:00:11.266565 592649 ProcessGroupNCCL.cpp:2138] [PG ID 3 PG GUID 5 Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 15:00:11.266571 592649 ProcessGroupNCCL.cpp:1579] [PG ID 3 PG GUID 5 Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 15:00:11.266573 592649 ProcessGroupNCCL.cpp:1587] [PG ID 3 PG GUID 5 Rank 0] Destroy complete.
+I1210 15:00:11.266588 592649 ProcessGroupNCCL.cpp:1592] [PG ID 3 PG GUID 5 Rank 0] ProcessGroupNCCL destructor entered.
+I1210 15:00:11.266629 592649 ProcessGroupNCCL.cpp:1798] [PG ID 3 PG GUID 5 Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+I1210 15:00:11.270296 592649 ProcessGroupNCCL.cpp:1541] [PG ID 4 PG GUID 7 Rank 0] Starting to destroy process group, flushing operations.
+I1210 15:00:11.270304 592649 ProcessGroupNCCL.cpp:1568] [PG ID 4 PG GUID 7 Rank 0] Operations flushed, joining watchdog thread.
+I1210 15:00:11.270357 592649 ProcessGroupNCCL.cpp:2138] [PG ID 4 PG GUID 7 Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 15:00:11.270363 592649 ProcessGroupNCCL.cpp:1579] [PG ID 4 PG GUID 7 Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 15:00:11.270365 592649 ProcessGroupNCCL.cpp:1587] [PG ID 4 PG GUID 7 Rank 0] Destroy complete.
+I1210 15:00:11.270375 592649 ProcessGroupNCCL.cpp:1592] [PG ID 4 PG GUID 7 Rank 0] ProcessGroupNCCL destructor entered.
+I1210 15:00:11.270452 592649 ProcessGroupNCCL.cpp:1798] [PG ID 4 PG GUID 7 Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+I1210 15:00:11.273684 592649 ProcessGroupNCCL.cpp:1541] [PG ID 5 PG GUID 9 Rank 0] Starting to destroy process group, flushing operations.
+I1210 15:00:11.273691 592649 ProcessGroupNCCL.cpp:1568] [PG ID 5 PG GUID 9 Rank 0] Operations flushed, joining watchdog thread.
+I1210 15:00:11.273738 592649 ProcessGroupNCCL.cpp:2138] [PG ID 5 PG GUID 9 Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 15:00:11.273746 592649 ProcessGroupNCCL.cpp:1579] [PG ID 5 PG GUID 9 Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 15:00:11.273747 592649 ProcessGroupNCCL.cpp:1587] [PG ID 5 PG GUID 9 Rank 0] Destroy complete.
+I1210 15:00:11.273757 592649 ProcessGroupNCCL.cpp:1592] [PG ID 5 PG GUID 9 Rank 0] ProcessGroupNCCL destructor entered.
+I1210 15:00:11.273828 592649 ProcessGroupNCCL.cpp:1798] [PG ID 5 PG GUID 9 Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+I1210 15:00:11.277070 592649 ProcessGroupNCCL.cpp:1541] [PG ID 6 PG GUID 11 Rank 0] Starting to destroy process group, flushing operations.
+I1210 15:00:11.277076 592649 ProcessGroupNCCL.cpp:1568] [PG ID 6 PG GUID 11 Rank 0] Operations flushed, joining watchdog thread.
+I1210 15:00:11.277129 592649 ProcessGroupNCCL.cpp:2138] [PG ID 6 PG GUID 11 Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 15:00:11.277135 592649 ProcessGroupNCCL.cpp:1579] [PG ID 6 PG GUID 11 Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 15:00:11.277137 592649 ProcessGroupNCCL.cpp:1587] [PG ID 6 PG GUID 11 Rank 0] Destroy complete.
+I1210 15:00:11.277146 592649 ProcessGroupNCCL.cpp:1592] [PG ID 6 PG GUID 11 Rank 0] ProcessGroupNCCL destructor entered.
+I1210 15:00:11.277199 592649 ProcessGroupNCCL.cpp:1798] [PG ID 6 PG GUID 11 Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+I1210 15:00:11.279896 592649 ProcessGroupNCCL.cpp:1541] [PG ID 7 PG GUID 13 Rank 0] Starting to destroy process group, flushing operations.
+I1210 15:00:11.279901 592649 ProcessGroupNCCL.cpp:1568] [PG ID 7 PG GUID 13 Rank 0] Operations flushed, joining watchdog thread.
+I1210 15:00:11.279947 592649 ProcessGroupNCCL.cpp:2138] [PG ID 7 PG GUID 13 Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 15:00:11.279953 592649 ProcessGroupNCCL.cpp:1579] [PG ID 7 PG GUID 13 Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 15:00:11.279954 592649 ProcessGroupNCCL.cpp:1587] [PG ID 7 PG GUID 13 Rank 0] Destroy complete.
+I1210 15:00:11.279964 592649 ProcessGroupNCCL.cpp:1592] [PG ID 7 PG GUID 13 Rank 0] ProcessGroupNCCL destructor entered.
+I1210 15:00:11.279991 592649 ProcessGroupNCCL.cpp:1798] [PG ID 7 PG GUID 13 Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+I1210 15:00:11.282730 592649 ProcessGroupNCCL.cpp:1541] [PG ID 1 PG GUID 1 Rank 0] Starting to destroy process group, flushing operations.
+I1210 15:00:11.282738 592649 ProcessGroupNCCL.cpp:1568] [PG ID 1 PG GUID 1 Rank 0] Operations flushed, joining watchdog thread.
+I1210 15:00:11.282796 592649 ProcessGroupNCCL.cpp:2138] [PG ID 1 PG GUID 1 Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 15:00:11.282804 592649 ProcessGroupNCCL.cpp:1579] [PG ID 1 PG GUID 1 Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 15:00:11.282805 592649 ProcessGroupNCCL.cpp:1587] [PG ID 1 PG GUID 1 Rank 0] Destroy complete.
+I1210 15:00:11.282817 592649 ProcessGroupNCCL.cpp:1592] [PG ID 1 PG GUID 1 Rank 0] ProcessGroupNCCL destructor entered.
+I1210 15:00:11.282845 592649 ProcessGroupNCCL.cpp:1798] [PG ID 1 PG GUID 1 Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+I1210 15:00:11.291960 592649 ProcessGroupNCCL.cpp:1541] [PG ID 0 PG GUID 0 Rank 0] Starting to destroy process group, flushing operations.
+I1210 15:00:11.291967 592649 ProcessGroupNCCL.cpp:1568] [PG ID 0 PG GUID 0 Rank 0] Operations flushed, joining watchdog thread.
+I1210 15:00:11.292025 592649 ProcessGroupNCCL.cpp:2138] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 15:00:11.292030 592649 ProcessGroupNCCL.cpp:1579] [PG ID 0 PG GUID 0 Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 15:00:11.292032 592649 ProcessGroupNCCL.cpp:1587] [PG ID 0 PG GUID 0 Rank 0] Destroy complete.
+I1210 15:00:11.292063 592649 ProcessGroupNCCL.cpp:1592] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL destructor entered.
+I1210 15:00:11.292096 592649 ProcessGroupNCCL.cpp:1798] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-136/draft_binding.py", line 53, in <module>
+[rank0]:     assert all(status.values())
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^
+[rank0]: AssertionError

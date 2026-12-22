@@ -1,0 +1,53 @@
+[2026-12-09 01:43:26] === Checking nmz10 VRAM (0%) and port 6543 free ===
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU[0]		: HCU memory use (%): 0
+HCU[1]		: HCU memory use (%): 0
+HCU[2]		: HCU memory use (%): 0
+HCU[3]		: HCU memory use (%): 0
+HCU[4]		: HCU memory use (%): 0
+HCU[5]		: HCU memory use (%): 0
+HCU[6]		: HCU memory use (%): 0
+HCU[7]		: HCU memory use (%): 0
+================================================================================================
+======================================== End of SMI Log ========================================
+PORT_6543_FREE
+[2026-12-09 01:43:27] === Starting clean standalone vllm serve on nmz10:6543 ===
+[2026-12-09 01:43:30] Waiting for http://127.0.0.1:6543/health ...
+[2026-12-09 01:44:22] Still starting (elapsed ~60s)...
+PRECHECK_OK vllm=0.33.0+dtk2610.torch2130.2612042108.g6d95a5 (/usr/local/lib/python3.12/site-packages/vllm/__init__.py)
+PRECHECK_OK ct_w4a8_overlap=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/vllm-hcu/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py mode=aux
+PRECHECK_OK int8_scaled_mm_cpp=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/adapter-das/hcu_adapter/kernels/int8_scaled_mm_cpp.py pr303_markers=OK
+PRECHECK_OK vllm_scaled_mm=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/adapter-das/hcu_adapter/bridges/vllm_scaled_mm.py
+Preloading 48 shards from /model/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-wo_a-markov_head-lm_head
+[2026-12-09 01:45:24] Still starting (elapsed ~120s)...
+PRECHECK_OK vllm=0.33.0+dtk2610.torch2130.2612042108.g6d95a5 (/usr/local/lib/python3.12/site-packages/vllm/__init__.py)
+PRECHECK_OK ct_w4a8_overlap=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/vllm-hcu/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py mode=aux
+PRECHECK_OK int8_scaled_mm_cpp=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/adapter-das/hcu_adapter/kernels/int8_scaled_mm_cpp.py pr303_markers=OK
+PRECHECK_OK vllm_scaled_mm=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/adapter-das/hcu_adapter/bridges/vllm_scaled_mm.py
+Preloading 48 shards from /model/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-wo_a-markov_head-lm_head
+[2026-12-09 01:46:27] Still starting (elapsed ~180s)...
+Unbundle Objects Error: Failed to decompress input: Could not decompress embedded file contents: zlib error: Z_DATA_ERROR
+Unbundle Objects Error: Failed to decompress input: Could not decompress embedded file contents: zlib error: Z_DATA_ERROR
+Unbundle Objects Error: Failed to decompress input: Could not decompress embedded file contents: zlib error: Z_DATA_ERROR
+(APIServer pid=760489) INFO 12-09 01:46:23 [utils.py:1279] Started DP Coordinator process (PID: 761176)
+(APIServer pid=760489) INFO 12-09 01:46:23 [base.py:283] Multi-modal warmup completed in 0.054s
+[2026-12-09 01:47:31] Still starting (elapsed ~240s)...
+(Worker pid=763458) INFO 12-09 01:47:29 [cuda_communicator.py:353] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'etp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=763458) INFO 12-09 01:47:30 [cuda_communicator.py:353] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'dp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=763458) INFO 12-09 01:47:30 [cuda_communicator.py:353] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'ep:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=763458) INFO 12-09 01:47:30 [cuda_communicator.py:280] Using DeepEPLLAll2AllManager all2all manager.
+(Worker pid=763458) INFO 12-09 01:47:30 [parallel_state.py:2385] rank 0 in world size 8 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+[2026-12-09 01:48:36] Still starting (elapsed ~300s)...
+(Worker_DP5_EP5 pid=763326) INFO 12-09 01:48:33 [dspark_ll.py:77] HCU W4A8 model entry IPC clean executing: experts=128 capacity=256 buffer_id=140318870390496
+(Worker_DP7_EP7 pid=763485) INFO 12-09 01:48:33 [dspark_ll.py:77] HCU W4A8 model entry IPC clean executing: experts=128 capacity=256 buffer_id=140000431537088
+(Worker_DP0_EP0 pid=763458) INFO 12-09 01:48:35 [indexer.py:1035] DSA indexer decode path: use_flattening=True supports_varlen=False (next_n=6, use_fp4_cache=True)
+(Worker_DP0_EP0 pid=763458) INFO 12-09 01:48:35 [speculator.py:323] Attention backend(s) DEEPSEEK_SPARSE_SWA cannot update draft decode metadata in place; falling back to rebuilding attention metadata eagerly.
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/20 [00:00<?, ?it/s][2026-12-09 01:49:39] Still starting (elapsed ~360s)...
+(Worker_DP6_EP6 pid=763355) INFO 12-09 01:49:35 [speculator.py:170] Capturing model for DSpark speculator...
+Capturing decoder replay CUDA graphs (PIECEWISE): 100%|██████████| 2/2 [00:00<00:00,  2.51it/s]Capturing decoder replay CUDA graphs (PIECEWISE): 100%|██████████| 2/2 [00:00<00:00,  2.67it/s]
+(Worker_DP0_EP0 pid=763458) INFO 12-09 01:49:35 [speculator.py:170] Capturing model for DSpark speculator...
+Capturing dspark CUDA graphs (FULL):   0%|          | 0/19 [00:00<?, ?it/s](Worker_DP4_EP4 pid=763381) INFO 12-09 01:49:35 [speculator.py:170] Capturing model for DSpark speculator...
+Capturing dspark CUDA graphs (FULL):   5%|▌         | 1/19 [00:00<00:06,  2.83it/s]Capturing dspark CUDA graphs (FULL):  11%|█         | 2/19 [00:00<00:05,  3.13it/s]Capturing dspark CUDA graphs (FULL):  16%|█▌        | 3/19 [00:01<00:05,  2.88it/s]Capturing dspark CUDA graphs (FULL):  21%|██        | 4/19 [00:01<00:05,  2.77it/s]Capturing dspark CUDA graphs (FULL):  26%|██▋       | 5/19 [00:01<00:04,  3.00it/s]Capturing dspark CUDA graphs (FULL):  32%|███▏      | 6/19 [00:01<00:04,  3.16it/s]Capturing dspark CUDA graphs (FULL):  37%|███▋      | 7/19 [00:02<00:03,  3.28it/s]Capturing dspark CUDA graphs (FULL):  42%|████▏     | 8/19 [00:02<00:03,  3.38it/s]Capturing dspark CUDA graphs (FULL):  47%|████▋     | 9/19 [00:02<00:02,  3.44it/s]Capturing dspark CUDA graphs (FULL):  53%|█████▎    | 10/19 [00:03<00:02,  3.49it/s]Capturing dspark CUDA graphs (FULL):  58%|█████▊    | 11/19 [00:03<00:02,  3.48it/s][2026-12-09 01:49:49] Service HEALTH_OK! server_pid=760489
+{"object":"list","data":[{"id":"dsv41-flash-d","object":"model","created":1796752189,"owned_by":"vllm","root":"/model/DeepSeek-V4.1-Flash-1017-Channel-INT4-w4a8-wo_a-markov_head-lm_head","parent":null,"max_model_len":262144,"permission":[{"id":"modelperm-b72e2b1105ec0222","object":"model_permission","created":1796752189,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}

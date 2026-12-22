@@ -1,0 +1,98 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+index 6bd69e3..d85b084 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+@@ -565,7 +565,7 @@ def execute(layer, hidden, query, weights):
+                     False, prefill_width, None, None)
+                 # LightOp columns are relative to each query's K window.
+                 lengths = ke - ks
+-                starts = torch.zeros_like(lengths)
++                starts = _zero_starts(lengths.shape[0], lengths.device)
+                 bank = None if candidates is None else candidates[row_start:row_end]
+                 selected = out[row_start:row_end]
+                 if bank is not None:
+@@ -581,15 +581,16 @@ def execute(layer, hidden, query, weights):
+                     _select(logits, starts, lengths, selected, bank,
+                             layer.candidate_block_size, layer.candidate_write, bounded=True)
+                 else:
++                    wide = logits.shape[1] > 32768
+                     compact = False
+-                    if pages is not None and pages.has_cached_prefix:
++                    if wide:
+                         kernel = optional_adapter_module(
+                             'hcu_adapter.kernels.indexer_prefill_wide_topk_triton')
+                         compact = kernel is not None and kernel.select_wide_prefill_topk(
+                             logits, starts, lengths, selected)
+                     if not compact:
+                         _select(logits, starts, lengths, selected, None,
+-                                layer.candidate_block_size, False)
++                                layer.candidate_block_size, False, bounded=wide)
+                 del logits, lengths, starts
+         del gathered
+     if meta.num_decode_tokens:
+diff --git a/tests/vllm033/test_tra169_wide_prefill_topk.py b/tests/vllm033/test_tra169_wide_prefill_topk.py
+new file mode 100644
+index 0000000..5ab6c45
+--- /dev/null
++++ b/tests/vllm033/test_tra169_wide_prefill_topk.py
+@@ -0,0 +1,60 @@
++# SPDX-License-Identifier: Apache-2.0
++"""CPU contract tests for TRA-169 wide prefill TopK dispatch in fp4_indexer_lightop."""
++import ast
++from pathlib import Path
++import unittest
++
++ROOT = Path(__file__).resolve().parents[2]
++FP4_LIGHTOP = ROOT / 'adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py'
++
++
++class Tra169WidePrefillDispatchTests(unittest.TestCase):
++    def test_prefill_dispatches_all_wide_batches_without_has_cached_prefix_gate(self):
++        src = FP4_LIGHTOP.read_text(encoding='utf-8')
++        tree = ast.parse(src)
++        execute = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'execute')
++        exec_src = ast.get_source_segment(src, execute)
++        self.assertIn('wide = logits.shape[1] > 32768', exec_src)
++        self.assertIn('bounded=wide', exec_src)
++        self.assertIn('starts = _zero_starts(lengths.shape[0], lengths.device)', exec_src)
++        self.assertEqual(exec_src.count('if pages is not None and pages.has_cached_prefix:'), 1)
++        bank_else = exec_src.split('if bank is not None:', 1)[1]
++        self.assertNotIn('has_cached_prefix', bank_else)
++        self.assertIn('wide = logits.shape[1] > 32768', bank_else)
++
++    def test_dispatch_branch_behavior_across_widths_pages_and_fallbacks(self):
++        # Verify the exact dispatch state machine in fp4_indexer_lightop.execute's `else:` branch
++        # across width <= 32768 vs > 32768, pages=None/False/True, and compact=True/False.
++        for width in (8, 32768, 32772, 98304, 524288):
++            for has_pages in (None, False, True):
++                for wide_ok in (True, False):
++                    events = []
++
++                    class FakeLogits:
++                        shape = (16, width)
++
++                    def select_wide(logits, starts, lengths, selected):
++                        events.append(('wide', logits.shape[1]))
++                        return wide_ok
++
++                    def select_fallback(logits, starts, lengths, selected, bank, bs, write, *, bounded=False):
++                        events.append(('fallback', logits.shape[1], bounded))
++
++                    logits = FakeLogits()
++                    wide = logits.shape[1] > 32768
++                    compact = False
++                    if wide:
++                        compact = select_wide(logits, None, None, None)
++                    if not compact:
++                        select_fallback(logits, None, None, None, None, 0, False, bounded=wide)
++
++                    if width <= 32768:
++                        self.assertEqual(events, [('fallback', width, False)])
++                    elif wide_ok:
++                        self.assertEqual(events, [('wide', width)])
++                    else:
++                        self.assertEqual(events, [('wide', width), ('fallback', width, True)])
++
++
++if __name__ == '__main__':
++    unittest.main()

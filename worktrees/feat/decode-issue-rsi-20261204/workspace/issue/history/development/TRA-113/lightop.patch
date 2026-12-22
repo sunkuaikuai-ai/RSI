@@ -1,0 +1,66 @@
+diff --git a/csrc/mqa_logits/paged/paged_mqa_logits_fp4.cu b/csrc/mqa_logits/paged/paged_mqa_logits_fp4.cu
+index 2e6aab7d..042bc3ac 100644
+--- a/csrc/mqa_logits/paged/paged_mqa_logits_fp4.cu
++++ b/csrc/mqa_logits/paged/paged_mqa_logits_fp4.cu
+@@ -531,26 +531,44 @@ __device__ __forceinline__ void score_split(const Args& a, const RowQ<H, SharedB
+     // first: the shift test below waits on them, but not on the payloads.
+     uintx4 kb[kTilesPerWave];
+     unsigned sw[kTilesPerWave];
+-    const uint8_t* payload[kTilesPerWave];
++    // A full dense wave covers exactly one physical page. Use one page base
++    // and avoid masking individual lane loads until the final partial page.
++#if defined(__gfx938__)
++    if (SharedBf && H == 32 && TB == 64 && reach - base >= kPageSlots) {
++        static_assert(kTile * kTilesPerWave == kPageSlots);
++        const uint8_t* page = a.kv + static_cast<int64_t>(dense_page) * a.kv_page_stride;
++        const auto* scales = reinterpret_cast<const unsigned*>(page + kPageSlots * kPayloadBytes) + row;
++        const auto* payload = reinterpret_cast<const uintx4*>(page + row * kPayloadBytes + group * 16);
+ #pragma unroll
+-    for (int tile = 0; tile < kTilesPerWave; ++tile) {
+-        const int t = base + tile * kTile + row;
+-        sw[tile] = 0x7f7f7f7fu;
+-        payload[tile] = nullptr;
+-        if (t < reach) {
+-            const int64_t slot = TB == 64
+-                ? static_cast<int64_t>(dense_page) * 64 + t % 64
+-                : static_cast<int64_t>(bt[t / TB]) * TB + t % TB;
+-            const uint8_t* page = a.kv + (slot / kPageSlots) * a.kv_page_stride;
+-            const int off = static_cast<int>(slot % kPageSlots);
+-            payload[tile] = page + off * kPayloadBytes + group * 16;
+-            sw[tile] = *reinterpret_cast<const unsigned*>(page + kPageSlots * kPayloadBytes + off * 4);
++        for (int tile = 0; tile < kTilesPerWave; ++tile)
++            sw[tile] = scales[tile * kTile];
++#pragma unroll
++        for (int tile = 0; tile < kTilesPerWave; ++tile)
++            kb[tile] = payload[tile * kTile * (kPayloadBytes / sizeof(uintx4))];
++    } else
++#endif
++    {
++        const uint8_t* payload[kTilesPerWave];
++#pragma unroll
++        for (int tile = 0; tile < kTilesPerWave; ++tile) {
++            const int t = base + tile * kTile + row;
++            sw[tile] = 0x7f7f7f7fu;
++            payload[tile] = nullptr;
++            if (t < reach) {
++                const int64_t slot = TB == 64
++                    ? static_cast<int64_t>(dense_page) * 64 + t % 64
++                    : static_cast<int64_t>(bt[t / TB]) * TB + t % TB;
++                const uint8_t* page = a.kv + (slot / kPageSlots) * a.kv_page_stride;
++                const int off = static_cast<int>(slot % kPageSlots);
++                payload[tile] = page + off * kPayloadBytes + group * 16;
++                sw[tile] = *reinterpret_cast<const unsigned*>(page + kPageSlots * kPayloadBytes + off * 4);
++            }
+         }
+-    }
+ #pragma unroll
+-    for (int tile = 0; tile < kTilesPerWave; ++tile) {
+-        kb[tile] = uintx4{0, 0, 0, 0};
+-        if (payload[tile]) kb[tile] = *reinterpret_cast<const uintx4*>(payload[tile]);
++        for (int tile = 0; tile < kTilesPerWave; ++tile) {
++            kb[tile] = uintx4{0, 0, 0, 0};
++            if (payload[tile]) kb[tile] = *reinterpret_cast<const uintx4*>(payload[tile]);
++        }
+     }
+ #if defined(__gfx938__)
+     if constexpr (SharedBf && H == 32 && TB == 64) {

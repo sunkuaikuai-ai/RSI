@@ -1,0 +1,488 @@
+{
+  "outcome": "pass",
+  "bases": {
+    "vllm-hcu": "947c66a38e6e539961da3640e49b04ba48da2dae",
+    "adapter-das": "6a1648f1389a5aeb3ca8bf8886215ccccdb494ba"
+  },
+  "plugin_reader_sha256": {
+    "adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py": "12c4aaca24735cdae697dd93c2e6534d066004c0f647c11c83d209412f7dfefc",
+    "adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py": "904645255c67201403ac09f43b83e11de8d57815ddcf5e281a623913a96f52cf"
+  },
+  "base_sha256": "651e0e0432082e0bd02d18e5c8996a5080a6e65d314d498c236894e8938ad03e",
+  "candidate_sha256": "a5a9aa1e359cc7138d44893b3ad3ac28f37ef7ad35a358a0c80cf5432d01d2cb",
+  "provider_source_sha256": "09ec8257c0be36a6f5e4aeb191bf69ace54cfc0983d87827ceceb470e212d459",
+  "torch": "2.12.1+cpu",
+  "triton": "3.9.0",
+  "target": [
+    [
+      "try_prefill",
+      24
+    ]
+  ],
+  "base_hash": "651e0e0432082e0b",
+  "try_prefill_base_code_fingerprint": "f472e833e7646847",
+  "cases": {
+    "readers": {
+      "stock_c1": {
+        "core_launch_rows_per_layer": [
+          [
+            7,
+            2
+          ],
+          [],
+          [
+            7,
+            2
+          ]
+        ],
+        "vendor_calls": 6,
+        "fused_shapes": [
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ],
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ],
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ]
+        ],
+        "equal_tensors": 21
+      },
+      "prepared_c2_bounded_replay": {
+        "core_launch_rows_per_layer": [
+          [
+            7,
+            2
+          ],
+          [],
+          [
+            7,
+            2
+          ]
+        ],
+        "vendor_calls": 6,
+        "fused_shapes": [
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ],
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ],
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ]
+        ],
+        "equal_tensors": 21
+      },
+      "swa_only": {
+        "core_launch_rows_per_layer": [
+          [
+            7,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            7,
+            2
+          ]
+        ],
+        "vendor_calls": 6,
+        "fused_shapes": [
+          [
+            7,
+            128
+          ],
+          [
+            2,
+            128
+          ],
+          [
+            7,
+            128
+          ],
+          [
+            2,
+            128
+          ],
+          [
+            7,
+            128
+          ],
+          [
+            2,
+            128
+          ]
+        ],
+        "equal_tensors": 21
+      },
+      "adapter_decline_to_exact_core_fallback": {
+        "core_launch_rows_per_layer": [
+          [
+            7,
+            2
+          ],
+          [],
+          [
+            7,
+            2
+          ]
+        ],
+        "vendor_calls": 0,
+        "fused_shapes": [],
+        "equal_tensors": 15
+      },
+      "mixed_decode_metadata": {
+        "core_launch_rows_per_layer": [
+          [
+            7,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            7,
+            2
+          ]
+        ],
+        "vendor_calls": 6,
+        "fused_shapes": [
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ],
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ],
+          [
+            7,
+            640
+          ],
+          [
+            2,
+            640
+          ]
+        ],
+        "equal_tensors": 21
+      }
+    },
+    "direct": {
+      "target_640_partial_tile": {
+        "fused_shapes": [
+          [
+            7,
+            640
+          ]
+        ],
+        "equal_tensors": 4
+      },
+      "target_128_rank3_no_sink": {
+        "fused_shapes": [
+          [
+            7,
+            128
+          ]
+        ],
+        "equal_tensors": 3
+      },
+      "target_640_unaligned_contiguous": {
+        "fused_shapes": [
+          [
+            7,
+            640
+          ]
+        ],
+        "equal_tensors": 4
+      },
+      "target_640_single_row": {
+        "fused_shapes": [
+          [
+            1,
+            640
+          ]
+        ],
+        "equal_tensors": 4
+      },
+      "gfx936": {
+        "fused_shapes": [],
+        "equal_tensors": 4
+      },
+      "capture": {
+        "fused_shapes": [],
+        "equal_tensors": 4
+      },
+      "different_current_device": {
+        "fused_shapes": [],
+        "equal_tensors": 4
+      },
+      "other_provider_same_abi": {
+        "fused_shapes": [],
+        "equal_tensors": 4
+      },
+      "other_supported_heads": {
+        "fused_shapes": [],
+        "equal_tensors": 4
+      },
+      "other_supported_width": {
+        "fused_shapes": [],
+        "equal_tensors": 4
+      },
+      "strided_indices": {
+        "fused_shapes": [],
+        "equal_tensors": 4
+      },
+      "strided_lengths": {
+        "fused_shapes": [],
+        "equal_tensors": 4
+      },
+      "no_lengths": {
+        "fused_shapes": [],
+        "equal_tensors": 3
+      },
+      "ragged": {
+        "fused_shapes": [],
+        "equal_tensors": 1
+      },
+      "unsupported_dimensions": {
+        "fused_shapes": [],
+        "equal_tensors": 1
+      },
+      "vendor_error_propagates": {
+        "fused_shapes": [],
+        "equal_tensors": 1
+      }
+    }
+  },
+  "fused_launch_witnesses": {
+    "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28": 28
+  },
+  "plugin_readers_preserved_and_adapter_undo_verified": true,
+  "receipts": {
+    "prepare": {
+      "ok": true,
+      "findings": [],
+      "staged": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28": {
+          "added": true
+        },
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_can_fuse_prefill_mask:41": {
+          "added": true
+        },
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:24": {
+          "changed": true,
+          "base_hash": "f472e833e7646847",
+          "new_hash": "ffe56099a29c237c",
+          "functions": 1,
+          "via": 1
+        }
+      },
+      "timings": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+          "scan": "namespace",
+          "locate_s": 3.7e-05,
+          "analyze_s": 0.009468,
+          "parse_s": 0.001703,
+          "compile_s": 0.002071,
+          "parse_compile_s": 0.003774,
+          "suspended": false,
+          "live_frames_s": 6.2e-05,
+          "compare_s": 0.002123,
+          "stage_s": 0.010286
+        }
+      },
+      "targets": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+          [
+            "try_prefill",
+            24
+          ]
+        ]
+      },
+      "txn": "local-tra76-warm"
+    },
+    "validate": {
+      "ok": true,
+      "findings": [],
+      "checked": 1,
+      "txn": "local-tra76-warm"
+    },
+    "commit": {
+      "ok": true,
+      "findings": [],
+      "changes": 13,
+      "journal": [
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "sys"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "triton"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "tl"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_can_fuse_prefill_mask:41"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:24"
+        },
+        {
+          "kind": "code",
+          "target": "try_prefill",
+          "name": "try_prefill"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_mask_prefill_selectors"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_can_fuse_prefill_mask"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28@launch:hcu_adapter.kernels.mla_sparse_prefill_dtk._mask_prefill_selectors"
+        },
+        {
+          "kind": "call",
+          "target": "unhook hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28",
+          "name": "unhook hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28"
+        }
+      ],
+      "timings": {
+        "quiesce_wait_s": 2e-06,
+        "apply_s": 0.000898,
+        "cells_s": 3.6e-05,
+        "commit_s": 0.000933,
+        "committed_mono": 1657815.858617373
+      },
+      "txn": "local-tra76-warm"
+    },
+    "witness_check": {
+      "ok": true,
+      "findings": [],
+      "counts": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28": 28,
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_can_fuse_prefill_mask:41": 37,
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:24": 46
+      },
+      "capture_counts": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28": 0,
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_can_fuse_prefill_mask:41": 0,
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:24": 0
+      },
+      "ran": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28": "ran during capture 0, ran live 28",
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_can_fuse_prefill_mask:41": "ran during capture 0, ran live 37",
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:24": "ran during capture 0, ran live 46"
+      },
+      "probe_errors": {},
+      "first_hit": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28": 1657817.074616288,
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_can_fuse_prefill_mask:41": 1657817.074524888,
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:24": 1657817.074465449
+      },
+      "first_hit_wall": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors:28": 1796544853.6912205,
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:_can_fuse_prefill_mask:41": 1796544853.691129,
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:24": 1796544853.691071
+      }
+    },
+    "undo": {
+      "ok": true,
+      "findings": [],
+      "undone": 13,
+      "txn": "local-tra76-warm"
+    },
+    "at_base": {
+      "ok": true,
+      "findings": [],
+      "pending_txns": [],
+      "journal_len": 0,
+      "modules": {
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+          "6a5fe0ea0b3f904f",
+          "6a5fe0ea0b3f904f"
+        ]
+      },
+      "extra_names": {},
+      "missing_names": {},
+      "extra_attrs": {},
+      "engine_names": {},
+      "lazy_imports": {},
+      "poisoned": false
+    }
+  }
+}

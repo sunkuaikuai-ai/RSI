@@ -1,0 +1,72 @@
+== 预检 ==
+  [OK]   在 183（router 同机，127.0.0.1:1025 可达）
+  [OK]   客户端容器 agentx-eval-dsv41-int4
+  [OK]   AgentX 1.0.7
+  [OK]   http://1.1.1.5:1659/metrics -> 200
+  [OK]   http://127.0.0.1:8020/metrics -> 200
+  [OK]   router 真实推理 -> 200  {"id":"chatcmpl-bf4de6fc-debb-4ed7-a279-6cdcd8c245b4","object":"chat.completion","created":1797113154,"model":"DeepSeek-V4.1-Flash-1017","choices":[{"index":0,"
+  [OK]   tokenizer
+  [OK]   tokenizer 可被 aiperf 加载：OK loaded in 4.8s encode_len=7 path=/nfs/zhiyu/wph/recipe_1203/dsv41_int4/server/tokenizer_parent/tokenizer
+  [OK]   数据集 train_512k_v3.jsonl
+  [OK]   配置 agentx_pd178183.yaml
+  [OK]   ignore_eos=true
+
+数据集   : /nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/dataset/train_512k_v3.jsonl
+端点     : http://127.0.0.1:1025  (P http://1.1.1.5:1659 / D http://127.0.0.1:8020)
+SLO      : 2min 窗 TTFT P90<=20000ms / TPOT P90<=30ms，连续5窗 / 超阈<0.20
+并发阶梯 : 64   每档 1800s   组间 0s
+产物     : /nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/artifacts/ax64_mix72_cap262_r8k_b_bs64_1800s
+预检通过
+===== 并发 64 / 1800s =====
+========================================================================
+[22:06:00] 并发 64 / 1800s
+[22:06:00]   配置     : /nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/config/agentx_pd178183.yaml
+[22:06:00]   生效配置 : /nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/artifacts/ax64_mix72_cap262_r8k_b_bs64_1800s/conc64/effective_config.yaml
+[22:06:00]   数据集   : /nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/dataset/train_512k_v3.jsonl
+[22:06:00]   sessions : 151
+[22:06:00]   router   : http://127.0.0.1:1025
+[22:06:00]   prefill  : http://1.1.1.5:1659
+[22:06:00]   decode   : http://127.0.0.1:8020
+[22:06:00]   产物     : /nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/artifacts/ax64_mix72_cap262_r8k_b_bs64_1800s/conc64
+[22:06:00]   SLA      : time_to_first_token:20000 inter_token_latency:30
+[22:06:00]   flush    : 否
+========================================================================
+[22:06:00] [1/6] 健康检查 ...
+[22:06:00]   ✓ 端点可达
+[22:06:00] [2/6] 抓取基线快照 ...
+[22:06:00]   ✓ baseline_prefill.prom 786 行
+[22:06:00]   ✓ baseline_decode.prom 4114 行
+[22:06:00] [3/6] 跳过 flush_cache（保持服务端缓存状态）
+[22:06:00] [4/6] 启动跑测（预计 1800s + 最多 40s 收尾）...
+[22:36:59]   跑测结束 (exit=0)
+[22:36:59] [5/6] 抓取结束快照 ...
+[22:36:59]   ✓ final_prefill.prom 786 行
+[22:36:59]   ✓ final_decode.prom 4116 行
+[22:36:59] [6/6] 生成分析报告 ...
+[22:36:59]   ✓ COMPARISON.md
+[22:37:00]   ⚠ 窗口SLO：未通过 —— 明细见 WINDOW_SLO.md
+[22:37:00]   ✓ DELTA.md
+[22:37:00]   ✓ CONCURRENCY.md / VALIDATION.md
+========================================================================
+[22:37:00] 完成。产物目录：/nfs/zhiyu/wph/recipe_1203/dsv41_int4/client/artifacts/ax64_mix72_cap262_r8k_b_bs64_1800s/conc64
+total 130556
+drwxr-xr-x 3 root root     4096 Dec 12 22:37 .
+drwx------ 3 root root     4096 Dec 12 22:06 ..
+-rw-r--r-- 1 root root    21746 Dec 12 22:37 COMPARISON.md
+-rw-r--r-- 1 root root     3109 Dec 12 22:37 CONCURRENCY.md
+-rw-r--r-- 1 root root     1695 Dec 12 22:37 DELTA.md
+-rw-r--r-- 1 root root      898 Dec 12 22:37 VALIDATION.md
+-rw-r--r-- 1 root root     2710 Dec 12 22:37 WINDOW_SLO.md
+-rw-r--r-- 1 root root   437267 Dec 12 22:06 baseline_decode.prom
+-rw-r--r-- 1 root root    77187 Dec 12 22:06 baseline_prefill.prom
+-rw-r--r-- 1 root root    19157 Dec 12 22:36 compare_stdout.txt
+-rw-r--r-- 1 root root    51958 Dec 12 22:36 console.log
+-rw-r--r-- 1 root root    25318 Dec 12 22:06 effective_config.yaml
+-rw-r--r-- 1 root root   440017 Dec 12 22:36 final_decode.prom
+-rw-r--r-- 1 root root    77619 Dec 12 22:36 final_prefill.prom
+drwxr-xr-x 2 root root     4096 Dec 12 22:06 logs
+-rw-r--r-- 1 root root 17085345 Dec 12 22:36 profile_export.jsonl
+-rw-r--r-- 1 root root     8087 Dec 12 22:36 profile_export_aiperf.csv
+-rw-r--r-- 1 root root    27130 Dec 12 22:36 profile_export_aiperf.json
+-rw-r--r-- 1 root root 80681985 Dec 12 22:36 profile_export_aiperf_timeslices.csv
+ALL_ROUNDS_DONE

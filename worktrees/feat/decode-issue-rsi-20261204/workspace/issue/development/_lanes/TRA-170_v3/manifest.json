@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "ticket": "TRA-170_v3",
+  "base_commit": {
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5"
+  },
+  "repo": "vllm-hcu",
+  "requires_process_restart": false,
+  "zero_persistent_vram_increment": true,
+  "modules": [
+    {
+      "module": "hcu_vllm_das.mooncake_layer_split",
+      "file": "adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py",
+      "base_sha256": "3810c75464220b7e2de04d9cdb79eb214d96c6cec5d3d0f05d301ce3b5a69ae1",
+      "new_sha256": "56cd03dbc4136d9daa21851a3ff0942d970bea939e3818c72db06b04e0c4e02b",
+      "targets": [
+        {"name": "OwnerWorker.start_load_kv", "kind": "modified", "base_line": 446, "new_line": 447},
+        {"name": "OwnerWorker._build_transfer_params", "kind": "modified", "base_line": 557, "new_line": 590},
+        {"name": "OwnerWorker._cache_page_count", "kind": "modified", "base_line": 618, "new_line": 659},
+        {"name": "OwnerWorker._start_load_kv_async_fence", "kind": "added", "new_line": 497},
+        {"name": "OwnerWorker._record_send_reqs_ordered", "kind": "added", "new_line": 512},
+        {"name": "_as_int64_block_array", "kind": "added", "new_line": 681},
+        {"name": "_build_owner_transfer_params_sync", "kind": "added", "new_line": 698}
+      ]
+    },
+    {
+      "module": "hcu_vllm_das.v41_engram",
+      "file": "adapter_extension/src/hcu_vllm_das/v41_engram.py",
+      "base_sha256": "53d5b19d37280b20cceaf61ec18d71914bea6689515657b7f7d4cf3070210bd2",
+      "new_sha256": "19d9960e8de7bebccc86035732fc2f1e123a3dee039610b07bd88d078ffac215",
+      "targets": [
+        {"name": "HcuV41PcpEngram.prepare_embeddings", "kind": "modified", "base_line": 118, "new_line": 145},
+        {"name": "HcuV41PcpEngram.embed", "kind": "modified", "base_line": 152, "new_line": 203},
+        {"name": "_engram_prefetch_streams", "kind": "added", "new_line": 87},
+        {"name": "_engram_prefetch_events", "kind": "added", "new_line": 91},
+        {"name": "_pop_prefetch_event", "kind": "added", "new_line": 95},
+        {"name": "_engram_prefetch_stream", "kind": "added", "new_line": 103},
+        {"name": "HcuV41PcpEngram._prefetch_lookup", "kind": "added", "new_line": 184}
+      ]
+    }
+  ],
+  "rsibox_swap": {
+    "outside_changes": false,
+    "new_error": null,
+    "new_fields": [],
+    "removed": [],
+    "stage_and_apply_ok": true,
+    "undo_ok": true,
+    "all_witness_keys_positive": true,
+    "witness_keys": [
+      "hcu_vllm_das.mooncake_layer_split:OwnerWorker.start_load_kv:446",
+      "hcu_vllm_das.mooncake_layer_split:OwnerWorker._start_load_kv_async_fence:497",
+      "hcu_vllm_das.mooncake_layer_split:OwnerWorker._record_send_reqs_ordered:512",
+      "hcu_vllm_das.mooncake_layer_split:OwnerWorker._build_transfer_params:557",
+      "hcu_vllm_das.mooncake_layer_split:OwnerWorker._cache_page_count:618",
+      "hcu_vllm_das.mooncake_layer_split:_as_int64_block_array:681",
+      "hcu_vllm_das.mooncake_layer_split:_build_owner_transfer_params_sync:698",
+      "hcu_vllm_das.v41_engram:_engram_prefetch_streams:87",
+      "hcu_vllm_das.v41_engram:_engram_prefetch_events:91",
+      "hcu_vllm_das.v41_engram:_pop_prefetch_event:95",
+      "hcu_vllm_das.v41_engram:_engram_prefetch_stream:103",
+      "hcu_vllm_das.v41_engram:HcuV41PcpEngram.prepare_embeddings:118",
+      "hcu_vllm_das.v41_engram:HcuV41PcpEngram._prefetch_lookup:184",
+      "hcu_vllm_das.v41_engram:HcuV41PcpEngram.embed:152"
+    ]
+  }
+}

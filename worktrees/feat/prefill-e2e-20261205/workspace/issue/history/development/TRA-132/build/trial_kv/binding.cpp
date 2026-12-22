@@ -1,0 +1,3 @@
+#include <torch/extension.h>
+namespace at { namespace native {void fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_pcp(at::Tensor&,const at::Tensor&,at::Tensor&,const at::Tensor&,const at::Tensor&,const at::Tensor&,const at::Tensor&,double,int64_t);void fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_pcp_int32(at::Tensor&,const at::Tensor&,at::Tensor&,const at::Tensor&,const at::Tensor&,const at::Tensor&,const at::Tensor&,double,int64_t);}}
+PYBIND11_MODULE(TORCH_EXTENSION_NAME,m){m.def("i64",&at::native::fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_pcp);m.def("i32",&at::native::fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert_pcp_int32);}

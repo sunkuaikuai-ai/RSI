@@ -1,0 +1,58 @@
+{
+  "ticket": "TRA-76-warm",
+  "bases": {
+    "vllm-hcu": "947c66a38e6e539961da3640e49b04ba48da2dae",
+    "adapter-das": "6a1648f1389a5aeb3ca8bf8886215ccccdb494ba"
+  },
+  "core_source_reference": "c440c089fe9621c5b03e1618cf86a13e95de8bf1",
+  "modules": {
+    "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-76-warm/mla_sparse_prefill_dtk.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-76-warm/mla_sparse_prefill_dtk.candidate.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "b00c0bfb024c19aac4b44d986c5a796589e54282",
+      "candidate_blob": "771595d5003335ceb53bb9c9eb9d381de2b256e4",
+      "base_sha256": "651e0e0432082e0bd02d18e5c8996a5080a6e65d314d498c236894e8938ad03e",
+      "candidate_sha256": "a5a9aa1e359cc7138d44893b3ad3ac28f37ef7ad35a358a0c80cf5432d01d2cb",
+      "rsi": {
+        "base_hash": "651e0e0432082e0b",
+        "targets": [
+          [
+            "try_prefill",
+            24
+          ]
+        ]
+      }
+    }
+  },
+  "patches": {
+    "adapter-das": {
+      "path": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-76-warm/TRA-76-warm-adapter.patch",
+      "sha256": "fcb920a1c4b84f12e87524cf322c1a0a9aa4314ec19a952644953455a7f64741"
+    }
+  },
+  "plugin_reader_sha256": {
+    "adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py": "12c4aaca24735cdae697dd93c2e6534d066004c0f647c11c83d209412f7dfefc",
+    "adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py": "904645255c67201403ac09f43b83e11de8d57815ddcf5e281a623913a96f52cf"
+  },
+  "accepted_txns": [],
+  "witness": [
+    "hcu_adapter.kernels.mla_sparse_prefill_dtk:_mask_prefill_selectors"
+  ],
+  "proof_per_workload": true,
+  "warmup": {
+    "required_before_formal_measurement": true,
+    "workloads": [
+      "4k",
+      "64k"
+    ],
+    "fused_widths": [
+      128,
+      640
+    ],
+    "ready_instructions": "READY_FOR_ONLINE.md"
+  },
+  "historical_compile_receipt": "../Y-target/installed-compile.json"
+}

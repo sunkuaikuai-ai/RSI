@@ -1,0 +1,117 @@
+diff --git a/vllm/v1/worker/gpu/model_runner.py b/vllm/v1/worker/gpu/model_runner.py
+index df254fe31403881070bff2feb4d1d1e1b3bfd6ef..7849bb65a7521c7e30eb4a62ab02cd0720781996 100644
+--- a/vllm/v1/worker/gpu/model_runner.py
++++ b/vllm/v1/worker/gpu/model_runner.py
+@@ -2192,13 +2192,55 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+         # Last rank: sample tokens
+         assert hidden_states is not None
+         draft_hidden_states = hidden_states
++        project_pcp_context = None
++        sample_batch = input_batch
+         if self.pcp_manager is not None:
+-            hidden_states, aux_hidden_states, input_batch = (
+-                self.pcp_manager.restore_for_sampling(hidden_states, aux_hidden_states)
+-            )
++            input_batch = self.pcp_manager.global_batch
++            if (
++                num_spec_tokens == 0
++                and aux_hidden_states
++                and self.pp_handler is None
++                and self.batch_sharder is None
++                and input_batch.num_reqs > 0
++                and input_batch.num_draft_tokens == 0
++                and input_batch.is_prefilling_np[:input_batch.num_reqs].all()
++                and input_batch.logits_indices.numel() > 0
++            ):
++                prompt = self.prompt_logprobs_worker
++                assert prompt is not None
++                get_projector = getattr(
++                    getattr(self.speculator, "model", None),
++                    "get_pcp_context_projector",
++                    None,
++                )
++                if (
++                    get_projector is not None
++                    and not prompt.uses_prompt_logprobs[input_batch.idx_mapping_np].any()
++                    and not any(
++                        req_id in prompt.token_id_scores for req_id in input_batch.req_ids
++                    )
++                ):
++                    project_pcp_context = get_projector(self.vllm_config)
++            if project_pcp_context is None:
++                hidden_states, aux_hidden_states, input_batch = (
++                    self.pcp_manager.restore_for_sampling(hidden_states, aux_hidden_states)
++                )
++                sample_batch = input_batch
++            else:
++                hidden_states = self.pcp_manager.restore_sampled_hidden_states(
++                    hidden_states, input_batch.logits_indices
++                )
++                # Only sample() uses compact row coordinates. Postprocessing
++                # and the draft continue to receive the original global batch.
++                sample_batch = replace(
++                    input_batch,
++                    logits_indices=torch.arange(
++                        hidden_states.shape[0], device=hidden_states.device
++                    ),
++                )
+ 
+         sampler_output, num_sampled, num_rejected = self.sample(
+-            hidden_states, input_batch, grammar_output
++            hidden_states, sample_batch, grammar_output
+         )
+ 
+         if self.pp_handler is not None:
+@@ -2297,14 +2339,24 @@ class GPUModelRunner(LoRAModelRunnerMixin):
+                 self.speculator.observe_verification(
+                     input_batch.idx_mapping, num_sampled, num_rejected
+                 )
+-            spec_hidden_states = get_drafter_hidden_states(
+-                self.model, draft_hidden_states
+-            )
++            if project_pcp_context is None:
++                spec_hidden_states = get_drafter_hidden_states(
++                    self.model, draft_hidden_states
++                )
+             if isinstance(self.sampler, GPUWatermarkSampler):
+                 self.speculator.prepare_watermarking(
+                     self.sampler, input_batch.idx_mapping
+                 )
+             with use_workspace_lane(self._draft_workspace_lane):
++                if project_pcp_context is not None:
++                    assert self.pcp_manager is not None and aux_hidden_states
++                    local_context = project_pcp_context(aux_hidden_states)
++                    spec_hidden_states = self.pcp_manager.restore_hidden_states(
++                        local_context.contiguous()
++                    )
++                    # The context-only DFlash path copies last_hidden_states
++                    # directly when there are no aux states left to combine.
++                    aux_hidden_states = None
+                 draft_tokens = self.speculator.propose(
+                     input_batch,
+                     attn_metadata,
+diff --git a/vllm/v1/worker/gpu/pcp_manager.py b/vllm/v1/worker/gpu/pcp_manager.py
+index d227a2eda3432f717dd8f4f96ff14af2eef4507b..4834dcf37d8ab15ad3aba71d0bab22da6dd8a2d4 100644
+--- a/vllm/v1/worker/gpu/pcp_manager.py
++++ b/vllm/v1/worker/gpu/pcp_manager.py
+@@ -836,6 +836,20 @@ class PCPManager:
+         gathered = get_pcp_group().all_gather(hidden_states, dim=0)
+         return gathered[self._hidden_restore_idx]
+ 
++    def restore_sampled_hidden_states(
++        self, hidden_states: torch.Tensor, logits_indices: torch.Tensor
++    ) -> torch.Tensor:
++        assert self._hidden_restore_idx is not None
++        rows_per_rank = hidden_states.shape[0]
++        source = self._hidden_restore_idx[logits_indices]
++        local = hidden_states.index_select(0, source % rows_per_rank)
++        gathered = get_pcp_group().all_gather(local, dim=0)
++        # All ranks send one row per logit. Select only the canonical owner's
++        # contribution, without reducing or changing the BF16 values.
++        owner = source // rows_per_rank
++        column = torch.arange(source.numel(), device=source.device)
++        return gathered[owner * source.numel() + column]
++
+     def get_draft_input_buffers(
+         self, input_buffers: InputBuffers, num_tokens: int
+     ) -> tuple[InputBatch | InputBuffers, torch.Tensor]:

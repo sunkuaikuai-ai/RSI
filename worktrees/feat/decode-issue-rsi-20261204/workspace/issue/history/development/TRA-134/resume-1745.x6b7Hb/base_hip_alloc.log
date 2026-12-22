@@ -1,0 +1,55 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       28.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       29.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       26.0C    151.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+5       29.0C    149.0W     manual   800.0W     40%        0.0%      0.0%      0.0%      Normal   
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       27.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+4e27582d5f63620735a95b810cb938ffd428f112ceed1431cf449de820bf73f7  py_overlay/flash_mla/_tra134_flashmla.cpython-312-x86_64-linux-gnu.so
+0f9ee3c6c85e804816d26eae88e9d79437b8c5c1138a96b2bf28088c2eafc727  py_overlay/lightop/_tra134_lightop.cpython-312-x86_64-linux-gnu.so
+f4ae72860e27ba1916150d94420ba255bb75bee27f24c9d7836973d73ac90788  build_flashmla/_tra134_flashmla.cpython-312-x86_64-linux-gnu.so
+82f22089c6ddf47f9716b6e8ea595b3be33380637a50e10779b0ca8e975ac3b9  build_lightop/_tra134_lightop.cpython-312-x86_64-linux-gnu.so
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+HIP allocation trace positive control {'hipMalloc': 2}
+HIP allocation API callbacks track=A bs=2 phase=capture count=0
+HIP allocation API callbacks track=A bs=2 phase=replay count=0
+{"track": "A", "bs": 2, "median_ms": 2.189117908477783, "samples_ms": [2.2513580322265625, 2.189758062362671, 2.1905579566955566, 2.1883180141448975, 2.189117908477783, 2.1903979778289795, 2.189117908477783, 2.1883180141448975, 2.185758113861084], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623308429472, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 162}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=B bs=2 phase=capture count=0
+HIP allocation API callbacks track=B bs=2 phase=replay count=0
+{"track": "B", "bs": 2, "median_ms": 1.8643189668655396, "samples_ms": [1.868319034576416, 1.8694380521774292, 1.863677978515625, 1.8663990497589111, 1.8643189668655396, 1.8630390167236328, 1.8678380250930786, 1.858718991279602, 1.8623989820480347], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623323575408, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 72}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=A bs=3 phase=capture count=0
+HIP allocation API callbacks track=A bs=3 phase=replay count=0
+{"track": "A", "bs": 3, "median_ms": 3.0428779125213623, "samples_ms": [3.0468780994415283, 3.0564770698547363, 3.0428779125213623, 3.0379180908203125, 3.045116901397705, 3.0375969409942627, 3.0407979488372803, 3.0321578979492188, 3.043036937713623], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623328269200, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 82}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=B bs=3 phase=capture count=0
+HIP allocation API callbacks track=B bs=3 phase=replay count=0
+{"track": "B", "bs": 3, "median_ms": 2.450078010559082, "samples_ms": [2.453278064727783, 2.4515180587768555, 2.4494380950927734, 2.447037935256958, 2.4467179775238037, 2.4507179260253906, 2.450078010559082, 2.451997995376587, 2.4467179775238037], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623329583024, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 72}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=A bs=4 phase=capture count=0
+HIP allocation API callbacks track=A bs=4 phase=replay count=0
+{"track": "A", "bs": 4, "median_ms": 3.1241579055786133, "samples_ms": [3.1395180225372314, 3.134877920150757, 3.1241579055786133, 3.122718095779419, 3.123837947845459, 3.1169590950012207, 3.1278390884399414, 3.117439031600952, 3.129757881164551], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623328265904, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 82}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=B bs=4 phase=capture count=0
+HIP allocation API callbacks track=B bs=4 phase=replay count=0
+{"track": "B", "bs": 4, "median_ms": 3.00911808013916, "samples_ms": [3.001276969909668, 3.008316993713379, 3.0167970657348633, 3.00911808013916, 3.0164780616760254, 3.0156779289245605, 3.00911808013916, 3.007356882095337, 3.0067169666290283], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623329618352, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 72}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=A bs=5 phase=capture count=0
+HIP allocation API callbacks track=A bs=5 phase=replay count=0
+{"track": "A", "bs": 5, "median_ms": 3.153597116470337, "samples_ms": [3.157597064971924, 3.152796983718872, 3.148637056350708, 3.145596981048584, 3.154716968536377, 3.147836923599243, 3.153597116470337, 3.1550369262695312, 3.1561570167541504], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623328468176, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 82}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=B bs=5 phase=capture count=0
+HIP allocation API callbacks track=B bs=5 phase=replay count=0
+{"track": "B", "bs": 5, "median_ms": 3.6459169387817383, "samples_ms": [3.650557041168213, 3.640636920928955, 3.6460769176483154, 3.6401569843292236, 3.6420769691467285, 3.6470370292663574, 3.6459169387817383, 3.652956962585449, 3.6382369995117188], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623327447616, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 72}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=A bs=8 phase=capture count=0
+HIP allocation API callbacks track=A bs=8 phase=replay count=0
+{"track": "A", "bs": 8, "median_ms": 4.955835819244385, "samples_ms": [4.950076103210449, 4.954555034637451, 4.955676078796387, 4.961115837097168, 4.958234786987305, 4.955835819244385, 4.9574360847473145, 4.955513954162598, 4.956474781036377], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623327686496, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 82}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+HIP allocation API callbacks track=B bs=8 phase=capture count=0
+HIP allocation API callbacks track=B bs=8 phase=replay count=0
+{"track": "B", "bs": 8, "median_ms": 5.3259148597717285, "samples_ms": [5.335195064544678, 5.3415961265563965, 5.350235939025879, 5.3209547996521, 5.324794769287109, 5.3259148597717285, 5.32143497467041, 5.340795040130615, 5.316474914550781], "evict_bytes": 268435456, "reported_L2_bytes": 8388608, "stream": 94623327396912, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 72}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}

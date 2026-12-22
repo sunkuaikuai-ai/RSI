@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+
+name: hcu-release-pypi
+
+# v0.33 line: the plugin is a pure python wheel built from adapter_extension.
+# .github/scripts/build_hcu_wheel.sh stamps the version at build time
+# (+hcu.<time>.g<commit6>), so the artifact is final and no CIUpload REPAIR
+# post-processing is needed.
+
+on:
+  push:
+    branches:
+      - v0.33.0
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # CIUpload --record 上传前需查询关联 PR (只读)
+  pull-requests: read
+  # CIUpload --record 上报需读取 check-run 统计 (只读)
+  checks: read
+
+concurrency:
+  group: hcu-release-pypi-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYPI_URL: ${{ vars.PYPI_URL }}
+  # wheel 是纯 python，不按 DTK/torch 分版本；这个 token 只决定上传到
+  # nightly 归档的哪个目录（das_nightly/dtk<DTK_VER>）
+  DTK_VER: "2610"
+
+jobs:
+  compile:
+    name: build
+    # 内网 devpi 与镜像仓库只在自托管 runner 可达
+    runs-on: hygon-build
+    timeout-minutes: 30
+    # 纯 python 构建，不依赖 DTK/GPU；这里只用内网 registry 里现成的镜像固定工具链
+    container:
+      image: ${{ vars.HARBOR_SITE }}/hcu/base/dtk:26.10-ubuntu22.04-py3.12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: build wheel
+        run: |
+          bash .github/scripts/build_hcu_wheel.sh
+          ls -lh dist/*.whl
+
+      - name: publish nightly
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          PIP_INDEX="${PYPI_URL}/nightly/dtk${DTK_VER}/+simple/"
+          TRUSTED_HOST="${PIP_INDEX#*://}"; TRUSTED_HOST="${TRUSTED_HOST%%/*}"
+          pip install --no-cache-dir \
+            -i "${PIP_INDEX}" \
+            --trusted-host "${TRUSTED_HOST}" \
+            ciupload
+          CIUpload NIGHTLY \
+            --devpi_url "${PYPI_URL}" \
+            --password "${{ secrets.PYPI_PASSWORD }}" \
+            --dtk_version "${DTK_VER}" \
+            -f dist/*.whl \
+            --record
+
+      - name: 清理 workspace
+        if: always()
+        run: rm -rf "${GITHUB_WORKSPACE}"/* "${GITHUB_WORKSPACE}"/.[!.]* || true

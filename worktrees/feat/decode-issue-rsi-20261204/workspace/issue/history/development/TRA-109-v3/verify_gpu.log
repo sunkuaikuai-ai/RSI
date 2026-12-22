@@ -1,0 +1,250 @@
+=== 0. py_compile syntax check ===
+py_compile OK
+=== 1. adapter-das CPU bridge & capture contract tests ===
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 19 items
+
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_both_supported_int8_sites_keep_official_methods[auto-v032-direct] PASSED [  5%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_both_supported_int8_sites_keep_official_methods[auto-v033-custom-op] PASSED [ 10%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_both_supported_int8_sites_keep_official_methods[lightop-v032-direct] PASSED [ 15%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_both_supported_int8_sites_keep_official_methods[lightop-v033-custom-op] PASSED [ 21%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_unknown_host_site_stays_stock_in_auto_and_refuses_explicit[auto] PASSED [ 26%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_unknown_host_site_stays_stock_in_auto_and_refuses_explicit[lightop] PASSED [ 31%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_scaled_mm_warmup_and_fallback_use_tensor_device[dtype0-False-False] PASSED [ 36%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_scaled_mm_warmup_and_fallback_use_tensor_device[dtype0-False-True] PASSED [ 42%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_scaled_mm_warmup_and_fallback_use_tensor_device[dtype0-True-False] PASSED [ 47%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_scaled_mm_warmup_and_fallback_use_tensor_device[dtype0-True-True] PASSED [ 52%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_scaled_mm_warmup_and_fallback_use_tensor_device[dtype1-False-False] PASSED [ 57%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_scaled_mm_warmup_and_fallback_use_tensor_device[dtype1-False-True] PASSED [ 63%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_scaled_mm_warmup_and_fallback_use_tensor_device[dtype1-True-False] PASSED [ 68%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_vllm_scaled_mm_bridge.py::test_scaled_mm_warmup_and_fallback_use_tensor_device[dtype1-True-True] PASSED [ 73%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_int8_scaled_mm_capture_contract.py::test_cold_capture_does_not_load_library PASSED [ 78%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_int8_scaled_mm_capture_contract.py::test_warm_capture_uses_capture_only_abi[0] PASSED [ 84%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_int8_scaled_mm_capture_contract.py::test_warm_capture_uses_capture_only_abi[1] PASSED [ 89%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_int8_scaled_mm_capture_contract.py::test_warm_capture_uses_capture_only_abi[-1] PASSED [ 94%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/adapter/test_int8_scaled_mm_capture_contract.py::test_offline_tuning_stays_forbidden_during_capture PASSED [100%]
+
+============================== 19 passed in 1.60s ==============================
+=== 2. adapter-das grouped WO-A GPU tests ===
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 15 items
+
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[0-8-4096-1024] PASSED [  6%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[1-8-4096-1024] PASSED [ 13%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[12-8-4096-1024] PASSED [ 20%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[31-3-513-129] PASSED [ 26%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[33-3-513-129] PASSED [ 33%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[63-3-513-129] PASSED [ 40%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[65-3-513-129] PASSED [ 46%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[72-8-4096-1024] PASSED [ 53%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[127-3-513-129] PASSED [ 60%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[129-3-513-129] PASSED [ 66%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[256-8-4096-1024] PASSED [ 73%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[513-8-4096-1024] PASSED [ 80%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[65-4-2048-256] PASSED [ 86%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_projection_matches_integer_reduction[129-5-3073-257] PASSED [ 93%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/adapter-das/tests/kernels/test_dsv41_grouped_int8_tiles.py::test_graph_replay_consumes_changed_values PASSED [100%]
+
+============================= 15 passed in 19.21s ==============================
+=== 3. vllm-hcu WO-A + packaged INT8 + DSpark tests ===
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 49 items
+
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-1] PASSED [  2%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-2] PASSED [  4%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-4] PASSED [  6%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-8] PASSED [  8%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-16] PASSED [ 10%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-1] PASSED [ 12%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-2] PASSED [ 14%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-4] PASSED [ 16%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-8] PASSED [ 18%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-16] PASSED [ 20%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-1] PASSED [ 22%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-2] PASSED [ 24%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-4] PASSED [ 26%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-8] PASSED [ 28%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-16] PASSED [ 30%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-1] PASSED [ 32%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-2] PASSED [ 34%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-4] PASSED [ 36%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-8] PASSED [ 38%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-16] PASSED [ 40%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_custom_blas_requires_numeric_layout_preflight[False] PASSED [ 42%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_custom_blas_requires_numeric_layout_preflight[True] PASSED [ 44%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[None-False] PASSED [ 46%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[None-True] PASSED [ 48%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[mismatch1-False] PASSED [ 51%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[mismatch1-True] PASSED [ 53%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[mismatch2-False] PASSED [ 55%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[mismatch2-True] PASSED [ 57%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_checkpoint_weights_use_live_transpose_view PASSED [ 59%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_checkpoint_decode_graph_does_not_read_eager_prefill_state[False] PASSED [ 61%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_checkpoint_decode_graph_does_not_read_eager_prefill_state[True] PASSED [ 63%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_binding_preserves_loader_and_rebinding_is_not_recursive[True] PASSED [ 65%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_binding_preserves_loader_and_rebinding_is_not_recursive[False] PASSED [ 67%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_missing_paired_kernel_retains_the_existing_int8_projection[True] PASSED [ 69%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_missing_paired_kernel_retains_the_existing_int8_projection[False] PASSED [ 71%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_failure_inside_an_installed_paired_kernel_is_not_swallowed PASSED [ 73%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_explicit_packaged_provider_precedes_default_grouped_kernel[False] PASSED [ 75%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_explicit_packaged_provider_precedes_default_grouped_kernel[True] PASSED [ 77%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_wo_a_routing_contract.py::test_compiled_ct_layout_skips_eager_packaged_provider PASSED [ 79%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_a_preserves_grouped_loader_and_page_selection[False-False] PASSED [ 81%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_a_preserves_grouped_loader_and_page_selection[True-False] PASSED [ 83%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_a_preserves_grouped_loader_and_page_selection[True-True] PASSED [ 85%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_dsv41_packaged_int8_routing.py::test_vocab_heads_hit_and_fallback[lm_head] PASSED [ 87%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_dsv41_packaged_int8_routing.py::test_vocab_heads_hit_and_fallback[model.markov_head.markov_w2] PASSED [ 89%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_a_native_layout_can_fall_back_without_copy PASSED [ 91%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_dsv41_packaged_int8_routing.py::test_ct_scaled_mm_dtype_gate_still_excludes_fp8 PASSED [ 93%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_minimax31_online_markov.py::test_topk_fallback_delegates_to_native_sampler PASSED [ 95%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_minimax31_online_markov.py::test_online_markov_route_and_changed_input_graph PASSED [ 97%]
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v3/vllm-hcu/tests/vllm033/test_minimax31_online_markov.py::test_online_markov_falls_back_to_native_loop PASSED [100%]
+
+=============================== warnings summary ===============================
+usr/local/lib/python3.12/site-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 49 passed, 14 warnings in 34.31s =======================
+=== 4. TRA-109-v3 full GPU parity + FULL_AND_PIECEWISE + installed-bridge benchmark ===
+
+=== Test 1: 9 Shapes x 9 M Buckets L1 Bit-Exact Parity + HIP Graph Replay ===
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+PASS Test 1: 81/81 (shape x M) cases + M=1 & M=64 edge cases passed 100% BIT-EXACT (eager + HIP Graph replay)!
+
+=== Test 2: FULL_AND_PIECEWISE (20x41=820 PIECEWISE + 20 Target FULL 2-stream + 19 Draft FULL) ===
+PASS Test 2: PIECEWISE=820/820, Target FULL=40/40 (20x2 streams), Draft FULL=19/19 — 100% hit rate & bit-exact replay!
+
+=== Test 3: Grouped INT8 WO-A (8,1024,4096) + Epilogue-Fused WO-A->WO-B Chain (M=6..48) ===
+PASS Test 3: WO-A BF16, Fused WO-A+Quant, and E2E _int8_o_proj->WO-B passed 100% BIT-EXACT (M=6..48, eager + HIP Graph replay)!
+
+=== Test 4: Draft INT8 Markov Head + BaseAdd + Online ArgMax + Admission ===
+PASS Test 4: Draft INT8 Markov + Online ArgMax passed 100% BIT-EXACT (M=1..64, ties, NaNs, HIP Graph replay, admission)!
+
+=== Test 5: Final Installed TRA-109-v3 Hybrid Bridge Cold-L2 HIP Graph Replay Benchmark (500 replays) ===
+[TRA-109-v3] Q/KV-A        M= 5 route=hipblaslt med=  13.48us (ring=4)
+[TRA-109-v3] Q/KV-A        M= 6 route=hipblaslt med=  13.52us (ring=4)
+[TRA-109-v3] Q/KV-A        M=12 route=hipblaslt med=  13.52us (ring=4)
+[TRA-109-v3] Q/KV-A        M=18 route=hipblaslt med=  14.72us (ring=4)
+[TRA-109-v3] Q/KV-A        M=24 route=hipblaslt med=  14.64us (ring=4)
+[TRA-109-v3] Q/KV-A        M=30 route=hipblaslt med=  14.88us (ring=4)
+[TRA-109-v3] Q/KV-A        M=36 route=hipblaslt med=  17.96us (ring=4)
+[TRA-109-v3] Q/KV-A        M=42 route=hipblaslt med=  18.28us (ring=4)
+[TRA-109-v3] Q/KV-A        M=48 route=hipblaslt med=  17.32us (ring=4)
+[TRA-109-v3] WQ-B          M= 5 route=triton_v3 med=  32.00us (ring=2)
+[TRA-109-v3] WQ-B          M= 6 route=triton_v3 med=  32.08us (ring=2)
+[TRA-109-v3] WQ-B          M=12 route=triton_v3 med=  32.64us (ring=2)
+[TRA-109-v3] WQ-B          M=18 route=triton_v3 med=  36.00us (ring=2)
+[TRA-109-v3] WQ-B          M=24 route=triton_v3 med=  36.16us (ring=2)
+[TRA-109-v3] WQ-B          M=30 route=triton_v3 med=  36.40us (ring=2)
+[TRA-109-v3] WQ-B          M=36 route=triton_v3 med=  39.60us (ring=2)
+[TRA-109-v3] WQ-B          M=42 route=triton_v3 med=  40.08us (ring=2)
+[TRA-109-v3] WQ-B          M=48 route=triton_v3 med=  40.48us (ring=2)
+[TRA-109-v3] WO-B          M= 5 route=hipblaslt med=  33.76us (ring=2)
+[TRA-109-v3] WO-B          M= 6 route=hipblaslt med=  33.76us (ring=2)
+[TRA-109-v3] WO-B          M=12 route=hipblaslt med=  33.76us (ring=2)
+[TRA-109-v3] WO-B          M=18 route=triton_v3 med=  38.16us (ring=2)
+[TRA-109-v3] WO-B          M=24 route=triton_v3 med=  38.96us (ring=2)
+[TRA-109-v3] WO-B          M=30 route=triton_v3 med=  40.08us (ring=2)
+[TRA-109-v3] WO-B          M=36 route=hipblaslt med=  48.64us (ring=2)
+[TRA-109-v3] WO-B          M=42 route=hipblaslt med=  47.52us (ring=2)
+[TRA-109-v3] WO-B          M=48 route=hipblaslt med=  47.60us (ring=2)
+[TRA-109-v3] SharedGateUp  M= 5 route=hipblaslt med=  25.20us (ring=2)
+[TRA-109-v3] SharedGateUp  M= 6 route=hipblaslt med=  25.28us (ring=2)
+[TRA-109-v3] SharedGateUp  M=12 route=hipblaslt med=  25.20us (ring=2)
+[TRA-109-v3] SharedGateUp  M=18 route=triton_v3 med=  27.68us (ring=2)
+[TRA-109-v3] SharedGateUp  M=24 route=triton_v3 med=  28.28us (ring=2)
+[TRA-109-v3] SharedGateUp  M=30 route=triton_v3 med=  29.36us (ring=2)
+[TRA-109-v3] SharedGateUp  M=36 route=triton_v3 med=  34.48us (ring=2)
+[TRA-109-v3] SharedGateUp  M=42 route=triton_v3 med=  35.20us (ring=2)
+[TRA-109-v3] SharedGateUp  M=48 route=hipblaslt med=  35.20us (ring=2)
+[TRA-109-v3] SharedDown    M= 5 route=hipblaslt med=  16.21us (ring=3)
+[TRA-109-v3] SharedDown    M= 6 route=hipblaslt med=  16.16us (ring=3)
+[TRA-109-v3] SharedDown    M=12 route=hipblaslt med=  16.16us (ring=3)
+[TRA-109-v3] SharedDown    M=18 route=hipblaslt med=  18.03us (ring=3)
+[TRA-109-v3] SharedDown    M=24 route=hipblaslt med=  18.03us (ring=3)
+[TRA-109-v3] SharedDown    M=30 route=hipblaslt med=  17.97us (ring=3)
+[TRA-109-v3] SharedDown    M=36 route=hipblaslt med=  21.23us (ring=3)
+[TRA-109-v3] SharedDown    M=42 route=hipblaslt med=  21.28us (ring=3)
+[TRA-109-v3] SharedDown    M=48 route=hipblaslt med=  22.13us (ring=3)
+[TRA-109-v3] IndexerWQB    M= 5 route=hipblaslt med=  10.13us (ring=7)
+[TRA-109-v3] IndexerWQB    M= 6 route=hipblaslt med=  10.10us (ring=7)
+[TRA-109-v3] IndexerWQB    M=12 route=hipblaslt med=  10.10us (ring=7)
+[TRA-109-v3] IndexerWQB    M=18 route=hipblaslt med=  10.83us (ring=7)
+[TRA-109-v3] IndexerWQB    M=24 route=hipblaslt med=  10.79us (ring=7)
+[TRA-109-v3] IndexerWQB    M=30 route=hipblaslt med=  10.70us (ring=7)
+[TRA-109-v3] IndexerWQB    M=36 route=triton_v3 med=  12.18us (ring=7)
+[TRA-109-v3] IndexerWQB    M=42 route=triton_v3 med=  12.07us (ring=7)
+[TRA-109-v3] IndexerWQB    M=48 route=triton_v3 med=  12.18us (ring=7)
+[TRA-109-v3] EngramWKV     M= 5 route=triton_v3 med= 110.88us (ring=1)
+[TRA-109-v3] EngramWKV     M= 6 route=triton_v3 med= 110.88us (ring=1)
+[TRA-109-v3] EngramWKV     M=12 route=triton_v3 med= 111.04us (ring=1)
+[TRA-109-v3] EngramWKV     M=18 route=triton_v3 med= 122.88us (ring=1)
+[TRA-109-v3] EngramWKV     M=24 route=triton_v3 med= 123.36us (ring=1)
+[TRA-109-v3] EngramWKV     M=30 route=triton_v3 med= 123.52us (ring=1)
+[TRA-109-v3] EngramWKV     M=36 route=triton_v3 med= 158.08us (ring=1)
+[TRA-109-v3] EngramWKV     M=42 route=triton_v3 med= 158.08us (ring=1)
+[TRA-109-v3] EngramWKV     M=48 route=triton_v3 med= 158.24us (ring=1)
+[TRA-109-v3] LMHead        M= 5 route=triton_v3 med= 359.36us (ring=1)
+[TRA-109-v3] LMHead        M= 6 route=triton_v3 med= 360.40us (ring=1)
+[TRA-109-v3] LMHead        M=12 route=triton_v3 med= 362.72us (ring=1)
+[TRA-109-v3] LMHead        M=18 route=triton_v3 med= 384.80us (ring=1)
+[TRA-109-v3] LMHead        M=24 route=triton_v3 med= 385.60us (ring=1)
+[TRA-109-v3] LMHead        M=30 route=triton_v3 med= 387.04us (ring=1)
+[TRA-109-v3] LMHead        M=36 route=triton_v3 med= 495.04us (ring=1)
+[TRA-109-v3] LMHead        M=42 route=triton_v3 med= 495.52us (ring=1)
+[TRA-109-v3] LMHead        M=48 route=triton_v3 med= 496.16us (ring=1)
+[TRA-109-v3] MarkovHead    M= 5 route=triton_v3 med=  31.12us (ring=2)
+[TRA-109-v3] MarkovHead    M= 6 route=triton_v3 med=  31.36us (ring=2)
+[TRA-109-v3] MarkovHead    M=12 route=triton_v3 med=  32.08us (ring=2)
+[TRA-109-v3] MarkovHead    M=18 route=triton_v3 med=  33.68us (ring=2)
+[TRA-109-v3] MarkovHead    M=24 route=triton_v3 med=  34.48us (ring=2)
+[TRA-109-v3] MarkovHead    M=30 route=triton_v3 med=  35.20us (ring=2)
+[TRA-109-v3] MarkovHead    M=36 route=triton_v3 med=  40.72us (ring=2)
+[TRA-109-v3] MarkovHead    M=42 route=triton_v3 med=  41.12us (ring=2)
+[TRA-109-v3] MarkovHead    M=48 route=triton_v3 med=  41.60us (ring=2)
+
+=== Final Weighted Sums (Installed TRA-109-v3 Hybrid Router) ===
+M= 5 | Target 210 calls = 5.129 ms | Target 211 (+LM) = 5.488 ms | Draft 24 calls = 0.917 ms
+M= 6 | Target 210 calls = 5.135 ms | Target 211 (+LM) = 5.495 ms | Draft 24 calls = 0.920 ms
+M=12 | Target 210 calls = 5.154 ms | Target 211 (+LM) = 5.517 ms | Draft 24 calls = 0.928 ms
+M=18 | Target 210 calls = 5.716 ms | Target 211 (+LM) = 6.101 ms | Draft 24 calls = 1.001 ms
+M=24 | Target 210 calls = 5.776 ms | Target 211 (+LM) = 6.161 ms | Draft 24 calls = 1.010 ms
+M=30 | Target 210 calls = 5.880 ms | Target 211 (+LM) = 6.267 ms | Draft 24 calls = 1.024 ms
+M=36 | Target 210 calls = 6.890 ms | Target 211 (+LM) = 7.385 ms | Draft 24 calls = 1.238 ms
+M=42 | Target 210 calls = 6.907 ms | Target 211 (+LM) = 7.403 ms | Draft 24 calls = 1.243 ms
+M=48 | Target 210 calls = 6.923 ms | Target 211 (+LM) = 7.419 ms | Draft 24 calls = 1.244 ms
+Saved final_v3_bridge_bench.json
+
+ALL TRA-109-v3 VERIFICATION TESTS PASSED!

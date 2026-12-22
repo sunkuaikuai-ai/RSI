@@ -1,0 +1,132 @@
+{
+  "schema_version": 2,
+  "ticket": "TRA-173",
+  "lane": "TRA-173_v2",
+  "title": "[AgentX BS64] Eliminate 18.06 ms/step Prefill MT128x64x16_ISA000 via PCP _compressor_mm -> compressor_gemm_triton MFMA kernel",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "zero_persistent_vram_increment": true,
+  "requires_process_restart": false,
+  "root_cause_of_v1_zero_witness": [
+    "Live 160 P workers instantiate Fp4LayerSplitPcpAttention(LayerSplitAttentionMixin, Fp4PcpAttention), which inherits HcuV41PcpAttention -> DeepseekV41ROCMAiterMLAAttention -> DeepseekV4Attention rather than Fp4Attention.",
+    "Therefore Fp4Attention._compressor_kv_score_mm (adapter_extension/src/hcu_vllm_das/fp4_indexer.py:242) never executes on PCP prefill; instead DeepseekV4Attention._run_parallel_input_projections (installed from vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py:511-561) calls module-global _compressor_mm(hidden_states, linear) for both compressor.fused_wkv_wgate [1024, 5120] and indexer.compressor.fused_wkv_wgate [512, 5120].",
+    "In base patch_deepseek_v4_attention.py:137-145, _compressor_mm checked only _vllm_hcu_compressor_nt_weight (never bound for NT weights because weight.shape[0] != input_size_per_partition=5120) and fell directly through to torch.mm(hidden_states, rhs, out_dtype=torch.float32), hitting MT128x64x16_ISA000 across 3 global layers (~6.02 ms each, ~18.06 ms/step)."
+  ],
+  "restart_rationale": [
+    "vllm_hcu.patch.worker.core_fix.patch_deepseek_v4_attention: apply_to_module() already bound hcu_run_parallel_input_projections onto DeepseekV4Attention._run_parallel_input_projections at worker startup. Every invocation of hcu_run_parallel_input_projections resolves _compressor_mm dynamically via LOAD_GLOBAL in patch_deepseek_v4_attention.__dict__.",
+    "rsibox core/livelab/kernel/swap.py mutates patch_deepseek_v4_attention._compressor_mm.__code__ in place (target=['_compressor_mm', 137], zero added functions/closures/generator expressions, zero top-level import/constant changes), so already-bound DeepseekV4Attention._run_parallel_input_projections immediately routes NT [1024, 5120] and [512, 5120] inputs into compressor_gemm_triton without re-applying patches or restarting P workers.",
+    "hcu_adapter.kernels.compressor_gemm_triton: lazily imported inside _compressor_mm when not nn_layout; swaps targets [['supported', 70], ['bf16_to_fp32_mm', 88]] and adds _bf16_fp32_prefill_kernel at line 61 while leaving Decode Split-K path (0 < M <= 256) and Decode Triton kernels 100% untouched (captured Decode HIP graphs unaffected).",
+    "Neither compressor_gemm_triton.py nor patch_deepseek_v4_attention.py appears in v41_indexer_activation._digest_paths() (fp4_indexer / v41_indexer_activation.py:42-71), so runtime activation digest checks remain valid without worker restart."
+  ],
+  "targets": [
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.compressor_gemm_triton",
+      "source_file": "adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "repo_relative_path": "hcu_adapter/kernels/compressor_gemm_triton.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "base_commit": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "base_sha256": "8bee1b1987afb6ab653c1e04b027e7fc05b66eb2e0339af62835d3b29d0b8d60",
+      "new_sha256": "eacf70b37e1d33ddcb47faa64266be52fb97552c5a75c6622b2d108eea4e61cc",
+      "targets": [
+        [
+          "supported",
+          70
+        ],
+        [
+          "bf16_to_fp32_mm",
+          88
+        ]
+      ],
+      "added": [
+        [
+          "_bf16_fp32_prefill_kernel",
+          61
+        ]
+      ],
+      "removed": [],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false
+    },
+    {
+      "repo": "vllm-hcu",
+      "module": "vllm_hcu.patch.worker.core_fix.patch_deepseek_v4_attention",
+      "source_file": "vllm-hcu/vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py",
+      "repo_relative_path": "vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py",
+      "base_commit": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "base_sha256": "7488f12999ecacc32b400b674410f9ca59be366740aad2b919e16cc926671ffe",
+      "new_sha256": "1c1c8520a55257981e7b02368da78693b918186d0ea44ce874eb375903a08eb7",
+      "targets": [
+        [
+          "_compressor_mm",
+          137
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false
+    }
+  ],
+  "modules": {
+    "hcu_adapter.kernels.compressor_gemm_triton": {
+      "on": [
+        "worker"
+      ],
+      "repo": "adapter-das",
+      "base_hash": "8bee1b1987afb6ab",
+      "base_sha256": "8bee1b1987afb6ab653c1e04b027e7fc05b66eb2e0339af62835d3b29d0b8d60",
+      "new_sha256": "eacf70b37e1d33ddcb47faa64266be52fb97552c5a75c6622b2d108eea4e61cc",
+      "source_file": "adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "targets": [
+        [
+          "supported",
+          70
+        ],
+        [
+          "bf16_to_fp32_mm",
+          88
+        ]
+      ],
+      "added": [
+        [
+          "_bf16_fp32_prefill_kernel",
+          61
+        ]
+      ],
+      "removed": [],
+      "new_imports": []
+    },
+    "vllm_hcu.patch.worker.core_fix.patch_deepseek_v4_attention": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "7488f12999ecacc3",
+      "base_sha256": "7488f12999ecacc32b400b674410f9ca59be366740aad2b919e16cc926671ffe",
+      "new_sha256": "1c1c8520a55257981e7b02368da78693b918186d0ea44ce874eb375903a08eb7",
+      "source_file": "vllm-hcu/vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py",
+      "targets": [
+        [
+          "_compressor_mm",
+          137
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "new_imports": []
+    }
+  }
+}

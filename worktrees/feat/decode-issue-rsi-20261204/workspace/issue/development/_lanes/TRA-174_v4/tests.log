@@ -1,0 +1,177 @@
+$ python3.12 -B -V
+Python 3.12.13
+exit 0
+$ python3.12 -B -c 'import importlib.util as u; print({k:bool(u.find_spec(k)) for k in ("torch","triton","pytest","vllm")})'
+{'torch': False, 'triton': False, 'pytest': False, 'vllm': False}
+exit 0
+$ python3.12 -B adapter-das/tests/test_tra174_grouped_int8_prefill_cpu.py -v
+test_ast_projection_and_threshold_helpers (__main__.TestTra174GroupedInt8PrefillCpu.test_ast_projection_and_threshold_helpers) ... ok
+test_contract_rejection_and_scaled_mm_fallback (__main__.TestTra174GroupedInt8PrefillCpu.test_contract_rejection_and_scaled_mm_fallback) ... ok
+test_decode_path_m1_to_48_unchanged (__main__.TestTra174GroupedInt8PrefillCpu.test_decode_path_m1_to_48_unchanged) ... ok
+test_env_override_threshold (__main__.TestTra174GroupedInt8PrefillCpu.test_env_override_threshold) ... ok
+test_large_prefill_calls_scheme_a_quantized (__main__.TestTra174GroupedInt8PrefillCpu.test_large_prefill_calls_scheme_a_quantized) ... ok
+test_quantize_reference_edge_cases (__main__.TestTra174GroupedInt8PrefillCpu.test_quantize_reference_edge_cases) ... ok
+test_small_prefill_below_threshold_returns_none (__main__.TestTra174GroupedInt8PrefillCpu.test_small_prefill_below_threshold_returns_none) ... ok
+test_threshold_default_invalid_and_disabled_routes (__main__.TestTra174GroupedInt8PrefillCpu.test_threshold_default_invalid_and_disabled_routes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.091s
+
+OK
+exit 0
+$ python3.12 -B test_offline.py -v
+test_bind_and_unavailable_providers (__main__.TestCombinedRouting.test_bind_and_unavailable_providers) ... ok
+test_decode_and_prefill_boundaries (__main__.TestCombinedRouting.test_decode_and_prefill_boundaries) ... ok
+test_override_and_restore (__main__.TestCombinedRouting.test_override_and_restore) ... ok
+test_provider_fallback (__main__.TestCombinedRouting.test_provider_fallback) ... ok
+test_wo_b_contract (__main__.TestCombinedRouting.test_wo_b_contract) ... ok
+test_each_single_token_mismatch_fails (__main__.TestParityVerifier.test_each_single_token_mismatch_fails) ... ok
+test_measure_releases_warmup_and_outputs_and_detects_retention (__main__.TestParityVerifier.test_measure_releases_warmup_and_outputs_and_detects_retention) ... ok
+test_wo_b_consumer_and_reference_selection (__main__.TestParityVerifier.test_wo_b_consumer_and_reference_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.080s
+
+OK
+exit 0
+$ python3.12 -B -u - <<'CHECK'
+from pathlib import Path
+import ast, json, os, shutil, subprocess, tarfile, tempfile
+
+root = Path.cwd()
+delivery = Path('/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213')
+commits = {"adapter-das":"b066c0064952ff2cb181da8b5154ad60eb1a38f5","vllm-hcu":"0f5b844bd82e8701312a5f7b42b96d094ef88a9c"}
+for path in sorted(root.rglob('*.py')):
+    compile(path.read_bytes(), str(path), 'exec')
+    print('compiled', path.relative_to(root))
+
+def run(repo, *args):
+    print(repo.name, '$ python3.12 -B', *args, flush=True)
+    subprocess.run(['python3.12', '-B', *args], cwd=repo, check=True)
+
+with tempfile.TemporaryDirectory(dir=root) as temp:
+    os.environ['TMPDIR'] = temp
+    for name, commit in commits.items():
+        repo = Path(temp) / name
+        repo.mkdir()
+        git = ['git', '-C', str(delivery / name)]
+        print('git archive', name, commit, flush=True)
+        with subprocess.Popen(git + ['archive', commit], stdout=subprocess.PIPE) as archive:
+            with tarfile.open(fileobj=archive.stdout, mode='r|') as source:
+                source.extractall(repo, filter='data')
+            assert archive.wait() == 0
+        for path in (root / name).rglob('*'):
+            if not path.is_file():
+                continue
+            relative = path.relative_to(root / name)
+            destination = repo / relative
+            if destination.exists():
+                old = subprocess.check_output(git + ['show', f'{commit}:{relative}'])
+                assert destination.read_bytes() == old
+                if path.name == 'cpu_contracts.json':
+                    base = json.loads(old)
+                    index = base['cpu'].index('tests/test_ops_cpu.py') + 1
+                    base['cpu'].insert(index, 'tests/test_tra174_grouped_int8_prefill_cpu.py')
+                    assert base == json.loads(path.read_text())
+                    print('single CPU addition, all Delivery CPU/GPU registrations retained')
+                if path.name == 'dsv41_grouped_int8_triton.py':
+                    def body(data):
+                        return {n.name:n for n in ast.parse(data).body if isinstance(n, ast.FunctionDef)}
+                    before, after = body(old), body(path.read_bytes())
+                    key = 'grouped_projection_quantized'
+                    for func in before.keys() - {key}:
+                        assert ast.dump(before[func]) == ast.dump(after[func]), func
+                    assert [ast.dump(s) for s in before[key].body[2:]] == [ast.dump(s) for s in after[key].body[1].body]
+                    print('all Delivery Adapter helpers and Decode launch body match by AST')
+            else:
+                assert path.name.startswith('test_tra174_')
+            shutil.copyfile(path, destination)
+        if name == 'adapter-das':
+            run(repo, '-m', 'tools.cpu_contracts', 'check')
+            run(repo, 'ci/l0_gate.py', '--strict')
+            run(repo, 'tests/test_tra174_grouped_int8_prefill_cpu.py', '-v')
+        else:
+            run(repo, 'tools/check_production_boundary.py')
+            run(repo, 'tools/check_production_boundary.py', '--package-root', 'adapter_extension/src/hcu_vllm_das')
+CHECK
+compiled adapter-das/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+compiled adapter-das/tests/test_tra174_grouped_int8_prefill_cpu.py
+compiled test_offline.py
+compiled verify_gpu_parity.py
+compiled vllm-hcu/adapter_extension/src/hcu_vllm_das/quantization/v41_int8_projections.py
+compiled vllm-hcu/tests/vllm033/test_tra174_cached_prefix_routing.py
+git archive adapter-das b066c0064952ff2cb181da8b5154ad60eb1a38f5
+single CPU addition, all Delivery CPU/GPU registrations retained
+all Delivery Adapter helpers and Decode launch body match by AST
+adapter-das $ python3.12 -B -m tools.cpu_contracts check
+cpu contracts: 172 cpu / 129 gpu test files classified
+adapter-das $ python3.12 -B ci/l0_gate.py --strict
+l0 gate: scanned 873 py / 56 sh / 1085 text files
+l0 gate: GREEN (0 warn)
+adapter-das $ python3.12 -B tests/test_tra174_grouped_int8_prefill_cpu.py -v
+test_ast_projection_and_threshold_helpers (__main__.TestTra174GroupedInt8PrefillCpu.test_ast_projection_and_threshold_helpers) ... ok
+test_contract_rejection_and_scaled_mm_fallback (__main__.TestTra174GroupedInt8PrefillCpu.test_contract_rejection_and_scaled_mm_fallback) ... ok
+test_decode_path_m1_to_48_unchanged (__main__.TestTra174GroupedInt8PrefillCpu.test_decode_path_m1_to_48_unchanged) ... ok
+test_env_override_threshold (__main__.TestTra174GroupedInt8PrefillCpu.test_env_override_threshold) ... ok
+test_large_prefill_calls_scheme_a_quantized (__main__.TestTra174GroupedInt8PrefillCpu.test_large_prefill_calls_scheme_a_quantized) ... ok
+test_quantize_reference_edge_cases (__main__.TestTra174GroupedInt8PrefillCpu.test_quantize_reference_edge_cases) ... ok
+test_small_prefill_below_threshold_returns_none (__main__.TestTra174GroupedInt8PrefillCpu.test_small_prefill_below_threshold_returns_none) ... ok
+test_threshold_default_invalid_and_disabled_routes (__main__.TestTra174GroupedInt8PrefillCpu.test_threshold_default_invalid_and_disabled_routes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.099s
+
+OK
+git archive vllm-hcu 0f5b844bd82e8701312a5f7b42b96d094ef88a9c
+vllm-hcu $ python3.12 -B tools/check_production_boundary.py
+production boundary clean: 457 Python files
+vllm-hcu $ python3.12 -B tools/check_production_boundary.py --package-root adapter_extension/src/hcu_vllm_das
+production boundary clean: 343 Python files
+exit 0
+$ python3.12 -B - <<'CHECK'
+from pathlib import Path
+import ast, hashlib, json, subprocess
+m = json.loads(Path('manifest.json').read_text())
+r = json.loads(Path('rsipod_targets.json').read_text())
+assert m['ticket'] == r['ticket'] == 'TRA-174_v4'
+assert m['requires_process_restart'] and r['requires_process_restart']
+assert set(m['modules']) == {x['module'] for x in r['modules']} and len(r['modules']) == 2
+for f in m['tests'] + [m['gpu_verifier'], m['cpu_contracts']]:
+    assert Path(f).is_file()
+for entry in r['modules']:
+    record = m['modules'][entry['module']]
+    assert all(record[k] == v for k,v in entry.items()) and entry['requires_process_restart']
+    repo = entry['repo']
+    assert entry['base_commit'] == m['baseline'][repo]
+    path = Path(repo) / entry['path']
+    assert str(path) == entry['source_file'] and record['file'] == entry['path']
+    assert str(path).split('/src/')[-1].endswith(entry['module'].replace('.', '/') + '.py')
+    old = subprocess.check_output(['git', '-C', str(Path(m['baseline']['worktree']) / repo), 'show', entry['base_commit'] + ':' + entry['path']])
+    new = path.read_bytes()
+    assert hashlib.sha256(old).hexdigest() == entry['base_sha256']
+    assert hashlib.sha256(new).hexdigest() == entry['new_sha256']
+    def defs(data):
+        return {n.name:n for n in ast.parse(data).body if isinstance(n, ast.FunctionDef)}
+    def imports(data):
+        return {ast.unparse(n) for n in ast.parse(data).body if isinstance(n, (ast.Import, ast.ImportFrom))}
+    assert imports(new) - imports(old) == {'import ' + n for n in entry['new_imports']}
+    base, current = defs(old), defs(new)
+    changed = {k for k in base if ast.dump(base[k]) != ast.dump(current[k])}
+    added = current.keys() - base.keys()
+    assert sorted(entry['targets']) == sorted([k,base[k].lineno] for k in changed)
+    assert sorted(entry['added']) == sorted([k,current[k].lineno] for k in added)
+    assert {t['name'] for t in entry['target_details']} == changed | added
+    for target in entry['target_details']:
+        name = target['name']
+        assert current[name].lineno == target['new_line']
+        if name in changed:
+            assert base[name].lineno == target['base_line']
+        if current[name].decorator_list:
+            assert target['decorator_line'] == current[name].decorator_list[0].lineno
+    for symbol,line in entry['added_globals'].items():
+        assert new.decode().splitlines()[line-1].startswith(symbol + ' = ')
+    print(repo, 'OK', entry['base_sha256'], '->', entry['new_sha256'], 'targets', entry['targets'], 'added', entry['added'])
+CHECK
+adapter-das OK 5b4e1e6cda7c21add6419cc5e557c508b0aee36864a983ffa3c1d3fab7ca42c2 -> 6ce25d51550249a5e1e7dddcee3de610311638c0bc7b4f8b7aca2a63d5c65d76 targets [['grouped_projection_quantized', 234]] added [['_quant_group_major_int8', 237], ['_interleave_quant_8_groups_int8', 261], ['_prefill_scheme_a_quantized', 305], ['_prefill_min_rows', 358]]
+vllm-hcu OK 3a5ead8391dfa10a0ea85c9a936474912e289e990bf010057beaf523f335a2d4 -> 53677ed68da74d302f270e4ff03220a19014f8f248575abfa7def79c5f9ee29e targets [['_can_bypass_wo_b', 25], ['_int8_o_proj', 83]] added [['_bound_to', 28]]
+exit 0

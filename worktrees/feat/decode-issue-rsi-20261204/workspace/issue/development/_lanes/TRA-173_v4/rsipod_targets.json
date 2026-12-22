@@ -1,0 +1,154 @@
+{
+  "schema_version": 3,
+  "ticket": "TRA-173",
+  "lane": "TRA-173_v4",
+  "title": "[AgentX BS64] LayerSplit compressor BF16 to FP32 GEMM",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "requires_process_restart": true,
+  "restart_rationale": [
+    "Use a process restart for both modules. Live replacement of the new Triton kernel and LayerSplit dispatch has not been verified for this offline candidate."
+  ],
+  "targets": [
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.compressor_gemm_triton",
+      "source_file": "adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "repo_relative_path": "hcu_adapter/kernels/compressor_gemm_triton.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "base_commit": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "base_sha256": "8bee1b1987afb6ab653c1e04b027e7fc05b66eb2e0339af62835d3b29d0b8d60",
+      "new_sha256": "eacf70b37e1d33ddcb47faa64266be52fb97552c5a75c6622b2d108eea4e61cc",
+      "targets": [
+        [
+          "supported",
+          70
+        ],
+        [
+          "bf16_to_fp32_mm",
+          88
+        ]
+      ],
+      "added": [
+        [
+          "_bf16_fp32_prefill_kernel",
+          61
+        ]
+      ],
+      "removed": [],
+      "outside_changes": false,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": true,
+      "candidate_targets": [
+        [
+          "supported",
+          106
+        ],
+        [
+          "bf16_to_fp32_mm",
+          124
+        ]
+      ]
+    },
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.v41_pcp_layer_split",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/v41_pcp_layer_split.py",
+      "base_commit": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "base_sha256": "0f7b6127ca213a1aa93ef59a862b03ed856ed570dee9876af45f2bd00a1cc40b",
+      "new_sha256": "fc3cba201968868bba9323acf5f4f93f144dd6ffe9793cf19eefc71c0cc05a70",
+      "targets": [
+        [
+          "LayerSplitAttentionMixin._run_parallel_input_projections",
+          71
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "outside_changes": false,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": true,
+      "candidate_targets": [
+        [
+          "LayerSplitAttentionMixin._run_parallel_input_projections",
+          71
+        ]
+      ]
+    }
+  ],
+  "modules": {
+    "hcu_adapter.kernels.compressor_gemm_triton": {
+      "on": [
+        "worker"
+      ],
+      "repo": "adapter-das",
+      "base_hash": "8bee1b1987afb6ab",
+      "base_sha256": "8bee1b1987afb6ab653c1e04b027e7fc05b66eb2e0339af62835d3b29d0b8d60",
+      "new_sha256": "eacf70b37e1d33ddcb47faa64266be52fb97552c5a75c6622b2d108eea4e61cc",
+      "source_file": "adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_adapter/kernels/compressor_gemm_triton.py",
+      "targets": [
+        [
+          "supported",
+          70
+        ],
+        [
+          "bf16_to_fp32_mm",
+          88
+        ]
+      ],
+      "added": [
+        [
+          "_bf16_fp32_prefill_kernel",
+          61
+        ]
+      ],
+      "removed": [],
+      "new_imports": [],
+      "requires_process_restart": true,
+      "candidate_targets": [
+        [
+          "supported",
+          106
+        ],
+        [
+          "bf16_to_fp32_mm",
+          124
+        ]
+      ]
+    },
+    "hcu_vllm_das.v41_pcp_layer_split": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "0f7b6127ca213a1a",
+      "base_sha256": "0f7b6127ca213a1aa93ef59a862b03ed856ed570dee9876af45f2bd00a1cc40b",
+      "new_sha256": "fc3cba201968868bba9323acf5f4f93f144dd6ffe9793cf19eefc71c0cc05a70",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/v41_pcp_layer_split.py",
+      "targets": [
+        [
+          "LayerSplitAttentionMixin._run_parallel_input_projections",
+          71
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "new_imports": [],
+      "requires_process_restart": true,
+      "candidate_targets": [
+        [
+          "LayerSplitAttentionMixin._run_parallel_input_projections",
+          71
+        ]
+      ]
+    }
+  },
+  "status": "offline_candidate"
+}

@@ -1,0 +1,137 @@
+/public2/home/laibao/.cache/uv/archive-v0/_-ophjZqgxWBJDYFbGkIv/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-77-gated/hcu_vllm_das.fp4_indexer_lightop.candidate.py:417:1: error: unsupported target: 'gfx938'
+def _gather_paged_fp4_prefill_kernel(
+^
+#blocked = #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [64], warpsPerCTA = [4], order = [0]}>
+#blocked1 = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [4, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+module attributes {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, ttg.target = "hip:gfx938", "ttg.threads-per-warp" = 64 : i32} {
+  tt.func public @_gather_paged_fp4_prefill_kernel(%arg0: !tt.ptr<i8> {tt.divisibility = 16 : i32}, %arg1: !tt.ptr<i32> {tt.divisibility = 16 : i32}, %arg2: !tt.ptr<i32> {tt.divisibility = 16 : i32}, %arg3: !tt.ptr<i32> {tt.divisibility = 16 : i32}, %arg4: !tt.ptr<i8> {tt.divisibility = 16 : i32}, %arg5: !tt.ptr<i32> {tt.divisibility = 16 : i32}, %arg6: i32, %arg7: i32) attributes {noinline = false} {
+    %c16_i32 = arith.constant 16 : i32
+    %cst = arith.constant dense<0> : tensor<16xi32, #blocked>
+    %cst_0 = arith.constant dense<5> : tensor<16xi32, #blocked>
+    %cst_1 = arith.constant dense<31> : tensor<16xi32, #blocked>
+    %cst_2 = arith.constant dense<576> : tensor<16xi64, #blocked>
+    %cst_3 = arith.constant dense<0> : tensor<16x16xi32, #blocked1>
+    %cst_4 = arith.constant dense<512> : tensor<16xi32, #blocked>
+    %cst_5 = arith.constant dense<16> : tensor<16x1xi32, #blocked1>
+    %cst_6 = arith.constant dense<16> : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %cst_7 = arith.constant dense<576> : tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %cst_8 = arith.constant dense<31> : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %cst_9 = arith.constant dense<5> : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %cst_10 = arith.constant dense<0> : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %0 = tt.get_program_id x : i32
+    %1 = arith.muli %0, %c16_i32 : i32
+    %2 = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %3 = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32, #blocked>
+    %4 = tt.splat %1 : i32 -> tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %5 = tt.splat %1 : i32 -> tensor<16xi32, #blocked>
+    %6 = arith.addi %4, %2 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %7 = arith.addi %5, %3 : tensor<16xi32, #blocked>
+    %8 = tt.splat %arg6 : i32 -> tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %9 = tt.splat %arg6 : i32 -> tensor<16xi32, #blocked>
+    %10 = arith.cmpi slt, %6, %8 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %11 = arith.cmpi slt, %7, %9 : tensor<16xi32, #blocked>
+    %12 = tt.splat %arg2 : !tt.ptr<i32> -> tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %13 = tt.splat %arg2 : !tt.ptr<i32> -> tensor<16x!tt.ptr<i32>, #blocked>
+    %14 = tt.addptr %12, %6 : tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>, tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %15 = tt.addptr %13, %7 : tensor<16x!tt.ptr<i32>, #blocked>, tensor<16xi32, #blocked>
+    %16 = tt.load %14, %10, %cst_10 : tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %17 = tt.load %15, %11, %cst : tensor<16x!tt.ptr<i32>, #blocked>
+    %18 = tt.splat %arg3 : !tt.ptr<i32> -> tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %19 = tt.splat %arg3 : !tt.ptr<i32> -> tensor<16x!tt.ptr<i32>, #blocked>
+    %20 = tt.addptr %18, %16 : tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>, tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %21 = tt.addptr %19, %17 : tensor<16x!tt.ptr<i32>, #blocked>, tensor<16xi32, #blocked>
+    %22 = tt.load %20, %10, %cst_10 : tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %23 = tt.load %21, %11, %cst : tensor<16x!tt.ptr<i32>, #blocked>
+    %24 = arith.subi %6, %22 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %25 = arith.subi %7, %23 : tensor<16xi32, #blocked>
+    %26 = arith.extsi %16 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>> to tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %27 = arith.extsi %17 : tensor<16xi32, #blocked> to tensor<16xi64, #blocked>
+    %28 = arith.extsi %arg7 : i32 to i64
+    %29 = tt.splat %28 : i64 -> tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %30 = tt.splat %28 : i64 -> tensor<16xi64, #blocked>
+    %31 = arith.muli %26, %29 : tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %32 = arith.muli %27, %30 : tensor<16xi64, #blocked>
+    %33 = arith.shrsi %24, %cst_9 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %34 = arith.shrsi %25, %cst_0 : tensor<16xi32, #blocked>
+    %35 = arith.extsi %33 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>> to tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %36 = arith.extsi %34 : tensor<16xi32, #blocked> to tensor<16xi64, #blocked>
+    %37 = arith.addi %31, %35 : tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %38 = arith.addi %32, %36 : tensor<16xi64, #blocked>
+    %39 = tt.splat %arg1 : !tt.ptr<i32> -> tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %40 = tt.splat %arg1 : !tt.ptr<i32> -> tensor<16x!tt.ptr<i32>, #blocked>
+    %41 = tt.addptr %39, %37 : tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>, tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %42 = tt.addptr %40, %38 : tensor<16x!tt.ptr<i32>, #blocked>, tensor<16xi64, #blocked>
+    %43 = tt.load %41, %10, %cst_10 : tensor<16x!tt.ptr<i32>, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %44 = tt.load %42, %11, %cst : tensor<16x!tt.ptr<i32>, #blocked>
+    %45 = arith.andi %24, %cst_8 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %46 = arith.andi %25, %cst_1 : tensor<16xi32, #blocked>
+    %47 = arith.extsi %43 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>> to tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %48 = arith.extsi %44 : tensor<16xi32, #blocked> to tensor<16xi64, #blocked>
+    %49 = arith.muli %47, %cst_7 : tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %50 = arith.muli %48, %cst_2 : tensor<16xi64, #blocked>
+    %51 = tt.bitcast %arg0 : !tt.ptr<i8> -> !tt.ptr<i32>
+    %52 = tt.bitcast %arg4 : !tt.ptr<i8> -> !tt.ptr<i32>
+    %53 = arith.muli %45, %cst_6 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %54 = arith.extsi %53 : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>> to tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %55 = arith.addi %49, %54 : tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>>
+    %56 = tt.expand_dims %55 {axis = 1 : i32} : tensor<16xi64, #ttg.slice<{dim = 1, parent = #blocked1}>> -> tensor<16x1xi64, #blocked1>
+    %57 = tt.splat %51 : !tt.ptr<i32> -> tensor<16x1x!tt.ptr<i32>, #blocked1>
+    %58 = tt.addptr %57, %56 : tensor<16x1x!tt.ptr<i32>, #blocked1>, tensor<16x1xi64, #blocked1>
+    %59 = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32, #ttg.slice<{dim = 0, parent = #blocked1}>>
+    %60 = tt.expand_dims %59 {axis = 0 : i32} : tensor<16xi32, #ttg.slice<{dim = 0, parent = #blocked1}>> -> tensor<1x16xi32, #blocked1>
+    %61 = tt.broadcast %58 : tensor<16x1x!tt.ptr<i32>, #blocked1> -> tensor<16x16x!tt.ptr<i32>, #blocked1>
+    %62 = tt.broadcast %60 : tensor<1x16xi32, #blocked1> -> tensor<16x16xi32, #blocked1>
+    %63 = tt.addptr %61, %62 : tensor<16x16x!tt.ptr<i32>, #blocked1>, tensor<16x16xi32, #blocked1>
+    %64 = tt.expand_dims %10 {axis = 1 : i32} : tensor<16xi1, #ttg.slice<{dim = 1, parent = #blocked1}>> -> tensor<16x1xi1, #blocked1>
+    %65 = tt.broadcast %64 : tensor<16x1xi1, #blocked1> -> tensor<16x16xi1, #blocked1>
+    %66 = tt.load %63, %65, %cst_3 : tensor<16x16x!tt.ptr<i32>, #blocked1>
+    %67 = tt.expand_dims %6 {axis = 1 : i32} : tensor<16xi32, #ttg.slice<{dim = 1, parent = #blocked1}>> -> tensor<16x1xi32, #blocked1>
+    %68 = arith.muli %67, %cst_5 : tensor<16x1xi32, #blocked1>
+    %69 = tt.splat %52 : !tt.ptr<i32> -> tensor<16x1x!tt.ptr<i32>, #blocked1>
+    %70 = tt.addptr %69, %68 : tensor<16x1x!tt.ptr<i32>, #blocked1>, tensor<16x1xi32, #blocked1>
+    %71 = tt.broadcast %70 : tensor<16x1x!tt.ptr<i32>, #blocked1> -> tensor<16x16x!tt.ptr<i32>, #blocked1>
+    %72 = tt.addptr %71, %62 : tensor<16x16x!tt.ptr<i32>, #blocked1>, tensor<16x16xi32, #blocked1>
+    tt.store %72, %66, %65 : tensor<16x16x!tt.ptr<i32>, #blocked1>
+    %73 = tt.splat %51 : !tt.ptr<i32> -> tensor<16x!tt.ptr<i32>, #blocked>
+    %74 = tt.addptr %73, %50 : tensor<16x!tt.ptr<i32>, #blocked>, tensor<16xi64, #blocked>
+    %75 = tt.addptr %74, %cst_4 : tensor<16x!tt.ptr<i32>, #blocked>, tensor<16xi32, #blocked>
+    %76 = tt.addptr %75, %46 : tensor<16x!tt.ptr<i32>, #blocked>, tensor<16xi32, #blocked>
+    %77 = tt.load %76, %11, %cst : tensor<16x!tt.ptr<i32>, #blocked>
+    %78 = tt.splat %arg5 : !tt.ptr<i32> -> tensor<16x!tt.ptr<i32>, #blocked>
+    %79 = tt.addptr %78, %7 : tensor<16x!tt.ptr<i32>, #blocked>, tensor<16xi32, #blocked>
+    tt.store %79, %77, %11 : tensor<16x!tt.ptr<i32>, #blocked>
+    tt.return
+  }
+}
+
+{-#
+  external_resources: {
+    mlir_reproducer: {
+      pipeline: "builtin.module(tritonamdgpu-update-async-wait-count{gfx-arch=gfx938}, convert-warp-pipeline{gfx-arch=gfx938}, convert-scf-to-cf{allow-pattern-rollback=true}, gluon-inline, convert-index-to-llvm{index-bitwidth=0}, allocate-amdgpu-shared-memory{arch=gfx938}, triton-amdgpu-membar{gfx-arch=gfx938}, tritongpu-global-scratch-memory-allocation, convert-triton-amdgpu-to-llvm{ftz=true gfx-arch=gfx938}, triton-amdgpu-convert-warp-specialize-to-llvm{gfx-arch=gfx938}, canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true}, cse, convert-cf-to-llvm{index-bitwidth=0}, convert-arith-to-llvm{index-bitwidth=0}, canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true}, cse, symbol-dce, enable-line-info, convert-builtin-func-to-llvm{ftz=true gfx-arch=gfx938}, reconcile-unrealized-casts)",
+      disable_threading: true,
+      verify_each: true
+    }
+  }
+#-}
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-77-gated/hcu_vllm_das.fp4_indexer_lightop.candidate.py:417:1: error: Failures have been detected while processing an MLIR pass pipeline
+def _gather_paged_fp4_prefill_kernel(
+^
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-77-gated/hcu_vllm_das.fp4_indexer_lightop.candidate.py:417:1: note: Pipeline failed while executing [`ConvertWarpPipeline` on 'builtin.module' operation]: reproducer generated at `std::errs, please share the reproducer above with Triton project.`
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-77-gated/../P/compile_p.py", line 68, in <module>
+    cases = compile_cases(read_kernel(source), args.arch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-77-gated/../P/compile_p.py", line 39, in compile_cases
+    compiled = triton.compile(
+               ^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.cache/uv/archive-v0/_-ophjZqgxWBJDYFbGkIv/triton/compiler/compiler.py", line 327, in compile
+    next_module = compile_ir(module, metadata)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.cache/uv/archive-v0/_-ophjZqgxWBJDYFbGkIv/triton/backends/amd/compiler.py", line 836, in <lambda>
+    stages["llir"] = lambda src, metadata: self.make_llir(src, metadata, options)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/.cache/uv/archive-v0/_-ophjZqgxWBJDYFbGkIv/triton/backends/amd/compiler.py", line 604, in make_llir
+    pm.run(mod, 'make_llir')
+RuntimeError: PassManager::run failed

@@ -1,0 +1,37 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       27.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       28.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       26.0C    153.0W     manual   800.0W     13%        0.0%      0.0%      0.0%      Normal   
+5       28.0C    155.0W     manual   800.0W     40%        18.8%     0.0%      0.0%      Normal   
+6       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       26.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+4e27582d5f63620735a95b810cb938ffd428f112ceed1431cf449de820bf73f7  py_overlay/flash_mla/_tra134_flashmla.cpython-312-x86_64-linux-gnu.so
+b7ec7961d0e6fee23dfcd7b12a7ae017828ccf1b5acee8c24e80cc4611e4e754  py_overlay/lightop/_tra134_lightop.cpython-312-x86_64-linux-gnu.so
+f4ae72860e27ba1916150d94420ba255bb75bee27f24c9d7836973d73ac90788  build_flashmla/_tra134_flashmla.cpython-312-x86_64-linux-gnu.so
+82f22089c6ddf47f9716b6e8ea595b3be33380637a50e10779b0ca8e975ac3b9  build_lightop/_tra134_lightop.cpython-312-x86_64-linux-gnu.so
+/usr/local/lib/python3.12/site-packages/torch/utils/_device.py:122: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /builds/dcutoolkit/deeplearing/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:349.)
+  return func(*args, **kwargs)
+/usr/local/lib/python3.12/site-packages/torch/utils/_device.py:122: UserWarning: Using a non-tuple sequence for multidimensional indexing is deprecated and will be changed in pytorch 2.9; use x[tuple(seq)] instead of x[seq]. In pytorch 2.9 this will be interpreted as tensor index, x[torch.tensor(seq)], which will result either in an error or a different result (Triggered internally at /builds/dcutoolkit/deeplearing/pytorch/torch/csrc/autograd/python_variable_indexing.cpp:349.)
+  return func(*args, **kwargs)
+================
+Running on TestParam(s_q=6, s_kv=8192, topk=128, h_q=64, h_kv=1, d_qk=512, d_v=512, seed=136, check_correctness=True, is_all_indices_invalid=False, num_runs=0, have_attn_sink=True, have_topk_length=True, decode=ExtraTestParamForDecode(b=2, is_varlen=True, have_zero_seqlen_k=False, extra_s_k=8192, extra_topk=512, block_size=64, extra_block_size=64, have_extra_topk_length=True))
+FlashMLA reference PASS 2
+================
+Running on TestParam(s_q=6, s_kv=8192, topk=128, h_q=64, h_kv=1, d_qk=512, d_v=512, seed=137, check_correctness=True, is_all_indices_invalid=False, num_runs=0, have_attn_sink=True, have_topk_length=True, decode=ExtraTestParamForDecode(b=3, is_varlen=True, have_zero_seqlen_k=False, extra_s_k=8192, extra_topk=512, block_size=64, extra_block_size=64, have_extra_topk_length=True))
+FlashMLA reference PASS 3
+================
+Running on TestParam(s_q=6, s_kv=8192, topk=128, h_q=64, h_kv=1, d_qk=512, d_v=512, seed=138, check_correctness=True, is_all_indices_invalid=False, num_runs=0, have_attn_sink=True, have_topk_length=True, decode=ExtraTestParamForDecode(b=4, is_varlen=True, have_zero_seqlen_k=False, extra_s_k=8192, extra_topk=512, block_size=64, extra_block_size=64, have_extra_topk_length=True))
+FlashMLA reference PASS 4
+================
+Running on TestParam(s_q=6, s_kv=8192, topk=128, h_q=64, h_kv=1, d_qk=512, d_v=512, seed=139, check_correctness=True, is_all_indices_invalid=False, num_runs=0, have_attn_sink=True, have_topk_length=True, decode=ExtraTestParamForDecode(b=5, is_varlen=True, have_zero_seqlen_k=False, extra_s_k=8192, extra_topk=512, block_size=64, extra_block_size=64, have_extra_topk_length=True))
+FlashMLA reference PASS 5
+================
+Running on TestParam(s_q=6, s_kv=8192, topk=128, h_q=64, h_kv=1, d_qk=512, d_v=512, seed=142, check_correctness=True, is_all_indices_invalid=False, num_runs=0, have_attn_sink=True, have_topk_length=True, decode=ExtraTestParamForDecode(b=8, is_varlen=True, have_zero_seqlen_k=False, extra_s_k=8192, extra_topk=512, block_size=64, extra_block_size=64, have_extra_topk_length=True))
+FlashMLA reference PASS 8

@@ -1,0 +1,447 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/_seams.py b/adapter_extension/src/hcu_vllm_das/_seams.py
+index 491f360..79cd820 100644
+--- a/adapter_extension/src/hcu_vllm_das/_seams.py
++++ b/adapter_extension/src/hcu_vllm_das/_seams.py
+@@ -150,9 +150,11 @@ def _qualify_dspark_markov(context):
+         return
+     speculator = getattr(context.worker.model_runner, 'speculator', None)
+     model = getattr(speculator, 'model', None)
++    from .dspark_greedy_admission import prepare_tra106_markov, qualify_markov
++
++    prepare_tra106_markov(model, speculator)
+     if not getattr(model, '_hcu_markov_pointwise', False):
+         return
+-    from .dspark_greedy_admission import qualify_markov
+ 
+     qualify_markov(model, speculator)
+ 
+diff --git a/adapter_extension/src/hcu_vllm_das/dspark_greedy_admission.py b/adapter_extension/src/hcu_vllm_das/dspark_greedy_admission.py
+index a632bd2..800d6be 100644
+--- a/adapter_extension/src/hcu_vllm_das/dspark_greedy_admission.py
++++ b/adapter_extension/src/hcu_vllm_das/dspark_greedy_admission.py
+@@ -1,5 +1,5 @@
+ # SPDX-License-Identifier: Apache-2.0
+-"""Instance-owned admission for exact W4A8 greedy draft sampling."""
++"""Instance-owned admission for greedy DSpark Markov sampling."""
+ from functools import lru_cache
+ import logging
+ import os
+@@ -11,6 +11,21 @@ from hcu_adapter.operator_contracts import supports_operator_contract
+ 
+ 
+ _LOG = logging.getLogger('vllm.' + __name__)
++_TRA106_ENV = "HCU_DSV41_TRA106_MARKOV"
++
++
++def tra106_markov_enabled():
++    """Select the qualified candidate in eager mode and at draft graph replay."""
++    return os.getenv(_TRA106_ENV, "0") == "1"
++
++
++@lru_cache(maxsize=1)
++def lightop_markov():
++    try:
++        from lightop import op
++    except (ImportError, OSError):
++        return None
++    return getattr(op, "markov_gemv_add_argmax", None)
+ 
+ 
+ @lru_cache(maxsize=1)
+@@ -24,13 +39,16 @@ def _native_contract():
+             getattr(native_spec, "DSparkSpeculator", None))
+ 
+ 
+-def supported(model, spec, num_reqs, hidden, *, require_qualification=True):
++def supported(model, spec, num_reqs, hidden, *, require_qualification=True,
++              candidate=None):
+     steps = getattr(spec, 'num_speculative_steps', None)
+     tokens = getattr(spec, 'draft_tokens', None)
+-    if (not getattr(model, '_hcu_markov_pointwise', False)
++    if ((candidate is None and not getattr(model, '_hcu_markov_pointwise', False))
+             or getattr(spec, 'model', None) is not model
+             or type(num_reqs) is not int or not 1 <= num_reqs <= 64
+             or type(steps) is not int or not 1 <= steps <= 7
++            or (candidate == "int8" and (steps != 5 or num_reqs > 42))
++            or (candidate == "bf16" and (steps != 5 or num_reqs > 4))
+             or getattr(spec, 'draft_logits', False) is not None
+             or getattr(spec, 'draft_watermarker', False) is not None
+             or getattr(spec, '_d2t_scatter_index', False) is not None
+@@ -47,16 +65,26 @@ def supported(model, spec, num_reqs, hidden, *, require_qualification=True):
+     w1, w2 = embedding.weight, head.markov_w2.weight
+     if (embedding.max_norm is not None or embedding._forward_hooks
+             or embedding._forward_pre_hooks
+-            or w1.shape != (129280, 256) or w2.shape != w1.shape
+-            or w1.dtype != torch.bfloat16 or w2.dtype != torch.bfloat16
+-            or not (w1.is_cuda and w1.is_contiguous() and w2.is_contiguous())
++            or w1.shape != (129280, 256) or w1.dtype != torch.bfloat16
++            or not (w1.is_cuda and w1.is_contiguous())
+             or w2.device != w1.device or hidden.device != w1.device
+             or hidden.dtype != torch.bfloat16 or hidden.ndim != 2
+             or hidden.shape[1] != 5120):
+         return False
++    if candidate == "int8":
++        # CT finalizes to [K, V]; its transposed storage is intentional.
++        scale = getattr(head.markov_w2, "weight_scale", None)
++        if (not getattr(model, "_hcu_int8_markov", False)
++                or w2.dtype != torch.int8 or w2.shape != (256, 129280)
++                or not isinstance(scale, torch.Tensor) or scale.numel() != 129280
++                or scale.dtype != torch.float32 or scale.device != w2.device):
++            return False
++    elif (w2.shape != w1.shape or w2.dtype != torch.bfloat16 or not w2.is_contiguous()
++            or head.markov_w2.quant_method.__class__.__name__ != 'UnquantizedEmbeddingMethod'
++            or (candidate == "bf16" and w2.data_ptr() % 16)):
++        return False
+     processor = model.logits_processor
+-    if (head.markov_w2.quant_method.__class__.__name__ != 'UnquantizedEmbeddingMethod'
+-            or head.markov_w2.tp_size != 1
++    if (head.markov_w2.tp_size != 1
+             or processor.head_dtype not in (None, torch.bfloat16)
+             or processor.scale != 1.0 or processor.soft_cap is not None
+             or processor.logits_as_input or processor.org_vocab_size != 129280):
+@@ -69,15 +97,21 @@ def supported(model, spec, num_reqs, hidden, *, require_qualification=True):
+     valid, native_model, native_spec = _native_contract()
+     if native_model is None or native_spec is None:
+         return False
+-    if (require_qualification and not valid
+-            and getattr(model, '_hcu_markov_preflight', None)
+-            != (os.getpid(), native_spec._sample_sequential, steps)):
+-        return False
++    if require_qualification:
++        witness = (os.getpid(), native_spec._sample_sequential, steps)
++        if candidate is not None:
++            if getattr(model, '_hcu_tra106_markov_preflight', None) != (*witness, candidate):
++                return False
++        elif not valid and getattr(model, '_hcu_markov_preflight', None) != witness:
++            return False
+     for name in ('markov_embed', 'markov_bias', 'map_draft_to_target'):
+         if getattr(getattr(model, name), '__func__', None) is not getattr(native_model, name):
+             return False
+     if getattr(spec._sample_logits, '__func__', None) is not native_spec._sample_logits:
+         return False
++    if (candidate is not None and getattr(spec._maybe_predict_acceptance, '__func__', None)
++            is not native_spec._maybe_predict_acceptance):
++        return False
+     props = torch.cuda.get_device_properties(w1.device)
+     return props.gcnArchName.split(':')[0] == 'gfx938' and props.multi_processor_count == 64
+ 
+@@ -89,15 +123,15 @@ def _log_admission():
+ 
+ 
+ @torch.inference_mode()
+-def qualify_markov(model, spec):
++def qualify_markov(model, spec, candidate=None):
+     """Compare against the native sampling loop with the loaded draft weights."""
+     declared, _, native_spec = _native_contract()
+-    if declared:
++    if declared and candidate is None:
+         return True
+     if native_spec is None or type(spec) is not native_spec:
+         return False
+     head = getattr(getattr(model, 'model', None), 'markov_head', None)
+-    if head is None or not getattr(model, '_hcu_markov_pointwise', False):
++    if head is None or (candidate is None and not getattr(model, '_hcu_markov_pointwise', False)):
+         return False
+     device = head.markov_w1.weight.device
+     if device.type != 'cuda':
+@@ -112,9 +146,15 @@ def qualify_markov(model, spec):
+             if type(steps) is not int or not 1 <= steps <= 7:
+                 return False
+             generator = torch.Generator(device=device).manual_seed(7851)
+-            for requests, dtype, magnitude in (
+-                    (1, torch.int32, 0.), (8, torch.int64, 1.),
+-                    (32, torch.int32, 8.), (64, torch.int64, 1.)):
++            cases = ((1, torch.int32, 0.), (8, torch.int64, 1.),
++                     (32, torch.int32, 8.), (64, torch.int64, 1.))
++            if candidate == "int8":
++                cases = ((1, torch.int32, 0.), (7, torch.int32, 1.),
++                         (14, torch.int64, 8.), (42, torch.int32, 1.))
++            elif candidate == "bf16":
++                cases = ((1, torch.int32, 0.), (1, torch.int64, 1.),
++                         (4, torch.int32, 8.), (4, torch.int64, 1.))
++            for requests, dtype, magnitude in cases:
+                 n = requests * steps
+                 indices = torch.arange(n, device=device)
+                 hidden = torch.empty((n, 5120), device=device, dtype=torch.bfloat16)
+@@ -132,7 +172,8 @@ def qualify_markov(model, spec):
+                     draft_tokens=torch.full((requests + 1, steps), -1, device=device, dtype=torch.int64))
+                 probe._sample_logits = MethodType(native_spec._sample_logits, probe)
+                 probe._maybe_predict_acceptance = MethodType(native_spec._maybe_predict_acceptance, probe)
+-                if not supported(model, probe, requests, hidden, require_qualification=False):
++                if not supported(model, probe, requests, hidden, require_qualification=False,
++                                 candidate=candidate):
+                     return False
+                 base = torch.randn((n, 129280), device=device, dtype=torch.bfloat16,
+                                    generator=generator).mul_(magnitude)
+@@ -144,31 +185,115 @@ def qualify_markov(model, spec):
+                 native_spec._sample_sequential(probe, requests, hidden)
+                 expected = probe.draft_tokens.clone()
+                 probe.draft_tokens.fill_(-1)
+-                _write_draft_tokens(model, probe, requests, base)
++                _write_draft_tokens(model, probe, requests, base, candidate)
+                 if not torch.equal(expected, probe.draft_tokens):
+                     _LOG.warning('HCU greedy Markov preflight differs from the native sampling loop')
+                     return False
+-        except (AttributeError, OSError, TypeError, ValueError, RuntimeError, TritonError) as error:
++        except (AssertionError, AttributeError, OSError, TypeError, ValueError,
++                RuntimeError, TritonError) as error:
+             _LOG.warning('HCU greedy Markov preflight unavailable: %s', error)
+             return False
+-    model._hcu_markov_preflight = (os.getpid(), native_spec._sample_sequential, steps)
+-    _LOG.info('HCU greedy Markov admitted after native sampling preflight')
++    witness = (os.getpid(), native_spec._sample_sequential, steps)
++    if candidate is None:
++        model._hcu_markov_preflight = witness
++    else:
++        model._hcu_tra106_markov_preflight = (*witness, candidate)
++    _LOG.info('HCU greedy Markov admitted after native sampling preflight (%s)',
++              candidate or 'pointwise')
+     return True
+ 
+ 
+-def _write_draft_tokens(model, spec, num_reqs, base):
+-    from .dspark_greedy_pointwise import greedy
+-
++def _write_draft_tokens(model, spec, num_reqs, base, candidate=None):
+     anchors = spec.input_buffers.input_ids[spec._anchor_idx[:num_reqs]]
+     head = model.model.markov_head
++    base = base.view(num_reqs, spec.num_speculative_steps, 129280)
++    out = spec.draft_tokens[:num_reqs]
++    if candidate == "bf16":
++        write_lightop_markov(base, anchors, head.markov_w2.weight, model.markov_embed, out)
++        return
++
++    from .dspark_greedy_pointwise import greedy
++
+     greedy(head.markov_w1.weight, head.markov_w2.weight,
+-           base.view(num_reqs, spec.num_speculative_steps, 129280), anchors,
+-           bias_fn=model.markov_bias, embed_fn=model.markov_embed,
+-           out=spec.draft_tokens[:num_reqs])
++           base, anchors, bias_fn=model.markov_bias, embed_fn=model.markov_embed, out=out)
++
++
++def write_lightop_markov(base, anchors, weight, embed, out):
++    gemv = lightop_markov()
++    prev = anchors
++    for i in range(base.shape[1]):
++        _, prev = gemv(embed(prev), weight, base[:, i])
++        out[:, i].copy_(prev)
++
++
++def prepare_tra106_markov(model, spec):
++    if os.getenv(_TRA106_ENV) not in ("armed", "1") or model is None:
++        return
++    _, _, native_spec = _native_contract()
++    if (native_spec is None or type(spec) is not native_spec
++            or getattr(spec.capture, "__func__", None) is not native_spec.capture):
++        return
++    if getattr(model, "_hcu_int8_markov", False):
++        candidate = "int8"
++    elif callable(lightop_markov()):
++        candidate = "bf16"
++    else:
++        return
++    if qualify_markov(model, spec, candidate):
++        spec.capture = MethodType(_capture_tra106_markov, spec)
++
++
++def _capture_tra106_markov(spec):
++    """Record both paths through the original DSpark FULL capture entry."""
++    from vllm.config.compilation import CUDAGraphMode
++
++    _, _, native_spec = _native_contract()
++    manager = spec.query_cudagraph_manager
++    if not manager._capture_descs.get(CUDAGraphMode.FULL):
++        native_spec.capture(spec)
++        return
++    replay = manager.run_fullgraph.__func__
++    model = spec.model
++    model._hcu_tra106_markov_capture = False
++    try:
++        native_spec.capture(spec)
++        base_graphs = manager.graphs
++        manager.graphs = {}
++        try:
++            model._hcu_tra106_markov_capture = True
++            native_spec.capture(spec)
++            if manager.graphs.keys() != base_graphs.keys():
++                raise RuntimeError("TRA-106 DSpark capture produced different FULL buckets")
++            manager._hcu_tra106_markov_graphs = manager.graphs
++        finally:
++            manager.graphs = base_graphs
++    finally:
++        del model._hcu_tra106_markov_capture
++    manager._hcu_tra106_markov_replay = replay
++    manager.run_fullgraph = MethodType(_replay_tra106_markov, manager)
++
++
++def _replay_tra106_markov(manager, desc):
++    replay = manager._hcu_tra106_markov_replay
++    if not tra106_markov_enabled():
++        return replay(manager, desc)
++    base_graphs = manager.graphs
++    manager.graphs = manager._hcu_tra106_markov_graphs
++    try:
++        return replay(manager, desc)
++    finally:
++        manager.graphs = base_graphs
+ 
+ 
+ def sample_sequential(model, spec, num_reqs, head_hidden):
+-    if not supported(model, spec, num_reqs, head_hidden):
++    witness = getattr(model, '_hcu_tra106_markov_preflight', None)
++    candidate = None
++    if witness is not None:
++        capture = getattr(model, '_hcu_tra106_markov_capture', None)
++        enabled = tra106_markov_enabled() if capture is None else capture
++        if enabled and supported(model, spec, num_reqs, head_hidden, candidate=witness[-1]):
++            candidate = witness[-1]
++    if candidate is None and not supported(model, spec, num_reqs, head_hidden):
+         return False
+     n = num_reqs * spec.num_speculative_steps
+     sample_hidden = head_hidden[spec.sample_indices[:n]]
+@@ -176,6 +301,7 @@ def sample_sequential(model, spec, num_reqs, head_hidden):
+     # The layout check runs before any custom writes to the draft buffer.
+     if base.dtype != torch.bfloat16 or base.shape != (n, 129280) or not base.is_contiguous():
+         return False
+-    _write_draft_tokens(model, spec, num_reqs, base)
+-    _log_admission()
++    _write_draft_tokens(model, spec, num_reqs, base, candidate)
++    if candidate is None:
++        _log_admission()
+     return True
+diff --git a/adapter_extension/src/hcu_vllm_das/dspark_greedy_pointwise.py b/adapter_extension/src/hcu_vllm_das/dspark_greedy_pointwise.py
+index ed375d1..df235f0 100644
+--- a/adapter_extension/src/hcu_vllm_das/dspark_greedy_pointwise.py
++++ b/adapter_extension/src/hcu_vllm_das/dspark_greedy_pointwise.py
+@@ -17,11 +17,11 @@ def _first_max(values, ids, valid):
+ @triton.jit
+ def _add_argmax_partials(base, bias, maxima, indices,
+                          V: tl.constexpr, BASE_STRIDE: tl.constexpr,
+-                         NB: tl.constexpr, TILE: tl.constexpr):
++                         BIAS_STRIDE: tl.constexpr, NB: tl.constexpr, TILE: tl.constexpr):
+     row, block = tl.program_id(0), tl.program_id(1)
+     cols = block * TILE + tl.arange(0, TILE)
+     a = tl.load(base + row * BASE_STRIDE + cols, cols < V, 0).to(tl.float32)
+-    b = tl.load(bias + row * V + cols, cols < V, 0).to(tl.float32)
++    b = tl.load(bias + row * BIAS_STRIDE + cols, cols < V, 0).to(tl.float32)
+     # Native add stores BF16 before torch.argmax observes its input.
+     logits = (a + b).to(tl.bfloat16).to(tl.float32)
+     value, index = _first_max(logits, cols, cols < V)
+@@ -50,7 +50,7 @@ def step(base, bias, table, tokens, embedding, maxima, indices, *, tile=2048, ga
+     nb = triton.cdiv(v, tile)
+     _add_argmax_partials[(m, nb)](
+         base, bias, maxima, indices, V=v, BASE_STRIDE=base.stride(0),
+-        NB=nb, TILE=tile, num_warps=4)
++        BIAS_STRIDE=bias.stride(0), NB=nb, TILE=tile, num_warps=4)
+     _argmax_embedding[(m,)](
+         maxima, indices, table, tokens, embedding, NB=nb,
+         NBP=triton.next_power_of_2(nb), R=table.shape[1],
+@@ -77,6 +77,7 @@ def greedy(w1, w2, base, anchors, *, tile=2048, bias_fn=None, embed_fn=None, out
+     for i in range(positions):
+         bias = (torch.nn.functional.linear(embed, w2)
+                 if bias_fn is None else bias_fn(embed))
++        assert bias.shape == (m, v) and bias.dtype == base.dtype and bias.stride(1) == 1
+         next_embed = embeddings[i % 2]
+         step(base[:, i], bias, w1, tokens[:, i], next_embed, maxima, indices,
+              tile=tile, gather=(i != positions - 1))
+diff --git a/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py b/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
+index e82ee41..873aca8 100644
+--- a/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
++++ b/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
+@@ -411,6 +411,10 @@ class HcuV41Fp4DecoderLayer(native.DeepseekV4DecoderLayer):
+             bind_shared_expert(cfg, self.ffn)
+         if use_pcp:
+             return
++        if self.engram is not None:
++            from ..v41_engram_lightop import bind_tra106_engram
++
++            bind_tra106_engram(self.engram)
+         from ..moe.router_stagger import bind_router
+ 
+         bind_router(cfg, self.ffn)
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_engram_lightop.py b/adapter_extension/src/hcu_vllm_das/v41_engram_lightop.py
+new file mode 100644
+index 0000000..7b19b46
+--- /dev/null
++++ b/adapter_extension/src/hcu_vllm_das/v41_engram_lightop.py
+@@ -0,0 +1,79 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Optional LightOp lookup for a local FP8 Engram head shard."""
++import os
++from types import MethodType
++
++import torch
++
++
++_ENV = "HCU_DSV41_TRA106_ENGRAM"
++
++
++def tra106_engram_enabled():
++    return os.getenv(_ENV, "0") == "1"
++
++
++def gather_owned_into(gather, ids, weight, scales, row_start, row_end, out):
++    # Raw addresses come from live device tensors or Core's registered UVA
++    # views. Keep the persistent output buffer consumed by the Engram graph.
++    out.copy_(gather(ids, weight.data_ptr(), scales.data_ptr(), row_start, row_end))
++
++
++def _lookup(table, indices, out, background=False):
++    fallback = table._hcu_tra106_native_lookup
++    if torch.compiler.is_compiling() or not tra106_engram_enabled():
++        return fallback(indices, out, background=background)
++
++    from vllm.models.deepseek_v41.common.engram import _engram_lookup_thresholds
++
++    start = table.head_start
++    end = start + table.part_n_hash_cols
++    if indices.ndim != 2:
++        return fallback(indices, out, background=background)
++    rows = indices.shape[0]
++    if (indices.stride(1) != 1
++            or indices.dtype not in (torch.int32, torch.int64) or not indices.is_cuda
++            or not 0 < rows <= 252 * table.dp_size or end > indices.shape[1]
++            or end > table.n_hash_cols or out.shape != (rows, end - start, 256)
++            or out.device != indices.device or out.dtype != torch.bfloat16
++            or not out.is_contiguous() or table.peer_rows or table.dp_shared_memory):
++        return fallback(indices, out, background=background)
++    sort_min_rows, _ = _engram_lookup_thresholds(indices.device)
++    if (table.cpu_offload and table._packed is None and sort_min_rows is not None
++            and rows * (end - start) >= sort_min_rows):
++        return fallback(indices, out, background=background)
++
++    weight, scales = table._storage()
++    low, high = table.vocab_start_idx, table.vocab_end_idx
++    if (weight.device != indices.device or scales.device != indices.device
++            or weight.shape != (high - low, 256) or scales.shape != (high - low, 8)
++            or weight.dtype != torch.float8_e4m3fn or scales.dtype != torch.uint8
++            or not weight.is_contiguous() or not scales.is_contiguous()
++            or not 0 <= low < high or weight.data_ptr() % 16):
++        return fallback(indices, out, background=background)
++    gather_owned_into(table._hcu_tra106_gather, indices[:, start:end], weight, scales,
++                      low, high, out)
++
++
++def bind_tra106_engram(engram):
++    if engram is None or os.getenv(_ENV) not in ("armed", "1"):
++        return
++    from vllm.models.deepseek_v41.common.engram import ParallelEngramEmbedding
++
++    table = engram.embed_tokens
++    device = engram.staged_rows.device
++    if (type(table) is not ParallelEngramEmbedding
++            or getattr(table.lookup, "__func__", None) is not ParallelEngramEmbedding.lookup
++            or (table.dim, table.block_size) != (256, 32)
++            or device.type != "cuda" or torch.version.hip is None
++            or torch.cuda.get_device_properties(device).gcnArchName.split(":")[0] != "gfx938"):
++        return
++    try:
++        from lightop import op
++    except (ImportError, OSError):
++        return
++    gather = getattr(op, "engram_gather_owned_fp8", None)
++    if callable(gather):
++        table._hcu_tra106_gather = gather
++        table._hcu_tra106_native_lookup = table.lookup
++        table.lookup = MethodType(_lookup, table)

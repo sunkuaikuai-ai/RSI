@@ -1,0 +1,113 @@
+agent_config: null
+analysis_report: false
+api_key: '**********'
+api_url: http://127.0.0.1:1659/v1
+chat_template: null
+collect_perf: true
+dataset_args:
+  humaneval:
+    local_path: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/humaneval
+dataset_dir: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/cache
+dataset_hub: modelscope
+datasets:
+- humaneval
+debug: false
+dry_run: false
+enable_progress_tracker: false
+eval_backend: Native
+eval_batch_size: 32
+eval_config: null
+eval_type: openai_api
+evalscope_version: 1.15.0
+evaluation_identity:
+  benchmarks:
+    humaneval:
+      cache_source: null
+      evaluation_version: v1.0
+      fingerprint: sha256:0f19045b6bfd4661e53617934ce76a7dd1ee7c35e865a47bf4b6d81c9608e585
+      review_pending: false
+  schema_version: 1
+generation_config:
+  batch_size: 32
+  extra_body:
+    chat_template_kwargs:
+      thinking: false
+  max_tokens: 16000
+  stream: true
+  temperature: 0.0
+  timeout: 1800.0
+ignore_errors: false
+judge:
+  aggregation: mean
+  contract:
+    prompt_template: null
+    score_mapping: null
+    score_type: pattern
+    system_prompt: null
+  min_valid_judges: 1
+  models: []
+  position_swap: auto
+  repeats: 1
+  strategy: auto
+limit: 164
+model: dsv41-flash
+model_args: {}
+model_id: dsv41-flash
+model_task: text_generation
+no_timestamp: true
+repeats: 1
+rerun_review: false
+resolved_benchmarks:
+  humaneval:
+    aggregation: mean_and_pass_at_k
+    dataset_hub: modelscope
+    dataset_id: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/humaneval
+    dataset_revision: null
+    default_subset: default
+    dependencies: {}
+    eval_split: test
+    extra_params: {}
+    few_shot_num: 0
+    few_shot_prompt_template: null
+    few_shot_random: false
+    filters: null
+    max_image_bytes: null
+    metric_list:
+    - accuracy
+    name: humaneval
+    primary_metric:
+      aggregation: pass_at_k
+      dimensions:
+        k: 1
+      name: accuracy
+    prompt_template: 'Read the following function signature and docstring, and fully
+      implement the function described. Your response should only contain the code
+      for this function.
+
+      {question}'
+    query_template: null
+    sandbox_config:
+      image: python:3.11-slim
+      tools_config:
+        python_executor: {}
+        shell_executor: {}
+    shuffle: false
+    shuffle_choices: false
+    subset_list:
+    - openai_humaneval
+    system_prompt: null
+    train_split: null
+sandbox:
+  default_config: {}
+  enabled: false
+  engine: docker
+  manager_config: {}
+  pool_size: null
+sandbox_manager_config: {}
+sandbox_type: docker
+seed: 42
+stream: null
+timeout: null
+use_cache: null
+use_sandbox: false
+work_dir: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-84/humaneval

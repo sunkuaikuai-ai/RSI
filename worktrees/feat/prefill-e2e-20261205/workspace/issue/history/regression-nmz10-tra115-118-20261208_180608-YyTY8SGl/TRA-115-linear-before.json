@@ -1,0 +1,69 @@
+{
+  "id": "fa9604cf-9f63-436c-8df5-bfa133183cf4",
+  "identifier": "TRA-115",
+  "title": "[DSV4.1F][Prefill][访存] 放开 SWA Replay 后 20 层稀疏 KV 解量化（消除 38.18 ms _gather_fp8_rows 全量回退）",
+  "description": "### 现象与根因\n\n* **实测现象**：最新 `da973f1` 32K 满步 Trace（rank0 step 3）中，尽管 `TRA-75` 已启用 `LightOp` `dsv4_dequantize_sparse_topk_out`（前 20 层已命中），后半程仍有 **20 次/步** 回退到全量 Triton `_gather_fp8_rows`（`adapter-das/hcu_adapter/kernels/dsv41_prefill_kv_gather_triton.py:11`），累计耗时 `38.18 ms`（占 Main-body `5.7%`）。\n* **精确根因**：在 SWA Bounded Replay 裁剪后的后 20 层，单卡查询行数 `num_queries (q)` 大幅缩小，使得 `q * topk < total_rows (n)`。这恰恰是稀疏只解量化选中 TopK 行收益最高（可达 5\\~10x）的场景，却被两处历史遗留门控误拦回退：\n  1. `lightop/csrc/kernels/topk/dsv4_topk_workspace.cu:540`：`TORCH_CHECK(n <= q * topk, \"selected dequantization requires the full-capacity workspace\");`\n  2. `vllm-hcu/adapter_extension/src/hcu_vllm_das/dsv41/sparse_kv_dequant.py:222`：`or total_rows > num_queries * topk`\n* **代码核实**：`dsv4_topk_workspace.cu:544-566` 底层 `dsv4_clear_bitmap` → `dsv4_mark_bitmap` → `dequantize_k_cache_paged_hcu_selected` 实际仅要求 `output` 具备全容量行空间（`output.size(0) >= n`，调用方 `out_flat` 恒满足 `== total_rows`），算法本身对 `n <= q * topk` 零依赖。\n\n### 实施方案与改动范围（Scope：`lightop`、`vllm-hcu`）\n\n1. `lightop`：\n   * 修改 `csrc/kernels/topk/dsv4_topk_workspace.cu:540`，将 `n <= q * topk` 替换为对 `output` 容量与形状的直接校验（确保 `output.size(0) >= n`）；\n   * 在 `test/ci_tests/test_dsv4_selected_dequant_hcu.py` 中补充 `n > q * topk`（小 `q` 大 `n`，模拟 SWA Replay 后段）精度对拍单测，重编 `.so` 并先跑通单测。\n2. `vllm-hcu`：\n   * 修改 `adapter_extension/src/hcu_vllm_das/dsv41/sparse_kv_dequant.py:220-239`，移除 `total_rows > num_queries * topk` 限制（并顺带校验 `LightOp` native 符号存在性及 `out_flat.shape[0] >= total_rows`）；\n   * 补充离线契约单测。\n\n### 预期收益\n\n* 单步消除 20 次全量 `_gather_fp8_rows`，预计净省 `25 ~ 30 ms`（Full-step MFU `+1.5 ~ 1.8 pp`）。\n\n### 验收标准\n\n* `lightop` HCU 单测与 `vllm-hcu` 离线单测 100% 通过；\n* `nmz10` 8 卡 4K 零命中 / 64K 高命中各 3 轮无采样 `64/64` 零失败，64K RPS 与 P95 TTFT 显著改善且 4K 不回退（容差 ≤1.5%）；\n* 新 Trace 确认 Step 3 中 `_gather_fp8_rows` 调用降至 0 次（后 20 层命中 `dsv4_dequantize_sparse_topk_out`）；\n* HumanEval `164/164 >= 156`，0 OOM / 0 VMFault / 0 XID。\n\n+++ Agent notes\n\n* 基线节点与提交：`nmz10` 8×gfx938（64 CU/卡），`vllm-hcu@da973f1` / `adapter-das@d914558`（采样时 `7297d0c`） / `lightop@064ef606`\n* 基线 Trace：`workspace/ifb/p/test_prof_p/20261207_134443_MYAbb6/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796623038684731380.pt.trace.json.gz`\n* 基线指标（rank0 step 3 `execute_context_6(32768)_generation_0(0)`，HCUSim `TC ideal = 285.30 ms`）：Full-step `714.94 ms`（MFU `39.91%`），Main-body `664.27 ms`（MFU `42.95%`）；无采样 3 轮均值 64K `6.8372 RPS`（P95 `2774.1 ms`）、4K `12.4852 RPS`（P95 `1511.1 ms`），HumanEval `158/164`\n* 仓库红线：仅允许修改 `vllm-hcu`、`adapter-das`、`lightop`；严禁修改 `vllm` Core、`DeepGEMM`、`FlashMLA`、`DeepEP`，不开启 `--async-scheduling`。\n\n+++",
+  "url": "https://linear.app/vllm-opt/issue/TRA-115/dsv41fprefill访存-放开-swa-replay-后-20-层稀疏-kv-解量化消除-3818-ms-gather-fp8",
+  "branchName": "a3305372007/tra-115-dsv41fprefill访存-放开-swa-replay-后-20-层稀疏",
+  "priority": 1,
+  "estimate": null,
+  "dueDate": null,
+  "createdAt": "2026-12-08T03:06:15.282Z",
+  "updatedAt": "2026-12-08T03:06:15.282Z",
+  "startedAt": null,
+  "completedAt": null,
+  "canceledAt": null,
+  "archivedAt": null,
+  "snoozedUntilAt": null,
+  "trashed": null,
+  "state": {
+    "id": "0efd5eaf-ad1a-4a0d-b073-1c5d4ea8cbb1",
+    "name": "Todo"
+  },
+  "creator": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "name": "laibao"
+  },
+  "assignee": null,
+  "delegate": null,
+  "team": {
+    "id": "32714e94-77b7-45c0-a3df-21c51210906e",
+    "key": "TRA",
+    "name": "vllm"
+  },
+  "project": {
+    "id": "fc8958e0-78d9-4490-8a8a-7be02897853e",
+    "name": "DSV4.1F 推理优化"
+  },
+  "labels": {
+    "nodes": []
+  },
+  "cycle": null,
+  "projectMilestone": null,
+  "parent": null,
+  "children": {
+    "nodes": []
+  },
+  "relations": {
+    "nodes": []
+  },
+  "inverseRelations": {
+    "nodes": []
+  },
+  "subscribers": {
+    "nodes": [
+      {
+        "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+        "name": "laibao"
+      }
+    ]
+  },
+  "sharedAccess": {
+    "isShared": false,
+    "sharedWithCount": 0,
+    "viewerHasOnlySharedAccess": false
+  },
+  "comments": {
+    "nodes": []
+  }
+}

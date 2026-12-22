@@ -1,0 +1,36 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       28.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       29.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       26.0C    151.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+5       34.0C    161.0W     manual   800.0W     95%        0.0%      0.0%      0.0%      Normal   
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       27.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+{"track": "A", "bs": 2, "stream": 94705720130432, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 6}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+{"track": "B", "bs": 2, "stream": 94705722670256, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 12}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+{"track": "A", "bs": 3, "stream": 94705726547760, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 4}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+{"track": "B", "bs": 3, "stream": 94705722613296, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 12}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+{"track": "A", "bs": 4, "stream": 94705726447152, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 4}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+{"track": "A", "eager_kernels": {"Memset (Device)": 2, "void gfx93::decode::sparse_fp8::flash_fwd_fixed_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)": 1}}
+USDT:2026-12-10 17:10:00 627852:627852 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 17:10:00 627852:627852 SyncActivityProfilerHandler.cpp:59] profiler_stop
+{"track": "B", "bs": 4, "stream": 94705752851904, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 12}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+USDT:2026-12-10 17:10:00 627852:627852 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 17:10:00 627852:627852 SyncActivityProfilerHandler.cpp:59] profiler_stop
+{"track": "B", "eager_kernels": {"Memset (Device)": 2, "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1} const&)::{lambda(int, bool)#1})": 2, "_stage_fp4_live_pages": 1, "lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_metadata(int const*, int, int, int, bool, int, int*, bool)": 1, "void lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_req6_gfx938<true>(lightop::deep_gemm::(anonymous namespace)::Args)": 1, "_topk_live_scores": 1, "void at::native::fast_topk512_proposal_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int*, int*, int*)": 1, "void at::native::fast_topk512_compact_kernel<false>(float const*, long, int, int const*, int const*, int, unsigned int, unsigned int const*, unsigned int*, int*, int*, int*)": 1, "void at::native::fast_topk512_finalize_kernel<false>(float const*, long, int, int const*, int const*, int const*, long, int, unsigned int, int const*, unsigned int const*, unsigned int const*, int const*, int const*, int const*, int*, int*)": 1, "_topk_native_output": 1}}
+{"track": "A", "bs": 5, "stream": 94705755702416, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 4}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+{"track": "B", "bs": 5, "stream": 94705753990112, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 12}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+{"track": "A", "bs": 8, "stream": 94705755207984, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 4}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}
+{"track": "B", "bs": 8, "stream": 94705755483088, "capture": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 12}, "replay": {"segment.all.allocated": 0, "num_device_alloc": 0, "allocation.all.allocated": 0}}

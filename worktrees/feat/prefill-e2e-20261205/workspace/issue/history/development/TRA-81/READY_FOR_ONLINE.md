@@ -1,0 +1,5 @@
+# TRA-81 readiness
+
+**Ready for the parent’s bounded nmz30 shadow.** The expanded formal replay passed five eight-rank equality cases and seven fallback cases. The separate shadow overlay passed two complete eight-rank shots for both 4K zero-hit and 64K warm cache. It compared two full-batch SWA position tensors plus packed ring keys, write slots, and predecessor rows per shot. Stock outputs survived an injected mismatch. The real RSI library accepted the active TRA-80 source as the overlay base, rejected the stale wheel hash, and restored the pre-shadow Worker fingerprints while TRA-80 remained committed. [Formal CPU result](offline-check.json) · [Shadow CPU result](shadow/offline-check.json)
+
+Use the separate shadow manifest with the parent’s per-run `workload.phase`. Both compact replay SWA gathers stay on the original path. The shadow has yet to run on device. Formal performance admission remains open because the three eliminated collectives show 0.110–0.124 ms per step after the last rank enters, and the archived data do not substantiate a ≥10 ms step saving. [Shadow interface](shadow/README.md) · [Timing summary](trace-summary.json)

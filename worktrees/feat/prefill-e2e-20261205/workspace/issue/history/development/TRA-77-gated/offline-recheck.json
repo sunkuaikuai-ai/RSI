@@ -1,0 +1,89 @@
+{
+  "cpu_only": true,
+  "cases": [
+    {
+      "case": "4K ratio 1",
+      "max_seqlen_k": 4096,
+      "total_rows": 4096,
+      "merged_launch": false,
+      "byte_equal": true
+    },
+    {
+      "case": "4K ratio 2, c16",
+      "max_seqlen_k": 2048,
+      "total_rows": 32768,
+      "merged_launch": false,
+      "byte_equal": true
+    },
+    {
+      "case": "variable short c16",
+      "max_seqlen_k": 4097,
+      "total_rows": 65544,
+      "merged_launch": false,
+      "byte_equal": true
+    },
+    {
+      "case": "threshold minus 1",
+      "max_seqlen_k": 8191,
+      "total_rows": 8222,
+      "merged_launch": false,
+      "byte_equal": true
+    },
+    {
+      "case": "threshold",
+      "max_seqlen_k": 8192,
+      "total_rows": 8209,
+      "merged_launch": true,
+      "byte_equal": true
+    },
+    {
+      "case": "warm 64K ratio 2",
+      "max_seqlen_k": 32768,
+      "total_rows": 32821,
+      "merged_launch": true,
+      "byte_equal": true
+    },
+    {
+      "case": "warm 64K ratio 1",
+      "max_seqlen_k": 65536,
+      "total_rows": 65536,
+      "merged_launch": true,
+      "byte_equal": true
+    },
+    {
+      "case": "mixed short and long",
+      "max_seqlen_k": 32768,
+      "total_rows": 36865,
+      "merged_launch": true,
+      "byte_equal": true
+    },
+    {
+      "case": "capture",
+      "max_seqlen_k": 32768,
+      "total_rows": 32768,
+      "merged_launch": false,
+      "byte_equal": true
+    },
+    {
+      "case": "unsupported page records",
+      "max_seqlen_k": 8192,
+      "total_rows": 8192,
+      "merged_launch": false,
+      "byte_equal": true
+    }
+  ],
+  "mock_rsi": {
+    "targets": [
+      [
+        "_gather_prefill_chunk",
+        416
+      ]
+    ],
+    "witness": {
+      "hcu_vllm_das.fp4_indexer_lightop:_gather_paged_fp4_prefill_kernel:416": 4,
+      "hcu_vllm_das.fp4_indexer_lightop:_gather_paged_fp4_prefill_kernel:416@launch:hcu_vllm_das.fp4_indexer_lightop._gather_paged_fp4_prefill_kernel": 4
+    },
+    "stale_hash_rejected": true,
+    "undo_and_replay_equal": true
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "issue": "TRA-170_v3",
+  "id": "tra170-p-step-skew-engram-v3",
+  "title": "Eliminate P step-start rank 0..3 host/GIL stall (OwnerWorker async fence + vectorized RDMA params without genexpr/dictcomp witness trap), overlap Engram CPU-offload prefetch, and cold-start NUMA/OMP pinning",
+  "baseline": {
+    "vllm-hcu": "0f5b844",
+    "adapter-das": "b066c00",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "zero_persistent_vram_increment": true,
+  "deployment_notes": {
+    "hot_patch_requires_restart": false,
+    "rsipod_compatible": true,
+    "rsipod_swap_analyze": {
+      "outside_changes": false,
+      "new_fields": [],
+      "new_error": null,
+      "removed": []
+    },
+    "note": "v3 rewrites OwnerWorker._cache_page_count without generator expressions or dict comprehensions so rsibox.swap emits 0 nested <genexpr>/<dictcomp> witness keys (14/14 keys hit > 0 on hotctl prove). v41_engram.py uses WeakKeyDictionary + shared device stream helpers with zero instance attributes written; both modules support hot commit and clean undo without restart. Layer 2 (NUMA + OMP_NUM_THREADS=1) requires cold restart via coldstart/wheel_p_coldstart.patch."
+  },
+  "targets": [
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.mooncake_layer_split",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/mooncake_layer_split.py",
+      "base_sha256": "3810c75464220b7e2de04d9cdb79eb214d96c6cec5d3d0f05d301ce3b5a69ae1",
+      "new_sha256": "56cd03dbc4136d9daa21851a3ff0942d970bea939e3818c72db06b04e0c4e02b",
+      "symbols": [
+        "OwnerWorker.start_load_kv",
+        "OwnerWorker._build_transfer_params",
+        "OwnerWorker._cache_page_count"
+      ],
+      "added_symbols": [
+        "OwnerWorker._start_load_kv_async_fence",
+        "OwnerWorker._record_send_reqs_ordered",
+        "_as_int64_block_array",
+        "_build_owner_transfer_params_sync"
+      ],
+      "hot_reload_160_p": true,
+      "requires_process_restart": false
+    },
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.v41_engram",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_engram.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/v41_engram.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/v41_engram.py",
+      "base_sha256": "53d5b19d37280b20cceaf61ec18d71914bea6689515657b7f7d4cf3070210bd2",
+      "new_sha256": "19d9960e8de7bebccc86035732fc2f1e123a3dee039610b07bd88d078ffac215",
+      "symbols": [
+        "HcuV41PcpEngram.prepare_embeddings",
+        "HcuV41PcpEngram.embed"
+      ],
+      "added_symbols": [
+        "_engram_prefetch_streams",
+        "_engram_prefetch_events",
+        "_pop_prefetch_event",
+        "_engram_prefetch_stream",
+        "HcuV41PcpEngram._prefetch_lookup"
+      ],
+      "hot_reload_160_p": true,
+      "requires_process_restart": false
+    }
+  ],
+  "modules": {
+    "hcu_vllm_das.mooncake_layer_split": {
+      "on": [
+        "worker"
+      ],
+      "base_hash": "3810c75464220b7e",
+      "base_sha256": "3810c75464220b7e2de04d9cdb79eb214d96c6cec5d3d0f05d301ce3b5a69ae1",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py",
+      "new_sha256": "56cd03dbc4136d9daa21851a3ff0942d970bea939e3818c72db06b04e0c4e02b",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/mooncake_layer_split.py",
+      "targets": [
+        [
+          "OwnerWorker.start_load_kv",
+          446
+        ],
+        [
+          "OwnerWorker._build_transfer_params",
+          557
+        ],
+        [
+          "OwnerWorker._cache_page_count",
+          618
+        ]
+      ],
+      "added": [
+        [
+          "OwnerWorker._start_load_kv_async_fence",
+          497
+        ],
+        [
+          "OwnerWorker._record_send_reqs_ordered",
+          512
+        ],
+        [
+          "_as_int64_block_array",
+          681
+        ],
+        [
+          "_build_owner_transfer_params_sync",
+          698
+        ]
+      ],
+      "new_imports": [
+        [
+          "np"
+        ],
+        [
+          "CircularBufferSpec",
+          "MambaSpec",
+          "SlidingWindowMLASpec"
+        ]
+      ]
+    },
+    "hcu_vllm_das.v41_engram": {
+      "on": [
+        "worker"
+      ],
+      "base_hash": "53d5b19d37280b20",
+      "base_sha256": "53d5b19d37280b20cceaf61ec18d71914bea6689515657b7f7d4cf3070210bd2",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_engram.py",
+      "new_sha256": "19d9960e8de7bebccc86035732fc2f1e123a3dee039610b07bd88d078ffac215",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/v41_engram.py",
+      "targets": [
+        [
+          "HcuV41PcpEngram.prepare_embeddings",
+          118
+        ],
+        [
+          "HcuV41PcpEngram.embed",
+          152
+        ]
+      ],
+      "added": [
+        [
+          "_engram_prefetch_streams",
+          87
+        ],
+        [
+          "_engram_prefetch_events",
+          91
+        ],
+        [
+          "_pop_prefetch_event",
+          95
+        ],
+        [
+          "_engram_prefetch_stream",
+          103
+        ],
+        [
+          "HcuV41PcpEngram._prefetch_lookup",
+          184
+        ]
+      ],
+      "new_imports": [
+        [
+          "weakref"
+        ]
+      ]
+    }
+  },
+  "cold_start": {
+    "target_script": "/nfs/laibao/decode-agentx-rsi-20261213/workspace/issue/verification/tra168_wheel_pd_01/bin/wheel_p.sh",
+    "patch_file": "coldstart/wheel_p_coldstart.patch",
+    "candidate_file": "coldstart/wheel_p.sh",
+    "changes": [
+      "OMP_NUM_THREADS=${AX_OMP_THREADS:-1}, MKL_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1",
+      "--numa-bind --numa-bind-nodes 0 0 0 0 1 1 1 1 --numa-bind-cpus 4-13,100-109 14-23,110-119 24-35,120-131 36-47,132-143 48-59,144-155 60-71,156-167 72-83,168-179 84-95,180-191 (gated by AX_NUMA_BIND=1)"
+    ]
+  },
+  "auxiliary_files": [
+    "manifest.json",
+    "vllm-hcu.patch",
+    "coldstart/wheel_p_coldstart.patch",
+    "coldstart/wheel_p.sh",
+    "tests/test_tra170_hotfix.py",
+    "tests/test_tra170_undo_lifecycle.py",
+    "tests/cpu_test_site.py",
+    "logs/hotfix_verify.log",
+    "logs/undo170_verify.log",
+    "logs/coldstart_cli_check.log",
+    "logs/regression_pytest.log",
+    "logs/l0_gate.log",
+    "analysis/analyze_traces.py",
+    "analysis/dissect_steps_and_dtod.py",
+    "analysis/trace_steps.txt",
+    "analysis/dissect_out.txt",
+    "RESULT.md",
+    "vllm-hcu/tests/vllm033/test_tra170_hotfix.py",
+    "vllm-hcu/tests/vllm033/test_tra170_undo_lifecycle.py"
+  ]
+}

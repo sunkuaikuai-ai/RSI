@@ -1,0 +1,562 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+index e5a3702..87f8192 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+@@ -21,10 +21,13 @@ from vllm.v1.worker.ubatching import dbo_current_ubatch_id, dbo_enabled
+ _fixed_ht_batch_capacity: ContextVar[int | None] = ContextVar(
+     "w4a8_fixed_ht_batch_capacity", default=None,
+ )
++_tbo_sms_override: ContextVar[int | None] = ContextVar(
++    "w4a8_tbo_sms_override", default=None,
++)
+ 
+ 
+-@lru_cache(maxsize=8)
+-def _pcp8_prefill_configs(device, num_nvl_bytes):
++@lru_cache(maxsize=16)
++def _pcp8_prefill_configs(device, num_nvl_bytes, num_sms=48):
+     import deep_ep
+ 
+     try:
+@@ -34,13 +37,14 @@ def _pcp8_prefill_configs(device, num_nvl_bytes):
+         return None
+     if deep_ep.Buffer.num_sms != 24:
+         return None
++    if not isinstance(num_sms, int) or num_sms <= 0 or num_sms % 2 != 0:
++        return None
+     props = torch.cuda.get_device_properties(device)
+     if (getattr(props, "gcnArchName", "").split(":")[0] != "gfx938"
+             or props.multi_processor_count != 64):
+         return None
+ 
+     # Keep the provider's EP8 chunk presets and budget for BF16 combine.
+-    num_sms = 48
+     try:
+         dispatch = deep_ep.Config(num_sms, 6, 256, 6, 128)
+         combine = deep_ep.Config(num_sms, 4, 256, 6, 128)
+@@ -59,6 +63,15 @@ def fixed_ht_batch_capacity(capacity):
+         _fixed_ht_batch_capacity.reset(token)
+ 
+ 
++@contextmanager
++def tbo_sms_override(num_sms: int | None):
++    token = _tbo_sms_override.set(num_sms)
++    try:
++        yield
++    finally:
++        _tbo_sms_override.reset(token)
++
++
+ class FixedHTExpertTokens(mk.ExpertTokensMetadata):
+     """Receive routes and counts are indexed by the local physical expert."""
+ 
+@@ -130,15 +143,18 @@ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+         return config
+ 
+     def _pcp8_prefill_config_pair(self, a1, capacity):
++        tbo_sms = _tbo_sms_override.get()
++        min_capacity = 2048 if tbo_sms is not None else 4096
+         if (not self.fixed_sender_int8 or self.num_dispatchers() != 8
+-                or capacity < 4096 or a1.size(1) != 5120
++                or capacity < min_capacity or a1.size(1) != 5120
+                 or not is_forward_context_available()):
+             return None
+         context = get_forward_context()
+         if (context.attn_metadata is None
+                 or "hcu_fixed_ht_replay_capacity" in context.additional_kwargs):
+             return None
+-        return _pcp8_prefill_configs(a1.device.index, self.buffer.num_nvl_bytes)
++        num_sms = tbo_sms if tbo_sms is not None else 48
++        return _pcp8_prefill_configs(a1.device.index, self.buffer.num_nvl_bytes, num_sms)
+ 
+ 
+     def prepare_async(self, a1, topk_weights, topk_ids, num_experts, expert_map,
+@@ -172,7 +188,8 @@ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+         return receive
+ 
+     def _dispatch_fixed(self, a1, topk_weights, topk_ids, num_experts,
+-                        apply_router_weight_on_input, capacity):
++                        apply_router_weight_on_input, capacity,
++                        store_handle=True):
+         if dbo_enabled():
+             raise RuntimeError("Fixed-capacity W4A8 DeepEP HT requires a single ubatch")
+         if apply_router_weight_on_input:
+@@ -218,7 +235,8 @@ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+             # Pin the combine config to this dispatch's receive prefix.
+             # Replay gets a fresh prefix and cannot inherit this selection.
+             handle[2]._hcu_pcp8_prefill_combine = (configs[1], configs[2])
+-        self.handles[dbo_current_ubatch_id()] = handle
++        if store_handle:
++            self.handles[dbo_current_ubatch_id()] = handle
+ 
+         def receive():
+             if event.event is not None:
+@@ -246,7 +264,87 @@ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+             x.masked_fill_((local_ids == -1).all(dim=1, keepdim=True), 0)
+             return x, None, FixedHTExpertTokens(counts, None), local_ids, weights
+ 
+-        return receive
++        return (receive, handle) if not store_handle else receive
++
++    def prepare_tbo(self, a1, topk_weights, topk_ids, num_experts, expert_map,
++                    apply_router_weight_on_input, quant_config, batch_capacity):
++        """Dispatch one microbatch on the current stream and return `(receive_fn, handle)`."""
++        _check_quant(quant_config)
++        if self.fixed_receive_tokens is not None and batch_capacity is not None:
++            if not 0 < batch_capacity <= self.fixed_receive_tokens:
++                raise ValueError("W4A8 DeepEP HT TBO microbatch exceeds receive capacity")
++            receiver, handle = self._dispatch_fixed(
++                a1, topk_weights, topk_ids, num_experts,
++                apply_router_weight_on_input, batch_capacity, store_handle=False,
++            )
++
++            def receive():
++                x, scale, meta, ids, weights = receiver()
++                if isinstance(meta, FixedHTInt8ExpertTokens):
++                    return x, scale, meta, ids, weights
++                q, scale = _quantize_ht_rows(x)
++                _check_ht_quantized(q, scale, tuple(x.shape), x.device)
++                return q, scale, meta, ids, weights
++
++            return receive, handle
++
++        # Dynamic-capacity HT fallback (e.g. single-rank or non-fixed-capacity).
++        receiver = super().prepare_async(
++            a1, topk_weights, topk_ids, num_experts,
++            expert_map, apply_router_weight_on_input, quant_config,
++            defer_input_quant=True,
++        )
++        handle = self.handles[dbo_current_ubatch_id()]
++        self.handles[dbo_current_ubatch_id()] = None
++
++        def receive():
++            x, scale, meta, ids, weights = receiver()
++            q, scale = _quantize_ht_rows(x)
++            _check_ht_quantized(q, scale, tuple(x.shape), x.device)
++            return q, scale, meta, ids, weights
++
++        return receive, handle
++
++    def finalize_tbo(self, output, fused_expert_output, handle, topk_weights,
++                     topk_ids, apply_router_weight_on_input,
++                     weight_and_reduce_impl):
++        """Combine one microbatch on the current stream using its explicit handle."""
++        if handle is None:
++            raise RuntimeError("DeepEP HT TBO combine requires an explicit handle")
++        if fused_expert_output.numel() != 0:
++            from vllm.model_executor.layers.fused_moe.topk_weight_and_reduce import (
++                TopKWeightAndReduceContiguous,
++                TopKWeightAndReduceDelegate,
++            )
++            if isinstance(weight_and_reduce_impl, TopKWeightAndReduceDelegate):
++                weight_and_reduce_impl = TopKWeightAndReduceContiguous()
++            fused_expert_output = weight_and_reduce_impl.apply(
++                output=None,
++                fused_expert_output=fused_expert_output,
++                topk_weights=topk_weights,
++                topk_ids=topk_ids,
++                apply_router_weight_on_input=apply_router_weight_on_input,
++            )
++        combine_cfg = None
++        if self.fixed_sender_int8 and self.num_dispatchers() == 8:
++            prefix = handle[2]
++            paired = getattr(prefix, "_hcu_pcp8_prefill_combine", None)
++            if paired is not None:
++                combine_cfg = self._pcp8_prefill_combine_config(prefix, paired)
++        if combine_cfg is None:
++            combine_cfg = self._get_combine_config()
++        combined_x, _, event = self.buffer.combine(
++            x=fused_expert_output,
++            handle=handle,
++            topk_weights=None,
++            config=combine_cfg,
++            previous_event=None,
++            async_finish=False,
++            allocate_on_comm_stream=False,
++        )
++        if event.event is not None:
++            event.current_stream_wait()
++        output.copy_(combined_x, non_blocking=True)
+ 
+ 
+ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/prefill_moe_tbo.py b/adapter_extension/src/hcu_vllm_das/moe/prefill_moe_tbo.py
+new file mode 100644
+index 0000000..d0933a7
+--- /dev/null
++++ b/adapter_extension/src/hcu_vllm_das/moe/prefill_moe_tbo.py
+@@ -0,0 +1,344 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright (c) 2026 Hygon Information Technology Co., Ltd.
++"""Pure vllm-hcu MoE Intra-Layer TBO-lite (1-buf + 24 SM) for DeepSeek-V4.1 Prefill.
++
++Splits Prefill MoE tokens into 2 microbatches (u0, u1) inside the HCU CT W4A8
++DeepEP HT path and overlaps communication with expert GEMM/SwiGLU compute using
++a single DeepEP buffer (`1-buf`, 0 extra DeepEP VRAM) and a dedicated comm stream:
++
++  comm_stream:    [Dispatch u0] -> [Dispatch u1] --------> [Combine u0] -> [Combine u1]
++  compute_stream:                   [MoE u0]     --------> [MoE u1]     -> [shared_experts]
++
++Controlled by environment variables:
++  - VLLM_HCU_PREFILL_MOE_TBO            (default "0"; set "1" to enable)
++  - VLLM_HCU_PREFILL_MOE_TBO_MIN_TOKENS (default "2048"; min tokens/rank)
++  - VLLM_HCU_PREFILL_MOE_TBO_SMS        (default "24"; DeepEP SM count on 64-CU gfx938)
++
++Cleanly falls back to the single-batch 48-SM path when below threshold, during
++decode/LL, during CUDA graph capture, during dummy/profile/replay runs, or when
++Core DBO is enabled.
++"""
++
++from __future__ import annotations
++
++import os
++
++import torch
++from vllm.forward_context import get_forward_context, is_forward_context_available
++import vllm.model_executor.layers.fused_moe.modular_kernel as mk
++from vllm.v1.worker.ubatching import dbo_enabled
++
++from .ct_w4a8_prepare import (
++    HcuCTHTPrepareAndFinalize,
++    _fixed_ht_batch_capacity,
++    tbo_sms_override,
++)
++from .ct_w4a8_runtime import HcuCTContiguousExperts
++
++TBO_ENV = "VLLM_HCU_PREFILL_MOE_TBO"
++TBO_MIN_TOKENS_ENV = "VLLM_HCU_PREFILL_MOE_TBO_MIN_TOKENS"
++TBO_SMS_ENV = "VLLM_HCU_PREFILL_MOE_TBO_SMS"
++
++_comm_streams: dict[int, torch.cuda.Stream] = {}
++_tbo_call_count: int = 0
++
++
++def get_tbo_call_count() -> int:
++    """Return number of MoE calls executed through the TBO-lite path."""
++    return _tbo_call_count
++
++
++def _parse_positive_int(env_name: str, default: int) -> int:
++    raw = os.getenv(env_name)
++    if raw is None or not raw.strip():
++        return default
++    try:
++        val = int(raw.strip())
++    except ValueError:
++        return default
++    return val if val > 0 else default
++
++
++def _get_comm_stream(device: torch.device) -> torch.cuda.Stream:
++    dev_idx = device.index if device.index is not None else torch.cuda.current_device()
++    stream = _comm_streams.get(dev_idx)
++    if stream is None:
++        stream = torch.cuda.Stream(device=device)
++        _comm_streams[dev_idx] = stream
++    return stream
++
++
++def _half_batch_capacity(
++    batch_capacity: int | None,
++    ep_size: int,
++    fixed_receive_tokens: int | None,
++) -> int | None:
++    if batch_capacity is None:
++        return None
++    # Each rank splits at floor(T_r / 2) and ceil(T_r / 2). Adding ep_size
++    # guarantees worst-case coverage across all ranks even with odd local lengths,
++    # while staying identical on every rank and bounded by fixed_receive_tokens.
++    half = (batch_capacity + 1) // 2 + ep_size
++    cap = min(batch_capacity, half)
++    if fixed_receive_tokens is not None:
++        cap = min(cap, fixed_receive_tokens)
++    return max(1, cap)
++
++
++def should_use_prefill_moe_tbo(
++    moe_kernel: mk.FusedMoEKernel | None,
++    hidden_states: torch.Tensor,
++) -> bool:
++    """Return True if this MoE call should execute the 2-microbatch TBO-lite path."""
++    if os.getenv(TBO_ENV, "0").strip() != "1":
++        return False
++    if moe_kernel is None:
++        return False
++    impl = getattr(moe_kernel, "impl", None)
++    if not isinstance(impl, mk.FusedMoEKernelModularImpl):
++        return False
++    prepare = impl.prepare_finalize
++    experts = impl.fused_experts
++    if not isinstance(prepare, HcuCTHTPrepareAndFinalize):
++        return False
++    if not isinstance(experts, HcuCTContiguousExperts):
++        return False
++    if not hidden_states.is_cuda or hidden_states.ndim != 2:
++        return False
++    if hidden_states.shape[0] < 2:
++        return False
++    if torch.cuda.is_current_stream_capturing() or dbo_enabled():
++        return False
++    if is_forward_context_available():
++        ctx = get_forward_context()
++        if (
++            ctx.attn_metadata is None
++            or "hcu_fixed_ht_replay_capacity" in ctx.additional_kwargs
++        ):
++            return False
++
++    min_tokens = _parse_positive_int(TBO_MIN_TOKENS_ENV, 2048)
++    ep_size = max(1, prepare.num_dispatchers())
++    batch_capacity = _fixed_ht_batch_capacity.get()
++    if prepare.fixed_receive_tokens is not None:
++        # Gate on rank-identical batch_capacity so all EP ranks take the same branch.
++        if batch_capacity is None or batch_capacity < min_tokens * ep_size:
++            return False
++    else:
++        if hidden_states.shape[0] < min_tokens:
++            return False
++    return True
++
++
++def _run_experts_standalone_out(
++    impl: mk.FusedMoEKernelModularImpl,
++    in_dtype: torch.dtype,
++    a1q: torch.Tensor,
++    a1q_scale: torch.Tensor | None,
++    w1: torch.Tensor,
++    w2: torch.Tensor,
++    topk_weights: torch.Tensor,
++    topk_ids: torch.Tensor,
++    activation,
++    global_num_experts: int,
++    local_num_experts: int,
++    expert_map: torch.Tensor | None,
++    apply_router_weight_on_input: bool,
++    expert_tokens_meta,
++) -> torch.Tensor:
++    """Run contiguous W4A8 experts into a standalone output tensor (no workspace aliasing)."""
++    experts = impl.fused_experts
++    _, m_full, n_dim, k_dim, top_k = experts.moe_problem_size(a1q, w1, w2, topk_ids)
++    out_dim = experts.output_hidden_dim(a1q.size(-1))
++    if m_full == 0:
++        return a1q.new_empty((*a1q.shape[:-1], out_dim), dtype=in_dtype)
++
++    workspace13, workspace2, _, _ = impl._allocate_buffers(
++        in_dtype,
++        a1q.device,
++        m_full,
++        m_full,
++        n_dim,
++        k_dim,
++        top_k,
++        global_num_experts,
++        local_num_experts,
++        expert_tokens_meta,
++        activation,
++    )
++    # Allocate fused_out independently of workspace13/workspace2 so that
++    # Combine(u0) on comm_stream can safely read fused_out0 while MoE(u1) on
++    # compute_stream reuses workspace13/workspace2.
++    fused_out = a1q.new_empty((m_full, out_dim), dtype=in_dtype)
++    unfinalized = experts.apply(
++        output=fused_out,
++        hidden_states=a1q,
++        w1=w1,
++        w2=w2,
++        topk_weights=topk_weights,
++        topk_ids=topk_ids,
++        activation=activation,
++        global_num_experts=global_num_experts,
++        expert_map=expert_map,
++        a1q_scale=a1q_scale,
++        a2_scale=experts.a2_scale,
++        workspace13=workspace13,
++        workspace2=workspace2,
++        expert_tokens_meta=expert_tokens_meta,
++        apply_router_weight_on_input=apply_router_weight_on_input,
++    )
++    if isinstance(unfinalized, mk.UnfinalizedMoEOutput):
++        raise RuntimeError("Prefill MoE TBO-lite does not support deferred finalize")
++    return fused_out
++
++
++def apply_prefill_moe_tbo(
++    moe_kernel: mk.FusedMoEKernel,
++    *,
++    hidden_states: torch.Tensor,
++    w1: torch.Tensor,
++    w2: torch.Tensor,
++    topk_weights: torch.Tensor,
++    topk_ids: torch.Tensor,
++    activation,
++    global_num_experts: int,
++    expert_map: torch.Tensor | None,
++    apply_router_weight_on_input: bool,
++    shared_experts=None,
++    shared_experts_input: torch.Tensor | None = None,
++) -> torch.Tensor:
++    """Execute 2-microbatch overlapped MoE (1-buf DeepEP HT + 24 SM default)."""
++    global _tbo_call_count
++    _tbo_call_count += 1
++
++    impl = moe_kernel.impl
++    assert isinstance(impl, mk.FusedMoEKernelModularImpl)
++    prepare = impl.prepare_finalize
++    experts = impl.fused_experts
++    assert isinstance(prepare, HcuCTHTPrepareAndFinalize)
++    assert isinstance(experts, HcuCTContiguousExperts)
++
++    device = hidden_states.device
++    num_tokens = hidden_states.shape[0]
++    mid = num_tokens // 2
++    local_num_experts = w1.shape[0]
++    if global_num_experts == -1:
++        global_num_experts = local_num_experts
++
++    out_dim = experts.output_hidden_dim(hidden_states.size(-1))
++    output = hidden_states.new_empty((num_tokens, out_dim))
++    out0 = output[:mid]
++    out1 = output[mid:]
++
++    x0 = hidden_states[:mid].contiguous()
++    x1 = hidden_states[mid:].contiguous()
++    ids0 = topk_ids[:mid].contiguous()
++    ids1 = topk_ids[mid:].contiguous()
++    w0 = topk_weights[:mid].contiguous()
++    w1_top = topk_weights[mid:].contiguous()
++
++    ep_size = max(1, prepare.num_dispatchers())
++    batch_capacity = _fixed_ht_batch_capacity.get()
++    half_cap = _half_batch_capacity(
++        batch_capacity, ep_size, prepare.fixed_receive_tokens
++    )
++    tbo_sms = _parse_positive_int(TBO_SMS_ENV, 24)
++    if tbo_sms % 2 != 0:
++        tbo_sms = max(2, tbo_sms - 1)
++
++    compute_stream = torch.cuda.current_stream(device)
++    comm_stream = _get_comm_stream(device)
++
++    ev_entry = torch.cuda.Event()
++    ev_disp0 = torch.cuda.Event()
++    ev_disp1 = torch.cuda.Event()
++    ev_moe0 = torch.cuda.Event()
++    ev_moe1 = torch.cuda.Event()
++    ev_comb0 = torch.cuda.Event()
++    ev_comb1 = torch.cuda.Event()
++
++    ev_entry.record(compute_stream)
++    for tensor in (x0, x1, ids0, ids1, w0, w1_top, output):
++        tensor.record_stream(comm_stream)
++
++    quant_config = experts.quant_config
++    weight_and_reduce_impl = experts.finalize_weight_and_reduce_impl()
++
++    with tbo_sms_override(tbo_sms):
++        # Stage 1: Dispatch u0 on comm_stream
++        with torch.cuda.stream(comm_stream):
++            comm_stream.wait_event(ev_entry)
++            recv0_fn, handle0 = prepare.prepare_tbo(
++                x0, w0, ids0, global_num_experts, expert_map,
++                apply_router_weight_on_input, quant_config, half_cap,
++            )
++            a1q0, a1q_scale0, meta0, r_ids0, r_w0 = recv0_fn()
++            ev_disp0.record(comm_stream)
++            for tensor in (
++                a1q0, a1q_scale0, r_ids0, r_w0,
++                getattr(meta0, "expert_num_tokens", None),
++            ):
++                if isinstance(tensor, torch.Tensor):
++                    tensor.record_stream(compute_stream)
++
++        # Stage 2: Dispatch u1 on comm_stream (overlaps with MoE u0 on compute_stream)
++        with torch.cuda.stream(comm_stream):
++            recv1_fn, handle1 = prepare.prepare_tbo(
++                x1, w1_top, ids1, global_num_experts, expert_map,
++                apply_router_weight_on_input, quant_config, half_cap,
++            )
++            a1q1, a1q_scale1, meta1, r_ids1, r_w1 = recv1_fn()
++            ev_disp1.record(comm_stream)
++            for tensor in (
++                a1q1, a1q_scale1, r_ids1, r_w1,
++                getattr(meta1, "expert_num_tokens", None),
++            ):
++                if isinstance(tensor, torch.Tensor):
++                    tensor.record_stream(compute_stream)
++
++        # Stage 3: MoE compute u0 on compute_stream (overlaps with Dispatch u1)
++        compute_stream.wait_event(ev_disp0)
++        fused_out0 = _run_experts_standalone_out(
++            impl, hidden_states.dtype, a1q0, a1q_scale0, w1, w2, r_w0, r_ids0,
++            activation, global_num_experts, local_num_experts, expert_map,
++            apply_router_weight_on_input, meta0,
++        )
++        ev_moe0.record(compute_stream)
++        fused_out0.record_stream(comm_stream)
++
++        # Stage 4: Combine u0 on comm_stream (overlaps with MoE u1 on compute_stream)
++        with torch.cuda.stream(comm_stream):
++            comm_stream.wait_event(ev_moe0)
++            prepare.finalize_tbo(
++                out0, fused_out0, handle0, r_w0, r_ids0,
++                apply_router_weight_on_input, weight_and_reduce_impl,
++            )
++            ev_comb0.record(comm_stream)
++
++        # Stage 5: MoE compute u1 on compute_stream (overlaps with Combine u0)
++        compute_stream.wait_event(ev_disp1)
++        fused_out1 = _run_experts_standalone_out(
++            impl, hidden_states.dtype, a1q1, a1q_scale1, w1, w2, r_w1, r_ids1,
++            activation, global_num_experts, local_num_experts, expert_map,
++            apply_router_weight_on_input, meta1,
++        )
++        ev_moe1.record(compute_stream)
++        fused_out1.record_stream(comm_stream)
++
++        # Stage 6: Combine u1 on comm_stream (overlaps with shared_experts)
++        with torch.cuda.stream(comm_stream):
++            comm_stream.wait_event(ev_moe1)
++            prepare.finalize_tbo(
++                out1, fused_out1, handle1, r_w1, r_ids1,
++                apply_router_weight_on_input, weight_and_reduce_impl,
++            )
++            ev_comb1.record(comm_stream)
++
++        # Stage 7: Overlap shared_experts on compute_stream with Combine u1
++        impl._maybe_apply_shared_experts(shared_experts, shared_experts_input)
++
++        # Stage 8: Join comm_stream back to compute_stream
++        compute_stream.wait_event(ev_comb0)
++        compute_stream.wait_event(ev_comb1)
++
++    return output
+diff --git a/adapter_extension/src/hcu_vllm_das/quantization/ct_w4a8_method.py b/adapter_extension/src/hcu_vllm_das/quantization/ct_w4a8_method.py
+index bbd6f9b..9afa14f 100644
+--- a/adapter_extension/src/hcu_vllm_das/quantization/ct_w4a8_method.py
++++ b/adapter_extension/src/hcu_vllm_das/quantization/ct_w4a8_method.py
+@@ -88,6 +88,25 @@ class HcuCTW4A8MoEMethod(FusedMoEMethodBase):
+         if self._failed or self.moe_kernel is None or self._packed.state!='ready':
+             raise RuntimeError('CT W4A8 weights/kernel are not ready')
+         if x.shape[0]>self._capacity: raise ValueError('CT W4A8 input exceeds checked token capacity')
++        from hcu_vllm_das.moe.prefill_moe_tbo import (
++            apply_prefill_moe_tbo,
++            should_use_prefill_moe_tbo,
++        )
++        if should_use_prefill_moe_tbo(self.moe_kernel, x):
++            return apply_prefill_moe_tbo(
++                self.moe_kernel,
++                hidden_states=x,
++                w1=layer.w13_weight_packed,
++                w2=layer.w2_weight_packed,
++                topk_weights=topk_weights,
++                topk_ids=topk_ids,
++                activation=layer.activation,
++                global_num_experts=layer.global_num_experts,
++                expert_map=layer.expert_map,
++                apply_router_weight_on_input=layer.apply_router_weight_on_input,
++                shared_experts=shared_experts,
++                shared_experts_input=shared_experts_input,
++            )
+         return self.moe_kernel.apply(hidden_states=x,w1=layer.w13_weight_packed,w2=layer.w2_weight_packed,
+             topk_weights=topk_weights,topk_ids=topk_ids,activation=layer.activation,
+             global_num_experts=layer.global_num_experts,expert_map=layer.expert_map,

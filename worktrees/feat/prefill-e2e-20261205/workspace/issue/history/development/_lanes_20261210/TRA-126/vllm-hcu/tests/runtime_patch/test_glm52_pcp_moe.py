@@ -1,0 +1,504 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+"""PCP-aware MoE dispatch contracts for the HCU-owned runner."""
+
+from __future__ import annotations
+
+import importlib
+import os
+import warnings
+from types import ModuleType, SimpleNamespace
+
+import pytest
+import torch
+
+# Defer the replacement import until fixture setup.  Pytest imports every test
+# module before running earlier platform fixtures, so a collection-time direct
+# import would race the coordinator that owns the canonical replacement target.
+os.environ["VLLM_PLUGINS"] = "__disabled__"
+from vllm.utils import torch_utils
+
+
+@pytest.fixture(scope="module")
+def moe_op_registrations() -> dict[str, dict]:
+    return {}
+
+
+@pytest.fixture(scope="module")
+def moe_runner_module(moe_op_registrations: dict[str, dict]) -> ModuleType:
+    register_custom_op = torch_utils.direct_register_custom_op
+
+    def register_without_duplicate_moe_ops(op_name, *args, **kwargs):
+        if op_name in {
+            "moe_forward",
+            "moe_forward_shared",
+        }:
+            moe_op_registrations[op_name] = kwargs
+            return None
+        return register_custom_op(op_name, *args, **kwargs)
+
+    torch_utils.direct_register_custom_op = register_without_duplicate_moe_ops
+    try:
+        module = importlib.import_module(
+            "vllm_hcu.model_executor.layers.fused_moe.moe_runner"
+        )
+    finally:
+        torch_utils.direct_register_custom_op = register_custom_op
+    assert module.MoERunner.__module__.startswith("vllm_hcu.")
+    return module
+
+
+def test_fallback_moe_forward_shared_satisfies_aot_mutation_contract(
+    monkeypatch: pytest.MonkeyPatch,
+    moe_runner_module: ModuleType,
+    moe_op_registrations: dict[str, dict],
+) -> None:
+    """The tuple fallback must clone the mutated routed output."""
+
+    class Layer:
+        _ep_fused_combine = False
+
+        def _forward_impl(self, hidden_states, *_args, **_kwargs):
+            hidden_states.add_(1)
+            return torch.full_like(hidden_states, 7), hidden_states
+
+    monkeypatch.setattr(
+        moe_runner_module,
+        "get_layer_from_name",
+        lambda _name: Layer(),
+    )
+    registration = moe_op_registrations["moe_forward_shared"]
+    test_library = torch.library.Library(
+        "vllm_hcu_test_moe_fallback", "FRAGMENT"
+    )
+    torch_utils.direct_register_custom_op(
+        op_name="moe_forward_shared",
+        op_func=registration["op_func"],
+        mutates_args=registration["mutates_args"],
+        fake_impl=registration["fake_impl"],
+        target_lib=test_library,
+        dispatch_key="CPU",
+        tags=registration["tags"],
+    )
+    torch.library.opcheck(
+        torch.ops.vllm_hcu_test_moe_fallback.moe_forward_shared.default,
+        (
+            torch.zeros((2, 2)),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            "test-layer",
+            0,
+        ),
+        test_utils=("test_schema",),
+    )
+
+    def invoke(hidden_states):
+        return torch.ops.vllm_hcu_test_moe_fallback.moe_forward_shared(
+            hidden_states,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            "test-layer",
+            0,
+        )
+
+    compiled = torch.compile(invoke, backend="aot_eager", fullgraph=True)
+    hidden_states = torch.zeros((2, 2))
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "error",
+            message=r".*moe_forward_shared.*custom operator.*",
+            category=UserWarning,
+        )
+        shared_output, fused_output = compiled(hidden_states)
+
+    torch.testing.assert_close(hidden_states, torch.ones_like(hidden_states))
+    torch.testing.assert_close(shared_output, torch.full_like(hidden_states, 7))
+    torch.testing.assert_close(fused_output, torch.ones_like(hidden_states))
+    assert not torch._C._is_alias_of(shared_output, hidden_states)
+    assert not torch._C._is_alias_of(fused_output, hidden_states)
+
+
+def make_hidden() -> torch.Tensor:
+    return torch.tensor([[10.0, 11.0], [20.0, 21.0]])
+
+
+def make_logits() -> torch.Tensor:
+    return torch.tensor([[1.0, 2.0], [3.0, 4.0]])
+
+
+@pytest.mark.parametrize(
+    ("use_deepep", "use_aiter", "expected"),
+    [
+        (False, False, True),
+        (True, False, False),
+        (False, True, False),
+        (True, True, False),
+    ],
+)
+def test_slimquant_marlin_only_advertises_local_inplace_output(
+    monkeypatch: pytest.MonkeyPatch,
+    use_deepep: bool,
+    use_aiter: bool,
+    expected: bool,
+) -> None:
+    module = importlib.import_module(
+        "vllm_hcu.model_executor.layers.quantization.compressed_tensors."
+        "compressed_tensors_moe_marlin"
+    )
+    method = object.__new__(module.CompressedTensorsW8A8FP8MarlinMoEMethod)
+    method.moe = object()
+    method.use_deepep = use_deepep
+    monkeypatch.setattr(
+        module,
+        "_is_hcu_aiter_w8a8_moe_requested",
+        lambda moe: use_aiter,
+    )
+
+    assert method.supports_inplace_output is expected
+
+
+def test_forward_entry_stays_on_official_shared_op_after_reconfiguration(
+    monkeypatch: pytest.MonkeyPatch,
+    moe_runner_module: ModuleType,
+) -> None:
+    """AITER capabilities must not select a plugin-only custom op."""
+
+    class RoutedExperts:
+        def __init__(self) -> None:
+            self.quant_method = SimpleNamespace(
+                supports_inplace_output=True,
+                supports_internal_mk=False,
+            )
+
+        def _replace_quant_method(self, quant_method) -> None:
+            self.quant_method = quant_method
+
+        def _set_moe_config(self, _moe_config) -> None:
+            return None
+
+    class SharedExperts:
+        def _set_moe_config(self, _moe_config) -> None:
+            return None
+
+    monkeypatch.setattr(moe_runner_module.current_platform, "is_cpu", lambda: True)
+    monkeypatch.setattr(moe_runner_module.current_platform, "is_tpu", lambda: False)
+
+    runner = object.__new__(moe_runner_module.MoERunner)
+    runner._ep_fused_combine = False
+    runner.routed_experts = RoutedExperts()
+    runner._shared_experts = SharedExperts()
+    runner.moe_config = SimpleNamespace(
+        dp_size=1,
+        is_sequence_parallel=False,
+        pcp_size=1,
+    )
+
+    runner._forward_entry = runner._select_forward()
+    assert runner._forward_entry is moe_runner_module._moe_forward_shared
+
+    runner._replace_quant_method(
+        SimpleNamespace(
+            supports_inplace_output=False,
+            supports_internal_mk=False,
+        )
+    )
+    assert runner._forward_entry is moe_runner_module._moe_forward_shared
+
+    runner._replace_quant_method(
+        SimpleNamespace(
+            supports_inplace_output=True,
+            supports_internal_mk=False,
+        )
+    )
+    assert runner._forward_entry is moe_runner_module._moe_forward_shared
+
+    runner._set_moe_config(
+        SimpleNamespace(
+            dp_size=1,
+            is_sequence_parallel=False,
+            pcp_size=2,
+        )
+    )
+    assert runner._forward_entry is moe_runner_module._moe_forward_shared
+
+
+class _PCPCollectives:
+    """Two-rank in-memory PCP collective with observable token ordering."""
+
+    def __init__(self) -> None:
+        self.all_gather_count = 0
+        self.reduce_scatter_count = 0
+        self._peer_tensors = [
+            torch.tensor([[30.0, 31.0], [40.0, 41.0]]),
+            torch.tensor([[5.0, 6.0], [7.0, 8.0]]),
+        ]
+
+    def all_gather(self, tensor: torch.Tensor, dim: int = 0) -> torch.Tensor:
+        assert dim == 0
+        peer = self._peer_tensors[self.all_gather_count]
+        self.all_gather_count += 1
+        return torch.cat((tensor, peer), dim=dim)
+
+    def reduce_scatter(self, tensor: torch.Tensor, dim: int = 0) -> torch.Tensor:
+        assert dim == 0
+        self.reduce_scatter_count += 1
+        return tensor[: tensor.shape[0] // 2]
+
+
+@pytest.fixture
+def make_runner(
+    monkeypatch: pytest.MonkeyPatch,
+    moe_runner_module: ModuleType,
+):
+    def make(pcp: int, use_all2all_kernels: bool):
+        runner = object.__new__(moe_runner_module.MoERunner)
+        runner._ep_fused_combine = False
+        runner.moe_config = SimpleNamespace(
+            pcp_size=pcp,
+            dp_size=1,
+            is_sequence_parallel=False,
+            moe_parallel_config=SimpleNamespace(
+                use_all2all_kernels=use_all2all_kernels,
+            ),
+        )
+        runner.routed_experts = SimpleNamespace(
+            quant_method=SimpleNamespace(supports_internal_mk=False),
+        )
+        runner._shared_experts = None
+        group = _PCPCollectives()
+        monkeypatch.setattr(moe_runner_module, "get_pcp_group", lambda: group)
+        return runner, group
+
+    return make
+
+
+@pytest.mark.parametrize(
+    ("pcp", "use_all2all_kernels", "gathers", "reduce_scatters"),
+    [(1, False, 0, 0), (2, False, 2, 1), (2, True, 0, 0)],
+)
+def test_moe_uses_exactly_one_pcp_dispatch_path(
+    make_runner, pcp, use_all2all_kernels, gathers, reduce_scatters
+) -> None:
+    """An all-to-all kernel must not be wrapped in fallback PCP collectives."""
+
+    runner, group = make_runner(pcp, use_all2all_kernels)
+    hidden, logits = runner._maybe_dispatch(make_hidden(), make_logits())
+    combined = runner._maybe_combine(None, hidden)
+
+    expected_dispatched_hidden = (
+        torch.tensor([[10.0, 11.0], [20.0, 21.0], [30.0, 31.0], [40.0, 41.0]])
+        if pcp == 2 and not use_all2all_kernels
+        else make_hidden()
+    )
+    expected_dispatched_logits = (
+        torch.tensor([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0], [7.0, 8.0]])
+        if pcp == 2 and not use_all2all_kernels
+        else make_logits()
+    )
+    torch.testing.assert_close(hidden, expected_dispatched_hidden)
+    torch.testing.assert_close(logits, expected_dispatched_logits)
+    torch.testing.assert_close(combined, make_hidden())
+    assert group.all_gather_count == gathers
+    assert group.reduce_scatter_count == reduce_scatters
+
+
+@pytest.mark.parametrize("use_all2all_kernels", [False, True])
+def test_pcp_dispatch_requires_router_logits(
+    make_runner, use_all2all_kernels: bool
+) -> None:
+    """Removing the PCP routing guard would admit unusable preselected input."""
+
+    runner, _ = make_runner(2, use_all2all_kernels)
+
+    with pytest.raises(RuntimeError, match="without router_logits"):
+        runner._maybe_dispatch(make_hidden(), None)
+
+
+def test_shared_and_routed_outputs_keep_local_token_order_before_addition(
+    monkeypatch: pytest.MonkeyPatch,
+    moe_runner_module: ModuleType,
+) -> None:
+    """Reordering either local output before the shared+routed add is a bug."""
+
+    runner = object.__new__(moe_runner_module.MoERunner)
+    runner._ep_fused_combine = False
+    runner.moe_config = SimpleNamespace(hidden_dim_unpadded=2)
+    runner.routed_experts = SimpleNamespace(
+        quant_method=SimpleNamespace(has_unpadded_output=False, moe_kernel=None),
+    )
+    runner.routed_input_transform = None
+    runner.routed_output_transform = None
+    runner.routed_scaling_factor = 1.0
+    runner._shared_experts = object()
+    runner.router = object()
+    shared_output = torch.tensor([[100.0, 101.0], [200.0, 201.0]])
+    fused_output = torch.tensor([[10.0, 11.0], [20.0, 21.0]])
+    runner.__dict__["_forward_entry"] = lambda *_args: (
+        shared_output,
+        fused_output,
+    )
+    monkeypatch.setattr(
+        moe_runner_module.MoERunner,
+        "_maybe_pad_hidden_states",
+        lambda self, shared, hidden: (hidden, None, None),
+    )
+    monkeypatch.setattr(
+        moe_runner_module.MoERunner,
+        "_encode_layer_name",
+        lambda self: "test-layer",
+    )
+    monkeypatch.setattr(
+        moe_runner_module.MoERunner,
+        "_maybe_reduce_shared_expert_output",
+        lambda self, shared: shared,
+    )
+    monkeypatch.setattr(
+        moe_runner_module.MoERunner,
+        "_maybe_reduce_final_output",
+        lambda self, output, _truncate, _is_reduced=False: output,
+    )
+    monkeypatch.setattr(
+        moe_runner_module.MoERunner,
+        "_maybe_add_zero_expert_output",
+        lambda self, output: output,
+    )
+
+    output = runner.forward(make_hidden(), make_logits())
+
+    torch.testing.assert_close(
+        output,
+        torch.tensor([[110.0, 112.0], [220.0, 222.0]]),
+    )
+
+
+@pytest.mark.parametrize(
+    "pcp_size,use_all2all_kernels", [(1, False), (2, False), (2, True)]
+)
+@pytest.mark.parametrize("shape", [(2, 2), (1, 2, 2)])
+def test_hy4_gate_runs_once_before_runner_dispatch(
+    monkeypatch, moe_runner_module, pcp_size, use_all2all_kernels, shape
+):
+    """Catch duplicate outer gating using the real HCU runner gate/dispatch path.
+
+    Only communication and expert kernels are CPU doubles; this is not a
+    hardware accuracy or performance test.
+    """
+    from vllm_hcu.models.hy_v4.moe import HYV4MoEFused
+
+    class Gate(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.calls = 0
+
+        def forward(self, hidden):
+            self.calls += 1
+            return torch.nn.functional.linear(hidden.float(), torch.eye(2)), None
+
+    class Collectives:
+        def all_gather(self, value, dim=0):
+            assert value is not None
+            return torch.cat((value, value), dim=dim)
+
+        def reduce_scatter(self, value, dim=0):
+            return value.chunk(2, dim=dim)[0]
+
+    runner = object.__new__(moe_runner_module.MoERunner)
+    torch.nn.Module.__init__(runner)
+    runner._ep_fused_combine = False
+    runner.gate = Gate()
+    runner._fse_fuse_gate = False
+    runner._shared_experts = None
+    runner.moe_config = SimpleNamespace(
+        dp_size=1,
+        pcp_size=pcp_size,
+        is_sequence_parallel=False,
+        moe_parallel_config=SimpleNamespace(use_all2all_kernels=use_all2all_kernels),
+    )
+    runner.routed_experts = SimpleNamespace(
+        _ensure_moe_quant_config_init=lambda: None,
+        quant_method=SimpleNamespace(supports_internal_mk=False),
+    )
+    monkeypatch.setattr(moe_runner_module, "get_pcp_group", lambda: Collectives())
+    monkeypatch.setattr(
+        moe_runner_module,
+        "get_forward_context",
+        lambda: SimpleNamespace(dp_metadata=None),
+    )
+
+    def cpu_experts(*, hidden_states, router_logits, **kwargs):
+        assert router_logits is not None
+        assert router_logits.dtype == torch.float32
+        torch.testing.assert_close(router_logits, hidden_states.float())
+        return None, hidden_states * router_logits.sigmoid()
+
+    monkeypatch.setattr(runner, "_apply_quant_method", cpu_experts)
+
+    class Experts(torch.nn.Module):
+        def forward(self, *, hidden_states, router_logits):
+            return runner._forward_impl(hidden_states, router_logits, None)
+
+    layer = HYV4MoEFused.__new__(HYV4MoEFused)
+    torch.nn.Module.__init__(layer)
+    layer.gate = runner.gate
+    layer.experts = Experts()
+    hidden = torch.tensor([[0.0, 1.0], [2.0, 3.0]]).reshape(shape)
+
+    actual = layer(hidden)
+
+    assert runner.gate.calls == 1
+    assert actual.shape == hidden.shape
+    torch.testing.assert_close(actual, hidden * hidden.sigmoid())
+
+
+@pytest.mark.parametrize("pcp", [2, 8])
+def test_hash_router_receives_gathered_auxiliaries_in_real_forward_impl(
+    monkeypatch, moe_runner_module, pcp
+):
+    from contextlib import nullcontext
+
+    runner = object.__new__(moe_runner_module.MoERunner)
+    torch.nn.Module.__init__(runner)
+    runner.gate = None
+    runner._ep_fused_combine = False
+    runner._shared_experts = None
+    runner.moe_config = SimpleNamespace(
+        pcp_size=pcp, dp_size=1, is_sequence_parallel=False,
+        moe_parallel_config=SimpleNamespace(use_all2all_kernels=False),
+    )
+    runner.routed_experts = SimpleNamespace(
+        _ensure_moe_quant_config_init=lambda: None,
+        quant_method=SimpleNamespace(supports_internal_mk=False),
+    )
+    padding = torch.tensor([False, True])
+    context = SimpleNamespace(is_padding=padding)
+    group = SimpleNamespace(
+        all_gather=lambda tensor, dim=0: torch.cat([tensor] * pcp, dim=dim),
+        reduce_scatter=lambda tensor, dim=0: tensor.chunk(pcp, dim=dim)[0],
+    )
+    monkeypatch.setattr(moe_runner_module, "get_pcp_group", lambda: group)
+    monkeypatch.setattr(moe_runner_module, "is_forward_context_available", lambda: True)
+    monkeypatch.setattr(moe_runner_module, "get_forward_context", lambda: context)
+    monkeypatch.setattr(runner, "_sequence_parallel_context", nullcontext)
+    monkeypatch.setattr(runner, "_maybe_sync_shared_experts_stream", lambda *a, **k: None)
+    ids = torch.tensor([23, 24])
+
+    def route_and_apply(*, hidden_states, router_logits, input_ids, **kwargs):
+        assert hidden_states.shape[0] == router_logits.shape[0] == 2 * pcp
+        torch.testing.assert_close(input_ids, ids.repeat(pcp))
+        torch.testing.assert_close(context.is_padding, padding.repeat(pcp))
+        return None, hidden_states
+
+    monkeypatch.setattr(runner, "_apply_quant_method", route_and_apply)
+    result = runner._forward_impl(make_hidden(), make_logits(), None, ids)
+    torch.testing.assert_close(result, make_hidden())
+    assert context.is_padding is padding

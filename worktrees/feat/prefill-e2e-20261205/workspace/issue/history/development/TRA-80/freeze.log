@@ -1,0 +1,73 @@
+{
+  "ticket": "TRA-80",
+  "installed_core_version": "0.33.0+dtk2610.torch2130.2611101131.g7364da",
+  "bases": {
+    "vllm": "c440c089fe9621c5b03e1618cf86a13e95de8bf1",
+    "vllm-hcu": "8f64168998d838e84b89e733159ee87465141b05",
+    "adapter-das": "6a1648f1389a5aeb3ca8bf8886215ccccdb494ba"
+  },
+  "modules": {
+    "vllm.v1.worker.gpu.model_runner": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-80/vllm.v1.worker.gpu.model_runner.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-80/worktrees/vllm/vllm/v1/worker/gpu/model_runner.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "df254fe31403881070bff2feb4d1d1e1b3bfd6ef",
+      "candidate_blob": "7849bb65a7521c7e30eb4a62ab02cd0720781996",
+      "candidate_sha256": "16b87c0ec141e09891f0e8a2a68f940a014ef4dd477a0907cd60cd9173b61054",
+      "rsi": {
+        "base_hash": "9145e2601f9e93db",
+        "targets": [
+          [
+            "GPUModelRunner.sample_tokens",
+            2147
+          ]
+        ]
+      }
+    },
+    "vllm.v1.worker.gpu.pcp_manager": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-80/vllm.v1.worker.gpu.pcp_manager.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-80/worktrees/vllm/vllm/v1/worker/gpu/pcp_manager.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "d227a2eda3432f717dd8f4f96ff14af2eef4507b",
+      "candidate_blob": "4834dcf37d8ab15ad3aba71d0bab22da6dd8a2d4",
+      "candidate_sha256": "a84baccf7ca076a0b484cb1b5d61002e5e10f587b6cfcb9375e8578cbf0d3ddb",
+      "rsi": {
+        "base_hash": "286b4edacc8deccd",
+        "targets": []
+      }
+    },
+    "hcu_vllm_das.models.dsv41_dspark": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-80/hcu_vllm_das.models.dsv41_dspark.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-80/worktrees/vllm-hcu/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "042eea52a7f968f65682602512ca2a93dbad2eb5",
+      "candidate_blob": "e7f4bc4f697125228685b2bf0134fee946df04fe",
+      "candidate_sha256": "0db7bfe1e6bfeb532bd40926f3ad0d13e3d2812f42f6b024beaf75e2ec19b9e2",
+      "rsi": {
+        "base_hash": "4a475bb39e12a645",
+        "targets": []
+      }
+    }
+  },
+  "patches": {
+    "vllm": {
+      "path": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-80/TRA-80-vllm.patch",
+      "sha256": "832d86657177a216b4db0b34ae606e967b0deca142332490a8926fcaaeeb52e5"
+    },
+    "vllm-hcu": {
+      "path": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-80/TRA-80-vllm-hcu.patch",
+      "sha256": "6e911923d2862aa8af9cb8c5cb38898b68ab910aa4a9da5050e219262ac36b7f"
+    }
+  },
+  "accepted_txns": [],
+  "witness": [
+    "vllm.v1.worker.gpu.pcp_manager:PCPManager.restore_sampled_hidden_states",
+    "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM._project_pcp_context"
+  ]
+}

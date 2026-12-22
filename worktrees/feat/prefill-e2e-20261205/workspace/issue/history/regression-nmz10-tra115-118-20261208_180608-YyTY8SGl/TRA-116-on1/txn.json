@@ -1,0 +1,2440 @@
+{
+  "ok": true,
+  "outcome": "committed",
+  "txn": "txn-14158082",
+  "receipt": {
+    "schema": "rsipod-receipt/proposed-v1",
+    "kind": "txn",
+    "id": "txn-14158082",
+    "interface_version": "0",
+    "engine": {
+      "name": "vllm",
+      "version": "0.33.0",
+      "commit": null
+    },
+    "base_hash": "c0ae693f64ec7b5b",
+    "patch_hash": "a9a533dcf9063c8a",
+    "plan": {
+      "targets": {
+        "hcu_vllm_das.moe.ct_w4a8_runtime": "auto",
+        "hcu_vllm_das.moe.ct_w4a8_prepare": "auto"
+      },
+      "predicted_resources": [],
+      "recipes": [],
+      "certainty": null,
+      "accept": [],
+      "undo_resets": []
+    },
+    "actual_recipes": [
+      "R0 swap"
+    ],
+    "participants": {
+      "workers": {
+        "prepare": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": {
+                  "changed": true,
+                  "base_hash": "c605427e56e33046",
+                  "new_hash": "551188253817e5a3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": {
+                  "changed": true,
+                  "base_hash": "998d10b966e487ba",
+                  "new_hash": "8128d67ac6d40019",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": {
+                  "changed": true,
+                  "base_hash": "e9beaaf9dbac194b",
+                  "new_hash": "7b7ec37b973ed5e2",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": {
+                  "changed": true,
+                  "base_hash": "d2c35fca551d5465",
+                  "new_hash": "aaea65e66b4db285",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": {
+                  "changed": true,
+                  "base_hash": "642043d8017d144c",
+                  "new_hash": "b8770fa5e2877ef0",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": {
+                  "scan": "namespace",
+                  "locate_s": 0.000338,
+                  "targets_s": 0.002925,
+                  "analyze_s": 0.055041,
+                  "parse_s": 0.010295,
+                  "compile_s": 0.011606,
+                  "parse_compile_s": 0.021901,
+                  "suspended": false,
+                  "live_frames_s": 0.000142,
+                  "compare_s": 0.022163,
+                  "stage_s": 0.062306
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare": {
+                  "scan": "namespace",
+                  "locate_s": 0.000202,
+                  "targets_s": 0.001496,
+                  "analyze_s": 0.035328,
+                  "parse_s": 0.006022,
+                  "compile_s": 0.007273,
+                  "parse_compile_s": 0.013295,
+                  "suspended": false,
+                  "live_frames_s": 0.000119,
+                  "compare_s": 0.014316,
+                  "stage_s": 0.037008
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": [
+                  [
+                    "dispatch_shared_overlap_enabled",
+                    507
+                  ],
+                  [
+                    "apply_dispatch_shared_overlap",
+                    542
+                  ]
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare": [
+                  [
+                    "_resolve_pcp8_num_sms",
+                    33
+                  ],
+                  [
+                    "resolve_pcp8_prefill_config_pair",
+                    106
+                  ],
+                  [
+                    "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                    269
+                  ]
+                ]
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "prepare_s": 0.099662,
+              "pid": 1083,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 5e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": {
+                  "changed": true,
+                  "base_hash": "c605427e56e33046",
+                  "new_hash": "551188253817e5a3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": {
+                  "changed": true,
+                  "base_hash": "998d10b966e487ba",
+                  "new_hash": "8128d67ac6d40019",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": {
+                  "changed": true,
+                  "base_hash": "e9beaaf9dbac194b",
+                  "new_hash": "7b7ec37b973ed5e2",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": {
+                  "changed": true,
+                  "base_hash": "d2c35fca551d5465",
+                  "new_hash": "aaea65e66b4db285",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": {
+                  "changed": true,
+                  "base_hash": "642043d8017d144c",
+                  "new_hash": "b8770fa5e2877ef0",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": {
+                  "scan": "namespace",
+                  "locate_s": 0.000334,
+                  "targets_s": 0.002864,
+                  "analyze_s": 0.055452,
+                  "parse_s": 0.011191,
+                  "compile_s": 0.01135,
+                  "parse_compile_s": 0.022541,
+                  "suspended": false,
+                  "live_frames_s": 0.000167,
+                  "compare_s": 0.0219,
+                  "stage_s": 0.063046
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare": {
+                  "scan": "namespace",
+                  "locate_s": 0.000201,
+                  "targets_s": 0.001472,
+                  "analyze_s": 0.034686,
+                  "parse_s": 0.005953,
+                  "compile_s": 0.007141,
+                  "parse_compile_s": 0.013094,
+                  "suspended": false,
+                  "live_frames_s": 0.000112,
+                  "compare_s": 0.013928,
+                  "stage_s": 0.036509
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": [
+                  [
+                    "dispatch_shared_overlap_enabled",
+                    507
+                  ],
+                  [
+                    "apply_dispatch_shared_overlap",
+                    542
+                  ]
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare": [
+                  [
+                    "_resolve_pcp8_num_sms",
+                    33
+                  ],
+                  [
+                    "resolve_pcp8_prefill_config_pair",
+                    106
+                  ],
+                  [
+                    "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                    269
+                  ]
+                ]
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "prepare_s": 0.099924,
+              "pid": 1086,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": {
+                  "changed": true,
+                  "base_hash": "c605427e56e33046",
+                  "new_hash": "551188253817e5a3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": {
+                  "changed": true,
+                  "base_hash": "998d10b966e487ba",
+                  "new_hash": "8128d67ac6d40019",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": {
+                  "changed": true,
+                  "base_hash": "e9beaaf9dbac194b",
+                  "new_hash": "7b7ec37b973ed5e2",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": {
+                  "changed": true,
+                  "base_hash": "d2c35fca551d5465",
+                  "new_hash": "aaea65e66b4db285",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": {
+                  "changed": true,
+                  "base_hash": "642043d8017d144c",
+                  "new_hash": "b8770fa5e2877ef0",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": {
+                  "scan": "namespace",
+                  "locate_s": 0.000336,
+                  "targets_s": 0.002878,
+                  "analyze_s": 0.055509,
+                  "parse_s": 0.01075,
+                  "compile_s": 0.011493,
+                  "parse_compile_s": 0.022243,
+                  "suspended": false,
+                  "live_frames_s": 0.000165,
+                  "compare_s": 0.022087,
+                  "stage_s": 0.062994
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare": {
+                  "scan": "namespace",
+                  "locate_s": 0.000203,
+                  "targets_s": 0.001436,
+                  "analyze_s": 0.034529,
+                  "parse_s": 0.00593,
+                  "compile_s": 0.007044,
+                  "parse_compile_s": 0.012974,
+                  "suspended": false,
+                  "live_frames_s": 0.000136,
+                  "compare_s": 0.013847,
+                  "stage_s": 0.036387
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": [
+                  [
+                    "dispatch_shared_overlap_enabled",
+                    507
+                  ],
+                  [
+                    "apply_dispatch_shared_overlap",
+                    542
+                  ]
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare": [
+                  [
+                    "_resolve_pcp8_num_sms",
+                    33
+                  ],
+                  [
+                    "resolve_pcp8_prefill_config_pair",
+                    106
+                  ],
+                  [
+                    "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                    269
+                  ]
+                ]
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "prepare_s": 0.099986,
+              "pid": 1084,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": {
+                  "changed": true,
+                  "base_hash": "c605427e56e33046",
+                  "new_hash": "551188253817e5a3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": {
+                  "changed": true,
+                  "base_hash": "998d10b966e487ba",
+                  "new_hash": "8128d67ac6d40019",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": {
+                  "changed": true,
+                  "base_hash": "e9beaaf9dbac194b",
+                  "new_hash": "7b7ec37b973ed5e2",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": {
+                  "changed": true,
+                  "base_hash": "d2c35fca551d5465",
+                  "new_hash": "aaea65e66b4db285",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": {
+                  "changed": true,
+                  "base_hash": "642043d8017d144c",
+                  "new_hash": "b8770fa5e2877ef0",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": {
+                  "scan": "namespace",
+                  "locate_s": 0.000341,
+                  "targets_s": 0.00283,
+                  "analyze_s": 0.055696,
+                  "parse_s": 0.011041,
+                  "compile_s": 0.011635,
+                  "parse_compile_s": 0.022676,
+                  "suspended": false,
+                  "live_frames_s": 0.000166,
+                  "compare_s": 0.022222,
+                  "stage_s": 0.063188
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare": {
+                  "scan": "namespace",
+                  "locate_s": 0.00021,
+                  "targets_s": 0.001459,
+                  "analyze_s": 0.034473,
+                  "parse_s": 0.005913,
+                  "compile_s": 0.00724,
+                  "parse_compile_s": 0.013153,
+                  "suspended": false,
+                  "live_frames_s": 0.000117,
+                  "compare_s": 0.013757,
+                  "stage_s": 0.03622
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": [
+                  [
+                    "dispatch_shared_overlap_enabled",
+                    507
+                  ],
+                  [
+                    "apply_dispatch_shared_overlap",
+                    542
+                  ]
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare": [
+                  [
+                    "_resolve_pcp8_num_sms",
+                    33
+                  ],
+                  [
+                    "resolve_pcp8_prefill_config_pair",
+                    106
+                  ],
+                  [
+                    "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                    269
+                  ]
+                ]
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "prepare_s": 0.099789,
+              "pid": 1087,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 3e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": {
+                  "changed": true,
+                  "base_hash": "c605427e56e33046",
+                  "new_hash": "551188253817e5a3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": {
+                  "changed": true,
+                  "base_hash": "998d10b966e487ba",
+                  "new_hash": "8128d67ac6d40019",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": {
+                  "changed": true,
+                  "base_hash": "e9beaaf9dbac194b",
+                  "new_hash": "7b7ec37b973ed5e2",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": {
+                  "changed": true,
+                  "base_hash": "d2c35fca551d5465",
+                  "new_hash": "aaea65e66b4db285",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": {
+                  "changed": true,
+                  "base_hash": "642043d8017d144c",
+                  "new_hash": "b8770fa5e2877ef0",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": {
+                  "scan": "namespace",
+                  "locate_s": 0.000333,
+                  "targets_s": 0.002847,
+                  "analyze_s": 0.054271,
+                  "parse_s": 0.010178,
+                  "compile_s": 0.01133,
+                  "parse_compile_s": 0.021508,
+                  "suspended": false,
+                  "live_frames_s": 0.000143,
+                  "compare_s": 0.022048,
+                  "stage_s": 0.061809
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare": {
+                  "scan": "namespace",
+                  "locate_s": 0.000216,
+                  "targets_s": 0.001466,
+                  "analyze_s": 0.035751,
+                  "parse_s": 0.007353,
+                  "compile_s": 0.007115,
+                  "parse_compile_s": 0.014468,
+                  "suspended": false,
+                  "live_frames_s": 0.000115,
+                  "compare_s": 0.013995,
+                  "stage_s": 0.037371
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": [
+                  [
+                    "dispatch_shared_overlap_enabled",
+                    507
+                  ],
+                  [
+                    "apply_dispatch_shared_overlap",
+                    542
+                  ]
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare": [
+                  [
+                    "_resolve_pcp8_num_sms",
+                    33
+                  ],
+                  [
+                    "resolve_pcp8_prefill_config_pair",
+                    106
+                  ],
+                  [
+                    "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                    269
+                  ]
+                ]
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "prepare_s": 0.099547,
+              "pid": 1085,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 3e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": {
+                  "changed": true,
+                  "base_hash": "c605427e56e33046",
+                  "new_hash": "551188253817e5a3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": {
+                  "changed": true,
+                  "base_hash": "998d10b966e487ba",
+                  "new_hash": "8128d67ac6d40019",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": {
+                  "changed": true,
+                  "base_hash": "e9beaaf9dbac194b",
+                  "new_hash": "7b7ec37b973ed5e2",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": {
+                  "changed": true,
+                  "base_hash": "d2c35fca551d5465",
+                  "new_hash": "aaea65e66b4db285",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": {
+                  "changed": true,
+                  "base_hash": "642043d8017d144c",
+                  "new_hash": "b8770fa5e2877ef0",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": {
+                  "scan": "namespace",
+                  "locate_s": 0.000339,
+                  "targets_s": 0.002874,
+                  "analyze_s": 0.054537,
+                  "parse_s": 0.010011,
+                  "compile_s": 0.011492,
+                  "parse_compile_s": 0.021503,
+                  "suspended": false,
+                  "live_frames_s": 0.00013,
+                  "compare_s": 0.022347,
+                  "stage_s": 0.062108
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare": {
+                  "scan": "namespace",
+                  "locate_s": 0.000208,
+                  "targets_s": 0.001489,
+                  "analyze_s": 0.035597,
+                  "parse_s": 0.00725,
+                  "compile_s": 0.00715,
+                  "parse_compile_s": 0.0144,
+                  "suspended": false,
+                  "live_frames_s": 0.000108,
+                  "compare_s": 0.014004,
+                  "stage_s": 0.037293
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": [
+                  [
+                    "dispatch_shared_overlap_enabled",
+                    507
+                  ],
+                  [
+                    "apply_dispatch_shared_overlap",
+                    542
+                  ]
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare": [
+                  [
+                    "_resolve_pcp8_num_sms",
+                    33
+                  ],
+                  [
+                    "resolve_pcp8_prefill_config_pair",
+                    106
+                  ],
+                  [
+                    "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                    269
+                  ]
+                ]
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "prepare_s": 0.099744,
+              "pid": 1088,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 6e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": {
+                  "changed": true,
+                  "base_hash": "c605427e56e33046",
+                  "new_hash": "551188253817e5a3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": {
+                  "changed": true,
+                  "base_hash": "998d10b966e487ba",
+                  "new_hash": "8128d67ac6d40019",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": {
+                  "changed": true,
+                  "base_hash": "e9beaaf9dbac194b",
+                  "new_hash": "7b7ec37b973ed5e2",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": {
+                  "changed": true,
+                  "base_hash": "d2c35fca551d5465",
+                  "new_hash": "aaea65e66b4db285",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": {
+                  "changed": true,
+                  "base_hash": "642043d8017d144c",
+                  "new_hash": "b8770fa5e2877ef0",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": {
+                  "scan": "namespace",
+                  "locate_s": 0.000309,
+                  "targets_s": 0.002863,
+                  "analyze_s": 0.053887,
+                  "parse_s": 0.009837,
+                  "compile_s": 0.011192,
+                  "parse_compile_s": 0.021029,
+                  "suspended": false,
+                  "live_frames_s": 0.000135,
+                  "compare_s": 0.022067,
+                  "stage_s": 0.061169
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare": {
+                  "scan": "namespace",
+                  "locate_s": 0.000189,
+                  "targets_s": 0.001472,
+                  "analyze_s": 0.03509,
+                  "parse_s": 0.007058,
+                  "compile_s": 0.007021,
+                  "parse_compile_s": 0.014079,
+                  "suspended": false,
+                  "live_frames_s": 0.000111,
+                  "compare_s": 0.013811,
+                  "stage_s": 0.03696
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": [
+                  [
+                    "dispatch_shared_overlap_enabled",
+                    507
+                  ],
+                  [
+                    "apply_dispatch_shared_overlap",
+                    542
+                  ]
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare": [
+                  [
+                    "_resolve_pcp8_num_sms",
+                    33
+                  ],
+                  [
+                    "resolve_pcp8_prefill_config_pair",
+                    106
+                  ],
+                  [
+                    "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                    269
+                  ]
+                ]
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "prepare_s": 0.098481,
+              "pid": 1090,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 3e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": {
+                  "changed": true,
+                  "base_hash": "c605427e56e33046",
+                  "new_hash": "551188253817e5a3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": {
+                  "changed": true,
+                  "base_hash": "998d10b966e487ba",
+                  "new_hash": "8128d67ac6d40019",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": {
+                  "added": true
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": {
+                  "changed": true,
+                  "base_hash": "e9beaaf9dbac194b",
+                  "new_hash": "7b7ec37b973ed5e2",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": {
+                  "changed": true,
+                  "base_hash": "d2c35fca551d5465",
+                  "new_hash": "aaea65e66b4db285",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": {
+                  "changed": true,
+                  "base_hash": "642043d8017d144c",
+                  "new_hash": "b8770fa5e2877ef0",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": {
+                  "scan": "namespace",
+                  "locate_s": 0.000342,
+                  "targets_s": 0.00292,
+                  "analyze_s": 0.055973,
+                  "parse_s": 0.010796,
+                  "compile_s": 0.011574,
+                  "parse_compile_s": 0.02237,
+                  "suspended": false,
+                  "live_frames_s": 0.000166,
+                  "compare_s": 0.022478,
+                  "stage_s": 0.063575
+                },
+                "hcu_vllm_das.moe.ct_w4a8_prepare": {
+                  "scan": "namespace",
+                  "locate_s": 0.000197,
+                  "targets_s": 0.001475,
+                  "analyze_s": 0.035739,
+                  "parse_s": 0.007258,
+                  "compile_s": 0.007123,
+                  "parse_compile_s": 0.014381,
+                  "suspended": false,
+                  "live_frames_s": 0.000134,
+                  "compare_s": 0.014048,
+                  "stage_s": 0.037981
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime": [
+                  [
+                    "dispatch_shared_overlap_enabled",
+                    507
+                  ],
+                  [
+                    "apply_dispatch_shared_overlap",
+                    542
+                  ]
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare": [
+                  [
+                    "_resolve_pcp8_num_sms",
+                    33
+                  ],
+                  [
+                    "resolve_pcp8_prefill_config_pair",
+                    106
+                  ],
+                  [
+                    "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                    269
+                  ]
+                ]
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "prepare_s": 0.101931,
+              "pid": 1089,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 3e-06
+            }
+          ],
+          "findings": []
+        },
+        "validate": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 5,
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1083,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000261
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 5,
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1086,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000339
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 5,
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1084,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000354
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 5,
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1087,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000337
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 5,
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1085,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000321
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 5,
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1088,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000319
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 5,
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1090,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.0003
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 5,
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1089,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000406
+            }
+          ],
+          "findings": []
+        },
+        "commit": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 16,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542"
+                },
+                {
+                  "kind": "code",
+                  "target": "dispatch_shared_overlap_enabled",
+                  "name": "dispatch_shared_overlap_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "apply_dispatch_shared_overlap",
+                  "name": "apply_dispatch_shared_overlap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_dispatch_overlap_executed"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269"
+                },
+                {
+                  "kind": "code",
+                  "target": "_resolve_pcp8_num_sms",
+                  "name": "_resolve_pcp8_num_sms"
+                },
+                {
+                  "kind": "code",
+                  "target": "resolve_pcp8_prefill_config_pair",
+                  "name": "resolve_pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "code",
+                  "target": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                  "name": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_pcp8_sm_config_selected"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000382,
+                "cells_s": 2.7e-05,
+                "commit_s": 0.000409,
+                "committed_mono": 7107405.537107641
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1083,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000493
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 16,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542"
+                },
+                {
+                  "kind": "code",
+                  "target": "dispatch_shared_overlap_enabled",
+                  "name": "dispatch_shared_overlap_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "apply_dispatch_shared_overlap",
+                  "name": "apply_dispatch_shared_overlap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_dispatch_overlap_executed"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269"
+                },
+                {
+                  "kind": "code",
+                  "target": "_resolve_pcp8_num_sms",
+                  "name": "_resolve_pcp8_num_sms"
+                },
+                {
+                  "kind": "code",
+                  "target": "resolve_pcp8_prefill_config_pair",
+                  "name": "resolve_pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "code",
+                  "target": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                  "name": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_pcp8_sm_config_selected"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000421,
+                "cells_s": 3.2e-05,
+                "commit_s": 0.000453,
+                "committed_mono": 7107405.53714653
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1086,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000536
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 16,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542"
+                },
+                {
+                  "kind": "code",
+                  "target": "dispatch_shared_overlap_enabled",
+                  "name": "dispatch_shared_overlap_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "apply_dispatch_shared_overlap",
+                  "name": "apply_dispatch_shared_overlap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_dispatch_overlap_executed"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269"
+                },
+                {
+                  "kind": "code",
+                  "target": "_resolve_pcp8_num_sms",
+                  "name": "_resolve_pcp8_num_sms"
+                },
+                {
+                  "kind": "code",
+                  "target": "resolve_pcp8_prefill_config_pair",
+                  "name": "resolve_pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "code",
+                  "target": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                  "name": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_pcp8_sm_config_selected"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000459,
+                "cells_s": 3.2e-05,
+                "commit_s": 0.000491,
+                "committed_mono": 7107405.537188382
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1084,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000578
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 16,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542"
+                },
+                {
+                  "kind": "code",
+                  "target": "dispatch_shared_overlap_enabled",
+                  "name": "dispatch_shared_overlap_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "apply_dispatch_shared_overlap",
+                  "name": "apply_dispatch_shared_overlap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_dispatch_overlap_executed"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269"
+                },
+                {
+                  "kind": "code",
+                  "target": "_resolve_pcp8_num_sms",
+                  "name": "_resolve_pcp8_num_sms"
+                },
+                {
+                  "kind": "code",
+                  "target": "resolve_pcp8_prefill_config_pair",
+                  "name": "resolve_pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "code",
+                  "target": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                  "name": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_pcp8_sm_config_selected"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000422,
+                "cells_s": 3.2e-05,
+                "commit_s": 0.000454,
+                "committed_mono": 7107405.537152513
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1087,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000539
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 16,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542"
+                },
+                {
+                  "kind": "code",
+                  "target": "dispatch_shared_overlap_enabled",
+                  "name": "dispatch_shared_overlap_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "apply_dispatch_shared_overlap",
+                  "name": "apply_dispatch_shared_overlap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_dispatch_overlap_executed"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269"
+                },
+                {
+                  "kind": "code",
+                  "target": "_resolve_pcp8_num_sms",
+                  "name": "_resolve_pcp8_num_sms"
+                },
+                {
+                  "kind": "code",
+                  "target": "resolve_pcp8_prefill_config_pair",
+                  "name": "resolve_pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "code",
+                  "target": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                  "name": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_pcp8_sm_config_selected"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.00042,
+                "cells_s": 3e-05,
+                "commit_s": 0.00045,
+                "committed_mono": 7107405.537148448
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1085,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000535
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 16,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542"
+                },
+                {
+                  "kind": "code",
+                  "target": "dispatch_shared_overlap_enabled",
+                  "name": "dispatch_shared_overlap_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "apply_dispatch_shared_overlap",
+                  "name": "apply_dispatch_shared_overlap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_dispatch_overlap_executed"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269"
+                },
+                {
+                  "kind": "code",
+                  "target": "_resolve_pcp8_num_sms",
+                  "name": "_resolve_pcp8_num_sms"
+                },
+                {
+                  "kind": "code",
+                  "target": "resolve_pcp8_prefill_config_pair",
+                  "name": "resolve_pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "code",
+                  "target": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                  "name": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_pcp8_sm_config_selected"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.00042,
+                "cells_s": 3.2e-05,
+                "commit_s": 0.000452,
+                "committed_mono": 7107405.53715573
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1088,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000546
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 16,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542"
+                },
+                {
+                  "kind": "code",
+                  "target": "dispatch_shared_overlap_enabled",
+                  "name": "dispatch_shared_overlap_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "apply_dispatch_shared_overlap",
+                  "name": "apply_dispatch_shared_overlap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_dispatch_overlap_executed"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269"
+                },
+                {
+                  "kind": "code",
+                  "target": "_resolve_pcp8_num_sms",
+                  "name": "_resolve_pcp8_num_sms"
+                },
+                {
+                  "kind": "code",
+                  "target": "resolve_pcp8_prefill_config_pair",
+                  "name": "resolve_pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "code",
+                  "target": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                  "name": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_pcp8_sm_config_selected"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000414,
+                "cells_s": 2.9e-05,
+                "commit_s": 0.000443,
+                "committed_mono": 7107405.537138779
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1090,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000527
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 16,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542"
+                },
+                {
+                  "kind": "code",
+                  "target": "dispatch_shared_overlap_enabled",
+                  "name": "dispatch_shared_overlap_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "apply_dispatch_shared_overlap",
+                  "name": "apply_dispatch_shared_overlap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_dispatch_overlap_executed"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269"
+                },
+                {
+                  "kind": "code",
+                  "target": "_resolve_pcp8_num_sms",
+                  "name": "_resolve_pcp8_num_sms"
+                },
+                {
+                  "kind": "code",
+                  "target": "resolve_pcp8_prefill_config_pair",
+                  "name": "resolve_pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "code",
+                  "target": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair",
+                  "name": "HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_pcp8_sm_config_selected"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000699,
+                "cells_s": 4e-05,
+                "commit_s": 0.000738,
+                "committed_mono": 7107405.537505723
+              },
+              "txn": "txn-14158082",
+              "incarnation": 1,
+              "pid": 1089,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000917
+            }
+          ],
+          "findings": []
+        },
+        "proof": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+                  "551188253817e5a3"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+                  "8128d67ac6d40019"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+                  "7b7ec37b973ed5e2"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+                  "aaea65e66b4db285"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+                  "b8770fa5e2877ef0"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "pid": 1083,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000156
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+                  "551188253817e5a3"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+                  "8128d67ac6d40019"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+                  "7b7ec37b973ed5e2"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+                  "aaea65e66b4db285"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+                  "b8770fa5e2877ef0"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "pid": 1086,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000146
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+                  "551188253817e5a3"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+                  "8128d67ac6d40019"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+                  "7b7ec37b973ed5e2"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+                  "aaea65e66b4db285"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+                  "b8770fa5e2877ef0"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "pid": 1084,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000147
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+                  "551188253817e5a3"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+                  "8128d67ac6d40019"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+                  "7b7ec37b973ed5e2"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+                  "aaea65e66b4db285"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+                  "b8770fa5e2877ef0"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "pid": 1087,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.00014
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+                  "551188253817e5a3"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+                  "8128d67ac6d40019"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+                  "7b7ec37b973ed5e2"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+                  "aaea65e66b4db285"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+                  "b8770fa5e2877ef0"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "pid": 1085,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000143
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+                  "551188253817e5a3"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+                  "8128d67ac6d40019"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+                  "7b7ec37b973ed5e2"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+                  "aaea65e66b4db285"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+                  "b8770fa5e2877ef0"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "pid": 1088,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000153
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+                  "551188253817e5a3"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+                  "8128d67ac6d40019"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+                  "7b7ec37b973ed5e2"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+                  "aaea65e66b4db285"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+                  "b8770fa5e2877ef0"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "pid": 1090,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000138
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+                  "551188253817e5a3"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+                  "8128d67ac6d40019"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+                  "7b7ec37b973ed5e2"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+                  "aaea65e66b4db285"
+                ],
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+                  "b8770fa5e2877ef0"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": 0,
+                "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": 0,
+                "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": 0
+              },
+              "pid": 1089,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000155
+            }
+          ],
+          "findings": [],
+          "hashes": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          }
+        }
+      },
+      "core": {
+        "prepare": {
+          "ok": true,
+          "findings": [],
+          "staged": {},
+          "abstain": true,
+          "note": "no module or cell for role core",
+          "pid": 785,
+          "role": "core",
+          "side_s": 2.6e-05
+        },
+        "validate": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 785,
+          "role": "core",
+          "side_s": 8.8e-05
+        },
+        "commit": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 785,
+          "role": "core",
+          "side_s": 3.2e-05
+        },
+        "proof": {
+          "ok": true,
+          "findings": [],
+          "hashes": {},
+          "witness": {},
+          "abstain": true,
+          "pid": 785,
+          "role": "core",
+          "side_s": 1e-05
+        }
+      }
+    },
+    "commit_hashes": {
+      "participants": {
+        "workers": {
+          "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+            "551188253817e5a3"
+          ],
+          "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+            "8128d67ac6d40019"
+          ],
+          "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+            "7b7ec37b973ed5e2"
+          ],
+          "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+            "aaea65e66b4db285"
+          ],
+          "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+            "b8770fa5e2877ef0"
+          ]
+        },
+        "core": {}
+      },
+      "ranks": {
+        "workers": {
+          "0": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          },
+          "1": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          },
+          "2": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          },
+          "3": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          },
+          "4": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          },
+          "5": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          },
+          "6": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          },
+          "7": {
+            "hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507": [
+              "551188253817e5a3"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542": [
+              "8128d67ac6d40019"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33": [
+              "7b7ec37b973ed5e2"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106": [
+              "aaea65e66b4db285"
+            ],
+            "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269": [
+              "b8770fa5e2877ef0"
+            ]
+          }
+        }
+      },
+      "ranks_agree": {
+        "workers": true
+      },
+      "agree": true
+    },
+    "findings": [],
+    "decisions": {
+      "accepted": [],
+      "blocking": []
+    },
+    "outcome": "committed",
+    "timeline": {
+      "edit": 1796726022.0916944,
+      "prepare_start": 1796726022.0917323,
+      "prepared": 1796726022.2087636,
+      "gap_start": 1796726022.208804,
+      "vote": 1796726022.209447,
+      "committed": 1796726022.2105362,
+      "gap_end": 1796726022.2105377,
+      "txn_end": 1796726022.2105424
+    },
+    "timeline_mono": {
+      "edit": 0.0,
+      "prepare_start": 4e-05,
+      "prepared": 0.117071,
+      "gap_start": 0.117112,
+      "vote": 0.117754,
+      "committed": 0.118843,
+      "gap_end": 0.118844,
+      "txn_end": 0.118849
+    },
+    "edit_source": "run_start",
+    "edit_to_run_s": null,
+    "edit_to_commit_s": 0.118843,
+    "edit_to_rebuilt_s": null,
+    "rebuild": null,
+    "recapture_s": null,
+    "prepare_s": 0.117031,
+    "gap_s": 0.001732,
+    "baseline_restart_s": null,
+    "rollback": {
+      "status": "not_needed",
+      "participants": {},
+      "deadline_s": 30.0,
+      "missed_deadline": [],
+      "poisoned": false
+    }
+  },
+  "written": {
+    "ok": true,
+    "path": "/tmp/ifb-rsipod.Phbf0Xdo/ctl/receipts.jsonl",
+    "line": "{\"actual_recipes\": [\"R0 swap\"], \"base_hash\": \"c0ae693f64ec7b5b\", \"baseline_restart_s\": null, \"commit_hashes\": {\"agree\": true, \"participants\": {\"core\": {}, \"workers\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}}, \"ranks\": {\"workers\": {\"0\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"1\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"2\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"3\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"4\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"5\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"6\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"7\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}}}, \"ranks_agree\": {\"workers\": true}}, \"decisions\": {\"accepted\": [], \"blocking\": []}, \"edit_source\": \"run_start\", \"edit_to_commit_s\": 0.118843, \"edit_to_rebuilt_s\": null, \"edit_to_run_s\": null, \"engine\": {\"commit\": null, \"name\": \"vllm\", \"version\": \"0.33.0\"}, \"findings\": [], \"gap_s\": 0.001732, \"id\": \"txn-14158082\", \"interface_version\": \"0\", \"kind\": \"txn\", \"outcome\": \"committed\", \"participants\": {\"core\": {\"commit\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 785, \"role\": \"core\", \"side_s\": 3.2e-05}, \"prepare\": {\"abstain\": true, \"findings\": [], \"note\": \"no module or cell for role core\", \"ok\": true, \"pid\": 785, \"role\": \"core\", \"side_s\": 2.6e-05, \"staged\": {}}, \"proof\": {\"abstain\": true, \"findings\": [], \"hashes\": {}, \"ok\": true, \"pid\": 785, \"role\": \"core\", \"side_s\": 1e-05, \"witness\": {}}, \"validate\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 785, \"role\": \"core\", \"side_s\": 8.8e-05}}, \"workers\": {\"commit\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"changes\": 16, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"dispatch_shared_overlap_enabled\", \"target\": \"dispatch_shared_overlap_enabled\"}, {\"kind\": \"code\", \"name\": \"apply_dispatch_shared_overlap\", \"target\": \"apply_dispatch_shared_overlap\"}, {\"kind\": \"added\", \"name\": \"_rsi_dispatch_overlap_executed\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"_resolve_pcp8_num_sms\", \"target\": \"_resolve_pcp8_num_sms\"}, {\"kind\": \"code\", \"name\": \"resolve_pcp8_prefill_config_pair\", \"target\": \"resolve_pcp8_prefill_config_pair\"}, {\"kind\": \"code\", \"name\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", \"target\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\"}, {\"kind\": \"added\", \"name\": \"_rsi_pcp8_sm_config_selected\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 1083, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000493, \"timings\": {\"apply_s\": 0.000382, \"cells_s\": 2.7e-05, \"commit_s\": 0.000409, \"committed_mono\": 7107405.537107641, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-14158082\"}, {\"changes\": 16, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"dispatch_shared_overlap_enabled\", \"target\": \"dispatch_shared_overlap_enabled\"}, {\"kind\": \"code\", \"name\": \"apply_dispatch_shared_overlap\", \"target\": \"apply_dispatch_shared_overlap\"}, {\"kind\": \"added\", \"name\": \"_rsi_dispatch_overlap_executed\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"_resolve_pcp8_num_sms\", \"target\": \"_resolve_pcp8_num_sms\"}, {\"kind\": \"code\", \"name\": \"resolve_pcp8_prefill_config_pair\", \"target\": \"resolve_pcp8_prefill_config_pair\"}, {\"kind\": \"code\", \"name\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", \"target\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\"}, {\"kind\": \"added\", \"name\": \"_rsi_pcp8_sm_config_selected\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 1086, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000536, \"timings\": {\"apply_s\": 0.000421, \"cells_s\": 3.2e-05, \"commit_s\": 0.000453, \"committed_mono\": 7107405.53714653, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-14158082\"}, {\"changes\": 16, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"dispatch_shared_overlap_enabled\", \"target\": \"dispatch_shared_overlap_enabled\"}, {\"kind\": \"code\", \"name\": \"apply_dispatch_shared_overlap\", \"target\": \"apply_dispatch_shared_overlap\"}, {\"kind\": \"added\", \"name\": \"_rsi_dispatch_overlap_executed\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"_resolve_pcp8_num_sms\", \"target\": \"_resolve_pcp8_num_sms\"}, {\"kind\": \"code\", \"name\": \"resolve_pcp8_prefill_config_pair\", \"target\": \"resolve_pcp8_prefill_config_pair\"}, {\"kind\": \"code\", \"name\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", \"target\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\"}, {\"kind\": \"added\", \"name\": \"_rsi_pcp8_sm_config_selected\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 1084, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000578, \"timings\": {\"apply_s\": 0.000459, \"cells_s\": 3.2e-05, \"commit_s\": 0.000491, \"committed_mono\": 7107405.537188382, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-14158082\"}, {\"changes\": 16, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"dispatch_shared_overlap_enabled\", \"target\": \"dispatch_shared_overlap_enabled\"}, {\"kind\": \"code\", \"name\": \"apply_dispatch_shared_overlap\", \"target\": \"apply_dispatch_shared_overlap\"}, {\"kind\": \"added\", \"name\": \"_rsi_dispatch_overlap_executed\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"_resolve_pcp8_num_sms\", \"target\": \"_resolve_pcp8_num_sms\"}, {\"kind\": \"code\", \"name\": \"resolve_pcp8_prefill_config_pair\", \"target\": \"resolve_pcp8_prefill_config_pair\"}, {\"kind\": \"code\", \"name\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", \"target\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\"}, {\"kind\": \"added\", \"name\": \"_rsi_pcp8_sm_config_selected\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 1087, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000539, \"timings\": {\"apply_s\": 0.000422, \"cells_s\": 3.2e-05, \"commit_s\": 0.000454, \"committed_mono\": 7107405.537152513, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-14158082\"}, {\"changes\": 16, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"dispatch_shared_overlap_enabled\", \"target\": \"dispatch_shared_overlap_enabled\"}, {\"kind\": \"code\", \"name\": \"apply_dispatch_shared_overlap\", \"target\": \"apply_dispatch_shared_overlap\"}, {\"kind\": \"added\", \"name\": \"_rsi_dispatch_overlap_executed\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"_resolve_pcp8_num_sms\", \"target\": \"_resolve_pcp8_num_sms\"}, {\"kind\": \"code\", \"name\": \"resolve_pcp8_prefill_config_pair\", \"target\": \"resolve_pcp8_prefill_config_pair\"}, {\"kind\": \"code\", \"name\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", \"target\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\"}, {\"kind\": \"added\", \"name\": \"_rsi_pcp8_sm_config_selected\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 1085, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000535, \"timings\": {\"apply_s\": 0.00042, \"cells_s\": 3e-05, \"commit_s\": 0.00045, \"committed_mono\": 7107405.537148448, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-14158082\"}, {\"changes\": 16, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"dispatch_shared_overlap_enabled\", \"target\": \"dispatch_shared_overlap_enabled\"}, {\"kind\": \"code\", \"name\": \"apply_dispatch_shared_overlap\", \"target\": \"apply_dispatch_shared_overlap\"}, {\"kind\": \"added\", \"name\": \"_rsi_dispatch_overlap_executed\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"_resolve_pcp8_num_sms\", \"target\": \"_resolve_pcp8_num_sms\"}, {\"kind\": \"code\", \"name\": \"resolve_pcp8_prefill_config_pair\", \"target\": \"resolve_pcp8_prefill_config_pair\"}, {\"kind\": \"code\", \"name\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", \"target\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\"}, {\"kind\": \"added\", \"name\": \"_rsi_pcp8_sm_config_selected\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 1088, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000546, \"timings\": {\"apply_s\": 0.00042, \"cells_s\": 3.2e-05, \"commit_s\": 0.000452, \"committed_mono\": 7107405.53715573, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-14158082\"}, {\"changes\": 16, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"dispatch_shared_overlap_enabled\", \"target\": \"dispatch_shared_overlap_enabled\"}, {\"kind\": \"code\", \"name\": \"apply_dispatch_shared_overlap\", \"target\": \"apply_dispatch_shared_overlap\"}, {\"kind\": \"added\", \"name\": \"_rsi_dispatch_overlap_executed\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"_resolve_pcp8_num_sms\", \"target\": \"_resolve_pcp8_num_sms\"}, {\"kind\": \"code\", \"name\": \"resolve_pcp8_prefill_config_pair\", \"target\": \"resolve_pcp8_prefill_config_pair\"}, {\"kind\": \"code\", \"name\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", \"target\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\"}, {\"kind\": \"added\", \"name\": \"_rsi_pcp8_sm_config_selected\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 1090, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000527, \"timings\": {\"apply_s\": 0.000414, \"cells_s\": 2.9e-05, \"commit_s\": 0.000443, \"committed_mono\": 7107405.537138779, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-14158082\"}, {\"changes\": 16, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"dispatch_shared_overlap_enabled\", \"target\": \"dispatch_shared_overlap_enabled\"}, {\"kind\": \"code\", \"name\": \"apply_dispatch_shared_overlap\", \"target\": \"apply_dispatch_shared_overlap\"}, {\"kind\": \"added\", \"name\": \"_rsi_dispatch_overlap_executed\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"_resolve_pcp8_num_sms\", \"target\": \"_resolve_pcp8_num_sms\"}, {\"kind\": \"code\", \"name\": \"resolve_pcp8_prefill_config_pair\", \"target\": \"resolve_pcp8_prefill_config_pair\"}, {\"kind\": \"code\", \"name\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", \"target\": \"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\"}, {\"kind\": \"added\", \"name\": \"_rsi_pcp8_sm_config_selected\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 1089, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000917, \"timings\": {\"apply_s\": 0.000699, \"cells_s\": 4e-05, \"commit_s\": 0.000738, \"committed_mono\": 7107405.537505723, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-14158082\"}]}, \"prepare\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1083, \"prepare_s\": 0.099662, \"rank\": 0, \"role\": \"worker\", \"side_s\": 5e-06, \"staged\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": {\"base_hash\": \"642043d8017d144c\", \"changed\": true, \"functions\": 1, \"new_hash\": \"b8770fa5e2877ef0\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": {\"base_hash\": \"e9beaaf9dbac194b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b7ec37b973ed5e2\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": {\"base_hash\": \"d2c35fca551d5465\", \"changed\": true, \"functions\": 1, \"new_hash\": \"aaea65e66b4db285\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": {\"base_hash\": \"998d10b966e487ba\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8128d67ac6d40019\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": {\"base_hash\": \"c605427e56e33046\", \"changed\": true, \"functions\": 1, \"new_hash\": \"551188253817e5a3\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": [[\"_resolve_pcp8_num_sms\", 33], [\"resolve_pcp8_prefill_config_pair\", 106], [\"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", 269]], \"hcu_vllm_das.moe.ct_w4a8_runtime\": [[\"dispatch_shared_overlap_enabled\", 507], [\"apply_dispatch_shared_overlap\", 542]]}, \"timings\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": {\"analyze_s\": 0.035328, \"compare_s\": 0.014316, \"compile_s\": 0.007273, \"live_frames_s\": 0.000119, \"locate_s\": 0.000202, \"parse_compile_s\": 0.013295, \"parse_s\": 0.006022, \"scan\": \"namespace\", \"stage_s\": 0.037008, \"suspended\": false, \"targets_s\": 0.001496}, \"hcu_vllm_das.moe.ct_w4a8_runtime\": {\"analyze_s\": 0.055041, \"compare_s\": 0.022163, \"compile_s\": 0.011606, \"live_frames_s\": 0.000142, \"locate_s\": 0.000338, \"parse_compile_s\": 0.021901, \"parse_s\": 0.010295, \"scan\": \"namespace\", \"stage_s\": 0.062306, \"suspended\": false, \"targets_s\": 0.002925}}, \"txn\": \"txn-14158082\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1086, \"prepare_s\": 0.099924, \"rank\": 1, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": {\"base_hash\": \"642043d8017d144c\", \"changed\": true, \"functions\": 1, \"new_hash\": \"b8770fa5e2877ef0\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": {\"base_hash\": \"e9beaaf9dbac194b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b7ec37b973ed5e2\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": {\"base_hash\": \"d2c35fca551d5465\", \"changed\": true, \"functions\": 1, \"new_hash\": \"aaea65e66b4db285\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": {\"base_hash\": \"998d10b966e487ba\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8128d67ac6d40019\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": {\"base_hash\": \"c605427e56e33046\", \"changed\": true, \"functions\": 1, \"new_hash\": \"551188253817e5a3\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": [[\"_resolve_pcp8_num_sms\", 33], [\"resolve_pcp8_prefill_config_pair\", 106], [\"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", 269]], \"hcu_vllm_das.moe.ct_w4a8_runtime\": [[\"dispatch_shared_overlap_enabled\", 507], [\"apply_dispatch_shared_overlap\", 542]]}, \"timings\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": {\"analyze_s\": 0.034686, \"compare_s\": 0.013928, \"compile_s\": 0.007141, \"live_frames_s\": 0.000112, \"locate_s\": 0.000201, \"parse_compile_s\": 0.013094, \"parse_s\": 0.005953, \"scan\": \"namespace\", \"stage_s\": 0.036509, \"suspended\": false, \"targets_s\": 0.001472}, \"hcu_vllm_das.moe.ct_w4a8_runtime\": {\"analyze_s\": 0.055452, \"compare_s\": 0.0219, \"compile_s\": 0.01135, \"live_frames_s\": 0.000167, \"locate_s\": 0.000334, \"parse_compile_s\": 0.022541, \"parse_s\": 0.011191, \"scan\": \"namespace\", \"stage_s\": 0.063046, \"suspended\": false, \"targets_s\": 0.002864}}, \"txn\": \"txn-14158082\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1084, \"prepare_s\": 0.099986, \"rank\": 2, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": {\"base_hash\": \"642043d8017d144c\", \"changed\": true, \"functions\": 1, \"new_hash\": \"b8770fa5e2877ef0\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": {\"base_hash\": \"e9beaaf9dbac194b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b7ec37b973ed5e2\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": {\"base_hash\": \"d2c35fca551d5465\", \"changed\": true, \"functions\": 1, \"new_hash\": \"aaea65e66b4db285\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": {\"base_hash\": \"998d10b966e487ba\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8128d67ac6d40019\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": {\"base_hash\": \"c605427e56e33046\", \"changed\": true, \"functions\": 1, \"new_hash\": \"551188253817e5a3\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": [[\"_resolve_pcp8_num_sms\", 33], [\"resolve_pcp8_prefill_config_pair\", 106], [\"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", 269]], \"hcu_vllm_das.moe.ct_w4a8_runtime\": [[\"dispatch_shared_overlap_enabled\", 507], [\"apply_dispatch_shared_overlap\", 542]]}, \"timings\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": {\"analyze_s\": 0.034529, \"compare_s\": 0.013847, \"compile_s\": 0.007044, \"live_frames_s\": 0.000136, \"locate_s\": 0.000203, \"parse_compile_s\": 0.012974, \"parse_s\": 0.00593, \"scan\": \"namespace\", \"stage_s\": 0.036387, \"suspended\": false, \"targets_s\": 0.001436}, \"hcu_vllm_das.moe.ct_w4a8_runtime\": {\"analyze_s\": 0.055509, \"compare_s\": 0.022087, \"compile_s\": 0.011493, \"live_frames_s\": 0.000165, \"locate_s\": 0.000336, \"parse_compile_s\": 0.022243, \"parse_s\": 0.01075, \"scan\": \"namespace\", \"stage_s\": 0.062994, \"suspended\": false, \"targets_s\": 0.002878}}, \"txn\": \"txn-14158082\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1087, \"prepare_s\": 0.099789, \"rank\": 3, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": {\"base_hash\": \"642043d8017d144c\", \"changed\": true, \"functions\": 1, \"new_hash\": \"b8770fa5e2877ef0\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": {\"base_hash\": \"e9beaaf9dbac194b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b7ec37b973ed5e2\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": {\"base_hash\": \"d2c35fca551d5465\", \"changed\": true, \"functions\": 1, \"new_hash\": \"aaea65e66b4db285\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": {\"base_hash\": \"998d10b966e487ba\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8128d67ac6d40019\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": {\"base_hash\": \"c605427e56e33046\", \"changed\": true, \"functions\": 1, \"new_hash\": \"551188253817e5a3\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": [[\"_resolve_pcp8_num_sms\", 33], [\"resolve_pcp8_prefill_config_pair\", 106], [\"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", 269]], \"hcu_vllm_das.moe.ct_w4a8_runtime\": [[\"dispatch_shared_overlap_enabled\", 507], [\"apply_dispatch_shared_overlap\", 542]]}, \"timings\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": {\"analyze_s\": 0.034473, \"compare_s\": 0.013757, \"compile_s\": 0.00724, \"live_frames_s\": 0.000117, \"locate_s\": 0.00021, \"parse_compile_s\": 0.013153, \"parse_s\": 0.005913, \"scan\": \"namespace\", \"stage_s\": 0.03622, \"suspended\": false, \"targets_s\": 0.001459}, \"hcu_vllm_das.moe.ct_w4a8_runtime\": {\"analyze_s\": 0.055696, \"compare_s\": 0.022222, \"compile_s\": 0.011635, \"live_frames_s\": 0.000166, \"locate_s\": 0.000341, \"parse_compile_s\": 0.022676, \"parse_s\": 0.011041, \"scan\": \"namespace\", \"stage_s\": 0.063188, \"suspended\": false, \"targets_s\": 0.00283}}, \"txn\": \"txn-14158082\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1085, \"prepare_s\": 0.099547, \"rank\": 4, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": {\"base_hash\": \"642043d8017d144c\", \"changed\": true, \"functions\": 1, \"new_hash\": \"b8770fa5e2877ef0\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": {\"base_hash\": \"e9beaaf9dbac194b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b7ec37b973ed5e2\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": {\"base_hash\": \"d2c35fca551d5465\", \"changed\": true, \"functions\": 1, \"new_hash\": \"aaea65e66b4db285\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": {\"base_hash\": \"998d10b966e487ba\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8128d67ac6d40019\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": {\"base_hash\": \"c605427e56e33046\", \"changed\": true, \"functions\": 1, \"new_hash\": \"551188253817e5a3\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": [[\"_resolve_pcp8_num_sms\", 33], [\"resolve_pcp8_prefill_config_pair\", 106], [\"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", 269]], \"hcu_vllm_das.moe.ct_w4a8_runtime\": [[\"dispatch_shared_overlap_enabled\", 507], [\"apply_dispatch_shared_overlap\", 542]]}, \"timings\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": {\"analyze_s\": 0.035751, \"compare_s\": 0.013995, \"compile_s\": 0.007115, \"live_frames_s\": 0.000115, \"locate_s\": 0.000216, \"parse_compile_s\": 0.014468, \"parse_s\": 0.007353, \"scan\": \"namespace\", \"stage_s\": 0.037371, \"suspended\": false, \"targets_s\": 0.001466}, \"hcu_vllm_das.moe.ct_w4a8_runtime\": {\"analyze_s\": 0.054271, \"compare_s\": 0.022048, \"compile_s\": 0.01133, \"live_frames_s\": 0.000143, \"locate_s\": 0.000333, \"parse_compile_s\": 0.021508, \"parse_s\": 0.010178, \"scan\": \"namespace\", \"stage_s\": 0.061809, \"suspended\": false, \"targets_s\": 0.002847}}, \"txn\": \"txn-14158082\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1088, \"prepare_s\": 0.099744, \"rank\": 5, \"role\": \"worker\", \"side_s\": 6e-06, \"staged\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": {\"base_hash\": \"642043d8017d144c\", \"changed\": true, \"functions\": 1, \"new_hash\": \"b8770fa5e2877ef0\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": {\"base_hash\": \"e9beaaf9dbac194b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b7ec37b973ed5e2\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": {\"base_hash\": \"d2c35fca551d5465\", \"changed\": true, \"functions\": 1, \"new_hash\": \"aaea65e66b4db285\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": {\"base_hash\": \"998d10b966e487ba\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8128d67ac6d40019\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": {\"base_hash\": \"c605427e56e33046\", \"changed\": true, \"functions\": 1, \"new_hash\": \"551188253817e5a3\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": [[\"_resolve_pcp8_num_sms\", 33], [\"resolve_pcp8_prefill_config_pair\", 106], [\"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", 269]], \"hcu_vllm_das.moe.ct_w4a8_runtime\": [[\"dispatch_shared_overlap_enabled\", 507], [\"apply_dispatch_shared_overlap\", 542]]}, \"timings\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": {\"analyze_s\": 0.035597, \"compare_s\": 0.014004, \"compile_s\": 0.00715, \"live_frames_s\": 0.000108, \"locate_s\": 0.000208, \"parse_compile_s\": 0.0144, \"parse_s\": 0.00725, \"scan\": \"namespace\", \"stage_s\": 0.037293, \"suspended\": false, \"targets_s\": 0.001489}, \"hcu_vllm_das.moe.ct_w4a8_runtime\": {\"analyze_s\": 0.054537, \"compare_s\": 0.022347, \"compile_s\": 0.011492, \"live_frames_s\": 0.00013, \"locate_s\": 0.000339, \"parse_compile_s\": 0.021503, \"parse_s\": 0.010011, \"scan\": \"namespace\", \"stage_s\": 0.062108, \"suspended\": false, \"targets_s\": 0.002874}}, \"txn\": \"txn-14158082\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1090, \"prepare_s\": 0.098481, \"rank\": 6, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": {\"base_hash\": \"642043d8017d144c\", \"changed\": true, \"functions\": 1, \"new_hash\": \"b8770fa5e2877ef0\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": {\"base_hash\": \"e9beaaf9dbac194b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b7ec37b973ed5e2\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": {\"base_hash\": \"d2c35fca551d5465\", \"changed\": true, \"functions\": 1, \"new_hash\": \"aaea65e66b4db285\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": {\"base_hash\": \"998d10b966e487ba\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8128d67ac6d40019\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": {\"base_hash\": \"c605427e56e33046\", \"changed\": true, \"functions\": 1, \"new_hash\": \"551188253817e5a3\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": [[\"_resolve_pcp8_num_sms\", 33], [\"resolve_pcp8_prefill_config_pair\", 106], [\"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", 269]], \"hcu_vllm_das.moe.ct_w4a8_runtime\": [[\"dispatch_shared_overlap_enabled\", 507], [\"apply_dispatch_shared_overlap\", 542]]}, \"timings\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": {\"analyze_s\": 0.03509, \"compare_s\": 0.013811, \"compile_s\": 0.007021, \"live_frames_s\": 0.000111, \"locate_s\": 0.000189, \"parse_compile_s\": 0.014079, \"parse_s\": 0.007058, \"scan\": \"namespace\", \"stage_s\": 0.03696, \"suspended\": false, \"targets_s\": 0.001472}, \"hcu_vllm_das.moe.ct_w4a8_runtime\": {\"analyze_s\": 0.053887, \"compare_s\": 0.022067, \"compile_s\": 0.011192, \"live_frames_s\": 0.000135, \"locate_s\": 0.000309, \"parse_compile_s\": 0.021029, \"parse_s\": 0.009837, \"scan\": \"namespace\", \"stage_s\": 0.061169, \"suspended\": false, \"targets_s\": 0.002863}}, \"txn\": \"txn-14158082\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1089, \"prepare_s\": 0.101931, \"rank\": 7, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": {\"base_hash\": \"642043d8017d144c\", \"changed\": true, \"functions\": 1, \"new_hash\": \"b8770fa5e2877ef0\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": {\"base_hash\": \"e9beaaf9dbac194b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b7ec37b973ed5e2\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": {\"base_hash\": \"d2c35fca551d5465\", \"changed\": true, \"functions\": 1, \"new_hash\": \"aaea65e66b4db285\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": {\"added\": true}, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": {\"base_hash\": \"998d10b966e487ba\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8128d67ac6d40019\", \"via\": 1}, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": {\"base_hash\": \"c605427e56e33046\", \"changed\": true, \"functions\": 1, \"new_hash\": \"551188253817e5a3\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": [[\"_resolve_pcp8_num_sms\", 33], [\"resolve_pcp8_prefill_config_pair\", 106], [\"HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair\", 269]], \"hcu_vllm_das.moe.ct_w4a8_runtime\": [[\"dispatch_shared_overlap_enabled\", 507], [\"apply_dispatch_shared_overlap\", 542]]}, \"timings\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": {\"analyze_s\": 0.035739, \"compare_s\": 0.014048, \"compile_s\": 0.007123, \"live_frames_s\": 0.000134, \"locate_s\": 0.000197, \"parse_compile_s\": 0.014381, \"parse_s\": 0.007258, \"scan\": \"namespace\", \"stage_s\": 0.037981, \"suspended\": false, \"targets_s\": 0.001475}, \"hcu_vllm_das.moe.ct_w4a8_runtime\": {\"analyze_s\": 0.055973, \"compare_s\": 0.022478, \"compile_s\": 0.011574, \"live_frames_s\": 0.000166, \"locate_s\": 0.000342, \"parse_compile_s\": 0.02237, \"parse_s\": 0.010796, \"scan\": \"namespace\", \"stage_s\": 0.063575, \"suspended\": false, \"targets_s\": 0.00292}}, \"txn\": \"txn-14158082\"}]}, \"proof\": {\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"ranks\": [{\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"pid\": 1083, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000156, \"witness\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}, \"witness_capture\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"pid\": 1086, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000146, \"witness\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}, \"witness_capture\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"pid\": 1084, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000147, \"witness\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}, \"witness_capture\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"pid\": 1087, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.00014, \"witness\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}, \"witness_capture\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"pid\": 1085, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000143, \"witness\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}, \"witness_capture\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"pid\": 1088, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000153, \"witness\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}, \"witness_capture\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"pid\": 1090, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000138, \"witness\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}, \"witness_capture\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": [\"b8770fa5e2877ef0\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": [\"7b7ec37b973ed5e2\"], \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": [\"aaea65e66b4db285\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": [\"8128d67ac6d40019\"], \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": [\"551188253817e5a3\"]}, \"ok\": true, \"pid\": 1089, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000155, \"witness\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}, \"witness_capture\": {\"hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._pcp8_prefill_config_pair:269\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_resolve_pcp8_num_sms:33\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:_rsi_pcp8_sm_config_selected:132\": 0, \"hcu_vllm_das.moe.ct_w4a8_prepare:resolve_pcp8_prefill_config_pair:106\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:_rsi_dispatch_overlap_executed:538\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:apply_dispatch_shared_overlap:542\": 0, \"hcu_vllm_das.moe.ct_w4a8_runtime:dispatch_shared_overlap_enabled:507\": 0}}]}, \"validate\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"checked\": 5, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1083, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000261, \"txn\": \"txn-14158082\"}, {\"checked\": 5, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1086, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000339, \"txn\": \"txn-14158082\"}, {\"checked\": 5, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1084, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000354, \"txn\": \"txn-14158082\"}, {\"checked\": 5, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1087, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000337, \"txn\": \"txn-14158082\"}, {\"checked\": 5, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1085, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000321, \"txn\": \"txn-14158082\"}, {\"checked\": 5, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1088, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000319, \"txn\": \"txn-14158082\"}, {\"checked\": 5, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1090, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.0003, \"txn\": \"txn-14158082\"}, {\"checked\": 5, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 1089, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000406, \"txn\": \"txn-14158082\"}]}}}, \"patch_hash\": \"a9a533dcf9063c8a\", \"plan\": {\"accept\": [], \"certainty\": null, \"predicted_resources\": [], \"recipes\": [], \"targets\": {\"hcu_vllm_das.moe.ct_w4a8_prepare\": \"auto\", \"hcu_vllm_das.moe.ct_w4a8_runtime\": \"auto\"}, \"undo_resets\": []}, \"prepare_s\": 0.117031, \"rebuild\": null, \"recapture_s\": null, \"rollback\": {\"deadline_s\": 30.0, \"missed_deadline\": [], \"participants\": {}, \"poisoned\": false, \"status\": \"not_needed\"}, \"schema\": \"rsipod-receipt/proposed-v1\", \"timeline\": {\"committed\": 1796726022.2105362, \"edit\": 1796726022.0916944, \"gap_end\": 1796726022.2105377, \"gap_start\": 1796726022.208804, \"prepare_start\": 1796726022.0917323, \"prepared\": 1796726022.2087636, \"txn_end\": 1796726022.2105424, \"vote\": 1796726022.209447}, \"timeline_mono\": {\"committed\": 0.118843, \"edit\": 0.0, \"gap_end\": 0.118844, \"gap_start\": 0.117112, \"prepare_start\": 4e-05, \"prepared\": 0.117071, \"txn_end\": 0.118849, \"vote\": 0.117754}, \"writer\": {\"pid\": 785, \"written_at\": 1796726022.21121}}"
+  },
+  "host": {
+    "op": "txn",
+    "seconds": 0.120448,
+    "held_steps": 0,
+    "steps_during": {
+      "steps": 0
+    },
+    "steps_before": {
+      "steps": 0
+    },
+    "steps_prepare": {
+      "steps": 0
+    },
+    "steps_started_in_gap": 0
+  },
+  "client_round_trip_s": 0.132325
+}

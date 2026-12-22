@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "issue": "TRA-176a_v3",
+  "id": "tra176a-v3-dsv41-prefill-kv-gather-driver-headroom",
+  "title": "TRA-176a_v3: guarded KV gather reuse with driver-only headroom for large buffers",
+  "baseline": {
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "repo": "vllm-hcu",
+  "module": "hcu_vllm_das.dsv41.prefill_workspace",
+  "file": "adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py",
+  "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsv41/prefill_workspace.py",
+  "base_sha256": "81f94112ec513fa915b4424a1f199e90388decc2be450858e15ee584bb95bba4",
+  "new_sha256": "dea1c072a502956af542d2e92785040b392c3dcc69e733506ce1004c0a17d116",
+  "requires_process_restart": true,
+  "zero_persistent_vram_increment": true,
+  "root_cause": {
+    "finding": "F-001",
+    "evidence": [
+      "Allocator slack is not proof of a reusable large block. v2 admitted 1116 MiB at 1024 MiB driver free and 1628 MiB allocator slack.",
+      "v3 requires driver free >= size + 1536 MiB above 768 MiB. Large guard rejections and empty_like OOM block only that source/key until source replacement."
+    ]
+  },
+  "targets": [
+    {
+      "name": "_gather",
+      "kind": "modified",
+      "base_line": 51,
+      "new_line": 51
+    }
+  ],
+  "modules": {
+    "hcu_vllm_das.dsv41.prefill_workspace": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "81f94112ec513fa9",
+      "base_sha256": "81f94112ec513fa915b4424a1f199e90388decc2be450858e15ee584bb95bba4",
+      "new_sha256": "dea1c072a502956af542d2e92785040b392c3dcc69e733506ce1004c0a17d116",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "targets": [
+        [
+          "_gather",
+          51
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "new_imports": []
+    }
+  },
+  "env_switch": {
+    "name": "HCU_DSV41_PREFILL_KV_BUDGET_MB",
+    "default_mb": 1536,
+    "small_margin_mb": 768,
+    "large_margin_mb": 1536,
+    "disable_value": "0",
+    "large_threshold_exclusive_mb": 768,
+    "large_margin_source": "driver_free_only"
+  },
+  "status": "offline_candidate"
+}

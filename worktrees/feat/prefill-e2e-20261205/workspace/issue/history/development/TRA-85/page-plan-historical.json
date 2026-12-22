@@ -1,0 +1,43 @@
+{
+  "ticket": "TRA-85",
+  "status": "withdrawn_below_10ms_do_not_install",
+  "bases": {
+    "vllm-hcu": "947c66a38e6e539961da3640e49b04ba48da2dae",
+    "adapter-das": "6a1648f1389a5aeb3ca8bf8886215ccccdb494ba"
+  },
+  "modules": {
+    "hcu_vllm_das.dsa_prefill_pages": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-85/hcu_vllm_das.dsa_prefill_pages.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-85/hcu_vllm_das.dsa_prefill_pages.candidate.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "86deb5dd197f21df646be24c1665fa10b171120d",
+      "candidate_blob": "2d586c7d0f8347d3f314bf91c2f1241ec461b4c7",
+      "base_sha256": "e58e1db496366a59f570ca50fa28319f2356d2179afefbb6d0fbcbb594ec9006",
+      "candidate_sha256": "0ca2ab5e0fb26b7d9f8ab7b00288836130d2e8caa9b65b23b87f50f41e78703d",
+      "rsi": {
+        "base_hash": "e58e1db496366a59",
+        "targets": [
+          [
+            "_request_pages",
+            81
+          ]
+        ]
+      }
+    }
+  },
+  "patches": {
+    "vllm-hcu": {
+      "path": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-85/TRA-85-vllm-hcu.patch",
+      "sha256": "508b1af127a0ed8bf22ab2d97de1495f919851d550dc91550126df4712fc0791"
+    }
+  },
+  "accepted_txns": [
+    "txn-a6cf8a0d"
+  ],
+  "witness": [
+    "hcu_vllm_das.dsa_prefill_pages:_request_pages"
+  ],
+  "proof_per_workload": true
+}

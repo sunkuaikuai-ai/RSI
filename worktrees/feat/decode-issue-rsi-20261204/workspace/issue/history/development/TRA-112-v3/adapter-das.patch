@@ -1,0 +1,95 @@
+diff --git a/hcu_adapter/kernels/indexer_topk_lightop.py b/hcu_adapter/kernels/indexer_topk_lightop.py
+index 0c1edb6..c6d7c2e 100644
+--- a/hcu_adapter/kernels/indexer_topk_lightop.py
++++ b/hcu_adapter/kernels/indexer_topk_lightop.py
+@@ -8,6 +8,7 @@ Selection covers the whole score row, as the old torch.topk did; starts/ends
+ affect output translation and short-row ordering only. Tied score membership
+ may differ, as it does across repeated original multiblock top-k calls.
+ """
++import os
+ import torch
+ import triton
+ import triton.language as tl
+@@ -88,6 +89,10 @@ def _topk_native_output(X, Indices, Starts, Ends, Out,
+     tl.store(Out + row * K + lane, result)
+ 
+ 
++def _use_fused_native_top512():
++    return os.environ.get('LIGHTOP_FAST_TOPK512', '1') != '0'
++
++
+ def select_topk(logits, starts, ends, k, *, valid_lengths=None):
+     """Select exact ranks, returning None outside the native contract.
+ 
+@@ -96,6 +101,28 @@ def select_topk(logits, starts, ends, k, *, valid_lengths=None):
+     uninitialized. Those prefixes use the native ragged Top512/1024/2048 ABI
+     at any positive storage width and follow current device lengths on replay.
+     """
++    if (k == 512 and _use_fused_native_top512()
++            and torch.version.hip is not None and logits.is_cuda and logits.ndim == 2
++            and logits.dtype == torch.float32 and logits.stride(1) == 1
++            and logits.shape[0] > 0 and logits.shape[1] > 0
++            and (valid_lengths is not None or 512 <= logits.shape[1] <= 32768)
++            and logits.stride(0) >= logits.shape[1]
++            and starts.shape == logits.shape[:1] and ends.shape == starts.shape
++            and starts.dtype == torch.int32 and ends.dtype == torch.int32
++            and starts.is_contiguous() and ends.is_contiguous()
++            and starts.device == logits.device and ends.device == logits.device
++            and not any(t.is_neg() for t in (logits, starts, ends))
++            and (valid_lengths is None or (
++                valid_lengths.shape == ends.shape and valid_lengths.dtype == torch.int32
++                and valid_lengths.device == logits.device and valid_lengths.is_contiguous()))
++            and _supported_device(logits.device.index)):
++        try:
++            from lightop.fuse_topk_transform import topk_512_native_fused
++        except ImportError:
++            topk_512_native_fused = None
++        if topk_512_native_fused is not None:
++            return topk_512_native_fused(
++                logits, starts, ends, valid_lengths=valid_lengths)
+     indices = select_topk_candidates(logits, starts, ends, k, valid_lengths=valid_lengths)
+     if indices is None:
+         return None
+@@ -126,6 +153,13 @@ def select_topk_candidates(logits, starts, ends, k, *, valid_lengths=None):
+         return None
+     if not _supported_device(logits.device.index):
+         return None
++    if k == 512 and _use_fused_native_top512():
++        try:
++            from lightop.fuse_topk_transform import topk_512_native_candidates
++        except ImportError:
++            topk_512_native_candidates = None
++        if topk_512_native_candidates is not None:
++            return topk_512_native_candidates(logits, valid_lengths=valid_lengths)
+     try:
+         from lightop.fuse_topk_transform import topk_transform_ragged_v2
+     except ImportError:
+@@ -228,15 +262,20 @@ def select_indexpool_groups(logits, upper, budget):
+     if rows * pitch >= 2**31:
+         return None
+     lengths = upper.clamp(min=0, max=width).to(torch.int32)
+-    scores = torch.empty((rows, pitch), dtype=torch.float32, device=logits.device)
+-    offsets = torch.empty_like(lengths)
+-    indices = torch.empty((rows, 512), dtype=torch.int32, device=logits.device)
+     output = torch.empty((rows, 511), dtype=torch.int32, device=logits.device)
+-    sms = torch.cuda.get_device_properties(logits.device).multi_processor_count
+-    _topk_live_scores[(rows, min(triton.cdiv(pitch, 4096), triton.cdiv(sms, rows)))](
+-        logits, lengths, scores, offsets,
+-        width, pitch, logits.stride(0), 4096, num_warps=4)
+-    native(scores, lengths, out_offsets=offsets, out_indices=indices)
++    native_cands = getattr(module, 'topk_512_native_candidates', None)
++    if (_use_fused_native_top512() and not isinstance(native_cands, Missing)
++            and callable(native_cands)):
++        indices = native_cands(logits, valid_lengths=lengths)
++    else:
++        scores = torch.empty((rows, pitch), dtype=torch.float32, device=logits.device)
++        offsets = torch.empty_like(lengths)
++        indices = torch.empty((rows, 512), dtype=torch.int32, device=logits.device)
++        sms = torch.cuda.get_device_properties(logits.device).multi_processor_count
++        _topk_live_scores[(rows, min(triton.cdiv(pitch, 4096), triton.cdiv(sms, rows)))](
++            logits, lengths, scores, offsets,
++            width, pitch, logits.stride(0), 4096, num_warps=4)
++        native(scores, lengths, out_offsets=offsets, out_indices=indices)
+     _indexpool_top511_output[(rows,)](
+         logits, indices, lengths, output, width, logits.stride(0), num_warps=4)
+     return output

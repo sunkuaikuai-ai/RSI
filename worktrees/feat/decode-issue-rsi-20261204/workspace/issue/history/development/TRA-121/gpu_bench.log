@@ -1,0 +1,107 @@
+=== 1. Existing pytest contracts ===
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.....................................                                    [100%]
+=============================== warnings summary ===============================
+public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-121/vllm-hcu/tests/vllm033/gfx938/test_router_stagger_contract_hcu.py:9
+  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-121/vllm-hcu/tests/vllm033/gfx938/test_router_stagger_contract_hcu.py:9: PytestUnknownMarkWarning: Unknown pytest.mark.hcu - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    pytestmark = [pytest.mark.hcu,
+
+: 14 warnings
+  /usr/local/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+37 passed, 15 warnings in 33.27s
+
+=== 2. Full TRA-121 Verification & 40-Layer Benchmark ===
+Device: BW1100 (gfx938:sramecc+:xnack-), CUs=64, L2=8MB, torch=2.13.0, triton=3.7.0
+
+=== [Part A] Router GEMM L1 Parity, Determinism, & HIP Graph Replay ===
+  PASS: All 19 M buckets x 4 amplitudes (0.01..8.0): max_abs_err(amp=2.0) ours=2.86e-06 <= rocBLAS=1.29e-05, zero NaNs, bitwise deterministic, zero replay allocs!
+
+=== [Part B] 384-Expert Top-6 L1 Parity, Tie-Breaking, Padding/VL, & HIP Graph ===
+  PASS [sigmoid     , torch.int32]: ALL 23 buckets + ties/NaN/pad/VL/no-bias/no-renorm EXACT ID MATCH, max_w_err=8.94e-08
+  PASS [sigmoid     , torch.int64]: ALL 23 buckets + ties/NaN/pad/VL/no-bias/no-renorm EXACT ID MATCH, max_w_err=7.45e-08
+  PASS [sqrtsoftplus, torch.int32]: ALL 23 buckets + ties/NaN/pad/VL/no-bias/no-renorm EXACT ID MATCH, max_w_err=8.94e-08
+  PASS [sqrtsoftplus, torch.int64]: ALL 23 buckets + ties/NaN/pad/VL/no-bias/no-renorm EXACT ID MATCH, max_w_err=8.94e-08
+
+=== [Part C] Fused Router GEMM + 384-Expert Top-6 L1 Parity ===
+  PASS [sigmoid     ]: Bitwise identical to sequential Split-K+Top6 & EXACT ID match vs FP64 ref across all 13 buckets (max_w_err=8.94e-08)
+  PASS [sqrtsoftplus]: Bitwise identical to sequential Split-K+Top6 & EXACT ID match vs FP64 ref across all 13 buckets (max_w_err=8.94e-08)
+
+=== [Wiring] vllm-hcu GateLinear + FusedTopKBiasRouter + patch_fused_topk_bias_router ===
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+Current platform cuda does not have 'fn' attribute.
+HCU DSV41: Engram EDP independent-group guard installed
+HCU DSV41: DSpark FULL-graph bridge installed
+Load asm moe tuned csv: /usr/local/lib/python3.12/site-packages/aiter/configs/tuned_fmoe_asm_w8a8_channel.csv
+Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+Simulating MoE routing using a uniform_random strategy. This should only be used for performance testing. Model outputs will not be valid.
+  PASS: GateLinear, FusedTopKBiasRouter (sigmoid & sqrtsoftplus), RoutingSimulatorRouter isolation, and patch_fused_topk_bias_router verified!
+
+=== [Bench A] Router GEMM (M, 5120) @ (384, 5120)^T -> FP32 (40L Cold-L2, HIP Graph median of 1000L+ replays) ===
+   M | rocBLAS (us/L | 40L ms) | OldStagger (us/L | 40L) | TRA-121 SplitK (us/L | 40L) | Speedup |   Eff BW
+----------------------------------------------------------------------------------------------------------
+   1 |  81.56 us | 3.263 ms |     20.21 us | 0.808 ms |   8.10 us | 0.324 ms       |  10.07x |   487GB/s
+   4 |  81.58 us | 3.263 ms |     20.22 us | 0.809 ms |   8.27 us | 0.331 ms       |   9.86x |   481GB/s
+   5 |  81.70 us | 3.268 ms |     20.37 us | 0.815 ms |   8.27 us | 0.331 ms       |   9.88x |   483GB/s
+   6 |  16.76 us | 0.671 ms |     20.37 us | 0.815 ms |   8.48 us | 0.339 ms       |   1.98x |   472GB/s
+  12 |  17.00 us | 0.680 ms |     20.38 us | 0.815 ms |   8.49 us | 0.340 ms       |   2.00x |   480GB/s
+  18 |  17.11 us | 0.684 ms |     20.44 us | 0.817 ms |   9.12 us | 0.365 ms       |   1.88x |   455GB/s
+  24 |  17.19 us | 0.688 ms |     20.41 us | 0.816 ms |   9.25 us | 0.370 ms       |   1.86x |   455GB/s
+  30 |  81.14 us | 3.246 ms |     20.28 us | 0.811 ms |   9.28 us | 0.371 ms       |   8.74x |   462GB/s
+  36 |  80.78 us | 3.231 ms |     20.18 us | 0.807 ms |  10.30 us | 0.412 ms       |   7.84x |   423GB/s
+  42 |  80.62 us | 3.225 ms |     20.23 us | 0.809 ms |   9.85 us | 0.394 ms       |   8.19x |   450GB/s
+  48 |  80.67 us | 3.227 ms |     20.40 us | 0.816 ms |  10.14 us | 0.406 ms       |   7.96x |   444GB/s
+  60 |  80.69 us | 3.228 ms |     20.37 us | 0.815 ms |  10.44 us | 0.417 ms       |   7.73x |   445GB/s
+  64 |  80.70 us | 3.228 ms |     20.37 us | 0.815 ms |  10.46 us | 0.418 ms       |   7.72x |   448GB/s
+ 120 |  43.42 us | 1.737 ms |        N/A              |  13.64 us | 0.546 ms       |   3.18x |   392GB/s
+ 252 |  82.14 us | 3.286 ms |        N/A              |  19.35 us | 0.774 ms       |   4.25x |   357GB/s
+
+=== [Bench A-1L] Single-Layer 1000-Replay HIP Graph Median (L2-warm, exact 1000 replays) ===
+  M=  6: rocBLAS= 19.17 us | TRA-121= 9.32 us (speedup= 2.06x)
+  M= 12: rocBLAS= 19.51 us | TRA-121= 9.34 us (speedup= 2.09x)
+  M= 24: rocBLAS= 19.70 us | TRA-121= 9.89 us (speedup= 1.99x)
+  M= 30: rocBLAS= 59.98 us | TRA-121= 9.86 us (speedup= 6.08x)
+  M= 48: rocBLAS= 61.31 us | TRA-121=11.20 us (speedup= 5.47x)
+  M= 64: rocBLAS= 61.24 us | TRA-121=11.46 us (speedup= 5.35x)
+  M=120: rocBLAS= 32.59 us | TRA-121=15.22 us (speedup= 2.14x)
+  M=252: rocBLAS= 82.65 us | TRA-121=20.74 us (speedup= 3.99x)
+
+=== [Bench B] 384-Expert Top-6 Routing (40L HIP Graph replay, us/layer & 40L ms) ===
+   M |  PT_sig (us|ms) | PT_sqsp (us|ms) | UniRand (us|ms) |    LightOp_sq |    TRA-121 sig |   TRA-121 sqsp
+------------------------------------------------------------------------------------------------------------
+   5 |  62.6| 2.50ms |  68.7| 2.75ms |  58.0| 2.32ms | 17.50|0.70ms | 4.11|0.164ms | 4.49|0.180ms
+   6 |  61.6| 2.46ms |  66.8| 2.67ms |  59.0| 2.36ms | 17.64|0.71ms | 4.11|0.165ms | 4.49|0.180ms
+  12 |  62.0| 2.48ms |  68.1| 2.73ms |  61.6| 2.47ms | 17.62|0.70ms | 4.12|0.165ms | 4.52|0.181ms
+  18 |  66.7| 2.67ms |  70.5| 2.82ms |  61.8| 2.47ms | 17.66|0.71ms | 4.15|0.166ms | 4.53|0.181ms
+  24 |  67.6| 2.71ms |  70.2| 2.81ms |  64.1| 2.56ms | 17.66|0.71ms | 4.19|0.168ms | 4.55|0.182ms
+  30 |  68.6| 2.74ms |  70.9| 2.84ms |  64.5| 2.58ms | 17.69|0.71ms | 4.20|0.168ms | 4.56|0.183ms
+  36 |  69.1| 2.77ms |  73.0| 2.92ms |  65.3| 2.61ms | 17.70|0.71ms | 4.21|0.168ms | 4.59|0.184ms
+  48 |  72.4| 2.90ms |  75.5| 3.02ms |  67.3| 2.69ms | 17.76|0.71ms | 4.28|0.171ms | 4.63|0.185ms
+  60 |  72.7| 2.91ms |  78.3| 3.13ms |  68.6| 2.75ms | 17.82|0.71ms | 4.33|0.173ms | 4.73|0.189ms
+  64 |  73.8| 2.95ms |  77.5| 3.10ms |  68.9| 2.76ms | 17.78|0.71ms | 4.35|0.174ms | 4.70|0.188ms
+  96 |  78.6| 3.14ms |  82.6| 3.30ms |  71.8| 2.87ms | 17.97|0.72ms | 4.54|0.182ms | 4.92|0.197ms
+ 120 |  82.1| 3.29ms |  84.7| 3.39ms |  73.0| 2.92ms | 18.07|0.72ms | 4.65|0.186ms | 5.03|0.201ms
+ 192 |  89.0| 3.56ms |  95.7| 3.83ms |  80.5| 3.22ms | 18.29|0.73ms | 4.96|0.198ms | 5.30|0.212ms
+ 252 | 121.2| 4.85ms | 124.4| 4.98ms | 114.0| 4.56ms | 18.50|0.74ms | 5.15|0.206ms | 5.52|0.221ms
+
+=== [Bench C] End-to-End Router (GEMM + Top-6): Unfused vs Fused vs Baseline (40L Cold-L2) ===
+   M | Base rocBLAS+PT_sq |  LightOp mega_gate |    TRA-121 Modular |      TRA-121 Fused |  40L Saved
+------------------------------------------------------------------------------------------------------
+   6 |  84.61us(3.384ms) |  39.57us(1.583ms) |  13.03us(0.521ms) |  11.27us(0.451ms) | - 2.934 ms
+  12 |  88.89us(3.556ms) |  43.18us(1.727ms) |  13.07us(0.523ms) |  11.34us(0.454ms) | - 3.102 ms
+  18 |  90.44us(3.618ms) |  43.46us(1.738ms) |  13.64us(0.546ms) |  11.77us(0.471ms) | - 3.147 ms
+  24 |  92.13us(3.685ms) |  43.79us(1.752ms) |  13.09us(0.524ms) |  11.48us(0.459ms) | - 3.226 ms
+  30 | 156.14us(6.246ms) |  44.54us(1.782ms) |  13.20us(0.528ms) |  11.56us(0.463ms) | - 5.783 ms
+  36 | 155.93us(6.237ms) |  43.49us(1.740ms) |  14.19us(0.568ms) |  12.72us(0.509ms) | - 5.729 ms
+  48 | 157.63us(6.305ms) |  44.86us(1.795ms) |  14.22us(0.569ms) |  12.75us(0.510ms) | - 5.795 ms
+  60 | 160.74us(6.429ms) |  44.44us(1.778ms) |  14.35us(0.574ms) |  12.80us(0.512ms) | - 5.917 ms
+  64 | 161.47us(6.459ms) |  44.88us(1.795ms) |  14.37us(0.575ms) |  12.84us(0.513ms) | - 5.945 ms
+ 120 | 130.14us(5.206ms) |  65.16us(2.607ms) |  17.79us(0.712ms) |  15.50us(0.620ms) | - 4.585 ms
+ 252 | 223.99us(8.960ms) | 114.72us(4.589ms) |  23.90us(0.956ms) |  21.44us(0.857ms) | - 8.102 ms
+
+ALL TRA-121 CHECKS AND BENCHMARKS PASSED!

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "ticket": "TRA-174_v2",
+  "base_commit": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+  "file": "hcu_adapter/kernels/dsv41_grouped_int8_triton.py",
+  "repo": "adapter-das",
+  "module": "hcu_adapter.kernels.dsv41_grouped_int8_triton",
+  "base_sha256": "5b4e1e6cda7c21add6419cc5e557c508b0aee36864a983ffa3c1d3fab7ca42c2",
+  "new_sha256": "bf4e02ac6a536d83c20e48e3aa5b224d357e311fb42a89282aff0c89350cc0fa",
+  "requires_process_restart": false,
+  "targets": [
+    {"name": "grouped_projection_quantized", "kind": "modified", "base_line": 234, "new_line": 356},
+    {"name": "_quant_group_major_int8", "kind": "added_triton_jit", "new_line": 235},
+    {"name": "_interleave_quant_8_groups_int8", "kind": "added_triton_jit", "new_line": 259},
+    {"name": "_prefill_scheme_a_quantized", "kind": "added", "new_line": 304}
+  ],
+  "rsibox_swap": {
+    "outside_changes": false,
+    "new_error": null,
+    "removed": [],
+    "stage_and_apply_ok": true,
+    "undo_ok": true,
+    "all_witness_keys_positive_on_m4096": true,
+    "witness_keys": [
+      "hcu_adapter.kernels.dsv41_grouped_int8_triton:_quant_group_major_int8:235",
+      "hcu_adapter.kernels.dsv41_grouped_int8_triton:_interleave_quant_8_groups_int8:259",
+      "hcu_adapter.kernels.dsv41_grouped_int8_triton:_prefill_scheme_a_quantized:304",
+      "hcu_adapter.kernels.dsv41_grouped_int8_triton:grouped_projection_quantized:234",
+      "hcu_adapter.kernels.dsv41_grouped_int8_triton:_quant_group_major_int8:235@launch:hcu_adapter.kernels.dsv41_grouped_int8_triton._quant_group_major_int8",
+      "hcu_adapter.kernels.dsv41_grouped_int8_triton:_interleave_quant_8_groups_int8:259@launch:hcu_adapter.kernels.dsv41_grouped_int8_triton._interleave_quant_8_groups_int8"
+    ]
+  },
+  "checks": {
+    "l0_gate_strict": "GREEN (0 warn) [873 py / 56 sh / 1085 text]",
+    "cpu_unittest_py311": "7/7 OK",
+    "cpu_unittest_py38": "7/7 OK",
+    "patch_apply_check": "OK"
+  },
+  "env_switch": {
+    "name": "HCU_DSV41_WOA_PREFILL_MIN_ROWS",
+    "default": 2048
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "issue": "TRA-169",
+  "version": "v5",
+  "title": "Direct whole-row LightOp Top512 with stable index ordering and signed-zero recovery",
+  "baseline": {
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c"
+  },
+  "deployment_notes": {
+    "requires_process_restart": true,
+    "reason": "Restart P and D workers with the four matching sources. Activation pins the FP8 owner and three source digests. Verify the wide Triton module separately against ready.sha256.",
+    "parity_script": "verify_gpu_parity.py",
+    "zero_cpp_rebuild": true,
+    "hot_reload_safe": false
+  },
+  "targets": [
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.indexer_prefill_wide_topk_triton",
+      "relative_path": "adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py",
+      "repo_relative_path": "hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py",
+      "symbols": [
+        "_order_wide_top512",
+        "select_wide_prefill_topk"
+      ],
+      "lines": "12-45, 48-73",
+      "in_v41_fp4_digest_paths": false,
+      "imported_by": [
+        "hcu_vllm_das.fp4_indexer_lightop.execute (dynamic via optional_adapter_module)",
+        "hcu_adapter.features.dsv41.v41_fp8_indexer.build.<locals>.local_topk (lazy import)"
+      ],
+      "sha256": "9e37d46c96cbb11c28baad8498b52f43476eda6fb08978eb016ea01ce480a6bc",
+      "base_sha256": "7ae9289cdc2f3a51871efa6f0ff7e2a59ff9ff460486b06dbca471622ebe8158",
+      "symbol_lines": {
+        "_order_wide_top512": "12-45",
+        "select_wide_prefill_topk": "48-73"
+      }
+    },
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.indexer_topk_lightop",
+      "relative_path": "adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py",
+      "repo_relative_path": "hcu_adapter/kernels/indexer_topk_lightop.py",
+      "symbols": [
+        "_lightop_score_bits",
+        "_topk_native_scores",
+        "_topk_live_scores",
+        "_validate_candidates_inputs",
+        "select_topk_candidates"
+      ],
+      "lines": "19-27, 32-41, 45-56, 108-122, 125-158",
+      "in_v41_fp4_digest_paths": true,
+      "imported_by": [
+        "hcu_adapter.features.dsv41.v41_fp8_indexer.build.<locals>.local_topk",
+        "hcu_adapter.kernels.indexer_prefill_wide_topk_triton",
+        "hcu_adapter.kernels.indexer_prefill_candidates_triton",
+        "hcu_vllm_das.models.hy_v4_flash.indexpool_ops"
+      ],
+      "sha256": "58ba85105f86e93ba96f8395508556da6a264ab60acb28fd386f9b820a667196",
+      "base_sha256": "d7b498fafd5a0d5364a7b160974c6a3d0e7c6cd5120580b0368f3161b134f3ab",
+      "symbol_lines": {
+        "_lightop_score_bits": "19-27",
+        "_topk_native_scores": "32-41",
+        "_topk_live_scores": "45-56",
+        "_validate_candidates_inputs": "108-122",
+        "select_topk_candidates": "125-158"
+      }
+    },
+    {
+      "repo": "adapter-das",
+      "module": "hcu_adapter.features.dsv41.v41_fp8_indexer",
+      "relative_path": "adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py",
+      "repo_relative_path": "hcu_adapter/features/dsv41/v41_fp8_indexer.py",
+      "symbols": [
+        "build.<locals>.local_topk"
+      ],
+      "lines": "313-347",
+      "in_v41_fp4_digest_paths": true,
+      "imported_by": [
+        "hcu_vllm_das.v41_indexer",
+        "hcu_vllm_das.v41_indexer_activation"
+      ],
+      "sha256": "39dee1ed805d354a35ec3ac9a80507c6839bbdcc0dd048f5a4dabd46637121b0",
+      "base_sha256": "7bfcefed9f6005a36ef585a735fa9b5e6bbc2de704fe9a012a02e683e973a45a",
+      "symbol_lines": {
+        "build.<locals>.local_topk": "313-347"
+      }
+    },
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.fp4_indexer_lightop",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py",
+      "symbols": [
+        "execute"
+      ],
+      "lines": "479-661",
+      "in_v41_fp4_digest_paths": true,
+      "imported_by": [
+        "hcu_vllm_das.v41_indexer",
+        "hcu_vllm_das.fp4_indexer",
+        "hcu_vllm_das.v41_indexer_activation"
+      ],
+      "sha256": "2c56d9cccc10427a984455028982976873105056dfcf5d1b3ab686028bb5b988",
+      "base_sha256": "5fbd84335dc132e6b58b88c2216a9dd4f41ea0e15f95bd131308be63bc99598f",
+      "symbol_lines": {
+        "execute": "479-661"
+      }
+    }
+  ],
+  "auxiliary_files": [
+    "adapter-das/tests/kernels/test_dsv41_pc_prefill.py",
+    "adapter-das/tests/test_wide_prefill_topk_cpu.py",
+    "adapter-das/tests/manifests/cpu_contracts.json",
+    "vllm-hcu/tests/vllm033/test_tra169_wide_prefill_topk.py"
+  ],
+  "requires_process_restart": true
+}

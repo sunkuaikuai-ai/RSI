@@ -1,0 +1,86 @@
+{
+  "id": "daa46fb7-42f4-4676-af0b-31d8c139aec5",
+  "identifier": "TRA-84",
+  "title": "[DSV4.1F][Prefill] 优化 compressor_kv_score 单次 6 ms 低效 GEMM",
+  "description": "### 现象与目标\n\n* **实测基线**：8 卡 64K 高命中 32K 满步（`slice[1008042]`）中，`vllm/models/deepseek_v41/attention.py(1003): compressor_kv_score` 调用 `aten::mm` 仅 **3 次**，命中 `Cijk_Alik_Bljk_BSS_BH_MT128x64x16_...`（单次 **6.02 ms**），合计耗时 **18.06 ms**（占主模型 2.5%）。\n* **目标收益**：修正低效 Tensile tile 选择或优化数据布局/精度，预计单步节省 **10–14 ms**（整步 MFU 预计 **+0.5%\\~0.6%**）。\n\n### 改动边界（Scope）\n\n* **In Scope**：`vllm-hcu` 插件层（`v41_pcp_layer_split.py` / `dsv41/`）及 `adapter-das` 对 `compressor_kv_score` 的算子/布局/hipBLASLt 路由封装。\n* **Out of Bounds**：不修改 vLLM Core 源码；不影响正常 INT8/W4A8 主干 GEMM 的 Tensile 配置与精度。\n\n### 实现思路与安全约束\n\n* 采集 `compressor_kv_score` 真实输入/权重 shape、stride 与 dtype，分析为何落入低效 `MT128x64x16` kernel（常见原因：非连续 transpose、FP32/BF16 混合类型或缺少对应 shape 的 tuning）；对比连续化、转置预排布或改走 hipBLASLt/更优 tile 的单卡时延与输出 L2 误差。\n* **热更/安全约束**：纯单卡算子路径，须核对 4K 与 64K 两种 shape 均不回退，支持 RSI 幂等热切与 `at_base` 回滚，全程禁止重启服务。\n\n### 验收标准（Definition of Done）\n\n- [ ] **离线验证**：在 gfx938 单卡用真实 shape 交替测 20 次，确认单次耗时显著下降且输出相对 L2 误差满足阈值，产物落盘 `issue/history/development/<id>/` 并登记 `decisions.tsv`。\n- [ ] **止损条件**：若单卡 3 次合计节省 < 4 ms 或 4K shape 出现明显回退且无安全分界，记录数据后关闭。\n- [ ] **线上 RPS 与精度验收（Codex）**：串行持双锁 RSI 热切，4K 零命中与 64K 高命中均 **64/64 且同轮 RPS 均上涨**、8 卡路径命中证明通过；直连跑 **HumanEval 164/164 且 ≥ 157/164（> 95.4%）**（`max_tokens=16000`，关闭 thinking）后本地提交，未达标立即撤销并核对八卡恢复基线。\n\n+++ Agent notes\n\n* 基线 SHA：vllm-hcu: 9186342 / adapter-das: 6a1648f\n* 基线 Trace：`/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/ifb/p/test_prof_p/20261205_082152_fMa4FR/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796430623358507395.pt.trace.json.gz`（`slice[1067176]` 等 3 次调用）\n* 关联代码：`vllm/models/deepseek_v41/attention.py:1003`、`hcu_vllm_das/v41_pcp_layer_split.py:60`\n\n+++",
+  "url": "https://linear.app/vllm-opt/issue/TRA-84/dsv41fprefill-优化-compressor-kv-score-单次-6-ms-低效-gemm",
+  "branchName": "a3305372007/tra-84-dsv41fprefill-优化-compressor_kv_score-单次-6",
+  "priority": 3,
+  "estimate": null,
+  "dueDate": null,
+  "createdAt": "2026-12-05T10:02:01.665Z",
+  "updatedAt": "2026-12-07T01:53:28.249Z",
+  "startedAt": "2026-12-06T07:51:15.978Z",
+  "completedAt": "2026-12-07T01:53:28.239Z",
+  "canceledAt": null,
+  "archivedAt": null,
+  "snoozedUntilAt": null,
+  "trashed": null,
+  "state": {
+    "id": "539eebcd-005d-439e-af3a-f3f923122e76",
+    "name": "Done"
+  },
+  "creator": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "name": "laibao"
+  },
+  "assignee": null,
+  "delegate": null,
+  "team": {
+    "id": "32714e94-77b7-45c0-a3df-21c51210906e",
+    "key": "TRA",
+    "name": "vllm"
+  },
+  "project": {
+    "id": "fc8958e0-78d9-4490-8a8a-7be02897853e",
+    "name": "DSV4.1F 推理优化"
+  },
+  "labels": {
+    "nodes": []
+  },
+  "cycle": null,
+  "projectMilestone": null,
+  "parent": null,
+  "children": {
+    "nodes": []
+  },
+  "relations": {
+    "nodes": []
+  },
+  "inverseRelations": {
+    "nodes": []
+  },
+  "subscribers": {
+    "nodes": [
+      {
+        "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+        "name": "laibao"
+      }
+    ]
+  },
+  "sharedAccess": {
+    "isShared": false,
+    "sharedWithCount": 0,
+    "viewerHasOnlySharedAccess": false
+  },
+  "comments": {
+    "nodes": [
+      {
+        "id": "f2f64782-2ac1-4592-9c55-d761b52ed806",
+        "body": "### TRA-84 online verification on nmz10:1659\n\nResult **accepted**.\n\n- A 4K 64/64, 0 failed, 11.588776 RPS, P95 TTFT 1570.328 ms.\n- A 64K 64/64, 0 failed, 5.950202 RPS, P95 TTFT 2998.255 ms.\n- B 4K 64/64, 0 failed, 11.319684 RPS, P95 TTFT 1617.153 ms.\n- B 64K 64/64, 0 failed, 6.079463 RPS, P95 TTFT 2906.775 ms.\n- A2 4K 64/64, 0 failed, 10.867031 RPS, P95 TTFT 1699.947 ms.\n- A2 64K 64/64, 0 failed, 5.952414 RPS, P95 TTFT 2982.166 ms.\n- 4K B vs mean(A, A2) RPS +0.817%, P95 TTFT improvement +1.100%. A/A2 RPS spread 6.228%.\n- 64K B vs mean(A, A2) RPS +2.153%, P95 TTFT improvement +2.790%. A/A2 RPS spread 0.037%.\n- Eight-rank execution witness `{\"0\":{\"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed\":72},\"1\":{\"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed\":72},\"2\":{\"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed\":72},\"3\":{\"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed\":72},\"4\":{\"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed\":72},\"5\":{\"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed\":72},\"6\":{\"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed\":72},\"7\":{\"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed\":72}}`.\n- Recorded OOM events 0, VMFault/XID events 0. Waived 256 MiB warnings by stage `{\"A-audit.json\":111,\"A2-audit.json\":139,\"A-warmup-audit.json\":73,\"B2-warmup-audit.json\":132,\"A2-warmup-audit.json\":139,\"B-audit.json\":133,\"B-warmup-audit.json\":132}`.\n- HumanEval 158/164.\n- Local commits `vllm-hcu@655ae2ce0c2f33902ea57928f1655c5c274c5467`.\n- Retained RSI transaction `txn-896e14c7`.\n\nEvidence `issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-84/result.json`\n"
+      },
+      {
+        "id": "63562812-9539-4054-ab20-ac3b2d7b8b86",
+        "body": "nmz10:1659 Batch 2 TRA-84 — rejected after hipBLASLt OOM\n\nA 4K 64/64, 0 failed, 11.523849 RPS, P95 TTFT 1617.135 ms / 64K 64/64, 0 failed, 5.955336 RPS, P95 TTFT 2977.213 ms\n\nEight-rank optimized path proved: False. New VMFault/XID events: 0.\n\n256 MiB allocator warnings by stage: {'A': 77, 'A-warmup': 0, 'B-warmup': 0, 'install': 0}.\n\nHumanEval skipped because the candidate did not reach the accuracy gate.\n\nDisposition: The corrected base-projection binding reached hipBLASLt during 4K B warmup. The server logged 6 vendor HIP out-of-memory messages from hipblaslt.cpp:202. EngineCore exited before a formal B batch. The 256 MiB caching allocator waiver did not apply to this OOM. RSI could not undo the exited process. The committed TRA-75 and original LightOp service was restored, with eight ranks at_base and direct HTTP 200..\n\nEvidence: issue/history/regression-nmz10-batch2-online-20261207_021329-R66XC07d/TRA-84/result.json and adjacent per-request, RSI and fault receipts."
+      },
+      {
+        "id": "c4ea9228-f6f6-4f39-a45b-21922f17a32a",
+        "body": "[离线冻结 READY_FOR_8GPU] 已在 nmz30 GPU 5（serving ROCBLAS_TENSILE_LIBPATH）复现并解决：\n- 补丁：`workspace/issue/history/development/TRA-84/vllm-hcu.patch`（2 files, +376 lines，`git apply --check` PASS）\n- 方案：零 JIT / 零 workspace `ctypes` 调 `libhipblaslt.so.0`（默认开 `VLLM_HCU_PREFILL_COMPRESSOR_GEMM=1`），并将 `split_n` 备选的 `mem_get_info()` 替换为 `caching_allocator_headroom_bytes()` + `M>=832` 门控。\n- 实测：64K CR2 `6.0226 -> 0.1725 ms` (**34.91x**，3 层省 **17.55 ms**，`err_vs_fp64=4.54e-6` 优于基线 `8.45e-6`）；4K CR2 `0.9142 -> 0.1675 ms` (**5.46x**，省 **2.24 ms**）；138.53/143.98 GiB 满缓存压测 0 OOM、0 重试、无误跳过。"
+      },
+      {
+        "id": "5b67c168-a40d-4aa6-a5d8-d580c481c658",
+        "body": "【2026-12-06 16:01 nmz30 影子验证结论：显存保护回退，暂缓】\n- 归档 3 笔 `compressor_kv_score` GEMM 合计 18.06 ms；按 N 拆分 2×512 列方案在 CPU 逐元素一致。\n- 64K 线上影子验证命中指定形状，但该点 HIP 报告空闲显存 0 字节，触发显存保护回落原路径，未执行候选 GEMM（零 VMFault/XID，已安全撤销并保留 TRA-80）。\n- 证据：`workspace/issue/history/rps-nmz30-TRA-84-split-n-shadow-20261206_160015-QFqcRyGG/`"
+      }
+    ]
+  }
+}

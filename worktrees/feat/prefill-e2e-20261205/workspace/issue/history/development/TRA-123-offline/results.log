@@ -1,0 +1,44 @@
+PID: 233018
+	HCU Index: 
+	VRAM USED(MiB): 1
+PID: 636910
+	HCU Index: 
+	VRAM USED(MiB): 1
+PID: 643148
+	HCU Index: 
+	VRAM USED(MiB): 1
+PID: 645578
+	HCU Index: ['4'] 
+	VRAM USED(MiB): 132681
+PID: 455323
+	HCU Index: ['0'] 
+	VRAM USED(MiB): 2383
+PID: 451307
+	HCU Index: 
+	VRAM USED(MiB): 0
+PID: 238423
+	HCU Index: ['5'] 
+	VRAM USED(MiB): 140598
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+wheels {'torch': '2.13.0+dtk2610.2611161236.g6ac259', 'triton': '3.7.0+dtk2610.torch2130.2611251948.g0d7c9c', 'vllm': '0.33.0+dtk2610.torch2130.2611101131.g7364da', 'lightop': '0.6.0+dtk2610.torch2130.2611251602.g7a03fa', 'deepgemm': '2.1.0+dtk2610.torch2130.2611252006.g5a7dc6'}
+2.13.0 _CudaDeviceProperties(name='BW1100', major=9, minor=3, gcnArchName='gfx938:sramecc+:xnack-', total_memory=147440MB, multi_processor_count=64, uuid=30303034-3563-3735-3337-306132303437, pci_bus_id=32, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB) /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/_lanes_20261210/TRA-123-offline/vllm-hcu/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py
+BF16 sweep PASS: 32639 finite nonzero maxima, signed mantissa neighbourhoods
+parity PASS 17 5119
+parity PASS 1 5121
+parity PASS 257 5120
+parity PASS 4096 5120
+median_ms 4096 {'base': 0.0736, 'tuned': 0.04928, 'base_lightop': 0.13632, 'base_ct': 0.14624, 'tuned_lightop': 0.11216, 'tuned_ct': 0.12256, 'dual_ct': 0.05984}
+staging_peak_allocated_bytes 4096 {'tuned_ct': 20987904, 'dual_ct': 20987904}
+parity PASS 16384 5120
+median_ms 16384 {'base': 0.27168, 'tuned': 0.17136, 'base_lightop': 0.509918, 'base_ct': 0.53776, 'tuned_lightop': 0.409279, 'tuned_ct': 0.43728, 'dual_ct': 0.21632}
+staging_peak_allocated_bytes 16384 {'tuned_ct': 83951616, 'dual_ct': 83951616}
+parity PASS 32768 5120
+median_ms 32768 {'base': 0.536159, 'tuned': 0.340959, 'base_lightop': 1.007839, 'base_ct': 1.061439, 'tuned_lightop': 0.812639, 'tuned_ct': 0.866879, 'dual_ct': 0.421759}
+staging_peak_allocated_bytes 32768 {'tuned_ct': 167903232, 'dual_ct': 167903232}
+parity PASS 65536 5120
+median_ms 65536 {'base': 1.063999, 'tuned': 0.652159, 'base_lightop': 2.003359, 'base_ct': 2.105918, 'tuned_lightop': 1.591198, 'tuned_ct': 1.694078, 'dual_ct': 0.82368}
+staging_peak_allocated_bytes 65536 {'tuned_ct': 335806464, 'dual_ct': 335806464}
+4K layer PASS: actual gate/down, six HIPC experts, aux off/on
+Core MoERunner._apply_quant_method PASS: one shared call/slot in all three modes
+allocator PASS: 24 extra forwards on an alternate caller stream; exception recovery PASS
+layer PASS: 16 random forwards x 3 modes, 144 bitwise comparisons, counted gate/down quant calls, checked actual stream, alias/mismatch, tiled empty peer

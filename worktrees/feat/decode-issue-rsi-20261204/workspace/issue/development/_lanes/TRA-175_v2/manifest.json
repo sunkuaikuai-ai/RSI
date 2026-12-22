@@ -1,0 +1,175 @@
+{
+  "schema_version": 3,
+  "ticket": "TRA-175",
+  "lane": "TRA-175_v2",
+  "title": "Raise VLLM_SPARSE_INDEXER_MAX_LOGITS_MB from 32 to ${AX_MAX_LOGITS_MB:-128} for P prefill chunking",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213",
+    "vllm_reference": "c440c089fe9621c5b03e1618cf86a13e95de8bf1",
+    "fp4_workspace_sha256": "4b77b84662f0b349c9151b3e564839aa82ea58b70f5e32d00aa0672686d31485"
+  },
+  "requires_process_restart": true,
+  "code_edits_required": false,
+  "in_v41_indexer_digest_paths": false,
+  "env_switch": {
+    "var": "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB",
+    "override_var": "AX_MAX_LOGITS_MB",
+    "old": 32,
+    "default": 128,
+    "patch_file": "wheel_p_max_logits.patch",
+    "targets": [
+      "coldstart/wheel_p.sh"
+    ],
+    "role": "P",
+    "patch_sha256": "d8f6f546a14dc7e0918e260cdda2d98c6542d8101883f72f18fe386491a39a70",
+    "source": "TRA-170_v3/coldstart/wheel_p.sh",
+    "base_sha256": "c36c8f4d72c06fe021a0bb23409616426c12beebe22050cab868cb1ecd5fde28",
+    "sha256": "d9ce1ed9c491d07cd3e834a96ecf74a814dd19c27b555d11aa6d107ad4155f3c",
+    "base_line": 23,
+    "lines": "23-24",
+    "generation_order": "Use coldstart/wheel_p.sh last or apply the patch once after TRA-170_v3 generation. Verify the final SHA256 before P restart.",
+    "effective_mib": {
+      "unset": 128,
+      "empty": 128,
+      "32": 32,
+      "64": 64,
+      "128": 128,
+      "256": 256
+    }
+  },
+  "workspace_bytes_analysis": {
+    "pcp8_sharded_ratio1_tsl3m": {
+      "params": {
+        "max_model_len": 524288,
+        "query_rows": 4096,
+        "total_seq_lens": 3145728,
+        "topk_tokens": 512,
+        "num_query_heads": 32,
+        "physical_page_size": 64,
+        "widen_short_prefill": false,
+        "decode_rows": 192,
+        "decode_group_rows": 6
+      },
+      "by_mb": {
+        "32": {
+          "bytes": 341835776,
+          "mib": 326.0,
+          "delta_vs_32_bytes": 0,
+          "delta_vs_32_mib": 0.0
+        },
+        "64": {
+          "bytes": 440401920,
+          "mib": 420.0,
+          "delta_vs_32_bytes": 98566144,
+          "delta_vs_32_mib": 94.0
+        },
+        "128": {
+          "bytes": 637534208,
+          "mib": 608.0,
+          "delta_vs_32_bytes": 295698432,
+          "delta_vs_32_mib": 282.0
+        },
+        "256": {
+          "bytes": 1031798784,
+          "mib": 984.0,
+          "delta_vs_32_bytes": 689963008,
+          "delta_vs_32_mib": 658.0
+        },
+        "512": {
+          "bytes": 1820327936,
+          "mib": 1736.0,
+          "delta_vs_32_bytes": 1478492160,
+          "delta_vs_32_mib": 1410.0
+        }
+      }
+    },
+    "unsharded_decode1536_tsl628k": {
+      "params": {
+        "max_model_len": 524288,
+        "query_rows": 4096,
+        "total_seq_lens": 643072,
+        "topk_tokens": 512,
+        "num_query_heads": 32,
+        "physical_page_size": 64,
+        "widen_short_prefill": false,
+        "decode_rows": 1536,
+        "decode_group_rows": 6
+      },
+      "by_mb": {
+        "32": {
+          "bytes": 166920192,
+          "mib": 159.1875,
+          "delta_vs_32_bytes": 0,
+          "delta_vs_32_mib": 0.0
+        },
+        "64": {
+          "bytes": 250806272,
+          "mib": 239.1875,
+          "delta_vs_32_bytes": 83886080,
+          "delta_vs_32_mib": 80.0
+        },
+        "128": {
+          "bytes": 447332352,
+          "mib": 426.6094,
+          "delta_vs_32_bytes": 280412160,
+          "delta_vs_32_mib": 267.4219
+        },
+        "256": {
+          "bytes": 841596928,
+          "mib": 802.6094,
+          "delta_vs_32_bytes": 674676736,
+          "delta_vs_32_mib": 643.4219
+        },
+        "512": {
+          "bytes": 1630126080,
+          "mib": 1554.6094,
+          "delta_vs_32_bytes": 1463205888,
+          "delta_vs_32_mib": 1395.4219
+        }
+      }
+    },
+    "historical_pcp4_fixed_layout_projection": {
+      "bottleneck_rank": "PCP4",
+      "kv_requested_post_margin_bytes": 9491772404,
+      "kv_13x_pool_total_bytes": 9095630848,
+      "spare_above_13x_bytes": 396141556,
+      "mb_128_conditional_spare_bytes": 100443124,
+      "mb_256_conditional_spare_bytes": -293821452
+    }
+  },
+  "files": [
+    "RESULT.md",
+    "manifest.json",
+    "test_tra175_max_logits_cpu.py",
+    "verify_tra175_max_logits.py",
+    "wheel_p_max_logits.patch",
+    "coldstart/wheel_p.sh",
+    "tests.log"
+  ],
+  "version": "v2",
+  "status": "offline_candidate",
+  "hot_update_supported": false,
+  "companion_sha256": {
+    "TRA-169_v3": {
+      "hcu_adapter.kernels.indexer_topk_lightop": "12106f5cf53d855774f24e7b64736192d86248ace5c97734debb10894512bbc7",
+      "hcu_adapter.kernels.indexer_prefill_wide_topk_triton": "ec2ea6ac5dc8a9c78030e0d526c4d43051d6f93562e94fbd197f6787466aaed6",
+      "hcu_adapter.features.dsv41.v41_fp8_indexer": "9de10a57f7ae8845cea9ec087a835e1abbf14ff9b86a600b451e20bc8e6194e5",
+      "hcu_vllm_das.fp4_indexer_lightop": "ece0c0de7cca3a9599c74a304c27a96f3fd681936073ac86ae27703099da0259"
+    },
+    "TRA-169_v4": {
+      "hcu_adapter.kernels.indexer_topk_lightop": "bd931a258c705b128564d62f91ed832fc5837d43e2a03622d5e5fcb8b2527594",
+      "hcu_adapter.kernels.indexer_prefill_wide_topk_triton": "ec2ea6ac5dc8a9c78030e0d526c4d43051d6f93562e94fbd197f6787466aaed6",
+      "hcu_adapter.features.dsv41.v41_fp8_indexer": "39dee1ed805d354a35ec3ac9a80507c6839bbdcc0dd048f5a4dabd46637121b0",
+      "hcu_vllm_das.fp4_indexer_lightop": "2c56d9cccc10427a984455028982976873105056dfcf5d1b3ab686028bb5b988"
+    }
+  },
+  "p04_external_env": {
+    "PD_PREFILL_MEM": "0.90",
+    "PD_MAX_MODEL_LEN": 524288,
+    "PD_MAX_BATCHED_TOKENS": 32768,
+    "AX_TRA158_WAIT_S": 90,
+    "AX_TRA155_SPF": 1
+  }
+}

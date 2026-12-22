@@ -1,0 +1,130 @@
+2026-12-10T12:29:25+08:00
+
+================================= System Management Interface ==================================
+================================================================================================
+PIDs for KFD processes:
+
+PID: 233018
+	PASID: 32772
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 1
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 636910
+	PASID: 32769
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 1
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 643148
+	PASID: 32771
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 1
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 645578
+	PASID: 32775
+	HCU Node(Include CPU sort): ['6'] 
+	HCU Index: ['4'] 
+	GPUID: ['11573'] 
+	PCI BUS: ['0000:b8:00.0'] 
+	VRAM USED(MiB): 132681
+	VRAM USED(%): 90
+	SDMA USED: 0
+
+PID: 455323
+	PASID: 32781
+	HCU Node(Include CPU sort): ['2'] 
+	HCU Index: ['0'] 
+	GPUID: ['12428'] 
+	PCI BUS: ['0000:30:00.0'] 
+	VRAM USED(MiB): 2383
+	VRAM USED(%): 2
+	SDMA USED: 0
+
+PID: 451307
+	PASID: 32780
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 0
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 806274
+	PASID: 32770
+	HCU Node(Include CPU sort): ['4'] 
+	HCU Index: ['2'] 
+	GPUID: ['23557'] 
+	PCI BUS: ['0000:20:00.0'] 
+	VRAM USED(MiB): 132544
+	VRAM USED(%): 90
+	SDMA USED: 0
+
+PID: 802893
+	PASID: 32768
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 1
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 846594
+	PASID: 32773
+	HCU Node(Include CPU sort): 
+	HCU Index: 
+	GPUID: 
+	PCI BUS: 
+	VRAM USED(MiB): 0
+	VRAM USED(%): inf
+	SDMA USED: 0
+
+PID: 238423
+	PASID: 32778
+	HCU Node(Include CPU sort): ['7'] 
+	HCU Index: ['5'] 
+	GPUID: ['37257'] 
+	PCI BUS: ['0000:bf:00.0'] 
+	VRAM USED(MiB): 140602
+	VRAM USED(%): 95
+	SDMA USED: 0
+
+================================================================================================
+======================================== End of SMI Log ========================================
+2.13.0 3.7.0 _CudaDeviceProperties(name='BW1100', major=9, minor=3, gcnArchName='gfx938:sramecc+:xnack-', total_memory=147440MB, multi_processor_count=64, uuid=30303034-3563-3735-3337-303233393437, pci_bus_id=24, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB) /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/_lanes_20261210_batch2/TRA-128/adapter-das/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+CASE 64 4096
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-128/test_tra128.py", line 180, in <module>
+    main()
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-128/test_tra128.py", line 176, in main
+    qualify(m, stride, w, ws, wf, True)
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-128/test_tra128.py", line 132, in qualify
+    scale_error = fp32_reference(x, q1, s1.view(rows, 8, 1), wf, ws.view(8, 1024), y1)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-128/test_tra128.py", line 65, in fp32_reference
+    torch.testing.assert_close(s[sl], ref_s, rtol=0, atol=0)
+  File "/usr/local/lib/python3.12/site-packages/torch/testing/_comparison.py", line 1631, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 28 / 512 (5.5%)
+Greatest absolute difference: 3.725290298461914e-09 at index (10, 0, 0)
+Greatest relative difference: 1.0587119447791338e-07 at index (10, 0, 0)

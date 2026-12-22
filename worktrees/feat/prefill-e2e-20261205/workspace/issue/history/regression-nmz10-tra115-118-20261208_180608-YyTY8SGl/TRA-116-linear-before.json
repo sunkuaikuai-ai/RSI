@@ -1,0 +1,78 @@
+{
+  "id": "f3637ffa-2aae-46d2-947f-3f69142f4214",
+  "identifier": "TRA-116",
+  "title": "[DSV4.1F][Prefill][通信] DeepEP dispatch 异步重叠 + Shared Expert 前后拆分与 64-CU 配额调优",
+  "description": "### 现象与根因\n\n* **实测现象**：`da973f1` Step 3 Trace 中 DeepEP 累计 `96.17 ms`（关键路径实际暴露 `55.80 ms`）：\n  1. `vllm-hcu` `ct_w4a8_prepare.py:201-214` 的 `_dispatch_fixed` 硬编码了 `async_finish=False`，导致 40 层 `dispatch`（`37.62 ms`）+ `notify_dispatch`（`2.23 ms`）在通信流 `tid=202` 执行时，主计算流 `tid=101` `0%` **重叠纯干等**；\n  2. `combine`（`41.44 ms`）虽已与主流 `Shared Expert gate_up` 重叠 `~36.1 ms`，但 `ct_w4a8_prepare.py:43` 写死 `num_sms = 48`（占走 `gfx938` 总共 64 CU 的 **75%**），导致并发的 `Shared Expert gate_up` 被严重挤压至 `~1.77 ms/层`（对比无争用时 `down_proj` 仅 `0.22 ms/层`）。\n* **方案选型**：单机 8 卡 `intranode` DeepEP 消耗 GPU CU 搬运数据，且 DBO 与现有固定容量 W4A8 HT / SWA Bounded Replay / INT8 `wq_b` 硬互斥，因此**不采用 DBO**，直接在单 Batch 内做 `dispatch` 异步重叠与 CU 配额联合调优。\n\n### 实施方案与改动范围（Scope：`vllm-hcu` 内部闭环）\n\n1. `dispatch` **开启异步完成**：\n   * 在 `adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py` 的 `_dispatch_fixed` 中启用 `async_finish=True`，利用返回的 `event` 在 `receive()` 时再让主流 `current_stream_wait()`；\n   * 对异步期间由通信流 `tid=202` 读取的发送侧 `(q, scale)` 张量严格做好 `record_stream` / 生命周期保护，防止缓存分配器在主流计算 Shared Expert 时提前复用内存。\n2. **Shared Expert 前后拆分重叠**：\n   * 在 `ct_w4a8_method.py` / `ct_w4a8_runtime.py` 自有 W4A8 MoE 执行路径中，将 `shared_experts` 拆分为两段：`gate_up_proj + act/quant` **放入** `dispatch` **异步窗口并行执行**，`down_proj` **放入** `combine` **异步窗口并行执行**。\n3. **64-CU 下** `num_sms` **配额寻优**：\n   * 在 `_pcp8_prefill_configs` 中对比测试 `dispatch` / `combine` 的 `num_sms` 配额（`24 / 32 / 48`，保持 `combine` channel 约束兼容），取 `max(DeepEP, SharedExpert)` 墙钟总耗时最优值。\n\n### 预期收益\n\n* 单步关键路径预计净省 `22 ~ 28 ms`（中值 `-25 ms`，Full-step MFU `+1.4 ~ 1.7 pp`）。\n\n### 验收标准\n\n* 离线单测覆盖异步 event 等待、`record_stream` 生命周期安全与回退分支；\n* `nmz10` 8 卡 Trace 验证 `tid=202` `intranode::dispatch` 与 `tid=101` Shared `gate_up` 实际并行重叠，且无数据损坏；\n* 4K / 64K 3 轮无采样 `64/64` 吞吐提升（4K 不回退），HumanEval `164/164 >= 156`，0 VMFault/XID。\n\n+++ Agent notes\n\n* 基线节点与提交：`nmz10` 8×gfx938（64 CU/卡），`vllm-hcu@da973f1` / `adapter-das@d914558`（采样时 `7297d0c`） / `lightop@064ef606`\n* 基线 Trace：`workspace/ifb/p/test_prof_p/20261207_134443_MYAbb6/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796623038684731380.pt.trace.json.gz`\n* 基线指标（rank0 step 3 `execute_context_6(32768)_generation_0(0)`，HCUSim `TC ideal = 285.30 ms`）：Full-step `714.94 ms`（MFU `39.91%`），Main-body `664.27 ms`（MFU `42.95%`）；无采样 3 轮均值 64K `6.8372 RPS`（P95 `2774.1 ms`）、4K `12.4852 RPS`（P95 `1511.1 ms`），HumanEval `158/164`\n* 仓库红线：仅允许修改 `vllm-hcu`、`adapter-das`、`lightop`；严禁修改 `vllm` Core、`DeepGEMM`、`FlashMLA`、`DeepEP`，不开启 `--async-scheduling`。\n\n+++",
+  "url": "https://linear.app/vllm-opt/issue/TRA-116/dsv41fprefill通信-deepep-dispatch-异步重叠-shared-expert-前后拆分与-64-cu-配额调优",
+  "branchName": "a3305372007/tra-116-dsv41fprefill通信-deepep-dispatch-异步重叠",
+  "priority": 1,
+  "estimate": null,
+  "dueDate": null,
+  "createdAt": "2026-12-08T03:06:17.070Z",
+  "updatedAt": "2026-12-08T03:06:17.070Z",
+  "startedAt": null,
+  "completedAt": null,
+  "canceledAt": null,
+  "archivedAt": null,
+  "snoozedUntilAt": null,
+  "trashed": null,
+  "state": {
+    "id": "0efd5eaf-ad1a-4a0d-b073-1c5d4ea8cbb1",
+    "name": "Todo"
+  },
+  "creator": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "name": "laibao"
+  },
+  "assignee": null,
+  "delegate": null,
+  "team": {
+    "id": "32714e94-77b7-45c0-a3df-21c51210906e",
+    "key": "TRA",
+    "name": "vllm"
+  },
+  "project": {
+    "id": "fc8958e0-78d9-4490-8a8a-7be02897853e",
+    "name": "DSV4.1F 推理优化"
+  },
+  "labels": {
+    "nodes": []
+  },
+  "cycle": null,
+  "projectMilestone": null,
+  "parent": null,
+  "children": {
+    "nodes": []
+  },
+  "relations": {
+    "nodes": [
+      {
+        "id": "85d1eff0-9c69-48bb-9acf-cb1bbc6685f0",
+        "type": "related",
+        "relatedIssue": {
+          "id": "f60fea7b-87cb-4edc-b359-355e183abe72",
+          "identifier": "TRA-92"
+        }
+      }
+    ]
+  },
+  "inverseRelations": {
+    "nodes": []
+  },
+  "subscribers": {
+    "nodes": [
+      {
+        "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+        "name": "laibao"
+      }
+    ]
+  },
+  "sharedAccess": {
+    "isShared": false,
+    "sharedWithCount": 0,
+    "viewerHasOnlySharedAccess": false
+  },
+  "comments": {
+    "nodes": []
+  }
+}

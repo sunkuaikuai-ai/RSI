@@ -1,0 +1,73 @@
+name: PR description review
+# Description review is opt-in, before or after merge: the repository owner comments `/describe`
+# on a PR (open or merged), or runs the workflow by hand. On a merged PR it updates the PR page
+# only; the squash commit keeps the description it was merged with.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['.github/review/**', '.github/workflows/pr-description-review.yml']
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number to review
+        required: true
+permissions: {}
+concurrency:
+  group: description-review-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr }}
+  cancel-in-progress: true
+jobs:
+  docs-checker-selftest:
+    # Description checker rejects changed facts (golden cases)
+    name: "docs: Description checker self-test"
+    if: github.event_name == 'pull_request'
+    # Runs the PR's own code, so it gets a read-only token that checkout does not keep.
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 .github/review/test_review.py -v
+  docs-description-polish:
+    # Polish title and description via the review service, apply only if facts are kept
+    name: "docs: Automated description polish"
+    # Only on demand: a `/describe` comment on a PR by the repository owner, or a manual run.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request &&
+       startsWith(github.event.comment.body, '/describe') &&
+       github.event.comment.user.login == github.repository_owner)
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # Runs the default branch's review code (github.sha), never the PR's; the PR is read as data.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Acknowledge the /describe comment
+        if: github.event_name == 'issue_comment'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" -f content=eyes >/dev/null || true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RSIPOD_REVIEW_URL: ${{ vars.RSIPOD_REVIEW_URL || vars.FASTRSI_REVIEW_URL }}
+          RSIPOD_REVIEW_TOKEN: ${{ secrets.RSIPOD_REVIEW_TOKEN || secrets.FASTRSI_REVIEW_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          PR: ${{ github.event.issue.number || inputs.pr }}
+        run: |
+          if [ -z "$RSIPOD_REVIEW_URL" ] || [ -z "$RSIPOD_REVIEW_TOKEN" ]; then
+            echo "::notice::Review service not configured (vars.RSIPOD_REVIEW_URL, secrets.RSIPOD_REVIEW_TOKEN). Skipped; nothing changed."
+            exit 0
+          fi
+          python3 .github/review/review.py --pr "$PR" --engine service --url "$RSIPOD_REVIEW_URL" --apply

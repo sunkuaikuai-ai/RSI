@@ -1,0 +1,36 @@
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1210 17:52:59.891212 700261 ProcessGroupNCCL.cpp:1769] [PG ID 0 PG GUID 0 Rank 0] HeartbeatMonitor environments: TORCH_NCCL_ENABLE_MONITORING (Whether to kill program when no watchdog heartbeat detected): 1, TORCH_NCCL_DUMP_ON_TIMEOUT: 1, TORCH_NCCL_WAIT_TIMEOUT_DUMP_MILSEC: 15000, TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC: 480, TORCH_NCCL_COORD_CHECK_MILSEC: 1000, TORCH_NCCL_LOG_CPP_STACK_ON_UNCLEAN_SHUTDOWN: 1
+I1210 17:52:59.891229 700261 ProcessGroupNCCL.cpp:2108] [PG ID 0 PG GUID 0 Rank 0] PGNCCL Watchdog environments: TORCH_NCCL_RETHROW_CUDA_ERRORS: 1, TORCH_NCCL_PROPAGATE_ERROR: 0, TORCH_NCCL_DESYNC_DEBUG: 0
+I1210 17:52:59.891287 700261 ProcessGroupNCCL.cpp:1022] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 0
+I1210 17:52:59.891291 700261 ProcessGroupNCCL.cpp:1033] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL environments: NCCL version: 2.27.7, TORCH_NCCL_ASYNC_ERROR_HANDLING: 3, TORCH_NCCL_ENABLE_TIMING: 0, TORCH_NCCL_BLOCKING_WAIT: 0, TORCH_DISTRIBUTED_DEBUG: OFF, TORCH_NCCL_USE_TENSOR_REGISTER_ALLOCATOR_HOOK: 0, TORCH_NCCL_TRACE_BUFFER_SIZE: 2000, TORCH_NCCL_NAN_CHECK: 0, TORCH_NCCL_CUDA_EVENT_CACHE: 1
+I1210 17:52:59.983598 700261 ProcessGroupNCCL.cpp:1097] [PG ID 0 PG GUID 0(default_pg) Rank 0] Using non-blocking mode: 0
+I1210 17:53:00.178874 700261 ProcessGroupNCCL.cpp:3209] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL broadcast unique ID through store took 0.060699 ms
+I1210 17:53:00.178910 700261 NCCLUtils.cpp:90] Rank 0: creating NCCL communicator with mode: blocking
+I1210 17:53:00.532209 700261 ProcessGroupNCCL.cpp:3239] [PG ID 0 PG GUID 0(default_pg) Rank 0] NCCL_DEBUG: N/A
+outputs_sha256 12 after_router 52316e44c067093c7b2ba3b75c04c1ba51e3ed0e6ce29d2cd8363c9491214dd7
+{"m": 12, "layers": 40, "mode": "after_router", "evict_mib": 96, "ms": 2.693118095397949, "samples": [2.706078052520752, 2.702877998352051, 2.6878368854522705, 2.699198007583618, 2.689436912536621, 2.6969571113586426, 2.685918092727661, 2.693118095397949, 2.692476987838745, 2.695997953414917, 2.695997953414917, 2.6919970512390137, 2.6923179626464844, 2.70511794090271, 2.68511700630188], "replay_alloc": 0}
+outputs_sha256 18 after_router ce8498d15a59353b74c545774ef0984ab95bdb590c9f8ccb8995e1e41be5215b
+{"m": 18, "layers": 40, "mode": "after_router", "evict_mib": 96, "ms": 2.9737579822540283, "samples": [2.987837076187134, 2.9787180423736572, 2.975996971130371, 2.97135591506958, 2.969917058944702, 2.9775969982147217, 2.980156898498535, 2.974558115005493, 2.9665579795837402, 2.9715170860290527, 2.9652769565582275, 2.965596914291382, 2.9689579010009766, 2.9737579822540283, 2.9743969440460205], "replay_alloc": 0}
+outputs_sha256 24 after_router af0a9aa694fcf6ffb5614595f29510b2988df514533d3490525fc04fc3c8506a
+USDT:2026-12-10 17:53:02 700261:700261 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 17:53:02 700261:700261 SyncActivityProfilerHandler.cpp:59] profiler_stop
+{"m": 24, "layers": 40, "mode": "after_router", "evict_mib": 96, "ms": 3.0870370864868164, "samples": [3.1001570224761963, 3.0953569412231445, 3.0876779556274414, 3.0807979106903076, 3.0764780044555664, 3.084317922592163, 3.090877056121826, 3.082396984100342, 3.087677001953125, 3.0921568870544434, 3.0870370864868164, 3.084476947784424, 3.0881569385528564, 3.086237907409668, 3.086237907409668], "replay_alloc": 0, "kernels": 160, "router_nodes": 0, "ipc_nodes": 160, "router_ms": 0.0, "shared_ms": 0.0, "combine_ms": 0.905201171875, "combine_shared_overlap_ms": 0.0}
+outputs_sha256 30 after_router 3ab05e74a083271e1254fa1b3232a5d0bb5c16775bc0a8e0196c9b4b0736cd3e
+{"m": 30, "layers": 40, "mode": "after_router", "evict_mib": 96, "ms": 3.197437047958374, "samples": [3.215837001800537, 3.196316957473755, 3.2017569541931152, 3.1929569244384766, 3.1987171173095703, 3.1899170875549316, 3.197437047958374, 3.192317008972168, 3.191356897354126, 3.189276933670044, 3.201596975326538, 3.1918370723724365, 3.1988770961761475, 3.2065579891204834, 3.2068779468536377], "replay_alloc": 0}
+outputs_sha256 48 after_router 9e4f3bf7f3f8417a10a2674c3c1a68c647bd0cdc5cb7dd46ffb3da9b58db9eb0
+{"m": 48, "layers": 40, "mode": "after_router", "evict_mib": 96, "ms": 4.607676029205322, "samples": [4.596156120300293, 4.6099162101745605, 4.6110358238220215, 4.613595962524414, 4.608635902404785, 4.603675842285156, 4.607676029205322, 4.616314888000488, 4.600636005401611, 4.59903621673584, 4.606555938720703, 4.60943603515625, 4.600636005401611, 4.608635902404785, 4.591355800628662], "replay_alloc": 0}
+I1210 17:53:02.494009 700261 ProcessGroupNCCL.cpp:1541] [PG ID 0 PG GUID 0(default_pg) Rank 0] Starting to destroy process group, flushing operations.
+I1210 17:53:02.496503 700261 ProcessGroupNCCL.cpp:1568] [PG ID 0 PG GUID 0(default_pg) Rank 0] Operations flushed, joining watchdog thread.
+I1210 17:53:02.496574 700261 ProcessGroupNCCL.cpp:2138] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1210 17:53:02.496580 700261 ProcessGroupNCCL.cpp:1579] [PG ID 0 PG GUID 0(default_pg) Rank 0] Watchdog joined, destroying NCCL communicators.
+I1210 17:53:02.499109 700261 ProcessGroupNCCL.cpp:1587] [PG ID 0 PG GUID 0(default_pg) Rank 0] Destroy complete.
+I1210 17:53:02.966914 700261 ProcessGroupNCCL.cpp:1592] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL destructor entered.
+I1210 17:53:02.967003 700261 ProcessGroupNCCL.cpp:1798] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+corrupted double-linked list
+timeout: the monitored command dumped core

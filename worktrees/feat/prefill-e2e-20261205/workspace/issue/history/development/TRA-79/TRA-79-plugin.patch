@@ -1,0 +1,55 @@
+--- a/vllm_hcu/v1/executor/multiproc_executor.py
++++ b/vllm_hcu/v1/executor/multiproc_executor.py
+@@ -68,6 +68,10 @@
+     os.register_at_fork(after_in_child=_restore_message_queue_after_fork)
+ 
+ 
++def _empty_draft_reply(req_ids):
++    return _upstream.DraftTokenIds(list(req_ids), [[] for _ in req_ids])
++
++
+ class HcuMultiprocExecutor(_upstream.MultiprocExecutor):
+     """Size the scheduler-output MQ for all concurrently in-flight PP batches.
+ 
+@@ -97,6 +101,19 @@
+         )
+         if self.is_failed:
+             raise RuntimeError("Executor failed.")
++
++        empty_drafts = self.__dict__.pop("_hcu_empty_draft_req_ids", None)
++        if (
++            method == "take_draft_token_ids"
++            and empty_drafts is not None
++            and not non_block
++            and not args
++            and not kwargs
++            and unique_reply_rank == self.output_rank
++            and kv_output_aggregator is None
++            and ec_output_aggregator is None
++        ):
++            return _empty_draft_reply(empty_drafts)
+ 
+         deadline = None if timeout is None else time.monotonic() + timeout
+         kwargs = kwargs or {}
+@@ -157,7 +174,20 @@
+             get_response=get_response,
+             aggregate=aggregate,
+         )
+-        return future if non_block else future.result()
++        if non_block:
++            return future
++        result = future.result()
++        if (
++            method == "sample_tokens"
++            and isinstance(result, _upstream.ModelRunnerOutput)
++            and result.__dict__.pop("_hcu_empty_drafts", False) is True
++            and unique_reply_rank == self.output_rank
++            and not aggregators
++        ):
++            # Match the stock handler's request order. Invalidate the reply on
++            # any intervening RPC, including an execute with no sample phase.
++            self._hcu_empty_draft_req_ids = tuple(result.req_ids)
++        return result
+ 
+     def _init_executor(self) -> None:
+         global _FORK_ORIGINAL_MESSAGE_QUEUE, _FORK_PROXY_MESSAGE_QUEUE

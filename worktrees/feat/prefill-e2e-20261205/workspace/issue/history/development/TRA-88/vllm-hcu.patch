@@ -1,0 +1,167 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
+index beaa346..c36a61f 100644
+--- a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
++++ b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
+@@ -201,20 +201,44 @@ def _selector_batch(layer, stock, pages, q, compressed, metadata, swa_metadata,
+     return None
+ 
+ 
++def _zero_copy_root(output, swa_metadata, mxfp8_out):
++    if (mxfp8_out is not None or not isinstance(output, torch.Tensor)
++            or swa_metadata is None or swa_metadata.num_decodes != 0):
++        return None
++    root = output._base if output._base is not None else output
++    if (root._base is not None or not root.is_contiguous()
++            or root.storage_offset() != 0
++            or output.data_ptr() != root.data_ptr()
++            or output.numel() != root.numel()):
++        return None
++    return root
++
++
+ def layer_split_prefill(layer, stock, q, positions, compressed, swa, output,
+                         metadata, swa_metadata, mxfp8_out):
++    from contextlib import nullcontext
++    try:
++        from hcu_adapter.kernels.mla_sparse_prefill_dtk import zero_copy_output_scope
++    except ImportError:
++        zero_copy_output_scope = None
++
+     batch = _selector_batch(layer, stock, active_prefill_pages(), q, compressed,
+                             metadata, swa_metadata, mxfp8_out)
+     scope = _selector_context()
+     token = scope.set(batch) if batch is not None or scope.get() is not None else None
++    zc_root = _zero_copy_root(output, swa_metadata, mxfp8_out)
++    zc_ctx = (zero_copy_output_scope(zc_root)
++              if zero_copy_output_scope is not None and zc_root is not None
++              else nullcontext())
+     try:
+-        if try_prepared_prefill(layer, q, positions, compressed, swa, output,
+-                                metadata, swa_metadata, mxfp8_out):
+-            return
+-        if batch is not None:
+-            return _selector_reader(stock.__func__)(
+-                layer, q, positions, compressed, swa, output, metadata, swa_metadata, mxfp8_out)
+-        return stock(q, positions, compressed, swa, output, metadata, swa_metadata, mxfp8_out)
++        with zc_ctx:
++            if try_prepared_prefill(layer, q, positions, compressed, swa, output,
++                                    metadata, swa_metadata, mxfp8_out):
++                return
++            if batch is not None:
++                return _selector_reader(stock.__func__)(
++                    layer, q, positions, compressed, swa, output, metadata, swa_metadata, mxfp8_out)
++            return stock(q, positions, compressed, swa, output, metadata, swa_metadata, mxfp8_out)
+     finally:
+         if token is not None:
+             scope.reset(token)
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
+index 2e51216..63b950e 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
+@@ -168,7 +168,7 @@ class Fp4Indexer(common.DeepseekV4Indexer):
+             positions, q, rotary_emb.cos_sin_cache, indexer_weights,
+             self.softmax_scale, self.n_head**-0.5, use_fp4=True,
+             weights_out_dtype=torch.float32)
+-        bf16 = rotate_bf16(q, positions, rotary_emb.cos_sin_cache)
++        bf16 = rotate_bf16(q, positions, rotary_emb.cos_sin_cache, inplace=True)
+         return Fp4Query(*packed, bf16), None, weights
+ 
+ 
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+index 2ca7ed3..5350ca4 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+@@ -344,7 +344,7 @@ def stage_decode_pages(cache, block_table, row_ends, max_context_len, gather, *,
+     return pool, table
+ 
+ 
+-def rotate_bf16(q, positions, rope):
++def rotate_bf16(q, positions, rope, *, inplace=False):
+     if q.dtype != torch.bfloat16 or q.ndim != 3 or q.shape[-1] != 128:
+         raise ValueError('FP4 query requires BF16 [T,H,128]')
+     if rope.ndim != 2 or rope.shape[1] != 64:
+@@ -352,7 +352,7 @@ def rotate_bf16(q, positions, rope):
+     pairs = q[..., -64:].float().reshape(*q.shape[:2], 32, 2)
+     cs = rope.index_select(0, positions.long()).float().unsqueeze(1)
+     even, odd = pairs[..., 0], pairs[..., 1]
+-    out = q.clone()
++    out = q if inplace else q.clone()
+     out[..., -64:] = torch.stack((even * cs[..., :32] - odd * cs[..., 32:],
+                                   odd * cs[..., :32] + even * cs[..., 32:]), -1).flatten(-2).bfloat16()
+     return out
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+index 3c64224..52ea440 100644
+--- a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
++++ b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+@@ -6,6 +6,9 @@ only owns cache write filtering, cache broadcasts and placement metadata.
+ """
+ import copy
+ from functools import cache
++import os
++
++import torch
+ 
+ from vllm.forward_context import get_forward_context, override_forward_context
+ from vllm.models.deepseek_v41.attention import DeepseekV4Attention
+@@ -42,11 +45,61 @@ class LayerSplitIndexerMixin:
+         return result
+ 
+ 
++@cache
++def _mla_qkv_a_fused_quant_op():
++    try:
++        from lightop import mla_qkv_a_rms_norm_dynamic_per_token_quant_sglang
++    except ImportError:
++        return None
++    return mla_qkv_a_rms_norm_dynamic_per_token_quant_sglang
++
++
++def _mla_qkv_a_fused_quant_enabled() -> bool:
++    return os.environ.get('HCU_DSV41_MLA_QKV_A_FUSED_QUANT', '1').strip().lower() not in (
++        '0', 'false', 'off', 'no')
++
++
+ class LayerSplitAttentionMixin:
+     """Storage ownership only; math and constructors come from the selected base."""
+ 
+     _compressed_kv_cache = DeepseekV4Attention._compressed_kv_cache
+ 
++    def _split_qkv_and_norm(self, qr_kv):
++        if (_mla_qkv_a_fused_quant_enabled()
++                and not self._can_fuse_query_quant
++                and not torch.compiler.is_compiling()
++                and not torch.is_grad_enabled()
++                and not torch.is_autocast_enabled('cuda')
++                and isinstance(qr_kv, torch.Tensor)
++                and qr_kv.is_cuda and qr_kv.ndim == 2
++                and qr_kv.dtype == torch.bfloat16
++                and qr_kv.is_contiguous() and qr_kv.shape[0] > 0
++                and qr_kv.shape[1] == self.q_lora_rank + self.head_dim
++                and qr_kv.shape[1] % 8 == 0
++                and self.q_lora_rank % 16 == 0 and self.head_dim % 16 == 0
++                and qr_kv.data_ptr() % 16 == 0):
++            op = _mla_qkv_a_fused_quant_op()
++            q_w = self.q_norm.weight.data
++            kv_w = self.kv_norm.weight.data
++            if (op is not None and q_w.dtype == torch.bfloat16
++                    and kv_w.dtype == torch.bfloat16
++                    and q_w.is_contiguous() and kv_w.is_contiguous()
++                    and q_w.data_ptr() % 16 == 0 and kv_w.data_ptr() % 16 == 0
++                    and q_w.device == qr_kv.device and kv_w.device == qr_kv.device):
++                q_int8, q_scales = op(
++                    packed_input=qr_kv,
++                    q_weight=q_w,
++                    kv_weight=kv_w,
++                    q_epsilon=self.eps,
++                    kv_epsilon=self.eps,
++                )
++                qr, kv = qr_kv.split([self.q_lora_rank, self.head_dim], dim=-1)
++                from hcu_adapter import rms_int8_scope
++                if rms_int8_scope.active():
++                    rms_int8_scope.publish_qr(qr, q_int8, q_scales)
++                return qr, None, kv
++        return super()._split_qkv_and_norm(qr_kv)
++
+     def _forward_prefill(self, q, positions, compressed_k_cache, swa_k_cache, output,
+                          attn_metadata, swa_metadata, mxfp8_out=None):
+         from .dsv41.prefill_workspace import layer_split_prefill

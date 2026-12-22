@@ -1,0 +1,88 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
+index beaa346..822a553 100644
+--- a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
++++ b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
+@@ -8,6 +8,7 @@ from types import FunctionType
+ import torch
+ from vllm.forward_context import get_forward_context
+ from vllm.models.deepseek_v41.amd import rocm
++from vllm.triton_utils import tl, triton
+ 
+ from ..dsa_prefill_pages import active_prefill_pages
+ 
+@@ -137,9 +138,14 @@ def _combine_selectors(topk_indices, query_start_loc, seq_lens, gather_lens,
+     if key in batch.chunks:
+         _reused_prefill_selectors()
+         return batch.chunks[key]
+-    indices, lengths = combine_topk_swa_indices(
++    selectors = _try_full_width_selectors(
+         topk_indices, query_start_loc, seq_lens, gather_lens,
+         window_size, compress_ratio, topk, M, N)
++    if selectors is None:
++        selectors = combine_topk_swa_indices(
++            topk_indices, query_start_loc, seq_lens, gather_lens,
++            window_size, compress_ratio, topk, M, N)
++    indices, lengths = selectors
+     size = (indices.numel() + lengths.numel()) * indices.element_size()
+     if indices.numel() and size <= batch.budget - batch.bytes:
+         batch.chunks[key] = (indices, lengths)
+@@ -253,3 +259,59 @@ def try_prepared_prefill(layer, q, positions, compressed, swa, output, metadata,
+     finally:
+         _scope.reset(token)
+     return True
++
++
++@triton.jit(do_not_specialize=['num_tokens', 'M', 'N'])
++def _combine_topk_swa_full_width(
++    topk_ptr, starts_ptr, seq_ptr, gather_ptr, indices_ptr, lens_ptr,
++    num_tokens, M, N, COMPRESS_RATIO: tl.constexpr,
++):
++    # Full-width write from SGLang ebe659200, via Plugin 99f01a8.
++    req = tl.program_id(0)
++    base = tl.load(starts_ptr)
++    start = tl.load(starts_ptr + req) - base
++    end = tl.load(starts_ptr + req + 1) - base
++    seq = tl.load(seq_ptr + req)
++    gather_start = seq - tl.load(gather_ptr + req)
++    columns = tl.arange(0, 1024)
++    req_base = M * req
++    for row in range(start + tl.program_id(1), end, tl.num_programs(1)):
++        if (row >= 0) & (row < num_tokens):
++            pos = seq - (end - row)
++            topk_len = tl.maximum(0, tl.minimum((pos + 1) // COMPRESS_RATIO, 512))
++            candidates = tl.load(topk_ptr + row * 512 + columns,
++                                 mask=columns < topk_len, other=-1)
++            valid = (candidates >= 0) & (candidates < N)
++            indices = tl.where(valid, req_base + candidates, -1)
++            swa_start = tl.maximum(tl.maximum(pos - 127, 0), gather_start)
++            swa_len = tl.maximum(0, pos - swa_start + 1)
++            swa_column = columns - topk_len
++            swa_valid = (swa_column >= 0) & (swa_column < swa_len)
++            indices = tl.where(swa_valid, req_base + N + swa_start - gather_start + swa_column,
++                               indices)
++            tl.store(indices_ptr + row * 640 + columns, indices, mask=columns < 640)
++            tl.store(lens_ptr + row, topk_len + swa_len)
++
++
++def _try_full_width_selectors(topk_indices, query_start_loc, seq_lens, gather_lens,
++                              window_size, compress_ratio, topk, M, N):
++    from ..dsa_cache_layer_split import layer_split_state
++
++    # LayerSplit records state only for its validated eager topology.
++    state = layer_split_state()
++    rows, requests = topk_indices.shape[0], seq_lens.numel()
++    if (state is None or state[0] != 8 or not rows or not requests
++            or (topk, window_size) != (512, 128) or compress_ratio not in (1, 2)
++            or topk_indices.shape != (rows, 512) or query_start_loc.shape != (requests + 1,)
++            or seq_lens.shape != (requests,) or gather_lens.shape != (requests,)
++            or any(t.dtype != torch.int32 or t.device != topk_indices.device or not t.is_contiguous()
++                   for t in (topk_indices, query_start_loc, seq_lens, gather_lens))):
++        return None
++    indices = torch.empty((rows, 640), dtype=torch.int32, device=topk_indices.device)
++    lengths = torch.empty(rows, dtype=torch.int32, device=topk_indices.device)
++    # The admitted R reader slices these offsets and the top-k rows from one chunk.
++    _combine_topk_swa_full_width[(requests, 256)](
++        topk_indices, query_start_loc, seq_lens, gather_lens, indices, lengths,
++        rows, M, N, compress_ratio,
++    )
++    return indices, lengths

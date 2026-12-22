@@ -1,0 +1,819 @@
+{
+  "outcome": "pass",
+  "cases": [
+    {
+      "case": "4K x8",
+      "ranks": 8,
+      "local_fast_paths": [
+        8,
+        8
+      ],
+      "stock_trimmed_swa": true,
+      "output_sha256": "b977d8b958a5a1f7a81bda929e2b9dc7ea5c543da9849ac527138b98411f0fcf",
+      "ring_input_bytes_per_rank_stock": 16384,
+      "swa_input_bytes_per_rank_stock": 32768
+    },
+    {
+      "case": "64K prefix hit, continued",
+      "ranks": 8,
+      "local_fast_paths": [
+        8,
+        8
+      ],
+      "stock_trimmed_swa": true,
+      "output_sha256": "140d6a9f420c24b501a2cc94a6d983a397669037fb3dc0c1b59862fefdf07280",
+      "ring_input_bytes_per_rank_stock": 16384,
+      "swa_input_bytes_per_rank_stock": 6656
+    },
+    {
+      "case": "64K uneven suffix, rotated chunks",
+      "ranks": 8,
+      "local_fast_paths": [
+        8,
+        8
+      ],
+      "stock_trimmed_swa": true,
+      "output_sha256": "2dfdf7016b123009d0ae0683c1717c4f5b39186f52381922858bdfa1b0fc8f2f",
+      "ring_input_bytes_per_rank_stock": 16384,
+      "swa_input_bytes_per_rank_stock": 32800
+    },
+    {
+      "case": "short chunks, empty PCP ranks, odd starts",
+      "ranks": 8,
+      "local_fast_paths": [
+        8,
+        8
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "4443447f84d4eb6a774308dc5f08b6d1038f45e2c677f550dc0b608a787522ab",
+      "ring_input_bytes_per_rank_stock": 192,
+      "swa_input_bytes_per_rank_stock": 24
+    },
+    {
+      "case": "device cursor differs from CPU cursor",
+      "ranks": 8,
+      "local_fast_paths": [
+        8,
+        8
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "73b4a69325a840b973ac60f86406ebd70a780dbefd88efaece9c563903798e7d",
+      "ring_input_bytes_per_rank_stock": 5504,
+      "swa_input_bytes_per_rank_stock": 688
+    },
+    {
+      "case": "mixed verification and prefill",
+      "ranks": 8,
+      "local_fast_paths": [
+        0,
+        0
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "dba488da4fec7b903a9b0880d71f654a0d4be4ed01ce7d82ec56695396eab539",
+      "ring_input_bytes_per_rank_stock": 448,
+      "swa_input_bytes_per_rank_stock": 56
+    },
+    {
+      "case": "no draft mixed",
+      "ranks": 8,
+      "local_fast_paths": [
+        0,
+        0
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "6cb4551d31a1bbc41bb9a4b4e19798a40ddca1fdf28259cf0360aabd63ca4ae8",
+      "ring_input_bytes_per_rank_stock": 1984,
+      "swa_input_bytes_per_rank_stock": 248
+    },
+    {
+      "case": "piecewise graph",
+      "ranks": 8,
+      "local_fast_paths": [
+        0,
+        0
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "f1f987a4ff897b2dabda5fdaec19cca9ce3973f9c8f2561314324756bef16dee",
+      "ring_input_bytes_per_rank_stock": 3328,
+      "swa_input_bytes_per_rank_stock": 416
+    },
+    {
+      "case": "PCP4 topology",
+      "ranks": 4,
+      "local_fast_paths": [
+        0,
+        0
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "0e5dc5bbc695c7bac997c3cf3d110db5bf514d148941de77a33cf6c26f9d08e8",
+      "ring_input_bytes_per_rank_stock": 1536,
+      "swa_input_bytes_per_rank_stock": 192
+    },
+    {
+      "case": "PCP1 topology",
+      "ranks": 1,
+      "local_fast_paths": [
+        0,
+        0
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "82264eedcba5b0032b6985c493d7979940688a0c107cccab52cfb0201278a086",
+      "ring_input_bytes_per_rank_stock": 6144,
+      "swa_input_bytes_per_rank_stock": 768
+    },
+    {
+      "case": "PCP8 with DCP2",
+      "ranks": 8,
+      "local_fast_paths": [
+        0,
+        0
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "6d9b7f28d7eff346837ebbe284c30b4f18709a27df3860d92a72c14411b3c19e",
+      "ring_input_bytes_per_rank_stock": 384,
+      "swa_input_bytes_per_rank_stock": 48
+    },
+    {
+      "case": "decode only",
+      "ranks": 8,
+      "local_fast_paths": [
+        0,
+        0
+      ],
+      "stock_trimmed_swa": false,
+      "output_sha256": "259e45106942c3af312d950770bc4ca128e8993a195a08c5e447a3f45a599e40",
+      "ring_input_bytes_per_rank_stock": 320,
+      "swa_input_bytes_per_rank_stock": 40
+    }
+  ],
+  "undo_stock_replay": {
+    "case": "64K prefix hit, continued",
+    "ranks": 8,
+    "local_fast_paths": [
+      0,
+      0
+    ],
+    "stock_trimmed_swa": true,
+    "output_sha256": "140d6a9f420c24b501a2cc94a6d983a397669037fb3dc0c1b59862fefdf07280",
+    "ring_input_bytes_per_rank_stock": 16384,
+    "swa_input_bytes_per_rank_stock": 6656
+  },
+  "rsi": {
+    "prepare": {
+      "ok": true,
+      "findings": [],
+      "staged": {
+        "vllm.v1.worker.gpu.pcp_manager:_set_local_pcp_metadata_layout:83": {
+          "added": true
+        },
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.partition_batch:468": {
+          "changed": true,
+          "base_hash": "1863b7c89ad012dd",
+          "new_hash": "a3b7e2023a9a3466",
+          "functions": 1,
+          "via": 1
+        },
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.prepare_attn:771": {
+          "changed": true,
+          "base_hash": "722d548afbe6b5d8",
+          "new_hash": "95766a515ac45fb7",
+          "functions": 1,
+          "via": 1
+        },
+        "vllm.models.deepseek_v41.sparse_mla:_local_pcp_cache_positions:55": {
+          "added": true
+        },
+        "vllm.models.deepseek_v41.sparse_mla:DeepseekV41SparseSWAMetadataBuilder.build:78": {
+          "changed": true,
+          "base_hash": "f9e9569b0188f1e3",
+          "new_hash": "9b77ef651215996c",
+          "functions": 1,
+          "via": 1
+        },
+        "vllm.models.deepseek_v41.compressor:CompressorMetadataBuilder.build:119": {
+          "changed": true,
+          "base_hash": "b063237d0cb19d82",
+          "new_hash": "949fd3817fe460eb",
+          "functions": 1,
+          "via": 1
+        },
+        "hcu_adapter.kernels.pcp_dspark:_local_pcp_ring_keys:43": {
+          "added": true
+        },
+        "hcu_adapter.kernels.pcp_dspark:HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks:63": {
+          "changed": true,
+          "base_hash": "b2f4fe369efddc4e",
+          "new_hash": "704acabcd93ca4da",
+          "functions": 1,
+          "via": 1
+        }
+      },
+      "timings": {
+        "vllm.v1.worker.gpu.pcp_manager": {
+          "scan": "namespace",
+          "locate_s": 0.000187,
+          "analyze_s": 0.059986,
+          "parse_s": 0.010616,
+          "compile_s": 0.010614,
+          "parse_compile_s": 0.02123,
+          "suspended": false,
+          "live_frames_s": 8.8e-05,
+          "compare_s": 0.020552,
+          "stage_s": 0.061105
+        },
+        "vllm.models.deepseek_v41.sparse_mla": {
+          "scan": "namespace",
+          "locate_s": 4.4e-05,
+          "analyze_s": 0.016719,
+          "parse_s": 0.004057,
+          "compile_s": 0.003112,
+          "parse_compile_s": 0.007169,
+          "suspended": false,
+          "live_frames_s": 4.1e-05,
+          "compare_s": 0.006205,
+          "stage_s": 0.01736
+        },
+        "vllm.models.deepseek_v41.compressor": {
+          "scan": "namespace",
+          "locate_s": 7.1e-05,
+          "analyze_s": 0.025455,
+          "parse_s": 0.004148,
+          "compile_s": 0.004799,
+          "parse_compile_s": 0.008947,
+          "suspended": false,
+          "live_frames_s": 3.6e-05,
+          "compare_s": 0.011113,
+          "stage_s": 0.026029
+        },
+        "hcu_adapter.kernels.pcp_dspark": {
+          "scan": "namespace",
+          "locate_s": 3.2e-05,
+          "analyze_s": 0.017734,
+          "parse_s": 0.002489,
+          "compile_s": 0.003135,
+          "parse_compile_s": 0.005624,
+          "suspended": false,
+          "live_frames_s": 3.3e-05,
+          "compare_s": 0.004221,
+          "stage_s": 0.0183
+        }
+      },
+      "targets": {
+        "vllm.v1.worker.gpu.pcp_manager": [
+          [
+            "PCPManager.partition_batch",
+            468
+          ],
+          [
+            "PCPManager.prepare_attn",
+            771
+          ]
+        ],
+        "vllm.models.deepseek_v41.sparse_mla": [
+          [
+            "DeepseekV41SparseSWAMetadataBuilder.build",
+            78
+          ]
+        ],
+        "vllm.models.deepseek_v41.compressor": [
+          [
+            "CompressorMetadataBuilder.build",
+            119
+          ]
+        ],
+        "hcu_adapter.kernels.pcp_dspark": [
+          [
+            "HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks",
+            63
+          ]
+        ]
+      },
+      "txn": "tra81-local"
+    },
+    "validate": {
+      "ok": true,
+      "findings": [],
+      "checked": 5,
+      "txn": "tra81-local"
+    },
+    "commit": {
+      "ok": true,
+      "findings": [],
+      "changes": 65,
+      "journal": [
+        {
+          "kind": "closures",
+          "target": "nested codes",
+          "name": "1"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.worker.gpu.pcp_manager:_set_local_pcp_metadata_layout:83"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.worker.gpu.pcp_manager:PCPManager.partition_batch:468"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.worker.gpu.pcp_manager:PCPManager.prepare_attn:771"
+        },
+        {
+          "kind": "code",
+          "target": "PCPManager.partition_batch",
+          "name": "PCPManager.partition_batch"
+        },
+        {
+          "kind": "code",
+          "target": "PCPManager.prepare_attn",
+          "name": "PCPManager.prepare_attn"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_PCPMetadataLayout"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_set_local_pcp_metadata_layout"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "dataclass"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Any"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "ClassVar"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "VllmConfig"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "CacheDType"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "current_platform"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "DeviceCapability"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AttentionBackend"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AttentionCGSupport"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AttentionMetadata"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AttentionMetadataBuilder"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "MultipleOf"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_compressed_slot_mapping"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_LAYER_TYPE_C1A"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_LAYER_TYPE_C2A"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_LAYER_TYPE_SWAONLY"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AttentionSpec"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.models.deepseek_v41.sparse_mla:_local_pcp_cache_positions:55"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.models.deepseek_v41.sparse_mla:DeepseekV41SparseSWAMetadataBuilder.build:78"
+        },
+        {
+          "kind": "code",
+          "target": "DeepseekV41SparseSWAMetadataBuilder.build",
+          "name": "DeepseekV41SparseSWAMetadataBuilder.build"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_local_pcp_cache_positions"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Any"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "ClassVar"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "cast"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "nn"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "VllmConfig"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_current_vllm_config"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_forward_context"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AttentionLayerBase"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "RMSNorm"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "MergedColumnParallelLinear"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "fused_save_compress_norm"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "rope_quant_insert"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "save_ring_rows"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "current_platform"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "tl"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AttentionBackend"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AttentionCGSupport"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "MultipleOf"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "CircularBufferSpec"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "KVCacheSpec"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.models.deepseek_v41.compressor:CompressorMetadataBuilder.build:119"
+        },
+        {
+          "kind": "code",
+          "target": "CompressorMetadataBuilder.build",
+          "name": "CompressorMetadataBuilder.build"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hashlib"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "inspect"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "attention"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "CircularBufferSpec"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "build_classes"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_constructor"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "token_capacity"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hcu_adapter.kernels.pcp_dspark:_local_pcp_ring_keys:43"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hcu_adapter.kernels.pcp_dspark:HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks:63"
+        },
+        {
+          "kind": "code",
+          "target": "HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks",
+          "name": "HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_local_pcp_ring_keys"
+        }
+      ],
+      "timings": {
+        "quiesce_wait_s": 2e-06,
+        "apply_s": 0.836689,
+        "cells_s": 0.000124,
+        "commit_s": 0.836813,
+        "committed_mono": 1655044.794565734
+      },
+      "txn": "tra81-local"
+    },
+    "proof": {
+      "ok": true,
+      "findings": [],
+      "hashes": {
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.partition_batch:468": [
+          "a3b7e2023a9a3466"
+        ],
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.prepare_attn:771": [
+          "95766a515ac45fb7"
+        ],
+        "vllm.models.deepseek_v41.sparse_mla:DeepseekV41SparseSWAMetadataBuilder.build:78": [
+          "9b77ef651215996c"
+        ],
+        "vllm.models.deepseek_v41.compressor:CompressorMetadataBuilder.build:119": [
+          "949fd3817fe460eb"
+        ],
+        "hcu_adapter.kernels.pcp_dspark:HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks:63": [
+          "704acabcd93ca4da"
+        ]
+      },
+      "witness": {
+        "vllm.v1.worker.gpu.pcp_manager:_set_local_pcp_metadata_layout:83": 85,
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.partition_batch:468": 85,
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.prepare_attn:771": 85,
+        "vllm.models.deepseek_v41.sparse_mla:_local_pcp_cache_positions:55": 40,
+        "vllm.models.deepseek_v41.sparse_mla:DeepseekV41SparseSWAMetadataBuilder.build:78": 109,
+        "vllm.models.deepseek_v41.compressor:CompressorMetadataBuilder.build:119": 85,
+        "hcu_adapter.kernels.pcp_dspark:_local_pcp_ring_keys:43": 80,
+        "hcu_adapter.kernels.pcp_dspark:HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks:63": 84
+      },
+      "witness_capture": {
+        "vllm.v1.worker.gpu.pcp_manager:_set_local_pcp_metadata_layout:83": 0,
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.partition_batch:468": 0,
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.prepare_attn:771": 0,
+        "vllm.models.deepseek_v41.sparse_mla:_local_pcp_cache_positions:55": 0,
+        "vllm.models.deepseek_v41.sparse_mla:DeepseekV41SparseSWAMetadataBuilder.build:78": 0,
+        "vllm.models.deepseek_v41.compressor:CompressorMetadataBuilder.build:119": 0,
+        "hcu_adapter.kernels.pcp_dspark:_local_pcp_ring_keys:43": 0,
+        "hcu_adapter.kernels.pcp_dspark:HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks:63": 0
+      }
+    },
+    "undo": {
+      "ok": true,
+      "findings": [],
+      "undone": 65,
+      "closures_restored": 0,
+      "closure_codes_scanned": 1,
+      "closure_scan_s": 0.153645,
+      "txn": "tra81-local"
+    },
+    "at_base": {
+      "ok": true,
+      "findings": [],
+      "pending_txns": [],
+      "journal_len": 0,
+      "modules": {
+        "vllm.v1.worker.gpu.pcp_manager": [
+          "e1ef05dbe5933a5d",
+          "e1ef05dbe5933a5d"
+        ],
+        "vllm.models.deepseek_v41.sparse_mla": [
+          "88c190c3ca69b40d",
+          "88c190c3ca69b40d"
+        ],
+        "vllm.models.deepseek_v41.compressor": [
+          "6702e8ff1cc395c4",
+          "6702e8ff1cc395c4"
+        ],
+        "hcu_adapter.kernels.pcp_dspark": [
+          "c1c2224c0fb74d53",
+          "c1c2224c0fb74d53"
+        ]
+      },
+      "extra_names": {},
+      "missing_names": {},
+      "extra_attrs": {},
+      "engine_names": {},
+      "lazy_imports": {},
+      "poisoned": false
+    }
+  },
+  "prior_tra80_local": {
+    "prepare": {
+      "ok": true,
+      "findings": [],
+      "staged": {
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.restore_sampled_hidden_states:839": {
+          "added": true
+        }
+      },
+      "timings": {
+        "vllm.v1.worker.gpu.pcp_manager": {
+          "scan": "namespace",
+          "locate_s": 0.000123,
+          "analyze_s": 0.057191,
+          "parse_s": 0.009725,
+          "compile_s": 0.010055,
+          "parse_compile_s": 0.01978,
+          "suspended": false,
+          "live_frames_s": 8.5e-05,
+          "compare_s": 0.025118,
+          "stage_s": 0.058126
+        }
+      },
+      "targets": {
+        "vllm.v1.worker.gpu.pcp_manager": []
+      },
+      "txn": "tra80-local"
+    },
+    "validate": {
+      "ok": true,
+      "findings": [],
+      "checked": 0,
+      "txn": "tra80-local"
+    },
+    "commit": {
+      "ok": true,
+      "findings": [],
+      "changes": 8,
+      "journal": [
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "TYPE_CHECKING"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "VllmConfig"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_dcp_group"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_pcp_group"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "init_logger"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.worker.gpu.pcp_manager:PCPManager.restore_sampled_hidden_states:839"
+        },
+        {
+          "kind": "added",
+          "target": "PCPManager",
+          "name": "restore_sampled_hidden_states"
+        }
+      ],
+      "timings": {
+        "quiesce_wait_s": 2e-06,
+        "apply_s": 0.25257,
+        "cells_s": 6e-05,
+        "commit_s": 0.25263,
+        "committed_mono": 1655043.618231941
+      },
+      "txn": "tra80-local"
+    },
+    "undo": {
+      "ok": true,
+      "findings": [],
+      "undone": 8,
+      "txn": "tra80-local"
+    }
+  },
+  "scope": "exact Python methods on CPU torch, simulated ring-slot kernel, block tables and collectives",
+  "torch": "2.12.1+cpu",
+  "numpy": "2.4.6"
+}

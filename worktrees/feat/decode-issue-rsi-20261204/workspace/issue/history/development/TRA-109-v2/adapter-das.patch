@@ -1,0 +1,88 @@
+diff --git a/hcu_adapter/bridges/vllm_scaled_mm.py b/hcu_adapter/bridges/vllm_scaled_mm.py
+index b40b66a6d013583dec63f052e767fb1d30c15c83..6d6f3f6d35898cf89e3258d35053795f3144fb08 100644
+--- a/hcu_adapter/bridges/vllm_scaled_mm.py
++++ b/hcu_adapter/bridges/vllm_scaled_mm.py
+@@ -17,6 +17,48 @@ _LOG = logging.getLogger('hcu.adapter')
+ _MARKER = '_hcu_lightop_scaled_mm'
+ 
+ 
++def _small_m_int8_tile(A, B, As, Bs, original):
++    m, k = A.shape
++    n = B.shape[1]
++    if m not in (6, 12, 18, 24, 30, 36, 42, 48):
++        return None
++    if (As.numel() != m or Bs.numel() != n
++            or not As.is_contiguous() or not Bs.is_contiguous()):
++        return None
++
++    from vllm.compilation import monitor
++
++    # R1 sets this flag for both the warmup and the recording pass.
++    if not monitor.cudagraph_capturing_enabled:
++        return None
++
++    # Keep one row tile so each weight tile is read by just one CTA.
++    block_m = 16 if m <= 16 else 32 if m <= 32 else 64
++    if (n, k) in (
++        (1792, 5120),  # fused Q/KV A (also used by DSpark context KV)
++        (5120, 8192),  # WO-B
++        (4608, 5120),  # shared gate/up
++        (5120, 2304),  # shared down
++        (4096, 1280),  # indexer WQ-B
++    ):
++        block_n, block_k = 32, 256
++    elif (n, k) in ((32768, 1280), (25600, 6144)):  # WQ-B, Engram WKV
++        # Wide outputs already fill the device. Reduce the K footprint of
++        # 64-row tiles while keeping the column grid at N/64.
++        block_n, block_k = 64, 256 if block_m <= 32 else 128
++    elif (n, k) in ((129280, 5120), (129280, 256)):  # LM, DSpark Markov
++        block_n, block_k = 128, 256
++    else:
++        return None
++
++    parameters = inspect.signature(original).parameters
++    if not all(name in parameters and parameters[name].kind in (
++        inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY,
++    ) for name in ('block_size_m', 'block_size_n', 'block_size_k', 'use_heuristic')):
++        return None
++    return block_m, block_n, block_k
++
++
+ def install() -> bool:
+     from hcu_adapter.infra import registry
+     from hcu_adapter.infra import hcu_config
+@@ -88,6 +130,14 @@ def install() -> bool:
+             with torch.cuda.device(A.device):
+                 if A.dtype == torch.int8 and architecture == 'gfx938':
+                     if out_dtype == torch.bfloat16 and bias is None:
++                        tile = _small_m_int8_tile(A, B, As, Bs, original)
++                        if tile is not None:
++                            block_m, block_n, block_k = tile
++                            return original(
++                                A, B, As, Bs, out_dtype, bias,
++                                block_size_m=block_m, block_size_n=block_n,
++                                block_size_k=block_k, use_heuristic=False,
++                            )
+                         sa = As.reshape(-1, 1).expand(A.shape[0], 1).contiguous()
+                         sb = Bs.reshape(-1, 1).expand(B.shape[1], 1).contiguous()
+                         optimized = try_int8_scaled_mm(A, B.t(), sa, sb)
+diff --git a/hcu_adapter/kernels/dsv41_grouped_int8_triton.py b/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+index 9d25277b40182778efd8c6163b29578428326af8..5ddd5ff6bbc2b8ea3ec908a5887e67b6810dd4d3 100644
+--- a/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
++++ b/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+@@ -115,6 +115,15 @@ def grouped_projection(x, weight, scale):
+                 bm, bn, bk, warps = 32, 64, 64, 4
+             else:
+                 warps = 4 if bm <= 64 else 8
++            if ((groups, rank, width) == (8, 1024, 4096)
++                    and rows in (6, 12, 18, 24, 30, 36, 42, 48)):
++                from sys import modules
++
++                monitor = modules.get('vllm.compilation.monitor')
++                if getattr(monitor, 'cudagraph_capturing_enabled', False):
++                    # Double the column grid for the eight independent groups.
++                    # Keep the existing one-row-tile, K256 reduction and scales.
++                    bn = 32
+         else:
+             bm, bn, bk, warps = 32, 64, 64, 4
+         _grouped_int8[(triton.cdiv(rows, bm), triton.cdiv(rank, bn), groups)](

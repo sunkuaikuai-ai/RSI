@@ -1,0 +1,1706 @@
+[
+  {
+    "rank": 0,
+    "trace": "dp0_pp0_tp0_dcp0_ep0_rank0.1796430623358507395.pt.trace.json.gz",
+    "python": {
+      "hcu_vllm_das/v41_pcp_layer_split.py(147): forward_mqa": {
+        "calls": 200,
+        "ms": 358.861
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(964): forward_mqa": {
+        "calls": 200,
+        "ms": 270.255
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(50): _forward_prefill": {
+        "calls": 200,
+        "ms": 244.671
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1224): _forward_prefill": {
+        "calls": 200,
+        "ms": 239.703
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(60): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 97.268
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(669): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 96.009
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm": {
+        "calls": 205,
+        "ms": 84.047
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a": {
+        "calls": 200,
+        "ms": 81.825
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(76): _fused_qnorm_rope_kv_insert": {
+        "calls": 200,
+        "ms": 75.618
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(873): _split_qkv_and_norm": {
+        "calls": 205,
+        "ms": 70.137
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(31): forward": {
+        "calls": 40,
+        "ms": 62.885
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(457): broadcast_kv_source_cache": {
+        "calls": 354,
+        "ms": 55.03
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(542): _broadcast_pages": {
+        "calls": 184,
+        "ms": 44.093
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(104): try_prepared_prefill": {
+        "calls": 200,
+        "ms": 40.085
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(917): combine_topk_swa_indices": {
+        "calls": 200,
+        "ms": 39.678
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(114): _broadcast_swa_cache": {
+        "calls": 200,
+        "ms": 37.91
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(764): dequantize_and_gather_k_cache": {
+        "calls": 200,
+        "ms": 32.435
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(666): dequantize_and_gather_k_cache_triton": {
+        "calls": 200,
+        "ms": 31.742
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(1190): __call__": {
+        "calls": 200,
+        "ms": 30.683
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(260): get_prefill_chunk_plan": {
+        "calls": 200,
+        "ms": 29.974
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(376): build": {
+        "calls": 20,
+        "ms": 23.525
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(585): build": {
+        "calls": 20,
+        "ms": 16.56
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(138): _broadcast_compressed_cache": {
+        "calls": 200,
+        "ms": 15.777
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(85): _attention": {
+        "calls": 38,
+        "ms": 10.257
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(89): forward_kv": {
+        "calls": 5,
+        "ms": 9.797
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(51): _gather": {
+        "calls": 76,
+        "ms": 8.245
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(85): _prefix_owner_rank": {
+        "calls": 280,
+        "ms": 7.751
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(947): _build_deepseek_v4_metadata": {
+        "calls": 20,
+        "ms": 4.475
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(128): owner_swa_write_metadata": {
+        "calls": 47,
+        "ms": 3.101
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(124): plan": {
+        "calls": 38,
+        "ms": 2.899
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(26): _produce_k": {
+        "calls": 25,
+        "ms": 2.815
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(115): swa_cache_owner_rank": {
+        "calls": 247,
+        "ms": 2.631
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(73): kv_source_owner_rank": {
+        "calls": 280,
+        "ms": 2.503
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(57): get_layer_owner": {
+        "calls": 280,
+        "ms": 1.919
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(293): insert_cache": {
+        "calls": 25,
+        "ms": 1.723
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(232): _is_owner": {
+        "calls": 50,
+        "ms": 1.279
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(36): get_layer_shard_range": {
+        "calls": 850,
+        "ms": 1.1
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1375): _prefill_workspace_shapes": {
+        "calls": 200,
+        "ms": 0.441
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(420): __call__": {
+        "calls": 20,
+        "ms": 0.164
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(486): <genexpr>": {
+        "calls": 368,
+        "ms": 0.126
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(386): dispatch": {
+        "calls": 20,
+        "ms": 0.124
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(228): layer_split_state": {
+        "calls": 440,
+        "ms": 0.11
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(485): <genexpr>": {
+        "calls": 184,
+        "ms": 0.096
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(19): trim_empty_edges": {
+        "calls": 38,
+        "ms": 0.085
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(1205): __call__": {
+        "calls": 20,
+        "ms": 0.075
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(658): gather_num_workers": {
+        "calls": 200,
+        "ms": 0.051
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(911): build_tile_scheduler": {
+        "calls": 20,
+        "ms": 0.02
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(42): __init__": {
+        "calls": 38,
+        "ms": 0.011
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(33): __init__": {
+        "calls": 4,
+        "ms": 0.001
+      }
+    },
+    "combine_kernels": {
+      "Kernel": {
+        "calls": 200,
+        "ms": 2.86
+      },
+      "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)": {
+        "calls": 200,
+        "ms": 1.413
+      }
+    },
+    "combine_variants": {}
+  },
+  {
+    "rank": 1,
+    "trace": "dp0_pp0_tp0_dcp0_ep1_rank1.1796430630541675994.pt.trace.json.gz",
+    "python": {
+      "hcu_vllm_das/v41_pcp_layer_split.py(147): forward_mqa": {
+        "calls": 200,
+        "ms": 292.582
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(964): forward_mqa": {
+        "calls": 160,
+        "ms": 212.504
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(50): _forward_prefill": {
+        "calls": 160,
+        "ms": 192.885
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1224): _forward_prefill": {
+        "calls": 160,
+        "ms": 189.692
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(60): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 99.155
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(669): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 97.957
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm": {
+        "calls": 205,
+        "ms": 86.719
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a": {
+        "calls": 200,
+        "ms": 78.345
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(76): _fused_qnorm_rope_kv_insert": {
+        "calls": 200,
+        "ms": 73.952
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(873): _split_qkv_and_norm": {
+        "calls": 205,
+        "ms": 68.719
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(31): forward": {
+        "calls": 40,
+        "ms": 60.474
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(457): broadcast_kv_source_cache": {
+        "calls": 354,
+        "ms": 51.908
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(542): _broadcast_pages": {
+        "calls": 184,
+        "ms": 41.437
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(114): _broadcast_swa_cache": {
+        "calls": 200,
+        "ms": 35.783
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(917): combine_topk_swa_indices": {
+        "calls": 160,
+        "ms": 31.062
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(260): get_prefill_chunk_plan": {
+        "calls": 160,
+        "ms": 26.079
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(764): dequantize_and_gather_k_cache": {
+        "calls": 160,
+        "ms": 25.226
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(666): dequantize_and_gather_k_cache_triton": {
+        "calls": 160,
+        "ms": 24.712
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(1190): __call__": {
+        "calls": 160,
+        "ms": 24.272
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(376): build": {
+        "calls": 20,
+        "ms": 19.934
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(104): try_prepared_prefill": {
+        "calls": 160,
+        "ms": 19.245
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(138): _broadcast_compressed_cache": {
+        "calls": 200,
+        "ms": 15.132
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(585): build": {
+        "calls": 20,
+        "ms": 13.871
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(89): forward_kv": {
+        "calls": 5,
+        "ms": 9.548
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(85): _prefix_owner_rank": {
+        "calls": 280,
+        "ms": 7.598
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(85): _attention": {
+        "calls": 18,
+        "ms": 4.8
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(51): _gather": {
+        "calls": 36,
+        "ms": 4.069
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(947): _build_deepseek_v4_metadata": {
+        "calls": 20,
+        "ms": 3.628
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(128): owner_swa_write_metadata": {
+        "calls": 47,
+        "ms": 3.026
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(26): _produce_k": {
+        "calls": 25,
+        "ms": 2.731
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(73): kv_source_owner_rank": {
+        "calls": 280,
+        "ms": 2.532
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(115): swa_cache_owner_rank": {
+        "calls": 247,
+        "ms": 2.43
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(57): get_layer_owner": {
+        "calls": 280,
+        "ms": 1.922
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(293): insert_cache": {
+        "calls": 25,
+        "ms": 1.649
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(124): plan": {
+        "calls": 18,
+        "ms": 1.496
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(232): _is_owner": {
+        "calls": 50,
+        "ms": 1.237
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(36): get_layer_shard_range": {
+        "calls": 850,
+        "ms": 1.092
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1375): _prefill_workspace_shapes": {
+        "calls": 160,
+        "ms": 0.375
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(486): <genexpr>": {
+        "calls": 368,
+        "ms": 0.141
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(420): __call__": {
+        "calls": 16,
+        "ms": 0.133
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(228): layer_split_state": {
+        "calls": 440,
+        "ms": 0.115
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(386): dispatch": {
+        "calls": 16,
+        "ms": 0.106
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(485): <genexpr>": {
+        "calls": 184,
+        "ms": 0.092
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(1205): __call__": {
+        "calls": 16,
+        "ms": 0.062
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(19): trim_empty_edges": {
+        "calls": 18,
+        "ms": 0.042
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(658): gather_num_workers": {
+        "calls": 160,
+        "ms": 0.038
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(911): build_tile_scheduler": {
+        "calls": 20,
+        "ms": 0.018
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(42): __init__": {
+        "calls": 18,
+        "ms": 0.005
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(33): __init__": {
+        "calls": 3,
+        "ms": 0.001
+      }
+    },
+    "combine_kernels": {
+      "Kernel": {
+        "calls": 160,
+        "ms": 2.451
+      },
+      "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)": {
+        "calls": 160,
+        "ms": 1.281
+      }
+    },
+    "combine_variants": {}
+  },
+  {
+    "rank": 2,
+    "trace": "dp0_pp0_tp0_dcp0_ep2_rank2.1796430631280216416.pt.trace.json.gz",
+    "python": {
+      "hcu_vllm_das/v41_pcp_layer_split.py(147): forward_mqa": {
+        "calls": 200,
+        "ms": 235.303
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(964): forward_mqa": {
+        "calls": 120,
+        "ms": 159.792
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(50): _forward_prefill": {
+        "calls": 120,
+        "ms": 145.283
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1224): _forward_prefill": {
+        "calls": 120,
+        "ms": 142.404
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(60): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 98.755
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(669): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 97.434
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm": {
+        "calls": 205,
+        "ms": 85.824
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a": {
+        "calls": 200,
+        "ms": 78.646
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(76): _fused_qnorm_rope_kv_insert": {
+        "calls": 200,
+        "ms": 74.504
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(873): _split_qkv_and_norm": {
+        "calls": 205,
+        "ms": 68.442
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(31): forward": {
+        "calls": 40,
+        "ms": 61.293
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(457): broadcast_kv_source_cache": {
+        "calls": 354,
+        "ms": 53.167
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(542): _broadcast_pages": {
+        "calls": 184,
+        "ms": 42.696
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(114): _broadcast_swa_cache": {
+        "calls": 200,
+        "ms": 36.642
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(917): combine_topk_swa_indices": {
+        "calls": 120,
+        "ms": 23.744
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(104): try_prepared_prefill": {
+        "calls": 120,
+        "ms": 19.526
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(764): dequantize_and_gather_k_cache": {
+        "calls": 120,
+        "ms": 19.23
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(666): dequantize_and_gather_k_cache_triton": {
+        "calls": 120,
+        "ms": 18.833
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(260): get_prefill_chunk_plan": {
+        "calls": 120,
+        "ms": 18.466
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(1190): __call__": {
+        "calls": 120,
+        "ms": 18.293
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(376): build": {
+        "calls": 20,
+        "ms": 17.568
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(138): _broadcast_compressed_cache": {
+        "calls": 200,
+        "ms": 15.243
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(585): build": {
+        "calls": 20,
+        "ms": 11.027
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(89): forward_kv": {
+        "calls": 5,
+        "ms": 9.627
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(85): _prefix_owner_rank": {
+        "calls": 280,
+        "ms": 7.406
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(85): _attention": {
+        "calls": 18,
+        "ms": 4.948
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(51): _gather": {
+        "calls": 36,
+        "ms": 4.047
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(128): owner_swa_write_metadata": {
+        "calls": 47,
+        "ms": 3.155
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(26): _produce_k": {
+        "calls": 25,
+        "ms": 2.785
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(947): _build_deepseek_v4_metadata": {
+        "calls": 20,
+        "ms": 2.653
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(115): swa_cache_owner_rank": {
+        "calls": 247,
+        "ms": 2.599
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(73): kv_source_owner_rank": {
+        "calls": 280,
+        "ms": 2.435
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(57): get_layer_owner": {
+        "calls": 280,
+        "ms": 1.854
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(293): insert_cache": {
+        "calls": 25,
+        "ms": 1.659
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(124): plan": {
+        "calls": 18,
+        "ms": 1.482
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(232): _is_owner": {
+        "calls": 50,
+        "ms": 1.244
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(36): get_layer_shard_range": {
+        "calls": 850,
+        "ms": 1.061
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1375): _prefill_workspace_shapes": {
+        "calls": 120,
+        "ms": 0.261
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(486): <genexpr>": {
+        "calls": 368,
+        "ms": 0.12
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(228): layer_split_state": {
+        "calls": 440,
+        "ms": 0.113
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(420): __call__": {
+        "calls": 12,
+        "ms": 0.106
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(485): <genexpr>": {
+        "calls": 184,
+        "ms": 0.089
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(386): dispatch": {
+        "calls": 12,
+        "ms": 0.08
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(1205): __call__": {
+        "calls": 12,
+        "ms": 0.045
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(19): trim_empty_edges": {
+        "calls": 18,
+        "ms": 0.041
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(658): gather_num_workers": {
+        "calls": 120,
+        "ms": 0.034
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(911): build_tile_scheduler": {
+        "calls": 20,
+        "ms": 0.019
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(42): __init__": {
+        "calls": 18,
+        "ms": 0.005
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(33): __init__": {
+        "calls": 3,
+        "ms": 0.001
+      }
+    },
+    "combine_kernels": {
+      "Kernel": {
+        "calls": 120,
+        "ms": 1.986
+      },
+      "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)": {
+        "calls": 120,
+        "ms": 1.072
+      }
+    },
+    "combine_variants": {}
+  },
+  {
+    "rank": 3,
+    "trace": "dp0_pp0_tp0_dcp0_ep3_rank3.1796430628999122953.pt.trace.json.gz",
+    "python": {
+      "hcu_vllm_das/v41_pcp_layer_split.py(147): forward_mqa": {
+        "calls": 200,
+        "ms": 251.422
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(964): forward_mqa": {
+        "calls": 120,
+        "ms": 170.696
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(50): _forward_prefill": {
+        "calls": 120,
+        "ms": 155.717
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1224): _forward_prefill": {
+        "calls": 120,
+        "ms": 152.977
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(60): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 105.825
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(669): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 104.492
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm": {
+        "calls": 205,
+        "ms": 92.117
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a": {
+        "calls": 200,
+        "ms": 84.011
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(76): _fused_qnorm_rope_kv_insert": {
+        "calls": 200,
+        "ms": 77.675
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(873): _split_qkv_and_norm": {
+        "calls": 205,
+        "ms": 73.464
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(31): forward": {
+        "calls": 40,
+        "ms": 63.657
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(457): broadcast_kv_source_cache": {
+        "calls": 354,
+        "ms": 57.048
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(542): _broadcast_pages": {
+        "calls": 184,
+        "ms": 45.571
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(114): _broadcast_swa_cache": {
+        "calls": 200,
+        "ms": 39.736
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(917): combine_topk_swa_indices": {
+        "calls": 120,
+        "ms": 25.006
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(764): dequantize_and_gather_k_cache": {
+        "calls": 120,
+        "ms": 24.661
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(666): dequantize_and_gather_k_cache_triton": {
+        "calls": 120,
+        "ms": 24.232
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(1190): __call__": {
+        "calls": 120,
+        "ms": 19.39
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(104): try_prepared_prefill": {
+        "calls": 120,
+        "ms": 19.247
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(260): get_prefill_chunk_plan": {
+        "calls": 120,
+        "ms": 19.032
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(376): build": {
+        "calls": 20,
+        "ms": 18.366
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(138): _broadcast_compressed_cache": {
+        "calls": 200,
+        "ms": 16.161
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(89): forward_kv": {
+        "calls": 5,
+        "ms": 13.36
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(585): build": {
+        "calls": 20,
+        "ms": 12.071
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(85): _prefix_owner_rank": {
+        "calls": 280,
+        "ms": 8.08
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(26): _produce_k": {
+        "calls": 25,
+        "ms": 5.082
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(85): _attention": {
+        "calls": 18,
+        "ms": 4.867
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(51): _gather": {
+        "calls": 36,
+        "ms": 4.02
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(128): owner_swa_write_metadata": {
+        "calls": 47,
+        "ms": 3.742
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(947): _build_deepseek_v4_metadata": {
+        "calls": 20,
+        "ms": 3.115
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(293): insert_cache": {
+        "calls": 25,
+        "ms": 2.835
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(73): kv_source_owner_rank": {
+        "calls": 280,
+        "ms": 2.677
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(115): swa_cache_owner_rank": {
+        "calls": 247,
+        "ms": 2.548
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(57): get_layer_owner": {
+        "calls": 280,
+        "ms": 2.048
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(124): plan": {
+        "calls": 18,
+        "ms": 1.478
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(232): _is_owner": {
+        "calls": 50,
+        "ms": 1.457
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(36): get_layer_shard_range": {
+        "calls": 850,
+        "ms": 1.167
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1375): _prefill_workspace_shapes": {
+        "calls": 120,
+        "ms": 0.275
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(486): <genexpr>": {
+        "calls": 368,
+        "ms": 0.133
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(228): layer_split_state": {
+        "calls": 440,
+        "ms": 0.109
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(420): __call__": {
+        "calls": 12,
+        "ms": 0.104
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(485): <genexpr>": {
+        "calls": 184,
+        "ms": 0.097
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(386): dispatch": {
+        "calls": 12,
+        "ms": 0.079
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(1205): __call__": {
+        "calls": 12,
+        "ms": 0.051
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(19): trim_empty_edges": {
+        "calls": 18,
+        "ms": 0.046
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(658): gather_num_workers": {
+        "calls": 120,
+        "ms": 0.031
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(911): build_tile_scheduler": {
+        "calls": 20,
+        "ms": 0.019
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(42): __init__": {
+        "calls": 18,
+        "ms": 0.005
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(33): __init__": {
+        "calls": 3,
+        "ms": 0.001
+      }
+    },
+    "combine_kernels": {
+      "Kernel": {
+        "calls": 120,
+        "ms": 1.954
+      },
+      "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)": {
+        "calls": 120,
+        "ms": 1.07
+      }
+    },
+    "combine_variants": {}
+  },
+  {
+    "rank": 4,
+    "trace": "dp0_pp0_tp0_dcp0_ep4_rank4.1796430629328273136.pt.trace.json.gz",
+    "python": {
+      "hcu_vllm_das/v41_pcp_layer_split.py(147): forward_mqa": {
+        "calls": 200,
+        "ms": 212.757
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(964): forward_mqa": {
+        "calls": 100,
+        "ms": 136.922
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(50): _forward_prefill": {
+        "calls": 100,
+        "ms": 124.689
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1224): _forward_prefill": {
+        "calls": 100,
+        "ms": 122.176
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(60): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 105.956
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(669): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 104.631
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm": {
+        "calls": 205,
+        "ms": 92.642
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a": {
+        "calls": 200,
+        "ms": 84.128
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(76): _fused_qnorm_rope_kv_insert": {
+        "calls": 200,
+        "ms": 79.257
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(873): _split_qkv_and_norm": {
+        "calls": 205,
+        "ms": 73.025
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(31): forward": {
+        "calls": 40,
+        "ms": 64.052
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(457): broadcast_kv_source_cache": {
+        "calls": 354,
+        "ms": 56.028
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(542): _broadcast_pages": {
+        "calls": 184,
+        "ms": 44.75
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(114): _broadcast_swa_cache": {
+        "calls": 200,
+        "ms": 38.239
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(917): combine_topk_swa_indices": {
+        "calls": 100,
+        "ms": 20.484
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(104): try_prepared_prefill": {
+        "calls": 100,
+        "ms": 19.867
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(764): dequantize_and_gather_k_cache": {
+        "calls": 100,
+        "ms": 16.866
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(376): build": {
+        "calls": 20,
+        "ms": 16.591
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(666): dequantize_and_gather_k_cache_triton": {
+        "calls": 100,
+        "ms": 16.503
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(1190): __call__": {
+        "calls": 100,
+        "ms": 15.953
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(260): get_prefill_chunk_plan": {
+        "calls": 100,
+        "ms": 15.731
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(138): _broadcast_compressed_cache": {
+        "calls": 200,
+        "ms": 15.614
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(585): build": {
+        "calls": 20,
+        "ms": 10.017
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(89): forward_kv": {
+        "calls": 5,
+        "ms": 9.851
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(85): _prefix_owner_rank": {
+        "calls": 280,
+        "ms": 7.885
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(85): _attention": {
+        "calls": 18,
+        "ms": 5.165
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(51): _gather": {
+        "calls": 36,
+        "ms": 4.121
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(128): owner_swa_write_metadata": {
+        "calls": 47,
+        "ms": 2.851
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(115): swa_cache_owner_rank": {
+        "calls": 247,
+        "ms": 2.696
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(73): kv_source_owner_rank": {
+        "calls": 280,
+        "ms": 2.592
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(947): _build_deepseek_v4_metadata": {
+        "calls": 20,
+        "ms": 2.23
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(57): get_layer_owner": {
+        "calls": 280,
+        "ms": 1.98
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(124): plan": {
+        "calls": 18,
+        "ms": 1.536
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(232): _is_owner": {
+        "calls": 50,
+        "ms": 1.295
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(36): get_layer_shard_range": {
+        "calls": 850,
+        "ms": 1.163
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(26): _produce_k": {
+        "calls": 25,
+        "ms": 0.755
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(293): insert_cache": {
+        "calls": 25,
+        "ms": 0.744
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1375): _prefill_workspace_shapes": {
+        "calls": 100,
+        "ms": 0.222
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(486): <genexpr>": {
+        "calls": 368,
+        "ms": 0.138
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(228): layer_split_state": {
+        "calls": 440,
+        "ms": 0.099
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(485): <genexpr>": {
+        "calls": 184,
+        "ms": 0.095
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(420): __call__": {
+        "calls": 10,
+        "ms": 0.086
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(386): dispatch": {
+        "calls": 10,
+        "ms": 0.065
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(19): trim_empty_edges": {
+        "calls": 18,
+        "ms": 0.04
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(1205): __call__": {
+        "calls": 10,
+        "ms": 0.036
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(658): gather_num_workers": {
+        "calls": 100,
+        "ms": 0.029
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(911): build_tile_scheduler": {
+        "calls": 20,
+        "ms": 0.018
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(42): __init__": {
+        "calls": 18,
+        "ms": 0.005
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(33): __init__": {
+        "calls": 3,
+        "ms": 0.001
+      }
+    },
+    "combine_kernels": {
+      "Kernel": {
+        "calls": 100,
+        "ms": 1.73
+      },
+      "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)": {
+        "calls": 100,
+        "ms": 0.967
+      }
+    },
+    "combine_variants": {}
+  },
+  {
+    "rank": 5,
+    "trace": "dp0_pp0_tp0_dcp0_ep5_rank5.1796430629166398531.pt.trace.json.gz",
+    "python": {
+      "hcu_vllm_das/v41_pcp_layer_split.py(147): forward_mqa": {
+        "calls": 200,
+        "ms": 211.665
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(964): forward_mqa": {
+        "calls": 100,
+        "ms": 137.176
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(50): _forward_prefill": {
+        "calls": 100,
+        "ms": 125.062
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1224): _forward_prefill": {
+        "calls": 100,
+        "ms": 122.581
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(60): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 106.652
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(669): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 105.287
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm": {
+        "calls": 205,
+        "ms": 92.899
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a": {
+        "calls": 200,
+        "ms": 82.731
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(76): _fused_qnorm_rope_kv_insert": {
+        "calls": 200,
+        "ms": 75.787
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(873): _split_qkv_and_norm": {
+        "calls": 205,
+        "ms": 74.717
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(31): forward": {
+        "calls": 40,
+        "ms": 61.04
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(457): broadcast_kv_source_cache": {
+        "calls": 354,
+        "ms": 53.679
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(542): _broadcast_pages": {
+        "calls": 184,
+        "ms": 42.682
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(114): _broadcast_swa_cache": {
+        "calls": 200,
+        "ms": 37.267
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(917): combine_topk_swa_indices": {
+        "calls": 100,
+        "ms": 20.721
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(104): try_prepared_prefill": {
+        "calls": 100,
+        "ms": 18.883
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(764): dequantize_and_gather_k_cache": {
+        "calls": 100,
+        "ms": 17.648
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(666): dequantize_and_gather_k_cache_triton": {
+        "calls": 100,
+        "ms": 17.276
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(1190): __call__": {
+        "calls": 100,
+        "ms": 16.185
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(260): get_prefill_chunk_plan": {
+        "calls": 100,
+        "ms": 16.003
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(376): build": {
+        "calls": 20,
+        "ms": 15.982
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(138): _broadcast_compressed_cache": {
+        "calls": 200,
+        "ms": 15.516
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(89): forward_kv": {
+        "calls": 5,
+        "ms": 10.105
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(585): build": {
+        "calls": 20,
+        "ms": 9.958
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(85): _prefix_owner_rank": {
+        "calls": 280,
+        "ms": 7.828
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(85): _attention": {
+        "calls": 18,
+        "ms": 4.742
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(51): _gather": {
+        "calls": 36,
+        "ms": 4.008
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(128): owner_swa_write_metadata": {
+        "calls": 47,
+        "ms": 3.316
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(73): kv_source_owner_rank": {
+        "calls": 280,
+        "ms": 2.636
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(115): swa_cache_owner_rank": {
+        "calls": 247,
+        "ms": 2.546
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(947): _build_deepseek_v4_metadata": {
+        "calls": 20,
+        "ms": 2.265
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(57): get_layer_owner": {
+        "calls": 280,
+        "ms": 1.997
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(124): plan": {
+        "calls": 18,
+        "ms": 1.426
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(232): _is_owner": {
+        "calls": 50,
+        "ms": 1.305
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(36): get_layer_shard_range": {
+        "calls": 850,
+        "ms": 1.148
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(26): _produce_k": {
+        "calls": 25,
+        "ms": 0.769
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(293): insert_cache": {
+        "calls": 25,
+        "ms": 0.732
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1375): _prefill_workspace_shapes": {
+        "calls": 100,
+        "ms": 0.226
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(486): <genexpr>": {
+        "calls": 368,
+        "ms": 0.134
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(420): __call__": {
+        "calls": 10,
+        "ms": 0.101
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(228): layer_split_state": {
+        "calls": 440,
+        "ms": 0.1
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(485): <genexpr>": {
+        "calls": 184,
+        "ms": 0.098
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(386): dispatch": {
+        "calls": 10,
+        "ms": 0.073
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(1205): __call__": {
+        "calls": 10,
+        "ms": 0.046
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(19): trim_empty_edges": {
+        "calls": 18,
+        "ms": 0.041
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(658): gather_num_workers": {
+        "calls": 100,
+        "ms": 0.026
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(911): build_tile_scheduler": {
+        "calls": 20,
+        "ms": 0.018
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(42): __init__": {
+        "calls": 18,
+        "ms": 0.005
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(33): __init__": {
+        "calls": 3,
+        "ms": 0.001
+      }
+    },
+    "combine_kernels": {
+      "Kernel": {
+        "calls": 100,
+        "ms": 1.72
+      },
+      "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)": {
+        "calls": 100,
+        "ms": 0.963
+      }
+    },
+    "combine_variants": {}
+  },
+  {
+    "rank": 6,
+    "trace": "dp0_pp0_tp0_dcp0_ep6_rank6.1796430630997853094.pt.trace.json.gz",
+    "python": {
+      "hcu_vllm_das/v41_pcp_layer_split.py(147): forward_mqa": {
+        "calls": 200,
+        "ms": 204.569
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(964): forward_mqa": {
+        "calls": 100,
+        "ms": 130.762
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(50): _forward_prefill": {
+        "calls": 100,
+        "ms": 119.105
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1224): _forward_prefill": {
+        "calls": 100,
+        "ms": 116.678
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(60): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 100.457
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(669): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 99.139
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm": {
+        "calls": 205,
+        "ms": 87.35
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a": {
+        "calls": 200,
+        "ms": 77.75
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(76): _fused_qnorm_rope_kv_insert": {
+        "calls": 200,
+        "ms": 75.944
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(873): _split_qkv_and_norm": {
+        "calls": 205,
+        "ms": 70.078
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(31): forward": {
+        "calls": 40,
+        "ms": 58.505
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(457): broadcast_kv_source_cache": {
+        "calls": 354,
+        "ms": 53.624
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(542): _broadcast_pages": {
+        "calls": 184,
+        "ms": 43.07
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(114): _broadcast_swa_cache": {
+        "calls": 200,
+        "ms": 37.342
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(104): try_prepared_prefill": {
+        "calls": 100,
+        "ms": 19.465
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(917): combine_topk_swa_indices": {
+        "calls": 100,
+        "ms": 19.321
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(764): dequantize_and_gather_k_cache": {
+        "calls": 100,
+        "ms": 16.202
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(666): dequantize_and_gather_k_cache_triton": {
+        "calls": 100,
+        "ms": 15.89
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(376): build": {
+        "calls": 20,
+        "ms": 15.579
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(260): get_prefill_chunk_plan": {
+        "calls": 100,
+        "ms": 15.347
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(138): _broadcast_compressed_cache": {
+        "calls": 200,
+        "ms": 15.059
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(1190): __call__": {
+        "calls": 100,
+        "ms": 14.956
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(89): forward_kv": {
+        "calls": 5,
+        "ms": 9.51
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(585): build": {
+        "calls": 20,
+        "ms": 9.48
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(85): _prefix_owner_rank": {
+        "calls": 280,
+        "ms": 7.533
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(85): _attention": {
+        "calls": 18,
+        "ms": 5.038
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(51): _gather": {
+        "calls": 36,
+        "ms": 4.11
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(128): owner_swa_write_metadata": {
+        "calls": 47,
+        "ms": 3.11
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(73): kv_source_owner_rank": {
+        "calls": 280,
+        "ms": 2.478
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(115): swa_cache_owner_rank": {
+        "calls": 247,
+        "ms": 2.464
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(947): _build_deepseek_v4_metadata": {
+        "calls": 20,
+        "ms": 2.199
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(57): get_layer_owner": {
+        "calls": 280,
+        "ms": 1.888
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(124): plan": {
+        "calls": 18,
+        "ms": 1.478
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(232): _is_owner": {
+        "calls": 50,
+        "ms": 1.237
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(36): get_layer_shard_range": {
+        "calls": 850,
+        "ms": 1.1
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(26): _produce_k": {
+        "calls": 25,
+        "ms": 0.732
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(293): insert_cache": {
+        "calls": 25,
+        "ms": 0.691
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1375): _prefill_workspace_shapes": {
+        "calls": 100,
+        "ms": 0.208
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(486): <genexpr>": {
+        "calls": 368,
+        "ms": 0.125
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(228): layer_split_state": {
+        "calls": 440,
+        "ms": 0.101
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(485): <genexpr>": {
+        "calls": 184,
+        "ms": 0.095
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(420): __call__": {
+        "calls": 10,
+        "ms": 0.078
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(386): dispatch": {
+        "calls": 10,
+        "ms": 0.059
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(19): trim_empty_edges": {
+        "calls": 18,
+        "ms": 0.042
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(1205): __call__": {
+        "calls": 10,
+        "ms": 0.036
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(658): gather_num_workers": {
+        "calls": 100,
+        "ms": 0.024
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(911): build_tile_scheduler": {
+        "calls": 20,
+        "ms": 0.017
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(42): __init__": {
+        "calls": 18,
+        "ms": 0.005
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(33): __init__": {
+        "calls": 3,
+        "ms": 0.001
+      }
+    },
+    "combine_kernels": {
+      "Kernel": {
+        "calls": 100,
+        "ms": 1.7
+      },
+      "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)": {
+        "calls": 100,
+        "ms": 0.964
+      }
+    },
+    "combine_variants": {}
+  },
+  {
+    "rank": 7,
+    "trace": "dp0_pp0_tp0_dcp0_ep7_rank7.1796430630772211239.pt.trace.json.gz",
+    "python": {
+      "hcu_vllm_das/v41_pcp_layer_split.py(147): forward_mqa": {
+        "calls": 200,
+        "ms": 207.543
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(964): forward_mqa": {
+        "calls": 100,
+        "ms": 133.962
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(50): _forward_prefill": {
+        "calls": 100,
+        "ms": 121.948
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1224): _forward_prefill": {
+        "calls": 100,
+        "ms": 119.562
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(60): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 99.766
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(669): _run_parallel_input_projections": {
+        "calls": 205,
+        "ms": 98.481
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(662): _fused_wqa_wkv_gemm": {
+        "calls": 205,
+        "ms": 86.76
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(957): _wo_b_after_wo_a": {
+        "calls": 200,
+        "ms": 79.639
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(76): _fused_qnorm_rope_kv_insert": {
+        "calls": 200,
+        "ms": 75.383
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(873): _split_qkv_and_norm": {
+        "calls": 205,
+        "ms": 69.908
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(31): forward": {
+        "calls": 40,
+        "ms": 59.721
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(457): broadcast_kv_source_cache": {
+        "calls": 354,
+        "ms": 53.27
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(542): _broadcast_pages": {
+        "calls": 184,
+        "ms": 42.49
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(114): _broadcast_swa_cache": {
+        "calls": 200,
+        "ms": 37.046
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(917): combine_topk_swa_indices": {
+        "calls": 100,
+        "ms": 20.24
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(104): try_prepared_prefill": {
+        "calls": 100,
+        "ms": 19.59
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(764): dequantize_and_gather_k_cache": {
+        "calls": 100,
+        "ms": 16.425
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(376): build": {
+        "calls": 20,
+        "ms": 16.152
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(666): dequantize_and_gather_k_cache_triton": {
+        "calls": 100,
+        "ms": 16.064
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(1190): __call__": {
+        "calls": 100,
+        "ms": 15.657
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(260): get_prefill_chunk_plan": {
+        "calls": 100,
+        "ms": 15.567
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(138): _broadcast_compressed_cache": {
+        "calls": 200,
+        "ms": 15.116
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(585): build": {
+        "calls": 20,
+        "ms": 9.865
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(89): forward_kv": {
+        "calls": 5,
+        "ms": 9.569
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(85): _prefix_owner_rank": {
+        "calls": 280,
+        "ms": 7.627
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(85): _attention": {
+        "calls": 18,
+        "ms": 4.918
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(51): _gather": {
+        "calls": 36,
+        "ms": 4.16
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(128): owner_swa_write_metadata": {
+        "calls": 47,
+        "ms": 3.175
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(73): kv_source_owner_rank": {
+        "calls": 280,
+        "ms": 2.524
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(115): swa_cache_owner_rank": {
+        "calls": 247,
+        "ms": 2.478
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(947): _build_deepseek_v4_metadata": {
+        "calls": 20,
+        "ms": 2.22
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(57): get_layer_owner": {
+        "calls": 280,
+        "ms": 1.933
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(124): plan": {
+        "calls": 18,
+        "ms": 1.537
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(232): _is_owner": {
+        "calls": 50,
+        "ms": 1.303
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(36): get_layer_shard_range": {
+        "calls": 850,
+        "ms": 1.111
+      },
+      "hcu_vllm_das/v41_pcp_layer_split.py(26): _produce_k": {
+        "calls": 25,
+        "ms": 0.785
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(293): insert_cache": {
+        "calls": 25,
+        "ms": 0.718
+      },
+      "vllm/models/deepseek_v41/amd/rocm.py(1375): _prefill_workspace_shapes": {
+        "calls": 100,
+        "ms": 0.237
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(486): <genexpr>": {
+        "calls": 368,
+        "ms": 0.132
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(228): layer_split_state": {
+        "calls": 440,
+        "ms": 0.104
+      },
+      "hcu_vllm_das/dsa_cache_layer_split.py(485): <genexpr>": {
+        "calls": 184,
+        "ms": 0.103
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(420): __call__": {
+        "calls": 10,
+        "ms": 0.081
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(386): dispatch": {
+        "calls": 10,
+        "ms": 0.062
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(19): trim_empty_edges": {
+        "calls": 18,
+        "ms": 0.05
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(1205): __call__": {
+        "calls": 10,
+        "ms": 0.035
+      },
+      "vllm/models/deepseek_v41/common/ops/cache_utils.py(658): gather_num_workers": {
+        "calls": 100,
+        "ms": 0.028
+      },
+      "vllm/v1/attention/backends/mla/sparse_swa.py(911): build_tile_scheduler": {
+        "calls": 20,
+        "ms": 0.019
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(42): __init__": {
+        "calls": 18,
+        "ms": 0.005
+      },
+      "hcu_vllm_das/dsv41/prefill_workspace.py(33): __init__": {
+        "calls": 3,
+        "ms": 0.001
+      }
+    },
+    "combine_kernels": {
+      "Kernel": {
+        "calls": 100,
+        "ms": 1.702
+      },
+      "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)": {
+        "calls": 100,
+        "ms": 0.962
+      }
+    },
+    "combine_variants": {}
+  }
+]

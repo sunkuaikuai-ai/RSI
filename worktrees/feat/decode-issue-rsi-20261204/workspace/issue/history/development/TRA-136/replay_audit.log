@@ -1,0 +1,28 @@
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+USDT:2026-12-10 17:17:55 644711:644711 SyncActivityProfilerHandler.cpp:52] profiler_start
+!!!!!!! Segfault encountered !!!!!!!
+  File "<unknown>", line 0, in hipGraphLaunch
+  File "<unknown>", line 0, in at::cuda::CUDAGraph::replay()
+  File "<unknown>", line 0, in torch::detail::wrap_pybind_function_impl_<void (at::cuda::CUDAGraph::*)(), 0ul, true>(void (at::cuda::CUDAGraph::*&&)(), std::integer_sequence<unsigned long, 0ul>, std::integral_constant<bool, true>)::{lambda(at::cuda::CUDAGraph&)#1}::operator()(at::cuda::CUDAGraph&) const
+  File "<unknown>", line 0, in pybind11::cpp_function::initialize<torch::detail::wrap_pybind_function_impl_<void (at::cuda::CUDAGraph::*)(), 0ul, true>(void (at::cuda::CUDAGraph::*&&)(), std::integer_sequence<unsigned long, 0ul>, std::integral_constant<bool, true>)::{lambda(at::cuda::CUDAGraph&)#1}, void, at::cuda::CUDAGraph&, pybind11::name, pybind11::is_method, pybind11::sibling>(void (at::cuda::CUDAGraph::*&&)(), void (*)(at::cuda::CUDAGraph&), pybind11::name const&, pybind11::is_method const&, pybind11::sibling const&)::{lambda(pybind11::detail::function_call&)#3}::_FUN(pybind11::detail::function_call&)
+  File "<unknown>", line 0, in pybind11::cpp_function::dispatcher(_object*, _object* const*, unsigned long, _object*)
+  File "Objects/methodobject.c", line 438, in cfunction_vectorcall_FASTCALL_KEYWORDS
+  File "./Include/internal/pycore_call.h", line 92, in _PyObject_VectorcallTstate
+  File "Objects/call.c", line 325, in PyObject_Vectorcall
+  File "Python/bytecodes.c", line 2715, in _PyEval_EvalFrameDefault
+  File "Python/ceval.c", line 580, in PyEval_EvalCode
+  File "Python/pythonrun.c", line 1757, in run_eval_code_obj
+  File "Python/pythonrun.c", line 1778, in run_mod
+  File "Python/pythonrun.c", line 1674, in pyrun_file
+  File "Python/pythonrun.c", line 459, in _PyRun_SimpleFileObject
+  File "Python/pythonrun.c", line 78, in _PyRun_AnyFileObject
+  File "Modules/main.c", line 361, in pymain_run_file_obj
+  File "Modules/main.c", line 380, in pymain_run_file
+  File "Modules/main.c", line 634, in pymain_run_python
+  File "Modules/main.c", line 714, in Py_RunMain
+  File "Modules/main.c", line 768, in Py_BytesMain
+  File "<unknown>", line 0, in _start
+  File "<unknown>", line 0, in 0xffffffffffffffff
+
+timeout: the monitored command dumped core

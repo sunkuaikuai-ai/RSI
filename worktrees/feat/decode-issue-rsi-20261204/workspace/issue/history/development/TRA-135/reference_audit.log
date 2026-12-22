@@ -1,0 +1,22 @@
+csrc/kernels/internode_ll_ipc_fast.cuh different phase2 b5994c2bf2418c34360487c99b767c7a0b97ddefb8919f7bc0acc3aaf0e0db34 ref 5e1b5ac33016c172596c4a0d4216f33cbc6863a7b09bf6d1906982475cd5e720
+csrc/kernels/internode_ll.cu different phase2 abc8ce95c27d9b567b1a8ce855bc984d1f98167652dbe428d3e9577f609d6db0 ref c17c0aeec8a9d570f54e9d5e4df833e673ae254abae0894ca3f1bb0a30701dbc
+csrc/deep_ep.cu different phase2 d123cf09cdd786f43b74feabe89d59ffff1b4fc390f998ab4cf521e7289979ca ref 6515603e6843719455c79321b65c0078e51798e538efb1d72489b90701f14e98
+deep_ep/buffer.py identical phase2 3a754b6fc6e68f80b5212f2cf8762477f78bacdeffb94c794b6b784fb0ac13c9 ref 3a754b6fc6e68f80b5212f2cf8762477f78bacdeffb94c794b6b784fb0ac13c9
+csrc/deep_ep.cu
+240 CUDA_CHECK(hipMalloc(&ll_cached_workspace, 64 * 1024));
+1899 inline bool is_rank_signal_enabled() {
+2427 const bool use_rank_signal = use_ipc_fast && is_rank_signal_enabled() &&
+2428 (!combine_wait_recv_cost_stats.has_value());
+csrc/kernels/internode_ll_ipc_fast.cuh
+627 if constexpr (kRankSignal) {
+629 s_is_last_cta = 0;
+756 if constexpr (kRankSignal) {
+761 ipc_fast_grid_barrier<false>(curr_combine_barrier, num_sms);
+773 s_is_last_cta = 1;
+1047 } else if constexpr (kRankSignal) {
+csrc/kernels/internode_ll.cu
+185 int* cached_reset_counters) {
+209 if (cached_reset_counters != nullptr and thread_id < 8)
+210 cached_reset_counters[thread_id] = 0;
+224 int* cached_reset_counters) {
+231 reset_counters, cached_reset_counters);

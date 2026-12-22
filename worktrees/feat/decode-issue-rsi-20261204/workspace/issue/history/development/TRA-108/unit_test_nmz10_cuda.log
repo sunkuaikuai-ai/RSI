@@ -1,0 +1,43 @@
+test_buffer_cache_keeps_draft_and_other_callers_on_native_abi (__main__.OfflineTests.test_buffer_cache_keeps_draft_and_other_callers_on_native_abi) ... ok
+test_callbacks_are_drained_on_shared_failure (__main__.OfflineTests.test_callbacks_are_drained_on_shared_failure) ... ok
+test_flags_and_ep8_capacity_fallback (__main__.OfflineTests.test_flags_and_ep8_capacity_fallback) ... ok
+test_model_binding_is_target_only_and_idempotent (__main__.OfflineTests.test_model_binding_is_target_only_and_idempotent) ... ok
+test_modes_all_buckets_and_dependency_edges (__main__.OfflineTests.test_modes_all_buckets_and_dependency_edges) ... ok
+test_outside_verified_signal_layout_never_launches_send (__main__.OfflineTests.test_outside_verified_signal_layout_never_launches_send) ... ok
+test_shared_modes_work_with_preexisting_prepare (__main__.OfflineTests.test_shared_modes_work_with_preexisting_prepare) ... ok
+test_shared_safety_gate_preserves_native_order (__main__.OfflineTests.test_shared_safety_gate_preserves_native_order) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.652s
+
+OK
+CUDA Graph mock replay passed for 20 buckets x 6 modes x 3 replays, reserved peak 268435456 bytes
+nanobind: leaked 4 instances!
+ - leaked instance 0x7fddc25d5628 of type "triton._C.libtriton.ir.attribute"
+ - leaked instance 0x7fddc25d7448 of type "triton._C.libtriton.ir.attribute"
+ - leaked instance 0x7fddc25d4cc8 of type "triton._C.libtriton.ir.attribute"
+ - leaked instance 0x7fddc25d4468 of type "triton._C.libtriton.ir.attribute"
+nanobind: leaked 9 types!
+ - leaked type "triton._C.libtriton.ir.type"
+ - leaked type "CACHE_MODIFIER"
+ - leaked type "triton._C.libtriton.ir.value"
+ - leaked type "triton._C.libtriton.gluon_ir.GluonOpBuilder"
+ - leaked type "triton._C.libtriton.ir.builder"
+ - leaked type "ATOMIC_OP"
+ - leaked type "PROPAGATE_NAN"
+ - leaked type "MEM_SEMANTIC"
+ - leaked type "triton._C.libtriton.ir.attribute"
+nanobind: leaked 363 functions!
+ - leaked function "create_hcu_abarrier_test_wait"
+ - leaked function "get_int1_ty"
+ - leaked function "get_fp32"
+ - leaked function "create_async_tma_copy_global_to_local"
+ - leaked function "get_int16_ty"
+ - leaked function "get_scaled_upcast_fp4_scale_layout"
+ - leaked function "create_fcmpOLE"
+ - leaked function "is_integer"
+ - leaked function "create_broadcast"
+ - leaked function "create_store"
+ - ... skipped remainder
+nanobind: this is likely caused by a reference counting issue in the binding code.
+See https://nanobind.readthedocs.io/en/latest/refleaks.html

@@ -1,0 +1,80 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+index b58ebb3..727f933 100644
+--- a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
++++ b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+@@ -7,6 +7,8 @@ only owns cache write filtering, cache broadcasts and placement metadata.
+ import copy
+ from functools import cache
+ 
++import torch.distributed as dist
++from vllm.distributed import get_pcp_group
+ from vllm.forward_context import get_forward_context, override_forward_context
+ from vllm.models.deepseek_v41.attention import DeepseekV4Attention
+ from hcu_adapter.kernels import pcp_fork
+@@ -20,6 +22,20 @@ from .dsa_cache_layer_split import (
+ 
+ _base = pcp_fork.build_classes()
+ 
++
++def _gather_compressor_latent(latent, owner_rank):
++    pcp = get_pcp_group()
++    latent = latent.contiguous()
++    gathered = None
++    chunks = None
++    if pcp.rank_in_group == owner_rank:
++        gathered = latent.new_empty((pcp.world_size, *latent.shape))
++        chunks = list(gathered.unbind(0))
++    dist.gather(latent, gather_list=chunks, dst=pcp.ranks[owner_rank],
++                group=pcp.device_group)
++    return None if gathered is None else gathered.flatten(0, 1)
++
++
+ class LayerSplitIndexerMixin:
+     """Share placement semantics across the distinct FP8 and FP4 producers."""
+ 
+@@ -47,6 +63,45 @@ class LayerSplitAttentionMixin:
+ 
+     _compressed_kv_cache = DeepseekV4Attention._compressed_kv_cache
+ 
++    def forward(self, positions, hidden_states, llama_4_scaling=None):
++        state = layer_split_state()
++        pages = active_prefill_pages()
++        compressor = self.compressor
++        metadata = get_forward_context().attn_metadata
++        if (state is None or state[0] != 8 or not self.use_pcp or pages is None
++                or compressor is None or compressor.k_cache_prefix not in pages.by_prefix
++                or not isinstance(metadata, dict)
++                or getattr(self._prepare_and_attn_fn, '__func__', None)
++                is not DeepseekV4Attention._prepare_and_attn):
++            return super().forward(positions, hidden_states, llama_4_scaling)
++
++        attn_out = self._alloc_attn_out(hidden_states.shape[0], hidden_states)
++        qr_kv, kv_score, indexer_weights = self._run_parallel_input_projections(hidden_states)
++        qr, qr_scale, kv = self._split_qkv_and_norm(qr_kv)
++        q = self._wq_b_proj(qr, qr_scale).view(-1, self.n_local_heads, self.head_dim)
++        q = self._fused_qnorm_rope_kv_insert(q, kv, positions, metadata)
++        latent = compressor(kv_score, positions)
++
++        cache_positions = positions
++        cache_latent = None
++        if latent is not None:
++            cache_positions = metadata[self.swa_cache_layer.prefix].cache_positions
++            assert cache_positions is not None
++            owner = _prefix_owner_rank(compressor.k_cache_prefix, state[1], state[0])
++            cache_latent = _gather_compressor_latent(latent, owner)
++
++        index_q, index_q_scale, index_weights_out = None, None, None
++        if self.indexer is not None:
++            index_q, index_q_scale, index_weights_out = self.indexer(
++                qr, latent, indexer_weights, positions, self.indexer_rotary_emb, qr_scale,
++                cache_latent=cache_latent, cache_positions=cache_positions,
++            )
++        compressor.insert_cache(cache_latent, cache_positions, self.rotary_emb)
++        self._sparse_indexer_and_attn(
++            hidden_states, index_q, index_q_scale, index_weights_out, q, kv, positions, attn_out,
++        )
++        return self._o_proj(attn_out, positions)
++
+     def _forward_prefill(self, q, positions, compressed_k_cache, swa_k_cache, output,
+                          attn_metadata, swa_metadata, mxfp8_out=None):
+         from .dsv41.prefill_workspace import try_prepared_prefill

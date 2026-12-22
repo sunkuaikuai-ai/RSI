@@ -1,0 +1,45 @@
+{
+  "accepted_txns": [
+    "txn-f7bde328"
+  ],
+  "modules": {
+    "vllm_hcu.v1.executor.multiproc_executor": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-79/core.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-79/core.candidate.py",
+      "on": [
+        "core"
+      ],
+      "rsi": {
+        "targets": [
+          [
+            "HcuMultiprocExecutor.collective_rpc",
+            83
+          ]
+        ],
+        "base_hash": "114532410083aed0"
+      }
+    },
+    "hcu_adapter.bridges.vllm_worker": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-79/worker.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-79/worker.candidate.py",
+      "on": [
+        "worker"
+      ],
+      "rsi": {
+        "targets": [
+          [
+            "Worker.sample_tokens",
+            70
+          ]
+        ],
+        "base_hash": "e29077b4af66763b"
+      }
+    }
+  },
+  "witness": [
+    "hcu_adapter.bridges.vllm_worker:_mark_empty_drafts"
+  ],
+  "core_witness": [
+    "vllm_hcu.v1.executor.multiproc_executor:_empty_draft_reply"
+  ]
+}

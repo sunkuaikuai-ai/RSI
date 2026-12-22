@@ -1,0 +1,156 @@
+deep_ep loaded from: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-108-v3/DeepEP/deep_ep/__init__.py
+device: BW1100
+=== Alternate Hidden Sizes (2048, 7168) ===
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1209 05:54:00.450614 329306 ProcessGroupNCCL.cpp:1769] [PG ID 0 PG GUID 0 Rank 0] HeartbeatMonitor environments: TORCH_NCCL_ENABLE_MONITORING (Whether to kill program when no watchdog heartbeat detected): 1, TORCH_NCCL_DUMP_ON_TIMEOUT: 1, TORCH_NCCL_WAIT_TIMEOUT_DUMP_MILSEC: 15000, TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC: 480, TORCH_NCCL_COORD_CHECK_MILSEC: 1000, TORCH_NCCL_LOG_CPP_STACK_ON_UNCLEAN_SHUTDOWN: 1
+I1209 05:54:00.450639 329306 ProcessGroupNCCL.cpp:2108] [PG ID 0 PG GUID 0 Rank 0] PGNCCL Watchdog environments: TORCH_NCCL_RETHROW_CUDA_ERRORS: 1, TORCH_NCCL_PROPAGATE_ERROR: 0, TORCH_NCCL_DESYNC_DEBUG: 0
+I1209 05:54:00.450747 329306 ProcessGroupNCCL.cpp:1022] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 0
+I1209 05:54:00.450752 329306 ProcessGroupNCCL.cpp:1033] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL environments: NCCL version: 2.27.7, TORCH_NCCL_ASYNC_ERROR_HANDLING: 3, TORCH_NCCL_ENABLE_TIMING: 0, TORCH_NCCL_BLOCKING_WAIT: 0, TORCH_DISTRIBUTED_DEBUG: OFF, TORCH_NCCL_USE_TENSOR_REGISTER_ALLOCATOR_HOOK: 0, TORCH_NCCL_TRACE_BUFFER_SIZE: 2000, TORCH_NCCL_NAN_CHECK: 0, TORCH_NCCL_CUDA_EVENT_CACHE: 1
+I1209 05:54:00.548257 329306 ProcessGroupNCCL.cpp:1097] [PG ID 0 PG GUID 0(default_pg) Rank 0] Using non-blocking mode: 0
+I1209 05:54:00.742725 329306 ProcessGroupNCCL.cpp:3209] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL broadcast unique ID through store took 0.105798 ms
+I1209 05:54:00.742761 329306 NCCLUtils.cpp:90] Rank 0: creating NCCL communicator with mode: blocking
+I1209 05:54:01.106573 329306 ProcessGroupNCCL.cpp:3239] [PG ID 0 PG GUID 0(default_pg) Rank 0] NCCL_DEBUG: N/A
+  Hidden=2048 parity: BIT-EXACT disp | comb_max_abs=0: PASS
+  Hidden=7168 parity: BIT-EXACT disp | comb_max_abs=0: PASS
+I1209 05:54:01.281473 329306 ProcessGroupNCCL.cpp:1541] [PG ID 0 PG GUID 0(default_pg) Rank 0] Starting to destroy process group, flushing operations.
+I1209 05:54:01.284047 329306 ProcessGroupNCCL.cpp:1568] [PG ID 0 PG GUID 0(default_pg) Rank 0] Operations flushed, joining watchdog thread.
+I1209 05:54:01.284165 329306 ProcessGroupNCCL.cpp:2138] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1209 05:54:01.284173 329306 ProcessGroupNCCL.cpp:1579] [PG ID 0 PG GUID 0(default_pg) Rank 0] Watchdog joined, destroying NCCL communicators.
+I1209 05:54:01.293156 329306 ProcessGroupNCCL.cpp:1587] [PG ID 0 PG GUID 0(default_pg) Rank 0] Destroy complete.
+I1209 05:54:01.367221 329306 ProcessGroupNCCL.cpp:1592] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL destructor entered.
+I1209 05:54:01.367309 329306 ProcessGroupNCCL.cpp:1798] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+
+=== Stock Container deep_ep Cross-Check (b3e225d pre-patch baseline) ===
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1209 05:54:20.225543 330333 ProcessGroupNCCL.cpp:1769] [PG ID 0 PG GUID 0 Rank 0] HeartbeatMonitor environments: TORCH_NCCL_ENABLE_MONITORING (Whether to kill program when no watchdog heartbeat detected): 1, TORCH_NCCL_DUMP_ON_TIMEOUT: 1, TORCH_NCCL_WAIT_TIMEOUT_DUMP_MILSEC: 15000, TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC: 480, TORCH_NCCL_COORD_CHECK_MILSEC: 1000, TORCH_NCCL_LOG_CPP_STACK_ON_UNCLEAN_SHUTDOWN: 1
+I1209 05:54:20.225564 330333 ProcessGroupNCCL.cpp:2108] [PG ID 0 PG GUID 0 Rank 0] PGNCCL Watchdog environments: TORCH_NCCL_RETHROW_CUDA_ERRORS: 1, TORCH_NCCL_PROPAGATE_ERROR: 0, TORCH_NCCL_DESYNC_DEBUG: 0
+I1209 05:54:20.225675 330333 ProcessGroupNCCL.cpp:1022] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 0
+I1209 05:54:20.225679 330333 ProcessGroupNCCL.cpp:1033] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL environments: NCCL version: 2.27.7, TORCH_NCCL_ASYNC_ERROR_HANDLING: 3, TORCH_NCCL_ENABLE_TIMING: 0, TORCH_NCCL_BLOCKING_WAIT: 0, TORCH_DISTRIBUTED_DEBUG: OFF, TORCH_NCCL_USE_TENSOR_REGISTER_ALLOCATOR_HOOK: 0, TORCH_NCCL_TRACE_BUFFER_SIZE: 2000, TORCH_NCCL_NAN_CHECK: 0, TORCH_NCCL_CUDA_EVENT_CACHE: 1
+I1209 05:54:20.306135 330333 ProcessGroupNCCL.cpp:1097] [PG ID 0 PG GUID 0(default_pg) Rank 0] Using non-blocking mode: 0
+I1209 05:54:20.499687 330333 ProcessGroupNCCL.cpp:3209] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL broadcast unique ID through store took 0.070329 ms
+I1209 05:54:20.499723 330333 NCCLUtils.cpp:90] Rank 0: creating NCCL communicator with mode: blocking
+I1209 05:54:20.847774 330333 ProcessGroupNCCL.cpp:3239] [PG ID 0 PG GUID 0(default_pg) Rank 0] NCCL_DEBUG: N/A
+I1209 05:54:21.960706 330333 ProcessGroupNCCL.cpp:1541] [PG ID 0 PG GUID 0(default_pg) Rank 0] Starting to destroy process group, flushing operations.
+I1209 05:54:21.963241 330333 ProcessGroupNCCL.cpp:1568] [PG ID 0 PG GUID 0(default_pg) Rank 0] Operations flushed, joining watchdog thread.
+I1209 05:54:21.963320 330333 ProcessGroupNCCL.cpp:2138] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1209 05:54:21.963326 330333 ProcessGroupNCCL.cpp:1579] [PG ID 0 PG GUID 0(default_pg) Rank 0] Watchdog joined, destroying NCCL communicators.
+I1209 05:54:21.969631 330333 ProcessGroupNCCL.cpp:1587] [PG ID 0 PG GUID 0(default_pg) Rank 0] Destroy complete.
+I1209 05:54:22.071888 330333 ProcessGroupNCCL.cpp:1592] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL destructor entered.
+I1209 05:54:22.071969 330333 ProcessGroupNCCL.cpp:1798] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL heart beat monitor thread joined.
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1209 05:54:24.209369 328906 ProcessGroupNCCL.cpp:1769] [PG ID 0 PG GUID 0 Rank 0] HeartbeatMonitor environments: TORCH_NCCL_ENABLE_MONITORING (Whether to kill program when no watchdog heartbeat detected): 1, TORCH_NCCL_DUMP_ON_TIMEOUT: 1, TORCH_NCCL_WAIT_TIMEOUT_DUMP_MILSEC: 15000, TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC: 480, TORCH_NCCL_COORD_CHECK_MILSEC: 1000, TORCH_NCCL_LOG_CPP_STACK_ON_UNCLEAN_SHUTDOWN: 1
+I1209 05:54:24.209388 328906 ProcessGroupNCCL.cpp:2108] [PG ID 0 PG GUID 0 Rank 0] PGNCCL Watchdog environments: TORCH_NCCL_RETHROW_CUDA_ERRORS: 1, TORCH_NCCL_PROPAGATE_ERROR: 0, TORCH_NCCL_DESYNC_DEBUG: 0
+I1209 05:54:24.209455 328906 ProcessGroupNCCL.cpp:1022] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 0
+I1209 05:54:24.209460 328906 ProcessGroupNCCL.cpp:1033] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL environments: NCCL version: 2.27.7, TORCH_NCCL_ASYNC_ERROR_HANDLING: 3, TORCH_NCCL_ENABLE_TIMING: 0, TORCH_NCCL_BLOCKING_WAIT: 0, TORCH_DISTRIBUTED_DEBUG: OFF, TORCH_NCCL_USE_TENSOR_REGISTER_ALLOCATOR_HOOK: 0, TORCH_NCCL_TRACE_BUFFER_SIZE: 2000, TORCH_NCCL_NAN_CHECK: 0, TORCH_NCCL_CUDA_EVENT_CACHE: 1
+I1209 05:54:24.281548 328906 ProcessGroupNCCL.cpp:1097] [PG ID 0 PG GUID 0(default_pg) Rank 0] Using non-blocking mode: 0
+I1209 05:54:24.475745 328906 ProcessGroupNCCL.cpp:3209] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL broadcast unique ID through store took 0.093248 ms
+I1209 05:54:24.475777 328906 NCCLUtils.cpp:90] Rank 0: creating NCCL communicator with mode: blocking
+I1209 05:54:24.831513 328906 ProcessGroupNCCL.cpp:3239] [PG ID 0 PG GUID 0(default_pg) Rank 0] NCCL_DEBUG: N/A
+  vs container /usr/local/lib/python3.12/site-packages/deep_ep/__init__.py: M=24 384e INT8+BF16 disp=BIT-EXACT | comb_max_abs=0: PASS
+=== Gate 1: Exact Numerical Parity (HCU_DEEPEP_IPC_FAST=1 vs =0) ===
+  Target 384e topk=6 INT8 hook=True  M=  0: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M=  1: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M=  6: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M= 12: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M= 18: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M= 24: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M= 30: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M= 42: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M= 48: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M= 96: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=True  M=252: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M=  0: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M=  1: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M=  6: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M= 12: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M= 18: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M= 24: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M= 30: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M= 42: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M= 48: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M= 96: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=6 INT8 hook=False M=252: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=True  M=  1: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=True  M= 15: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=True  M= 20: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=True  M= 25: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=True  M= 40: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=False M=  1: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=False M= 15: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=False M= 20: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=False M= 25: disp=BIT-EXACT | comb_max_abs=0
+  Draft  128e topk=3 BF16 hook=False M= 40: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk= 1 INT8 hook=False M= 17: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk= 3 INT8 hook=False M= 17: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk= 6 INT8 hook=False M= 17: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk= 8 INT8 hook=False M= 17: disp=BIT-EXACT | comb_max_abs=0
+  Target 384e topk=16 INT8 hook=False M= 17: disp=BIT-EXACT | comb_max_abs=0
+  kHasStats=True M=24: comb_max_abs=0, wait_cost_stat=0
+  quant_group_size=128 fallback: PASS (combined shape=(24, 5120))
+Gate 1 PASS (overall max combine diff=0)
+
+=== Gate 2: Protocol, Clean, 384e<->128e Alternation & 0B-Alloc HIP Graph Replay ===
+  3-cycle Target(384e) <-> Draft(128e) alternation WITHOUT clean_low_latency_buffer: PASS
+  Runtime HCU_DEEPEP_IPC_FAST 0 <-> 1 toggle without re-clean: PASS
+  HIP Graph 5-step varying-input replay: 0 B alloc/replay, max_combine_diff=0: PASS
+
+=== Gate 3: 40L Target (384e) & 5L Draft (128e) Performance Benchmark ===
+Target 40L (384e, topk=6, cap=256, H=5120, INT8 dispatch, BF16 combine):
+  M= 12: hook=True 4.967ms -> 1.193ms (29.82us/L, 76.0% saved) | hook=False 4.239ms -> 1.360ms (34.01us/L, 67.9% saved)
+  M= 24: hook=True 4.626ms -> 1.335ms (33.38us/L, 71.1% saved) | hook=False 4.346ms -> 1.513ms (37.82us/L, 65.2% saved)
+  M= 30: hook=True 4.780ms -> 1.500ms (37.51us/L, 68.6% saved) | hook=False 4.508ms -> 1.663ms (41.57us/L, 63.1% saved)
+  M= 48: hook=True 5.196ms -> 1.957ms (48.92us/L, 62.3% saved) | hook=False 4.883ms -> 1.993ms (49.82us/L, 59.2% saved)
+  M= 96: hook=True 7.119ms -> 4.001ms (100.03us/L, 43.8% saved) | hook=False 6.905ms -> 4.192ms (104.80us/L, 39.3% saved)
+  M=252: hook=True 11.710ms -> 7.460ms (186.50us/L, 36.3% saved) | hook=False 11.337ms -> 7.576ms (189.40us/L, 33.2% saved)
+
+Single-op Profiler Breakdown (M=24, 30, 48, 20 iters):
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=24 fast=0 hook=True : disp=37.21us, comb=85.53us [combine=85.53us, dispatch=37.21us]
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=24 fast=0 hook=False: disp=36.32us, comb=77.70us [combine=77.70us, dispatch=36.32us]
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=24 fast=1 hook=True : disp=24.05us, comb=15.93us [combine_recv_ipc_fast_kernel=6.05us, combine_send_ipc_fast_kernel=9.88us, dispatch_recv_ipc_fast_kernel=9.50us, dispatch_send_ipc_fast_kernel=14.55us]
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=24 fast=1 hook=False: disp=26.39us, comb=20.80us [combine_full_ipc_fast_kernel=20.80us, dispatch_full_ipc_fast_kernel=26.39us]
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=30 fast=0 hook=True : disp=39.97us, comb=89.88us [combine=89.88us, dispatch=39.97us]
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=30 fast=0 hook=False: disp=39.99us, comb=86.89us [combine=86.89us, dispatch=39.99us]
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=30 fast=1 hook=True : disp=27.20us, comb=19.06us [combine_recv_ipc_fast_kernel=7.23us, combine_send_ipc_fast_kernel=11.83us, dispatch_recv_ipc_fast_kernel=12.07us, dispatch_send_ipc_fast_kernel=15.13us]
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:32 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=30 fast=1 hook=False: disp=29.53us, comb=24.22us [combine_full_ipc_fast_kernel=24.22us, dispatch_full_ipc_fast_kernel=29.53us]
+USDT:2026-12-09 05:54:33 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:33 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=48 fast=0 hook=True : disp=40.83us, comb=93.71us [combine=93.71us, dispatch=40.83us]
+USDT:2026-12-09 05:54:33 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:33 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=48 fast=0 hook=False: disp=39.76us, comb=83.18us [combine=83.18us, dispatch=39.76us]
+USDT:2026-12-09 05:54:33 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:33 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=48 fast=1 hook=True : disp=27.66us, comb=27.60us [combine_recv_ipc_fast_kernel=11.81us, combine_send_ipc_fast_kernel=15.79us, dispatch_recv_ipc_fast_kernel=11.43us, dispatch_send_ipc_fast_kernel=16.23us]
+USDT:2026-12-09 05:54:33 328906:328906 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-09 05:54:33 328906:328906 SyncActivityProfilerHandler.cpp:59] profiler_stop
+  M=48 fast=1 hook=False: disp=30.49us, comb=28.98us [combine_full_ipc_fast_kernel=28.98us, dispatch_full_ipc_fast_kernel=30.49us]
+
+Draft 5L (128e, topk=3, cap=256, H=5120, BF16 dispatch, BF16 combine):
+  Draft M=20: hook=True 0.323ms -> 0.162ms (32.39us/L) | hook=False 0.296ms -> 0.182ms (36.38us/L)
+  Draft M=25: hook=True 0.323ms -> 0.174ms (34.86us/L) | hook=False 0.302ms -> 0.197ms (39.45us/L)
+  Draft M=40: hook=True 0.340ms -> 0.190ms (38.06us/L) | hook=False 0.320ms -> 0.214ms (42.71us/L)
+I1209 05:54:33.712071 328906 ProcessGroupNCCL.cpp:1541] [PG ID 0 PG GUID 0(default_pg) Rank 0] Starting to destroy process group, flushing operations.
+I1209 05:54:33.714668 328906 ProcessGroupNCCL.cpp:1568] [PG ID 0 PG GUID 0(default_pg) Rank 0] Operations flushed, joining watchdog thread.
+I1209 05:54:33.714764 328906 ProcessGroupNCCL.cpp:2138] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1209 05:54:33.714772 328906 ProcessGroupNCCL.cpp:1579] [PG ID 0 PG GUID 0(default_pg) Rank 0] Watchdog joined, destroying NCCL communicators.
+
+ALL TRA-108-v3 GATES PASSED SUCCESSFULLY!
+I1209 05:54:33.720791 328906 ProcessGroupNCCL.cpp:1587] [PG ID 0 PG GUID 0(default_pg) Rank 0] Destroy complete.
+I1209 05:54:33.985538 328906 ProcessGroupNCCL.cpp:1592] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL destructor entered.
+I1209 05:54:33.985661 328906 ProcessGroupNCCL.cpp:1798] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL heart beat monitor thread joined.

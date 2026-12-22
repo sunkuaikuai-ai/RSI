@@ -1,0 +1,1583 @@
+{
+  "ok": true,
+  "outcome": "committed",
+  "txn": "txn-896e14c7",
+  "receipt": {
+    "schema": "rsipod-receipt/proposed-v1",
+    "kind": "txn",
+    "id": "txn-896e14c7",
+    "interface_version": "0",
+    "engine": {
+      "name": "vllm",
+      "version": "0.33.0",
+      "commit": null
+    },
+    "base_hash": "321f4465e267e4b4",
+    "patch_hash": "7bd8a7516ac49790",
+    "plan": {
+      "targets": {
+        "hcu_vllm_das.v41_pcp_layer_split": "auto"
+      },
+      "predicted_resources": [],
+      "recipes": [],
+      "certainty": null,
+      "accept": [],
+      "undo_resets": []
+    },
+    "actual_recipes": [
+      "R0 swap"
+    ],
+    "participants": {
+      "workers": {
+        "prepare": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": {
+                  "changed": true,
+                  "base_hash": "fbbf42c7b0cb6767",
+                  "new_hash": "7b26ec98f208b9ec",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000257,
+                  "targets_s": 0.001226,
+                  "analyze_s": 0.013137,
+                  "line_map_aliases": [
+                    [
+                      "LayerSplitAttentionMixin.forward_mqa",
+                      152,
+                      145
+                    ],
+                    [
+                      "LayerSplitAttentionMixin.get_kv_cache_spec",
+                      159,
+                      152
+                    ],
+                    [
+                      "HcuV41PcpAttention._indexer_cls",
+                      171,
+                      164
+                    ],
+                    [
+                      "dspark_attention_class",
+                      177,
+                      170
+                    ]
+                  ],
+                  "parse_s": 0.003132,
+                  "compile_s": 0.002579,
+                  "parse_compile_s": 0.005711,
+                  "suspended": false,
+                  "live_frames_s": 0.000162,
+                  "compare_s": 0.004269,
+                  "stage_s": 0.013899
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [
+                  [
+                    "LayerSplitAttentionMixin._run_parallel_input_projections",
+                    58
+                  ]
+                ]
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "prepare_s": 0.014209,
+              "pid": 972,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 7e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": {
+                  "changed": true,
+                  "base_hash": "fbbf42c7b0cb6767",
+                  "new_hash": "7b26ec98f208b9ec",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000226,
+                  "targets_s": 0.000757,
+                  "analyze_s": 0.012118,
+                  "line_map_aliases": [
+                    [
+                      "LayerSplitAttentionMixin.forward_mqa",
+                      152,
+                      145
+                    ],
+                    [
+                      "LayerSplitAttentionMixin.get_kv_cache_spec",
+                      159,
+                      152
+                    ],
+                    [
+                      "HcuV41PcpAttention._indexer_cls",
+                      171,
+                      164
+                    ],
+                    [
+                      "dspark_attention_class",
+                      177,
+                      170
+                    ]
+                  ],
+                  "parse_s": 0.002335,
+                  "compile_s": 0.002791,
+                  "parse_compile_s": 0.005126,
+                  "suspended": false,
+                  "live_frames_s": 0.000158,
+                  "compare_s": 0.004274,
+                  "stage_s": 0.012826
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [
+                  [
+                    "LayerSplitAttentionMixin._run_parallel_input_projections",
+                    58
+                  ]
+                ]
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "prepare_s": 0.013103,
+              "pid": 975,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 7e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": {
+                  "changed": true,
+                  "base_hash": "fbbf42c7b0cb6767",
+                  "new_hash": "7b26ec98f208b9ec",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.00025,
+                  "targets_s": 0.000769,
+                  "analyze_s": 0.012236,
+                  "line_map_aliases": [
+                    [
+                      "LayerSplitAttentionMixin.forward_mqa",
+                      152,
+                      145
+                    ],
+                    [
+                      "LayerSplitAttentionMixin.get_kv_cache_spec",
+                      159,
+                      152
+                    ],
+                    [
+                      "HcuV41PcpAttention._indexer_cls",
+                      171,
+                      164
+                    ],
+                    [
+                      "dspark_attention_class",
+                      177,
+                      170
+                    ]
+                  ],
+                  "parse_s": 0.002318,
+                  "compile_s": 0.002794,
+                  "parse_compile_s": 0.005112,
+                  "suspended": false,
+                  "live_frames_s": 0.00014,
+                  "compare_s": 0.004297,
+                  "stage_s": 0.012944
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [
+                  [
+                    "LayerSplitAttentionMixin._run_parallel_input_projections",
+                    58
+                  ]
+                ]
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "prepare_s": 0.013229,
+              "pid": 974,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 5e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": {
+                  "changed": true,
+                  "base_hash": "fbbf42c7b0cb6767",
+                  "new_hash": "7b26ec98f208b9ec",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.00024,
+                  "targets_s": 0.00075,
+                  "analyze_s": 0.017719,
+                  "line_map_aliases": [
+                    [
+                      "LayerSplitAttentionMixin.forward_mqa",
+                      152,
+                      145
+                    ],
+                    [
+                      "LayerSplitAttentionMixin.get_kv_cache_spec",
+                      159,
+                      152
+                    ],
+                    [
+                      "HcuV41PcpAttention._indexer_cls",
+                      171,
+                      164
+                    ],
+                    [
+                      "dspark_attention_class",
+                      177,
+                      170
+                    ]
+                  ],
+                  "parse_s": 0.008018,
+                  "compile_s": 0.002682,
+                  "parse_compile_s": 0.0107,
+                  "suspended": false,
+                  "live_frames_s": 0.000162,
+                  "compare_s": 0.0043,
+                  "stage_s": 0.018476
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [
+                  [
+                    "LayerSplitAttentionMixin._run_parallel_input_projections",
+                    58
+                  ]
+                ]
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "prepare_s": 0.018752,
+              "pid": 973,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 6e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": {
+                  "changed": true,
+                  "base_hash": "fbbf42c7b0cb6767",
+                  "new_hash": "7b26ec98f208b9ec",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000269,
+                  "targets_s": 0.000768,
+                  "analyze_s": 0.012343,
+                  "line_map_aliases": [
+                    [
+                      "LayerSplitAttentionMixin.forward_mqa",
+                      152,
+                      145
+                    ],
+                    [
+                      "LayerSplitAttentionMixin.get_kv_cache_spec",
+                      159,
+                      152
+                    ],
+                    [
+                      "HcuV41PcpAttention._indexer_cls",
+                      171,
+                      164
+                    ],
+                    [
+                      "dspark_attention_class",
+                      177,
+                      170
+                    ]
+                  ],
+                  "parse_s": 0.002492,
+                  "compile_s": 0.00282,
+                  "parse_compile_s": 0.005312,
+                  "suspended": false,
+                  "live_frames_s": 0.000166,
+                  "compare_s": 0.004294,
+                  "stage_s": 0.013127
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [
+                  [
+                    "LayerSplitAttentionMixin._run_parallel_input_projections",
+                    58
+                  ]
+                ]
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "prepare_s": 0.013588,
+              "pid": 971,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 6e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": {
+                  "changed": true,
+                  "base_hash": "fbbf42c7b0cb6767",
+                  "new_hash": "7b26ec98f208b9ec",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000238,
+                  "targets_s": 0.000756,
+                  "analyze_s": 0.012906,
+                  "line_map_aliases": [
+                    [
+                      "LayerSplitAttentionMixin.forward_mqa",
+                      152,
+                      145
+                    ],
+                    [
+                      "LayerSplitAttentionMixin.get_kv_cache_spec",
+                      159,
+                      152
+                    ],
+                    [
+                      "HcuV41PcpAttention._indexer_cls",
+                      171,
+                      164
+                    ],
+                    [
+                      "dspark_attention_class",
+                      177,
+                      170
+                    ]
+                  ],
+                  "parse_s": 0.002252,
+                  "compile_s": 0.002777,
+                  "parse_compile_s": 0.005029,
+                  "suspended": false,
+                  "live_frames_s": 0.000161,
+                  "compare_s": 0.005064,
+                  "stage_s": 0.013659
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [
+                  [
+                    "LayerSplitAttentionMixin._run_parallel_input_projections",
+                    58
+                  ]
+                ]
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "prepare_s": 0.013932,
+              "pid": 978,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 5e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": {
+                  "changed": true,
+                  "base_hash": "fbbf42c7b0cb6767",
+                  "new_hash": "7b26ec98f208b9ec",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000273,
+                  "targets_s": 0.001174,
+                  "analyze_s": 0.013285,
+                  "line_map_aliases": [
+                    [
+                      "LayerSplitAttentionMixin.forward_mqa",
+                      152,
+                      145
+                    ],
+                    [
+                      "LayerSplitAttentionMixin.get_kv_cache_spec",
+                      159,
+                      152
+                    ],
+                    [
+                      "HcuV41PcpAttention._indexer_cls",
+                      171,
+                      164
+                    ],
+                    [
+                      "dspark_attention_class",
+                      177,
+                      170
+                    ]
+                  ],
+                  "parse_s": 0.002828,
+                  "compile_s": 0.002896,
+                  "parse_compile_s": 0.005724,
+                  "suspended": false,
+                  "live_frames_s": 0.00014,
+                  "compare_s": 0.004267,
+                  "stage_s": 0.014026
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [
+                  [
+                    "LayerSplitAttentionMixin._run_parallel_input_projections",
+                    58
+                  ]
+                ]
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "prepare_s": 0.014348,
+              "pid": 977,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 5e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": {
+                  "added": true
+                },
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": {
+                  "changed": true,
+                  "base_hash": "fbbf42c7b0cb6767",
+                  "new_hash": "7b26ec98f208b9ec",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000245,
+                  "targets_s": 0.000761,
+                  "analyze_s": 0.012185,
+                  "line_map_aliases": [
+                    [
+                      "LayerSplitAttentionMixin.forward_mqa",
+                      152,
+                      145
+                    ],
+                    [
+                      "LayerSplitAttentionMixin.get_kv_cache_spec",
+                      159,
+                      152
+                    ],
+                    [
+                      "HcuV41PcpAttention._indexer_cls",
+                      171,
+                      164
+                    ],
+                    [
+                      "dspark_attention_class",
+                      177,
+                      170
+                    ]
+                  ],
+                  "parse_s": 0.002426,
+                  "compile_s": 0.002826,
+                  "parse_compile_s": 0.005252,
+                  "suspended": false,
+                  "live_frames_s": 0.000164,
+                  "compare_s": 0.004224,
+                  "stage_s": 0.012921
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [
+                  [
+                    "LayerSplitAttentionMixin._run_parallel_input_projections",
+                    58
+                  ]
+                ]
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "prepare_s": 0.013189,
+              "pid": 976,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 6e-06
+            }
+          ],
+          "findings": []
+        },
+        "validate": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 1,
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 972,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000366
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 1,
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 975,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000288
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 1,
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 974,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000278
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 1,
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 973,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000354
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 1,
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 971,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000289
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 1,
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 978,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.00038
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 1,
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 977,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000296
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 1,
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 976,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.00028
+            }
+          ],
+          "findings": []
+        },
+        "commit": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 8,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58"
+                },
+                {
+                  "kind": "code",
+                  "target": "LayerSplitAttentionMixin._run_parallel_input_projections",
+                  "name": "LayerSplitAttentionMixin._run_parallel_input_projections"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_projection"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_score"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_split_n_executed"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000326,
+                "cells_s": 3.9e-05,
+                "commit_s": 0.000365,
+                "committed_mono": 6989539.328072335
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 972,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000485
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 8,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58"
+                },
+                {
+                  "kind": "code",
+                  "target": "LayerSplitAttentionMixin._run_parallel_input_projections",
+                  "name": "LayerSplitAttentionMixin._run_parallel_input_projections"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_projection"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_score"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_split_n_executed"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000262,
+                "cells_s": 3.4e-05,
+                "commit_s": 0.000296,
+                "committed_mono": 6989539.327988605
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 975,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000392
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 8,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58"
+                },
+                {
+                  "kind": "code",
+                  "target": "LayerSplitAttentionMixin._run_parallel_input_projections",
+                  "name": "LayerSplitAttentionMixin._run_parallel_input_projections"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_projection"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_score"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_split_n_executed"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000242,
+                "cells_s": 3.4e-05,
+                "commit_s": 0.000276,
+                "committed_mono": 6989539.327948925
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 974,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000353
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 8,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58"
+                },
+                {
+                  "kind": "code",
+                  "target": "LayerSplitAttentionMixin._run_parallel_input_projections",
+                  "name": "LayerSplitAttentionMixin._run_parallel_input_projections"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_projection"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_score"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_split_n_executed"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000337,
+                "cells_s": 3.9e-05,
+                "commit_s": 0.000376,
+                "committed_mono": 6989539.328069333
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 973,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000487
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 8,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58"
+                },
+                {
+                  "kind": "code",
+                  "target": "LayerSplitAttentionMixin._run_parallel_input_projections",
+                  "name": "LayerSplitAttentionMixin._run_parallel_input_projections"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_projection"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_score"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_split_n_executed"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000267,
+                "cells_s": 3.7e-05,
+                "commit_s": 0.000304,
+                "committed_mono": 6989539.327979558
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 971,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000391
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 8,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58"
+                },
+                {
+                  "kind": "code",
+                  "target": "LayerSplitAttentionMixin._run_parallel_input_projections",
+                  "name": "LayerSplitAttentionMixin._run_parallel_input_projections"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_projection"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_score"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_split_n_executed"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000331,
+                "cells_s": 3.9e-05,
+                "commit_s": 0.00037,
+                "committed_mono": 6989539.32806097
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 978,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000476
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 8,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58"
+                },
+                {
+                  "kind": "code",
+                  "target": "LayerSplitAttentionMixin._run_parallel_input_projections",
+                  "name": "LayerSplitAttentionMixin._run_parallel_input_projections"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_projection"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_score"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_split_n_executed"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.00027,
+                "cells_s": 3.5e-05,
+                "commit_s": 0.000306,
+                "committed_mono": 6989539.327991542
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 977,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000395
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 8,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58"
+                },
+                {
+                  "kind": "code",
+                  "target": "LayerSplitAttentionMixin._run_parallel_input_projections",
+                  "name": "LayerSplitAttentionMixin._run_parallel_input_projections"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_projection"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_tra84_score"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_split_n_executed"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.00026,
+                "cells_s": 3.4e-05,
+                "commit_s": 0.000294,
+                "committed_mono": 6989539.32796699
+              },
+              "txn": "txn-896e14c7",
+              "incarnation": 1,
+              "pid": 976,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000378
+            }
+          ],
+          "findings": []
+        },
+        "proof": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+                  "7b26ec98f208b9ec"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "pid": 972,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000104
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+                  "7b26ec98f208b9ec"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "pid": 975,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 9.4e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+                  "7b26ec98f208b9ec"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "pid": 974,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 6.5e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+                  "7b26ec98f208b9ec"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "pid": 973,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 8.2e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+                  "7b26ec98f208b9ec"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "pid": 971,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 6.9e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+                  "7b26ec98f208b9ec"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "pid": 978,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 8.3e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+                  "7b26ec98f208b9ec"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "pid": 977,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 7.5e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+                  "7b26ec98f208b9ec"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209": 0,
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": 0
+              },
+              "pid": 976,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 7.4e-05
+            }
+          ],
+          "findings": [],
+          "hashes": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          }
+        }
+      },
+      "core": {
+        "prepare": {
+          "ok": true,
+          "findings": [],
+          "staged": {},
+          "abstain": true,
+          "note": "no module or cell for role core",
+          "pid": 679,
+          "role": "core",
+          "side_s": 2.8e-05
+        },
+        "validate": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 679,
+          "role": "core",
+          "side_s": 8.7e-05
+        },
+        "commit": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 679,
+          "role": "core",
+          "side_s": 4e-05
+        },
+        "proof": {
+          "ok": true,
+          "findings": [],
+          "hashes": {},
+          "witness": {},
+          "abstain": true,
+          "pid": 679,
+          "role": "core",
+          "side_s": 1.1e-05
+        }
+      }
+    },
+    "commit_hashes": {
+      "participants": {
+        "workers": {
+          "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+            "7b26ec98f208b9ec"
+          ]
+        },
+        "core": {}
+      },
+      "ranks": {
+        "workers": {
+          "0": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          },
+          "1": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          },
+          "2": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          },
+          "3": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          },
+          "4": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          },
+          "5": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          },
+          "6": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          },
+          "7": {
+            "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58": [
+              "7b26ec98f208b9ec"
+            ]
+          }
+        }
+      },
+      "ranks_agree": {
+        "workers": true
+      },
+      "agree": true
+    },
+    "findings": [],
+    "decisions": {
+      "accepted": [],
+      "blocking": []
+    },
+    "outcome": "committed",
+    "timeline": {
+      "edit": 1796608155.9707654,
+      "prepare_start": 1796608155.9708095,
+      "prepared": 1796608155.9996603,
+      "gap_start": 1796608155.999702,
+      "vote": 1796608156.0004237,
+      "committed": 1796608156.0012398,
+      "gap_end": 1796608156.0012417,
+      "txn_end": 1796608156.0012467
+    },
+    "timeline_mono": {
+      "edit": 0.0,
+      "prepare_start": 4.6e-05,
+      "prepared": 0.028896,
+      "gap_start": 0.02894,
+      "vote": 0.02966,
+      "committed": 0.030476,
+      "gap_end": 0.030477,
+      "txn_end": 0.030483
+    },
+    "edit_source": "run_start",
+    "edit_to_run_s": null,
+    "edit_to_commit_s": 0.030476,
+    "edit_to_rebuilt_s": null,
+    "rebuild": null,
+    "recapture_s": null,
+    "prepare_s": 0.02885,
+    "gap_s": 0.001538,
+    "baseline_restart_s": null,
+    "rollback": {
+      "status": "not_needed",
+      "participants": {},
+      "deadline_s": 30.0,
+      "missed_deadline": [],
+      "poisoned": false
+    }
+  },
+  "written": {
+    "ok": true,
+    "path": "/tmp/ifb-rsipod.qQ3PJCsB/ctl/receipts.jsonl",
+    "line": "{\"actual_recipes\": [\"R0 swap\"], \"base_hash\": \"321f4465e267e4b4\", \"baseline_restart_s\": null, \"commit_hashes\": {\"agree\": true, \"participants\": {\"core\": {}, \"workers\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}}, \"ranks\": {\"workers\": {\"0\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"1\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"2\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"3\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"4\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"5\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"6\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"7\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}}}, \"ranks_agree\": {\"workers\": true}}, \"decisions\": {\"accepted\": [], \"blocking\": []}, \"edit_source\": \"run_start\", \"edit_to_commit_s\": 0.030476, \"edit_to_rebuilt_s\": null, \"edit_to_run_s\": null, \"engine\": {\"commit\": null, \"name\": \"vllm\", \"version\": \"0.33.0\"}, \"findings\": [], \"gap_s\": 0.001538, \"id\": \"txn-896e14c7\", \"interface_version\": \"0\", \"kind\": \"txn\", \"outcome\": \"committed\", \"participants\": {\"core\": {\"commit\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 679, \"role\": \"core\", \"side_s\": 4e-05}, \"prepare\": {\"abstain\": true, \"findings\": [], \"note\": \"no module or cell for role core\", \"ok\": true, \"pid\": 679, \"role\": \"core\", \"side_s\": 2.8e-05, \"staged\": {}}, \"proof\": {\"abstain\": true, \"findings\": [], \"hashes\": {}, \"ok\": true, \"pid\": 679, \"role\": \"core\", \"side_s\": 1.1e-05, \"witness\": {}}, \"validate\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 679, \"role\": \"core\", \"side_s\": 8.7e-05}}, \"workers\": {\"commit\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"changes\": 8, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"LayerSplitAttentionMixin._run_parallel_input_projections\", \"target\": \"LayerSplitAttentionMixin._run_parallel_input_projections\"}, {\"kind\": \"added\", \"name\": \"_tra84_projection\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_tra84_score\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_split_n_executed\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 972, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000485, \"timings\": {\"apply_s\": 0.000326, \"cells_s\": 3.9e-05, \"commit_s\": 0.000365, \"committed_mono\": 6989539.328072335, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-896e14c7\"}, {\"changes\": 8, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"LayerSplitAttentionMixin._run_parallel_input_projections\", \"target\": \"LayerSplitAttentionMixin._run_parallel_input_projections\"}, {\"kind\": \"added\", \"name\": \"_tra84_projection\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_tra84_score\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_split_n_executed\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 975, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000392, \"timings\": {\"apply_s\": 0.000262, \"cells_s\": 3.4e-05, \"commit_s\": 0.000296, \"committed_mono\": 6989539.327988605, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-896e14c7\"}, {\"changes\": 8, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"LayerSplitAttentionMixin._run_parallel_input_projections\", \"target\": \"LayerSplitAttentionMixin._run_parallel_input_projections\"}, {\"kind\": \"added\", \"name\": \"_tra84_projection\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_tra84_score\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_split_n_executed\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 974, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000353, \"timings\": {\"apply_s\": 0.000242, \"cells_s\": 3.4e-05, \"commit_s\": 0.000276, \"committed_mono\": 6989539.327948925, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-896e14c7\"}, {\"changes\": 8, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"LayerSplitAttentionMixin._run_parallel_input_projections\", \"target\": \"LayerSplitAttentionMixin._run_parallel_input_projections\"}, {\"kind\": \"added\", \"name\": \"_tra84_projection\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_tra84_score\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_split_n_executed\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 973, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000487, \"timings\": {\"apply_s\": 0.000337, \"cells_s\": 3.9e-05, \"commit_s\": 0.000376, \"committed_mono\": 6989539.328069333, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-896e14c7\"}, {\"changes\": 8, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"LayerSplitAttentionMixin._run_parallel_input_projections\", \"target\": \"LayerSplitAttentionMixin._run_parallel_input_projections\"}, {\"kind\": \"added\", \"name\": \"_tra84_projection\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_tra84_score\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_split_n_executed\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 971, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000391, \"timings\": {\"apply_s\": 0.000267, \"cells_s\": 3.7e-05, \"commit_s\": 0.000304, \"committed_mono\": 6989539.327979558, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-896e14c7\"}, {\"changes\": 8, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"LayerSplitAttentionMixin._run_parallel_input_projections\", \"target\": \"LayerSplitAttentionMixin._run_parallel_input_projections\"}, {\"kind\": \"added\", \"name\": \"_tra84_projection\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_tra84_score\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_split_n_executed\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 978, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000476, \"timings\": {\"apply_s\": 0.000331, \"cells_s\": 3.9e-05, \"commit_s\": 0.00037, \"committed_mono\": 6989539.32806097, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-896e14c7\"}, {\"changes\": 8, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"LayerSplitAttentionMixin._run_parallel_input_projections\", \"target\": \"LayerSplitAttentionMixin._run_parallel_input_projections\"}, {\"kind\": \"added\", \"name\": \"_tra84_projection\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_tra84_score\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_split_n_executed\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 977, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000395, \"timings\": {\"apply_s\": 0.00027, \"cells_s\": 3.5e-05, \"commit_s\": 0.000306, \"committed_mono\": 6989539.327991542, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-896e14c7\"}, {\"changes\": 8, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"LayerSplitAttentionMixin._run_parallel_input_projections\", \"target\": \"LayerSplitAttentionMixin._run_parallel_input_projections\"}, {\"kind\": \"added\", \"name\": \"_tra84_projection\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_tra84_score\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_split_n_executed\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 976, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000378, \"timings\": {\"apply_s\": 0.00026, \"cells_s\": 3.4e-05, \"commit_s\": 0.000294, \"committed_mono\": 6989539.32796699, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-896e14c7\"}]}, \"prepare\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 972, \"prepare_s\": 0.014209, \"rank\": 0, \"role\": \"worker\", \"side_s\": 7e-06, \"staged\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": {\"base_hash\": \"fbbf42c7b0cb6767\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b26ec98f208b9ec\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": {\"added\": true}}, \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": [[\"LayerSplitAttentionMixin._run_parallel_input_projections\", 58]]}, \"timings\": {\"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.013137, \"compare_s\": 0.004269, \"compile_s\": 0.002579, \"line_map_aliases\": [[\"LayerSplitAttentionMixin.forward_mqa\", 152, 145], [\"LayerSplitAttentionMixin.get_kv_cache_spec\", 159, 152], [\"HcuV41PcpAttention._indexer_cls\", 171, 164], [\"dspark_attention_class\", 177, 170]], \"live_frames_s\": 0.000162, \"locate_s\": 0.000257, \"parse_compile_s\": 0.005711, \"parse_s\": 0.003132, \"scan\": \"namespace\", \"stage_s\": 0.013899, \"suspended\": false, \"targets_s\": 0.001226}}, \"txn\": \"txn-896e14c7\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 975, \"prepare_s\": 0.013103, \"rank\": 1, \"role\": \"worker\", \"side_s\": 7e-06, \"staged\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": {\"base_hash\": \"fbbf42c7b0cb6767\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b26ec98f208b9ec\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": {\"added\": true}}, \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": [[\"LayerSplitAttentionMixin._run_parallel_input_projections\", 58]]}, \"timings\": {\"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.012118, \"compare_s\": 0.004274, \"compile_s\": 0.002791, \"line_map_aliases\": [[\"LayerSplitAttentionMixin.forward_mqa\", 152, 145], [\"LayerSplitAttentionMixin.get_kv_cache_spec\", 159, 152], [\"HcuV41PcpAttention._indexer_cls\", 171, 164], [\"dspark_attention_class\", 177, 170]], \"live_frames_s\": 0.000158, \"locate_s\": 0.000226, \"parse_compile_s\": 0.005126, \"parse_s\": 0.002335, \"scan\": \"namespace\", \"stage_s\": 0.012826, \"suspended\": false, \"targets_s\": 0.000757}}, \"txn\": \"txn-896e14c7\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 974, \"prepare_s\": 0.013229, \"rank\": 2, \"role\": \"worker\", \"side_s\": 5e-06, \"staged\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": {\"base_hash\": \"fbbf42c7b0cb6767\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b26ec98f208b9ec\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": {\"added\": true}}, \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": [[\"LayerSplitAttentionMixin._run_parallel_input_projections\", 58]]}, \"timings\": {\"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.012236, \"compare_s\": 0.004297, \"compile_s\": 0.002794, \"line_map_aliases\": [[\"LayerSplitAttentionMixin.forward_mqa\", 152, 145], [\"LayerSplitAttentionMixin.get_kv_cache_spec\", 159, 152], [\"HcuV41PcpAttention._indexer_cls\", 171, 164], [\"dspark_attention_class\", 177, 170]], \"live_frames_s\": 0.00014, \"locate_s\": 0.00025, \"parse_compile_s\": 0.005112, \"parse_s\": 0.002318, \"scan\": \"namespace\", \"stage_s\": 0.012944, \"suspended\": false, \"targets_s\": 0.000769}}, \"txn\": \"txn-896e14c7\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 973, \"prepare_s\": 0.018752, \"rank\": 3, \"role\": \"worker\", \"side_s\": 6e-06, \"staged\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": {\"base_hash\": \"fbbf42c7b0cb6767\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b26ec98f208b9ec\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": {\"added\": true}}, \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": [[\"LayerSplitAttentionMixin._run_parallel_input_projections\", 58]]}, \"timings\": {\"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.017719, \"compare_s\": 0.0043, \"compile_s\": 0.002682, \"line_map_aliases\": [[\"LayerSplitAttentionMixin.forward_mqa\", 152, 145], [\"LayerSplitAttentionMixin.get_kv_cache_spec\", 159, 152], [\"HcuV41PcpAttention._indexer_cls\", 171, 164], [\"dspark_attention_class\", 177, 170]], \"live_frames_s\": 0.000162, \"locate_s\": 0.00024, \"parse_compile_s\": 0.0107, \"parse_s\": 0.008018, \"scan\": \"namespace\", \"stage_s\": 0.018476, \"suspended\": false, \"targets_s\": 0.00075}}, \"txn\": \"txn-896e14c7\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 971, \"prepare_s\": 0.013588, \"rank\": 4, \"role\": \"worker\", \"side_s\": 6e-06, \"staged\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": {\"base_hash\": \"fbbf42c7b0cb6767\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b26ec98f208b9ec\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": {\"added\": true}}, \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": [[\"LayerSplitAttentionMixin._run_parallel_input_projections\", 58]]}, \"timings\": {\"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.012343, \"compare_s\": 0.004294, \"compile_s\": 0.00282, \"line_map_aliases\": [[\"LayerSplitAttentionMixin.forward_mqa\", 152, 145], [\"LayerSplitAttentionMixin.get_kv_cache_spec\", 159, 152], [\"HcuV41PcpAttention._indexer_cls\", 171, 164], [\"dspark_attention_class\", 177, 170]], \"live_frames_s\": 0.000166, \"locate_s\": 0.000269, \"parse_compile_s\": 0.005312, \"parse_s\": 0.002492, \"scan\": \"namespace\", \"stage_s\": 0.013127, \"suspended\": false, \"targets_s\": 0.000768}}, \"txn\": \"txn-896e14c7\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 978, \"prepare_s\": 0.013932, \"rank\": 5, \"role\": \"worker\", \"side_s\": 5e-06, \"staged\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": {\"base_hash\": \"fbbf42c7b0cb6767\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b26ec98f208b9ec\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": {\"added\": true}}, \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": [[\"LayerSplitAttentionMixin._run_parallel_input_projections\", 58]]}, \"timings\": {\"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.012906, \"compare_s\": 0.005064, \"compile_s\": 0.002777, \"line_map_aliases\": [[\"LayerSplitAttentionMixin.forward_mqa\", 152, 145], [\"LayerSplitAttentionMixin.get_kv_cache_spec\", 159, 152], [\"HcuV41PcpAttention._indexer_cls\", 171, 164], [\"dspark_attention_class\", 177, 170]], \"live_frames_s\": 0.000161, \"locate_s\": 0.000238, \"parse_compile_s\": 0.005029, \"parse_s\": 0.002252, \"scan\": \"namespace\", \"stage_s\": 0.013659, \"suspended\": false, \"targets_s\": 0.000756}}, \"txn\": \"txn-896e14c7\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 977, \"prepare_s\": 0.014348, \"rank\": 6, \"role\": \"worker\", \"side_s\": 5e-06, \"staged\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": {\"base_hash\": \"fbbf42c7b0cb6767\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b26ec98f208b9ec\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": {\"added\": true}}, \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": [[\"LayerSplitAttentionMixin._run_parallel_input_projections\", 58]]}, \"timings\": {\"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.013285, \"compare_s\": 0.004267, \"compile_s\": 0.002896, \"line_map_aliases\": [[\"LayerSplitAttentionMixin.forward_mqa\", 152, 145], [\"LayerSplitAttentionMixin.get_kv_cache_spec\", 159, 152], [\"HcuV41PcpAttention._indexer_cls\", 171, 164], [\"dspark_attention_class\", 177, 170]], \"live_frames_s\": 0.00014, \"locate_s\": 0.000273, \"parse_compile_s\": 0.005724, \"parse_s\": 0.002828, \"scan\": \"namespace\", \"stage_s\": 0.014026, \"suspended\": false, \"targets_s\": 0.001174}}, \"txn\": \"txn-896e14c7\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 976, \"prepare_s\": 0.013189, \"rank\": 7, \"role\": \"worker\", \"side_s\": 6e-06, \"staged\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": {\"base_hash\": \"fbbf42c7b0cb6767\", \"changed\": true, \"functions\": 1, \"new_hash\": \"7b26ec98f208b9ec\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": {\"added\": true}, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": {\"added\": true}}, \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": [[\"LayerSplitAttentionMixin._run_parallel_input_projections\", 58]]}, \"timings\": {\"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.012185, \"compare_s\": 0.004224, \"compile_s\": 0.002826, \"line_map_aliases\": [[\"LayerSplitAttentionMixin.forward_mqa\", 152, 145], [\"LayerSplitAttentionMixin.get_kv_cache_spec\", 159, 152], [\"HcuV41PcpAttention._indexer_cls\", 171, 164], [\"dspark_attention_class\", 177, 170]], \"live_frames_s\": 0.000164, \"locate_s\": 0.000245, \"parse_compile_s\": 0.005252, \"parse_s\": 0.002426, \"scan\": \"namespace\", \"stage_s\": 0.012921, \"suspended\": false, \"targets_s\": 0.000761}}, \"txn\": \"txn-896e14c7\"}]}, \"proof\": {\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"ranks\": [{\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"pid\": 972, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000104, \"witness\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}, \"witness_capture\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"pid\": 975, \"rank\": 1, \"role\": \"worker\", \"side_s\": 9.4e-05, \"witness\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}, \"witness_capture\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"pid\": 974, \"rank\": 2, \"role\": \"worker\", \"side_s\": 6.5e-05, \"witness\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}, \"witness_capture\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"pid\": 973, \"rank\": 3, \"role\": \"worker\", \"side_s\": 8.2e-05, \"witness\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}, \"witness_capture\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"pid\": 971, \"rank\": 4, \"role\": \"worker\", \"side_s\": 6.9e-05, \"witness\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}, \"witness_capture\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"pid\": 978, \"rank\": 5, \"role\": \"worker\", \"side_s\": 8.3e-05, \"witness\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}, \"witness_capture\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"pid\": 977, \"rank\": 6, \"role\": \"worker\", \"side_s\": 7.5e-05, \"witness\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}, \"witness_capture\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": [\"7b26ec98f208b9ec\"]}, \"ok\": true, \"pid\": 976, \"rank\": 7, \"role\": \"worker\", \"side_s\": 7.4e-05, \"witness\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}, \"witness_capture\": {\"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._run_parallel_input_projections:58\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_rsi_split_n_executed:209\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_projection:192\": 0, \"hcu_vllm_das.v41_pcp_layer_split:_tra84_score:201\": 0}}]}, \"validate\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"checked\": 1, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 972, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000366, \"txn\": \"txn-896e14c7\"}, {\"checked\": 1, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 975, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000288, \"txn\": \"txn-896e14c7\"}, {\"checked\": 1, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 974, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000278, \"txn\": \"txn-896e14c7\"}, {\"checked\": 1, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 973, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000354, \"txn\": \"txn-896e14c7\"}, {\"checked\": 1, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 971, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000289, \"txn\": \"txn-896e14c7\"}, {\"checked\": 1, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 978, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.00038, \"txn\": \"txn-896e14c7\"}, {\"checked\": 1, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 977, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000296, \"txn\": \"txn-896e14c7\"}, {\"checked\": 1, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 976, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.00028, \"txn\": \"txn-896e14c7\"}]}}}, \"patch_hash\": \"7bd8a7516ac49790\", \"plan\": {\"accept\": [], \"certainty\": null, \"predicted_resources\": [], \"recipes\": [], \"targets\": {\"hcu_vllm_das.v41_pcp_layer_split\": \"auto\"}, \"undo_resets\": []}, \"prepare_s\": 0.02885, \"rebuild\": null, \"recapture_s\": null, \"rollback\": {\"deadline_s\": 30.0, \"missed_deadline\": [], \"participants\": {}, \"poisoned\": false, \"status\": \"not_needed\"}, \"schema\": \"rsipod-receipt/proposed-v1\", \"timeline\": {\"committed\": 1796608156.0012398, \"edit\": 1796608155.9707654, \"gap_end\": 1796608156.0012417, \"gap_start\": 1796608155.999702, \"prepare_start\": 1796608155.9708095, \"prepared\": 1796608155.9996603, \"txn_end\": 1796608156.0012467, \"vote\": 1796608156.0004237}, \"timeline_mono\": {\"committed\": 0.030476, \"edit\": 0.0, \"gap_end\": 0.030477, \"gap_start\": 0.02894, \"prepare_start\": 4.6e-05, \"prepared\": 0.028896, \"txn_end\": 0.030483, \"vote\": 0.02966}, \"writer\": {\"pid\": 679, \"written_at\": 1796608156.0017843}}"
+  },
+  "host": {
+    "op": "txn",
+    "seconds": 0.031728,
+    "held_steps": 0,
+    "steps_during": {
+      "steps": 0
+    },
+    "steps_before": {
+      "steps": 0
+    },
+    "steps_prepare": {
+      "steps": 0
+    },
+    "steps_started_in_gap": 0
+  },
+  "client_round_trip_s": 0.041181
+}

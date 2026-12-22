@@ -1,0 +1,98 @@
+TRA-114-v2 Verification & Cold-L2 Benchmark on BW1100 (gfx938:sramecc+:xnack-, 64 CUs)
+
+==============================================================================
+SUB-OPT 1: Layer-Boundary 5-in-1 Fusion (add + mHC + exact RMSNorm + INT8)
+==============================================================================
+[92mSuccessfully preprocessed all matching files.[0m
+/tmp/tra114_v2_ext/hcu_rms_int8_5120_v1/cuda.cu -> /tmp/tra114_v2_ext/hcu_rms_int8_5120_v1/cuda.hip [skipped, already hipified]
+/tmp/tra114_v2_ext/hcu_rms_int8_5120_v1/main.cpp -> /tmp/tra114_v2_ext/hcu_rms_int8_5120_v1/main.cpp [skipped, no changes]
+Total number of unsupported CUDA function calls: 0
+
+
+Total number of replaced kernel launches: 2
+[92mSuccessfully preprocessed all matching files.[0m
+[1/1] c++ main.o cuda.cuda.o -shared -L/usr/local/lib/python3.12/site-packages/torch/lib -lc10 -lc10_hip -ltorch_cpu -ltorch_hip -ltorch -ltorch_python -L/opt/dtk/lib -lamdhip64 -o hcu_rms_int8_5120_v1.so
+  [PASS] L1 Parity across all 22 M values (M=1,5,6..252) + Graph replay + edge cases!
+         res/y/q/qs: 0 differing bytes (100% bit-exact) | max_err(post,comb,pre)=(3.58e-07, 1.19e-07, 5.96e-08)
+  M=  6 | Base80=2.530 ms (MA=31.59 AM=31.65 us) | Fused80=1.437 ms (MA=18.11 AM=17.81 us) | 1.76x (save +1.093 ms)
+  M= 12 | Base80=2.556 ms (MA=31.94 AM=31.96 us) | Fused80=1.451 ms (MA=18.36 AM=17.91 us) | 1.76x (save +1.105 ms)
+  M= 30 | Base80=2.938 ms (MA=37.25 AM=36.18 us) | Fused80=1.810 ms (MA=23.16 AM=22.09 us) | 1.62x (save +1.128 ms)
+  M= 48 | Base80=3.365 ms (MA=43.18 AM=40.94 us) | Fused80=2.353 ms (MA=30.38 AM=28.44 us) | 1.43x (save +1.012 ms)
+  M= 64 | Base80=3.909 ms (MA=51.14 AM=46.57 us) | Fused80=2.640 ms (MA=33.82 AM=32.18 us) | 1.48x (save +1.269 ms)
+  M=120 | Base80=5.839 ms (MA=74.55 AM=71.42 us) | Fused80=3.741 ms (MA=48.48 AM=45.05 us) | 1.56x (save +2.098 ms)
+  M=252 | Base80=10.140 ms (MA=129.53 AM=123.97 us) | Fused80=6.371 ms (MA=82.27 AM=77.01 us) | 1.59x (save +3.769 ms)
+
+==============================================================================
+SUB-OPT 2A: Fused Q/KV RMSNorm + Dynamic Token-INT8 (40 layers)
+==============================================================================
+  [PASS] L1 Parity across all 22 M values + Graph replay: 0 differing bytes (kv, qr_int8, qr_scale)!
+  M=  6 | Base40=0.230 ms ( 5.75 us/L) | Fused40=0.116 ms ( 2.91 us/L) | 1.98x (save +0.114 ms)
+  M= 12 | Base40=0.230 ms ( 5.76 us/L) | Fused40=0.117 ms ( 2.93 us/L) | 1.97x (save +0.113 ms)
+  M= 30 | Base40=0.235 ms ( 5.88 us/L) | Fused40=0.120 ms ( 3.01 us/L) | 1.96x (save +0.115 ms)
+  M= 48 | Base40=0.251 ms ( 6.29 us/L) | Fused40=0.125 ms ( 3.11 us/L) | 2.02x (save +0.127 ms)
+  M= 64 | Base40=0.256 ms ( 6.40 us/L) | Fused40=0.130 ms ( 3.24 us/L) | 1.97x (save +0.126 ms)
+  M=120 | Base40=0.312 ms ( 7.79 us/L) | Fused40=0.183 ms ( 4.57 us/L) | 1.71x (save +0.129 ms)
+  M=252 | Base40=0.402 ms (10.05 us/L) | Fused40=0.301 ms ( 7.54 us/L) | 1.33x (save +0.101 ms)
+
+==============================================================================
+SUB-OPT 2B: Single-Launch Q-RoPE + fp8_ds_mla KV-RoPE-UE8M0-Insert (40 layers)
+==============================================================================
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+  [PASS] L1 Parity across all 22 M values x bs={32,64} + Graph replay: 0 differing bytes (Q & full KV cache)!
+  M=  6 | Base40=0.334 ms ( 8.36 us/L) | Fused40=0.134 ms ( 3.36 us/L) | 2.49x (save +0.200 ms)
+  M= 12 | Base40=0.392 ms ( 9.79 us/L) | Fused40=0.193 ms ( 4.83 us/L) | 2.03x (save +0.199 ms)
+  M= 30 | Base40=0.493 ms (12.32 us/L) | Fused40=0.292 ms ( 7.31 us/L) | 1.69x (save +0.200 ms)
+  M= 48 | Base40=0.626 ms (15.64 us/L) | Fused40=0.438 ms (10.96 us/L) | 1.43x (save +0.187 ms)
+  M= 64 | Base40=0.792 ms (19.81 us/L) | Fused40=0.608 ms (15.20 us/L) | 1.30x (save +0.184 ms)
+  M=120 | Base40=1.172 ms (29.30 us/L) | Fused40=1.039 ms (25.97 us/L) | 1.13x (save +0.133 ms)
+  M=252 | Base40=2.384 ms (59.61 us/L) | Fused40=2.245 ms (56.12 us/L) | 1.06x (save +0.140 ms)
+
+==============================================================================
+SUB-OPT 2C: Explicit-FMA Fused Mask-Copy + Inverse RoPE (40 layers)
+==============================================================================
+  qualify_inverse_rope admitted with explicit FMA_MODE=1 (refusal=None)
+  [PASS] L1 Parity across all 22 M values x H={64,128} x extra={False,True} + Graph replay: 0 differing bytes!
+  M=  6 | Base40=0.255 ms ( 6.37 us/L) | Fused40=0.128 ms ( 3.19 us/L) | 1.99x (save +0.127 ms)
+  M= 12 | Base40=0.347 ms ( 8.69 us/L) | Fused40=0.158 ms ( 3.96 us/L) | 2.20x (save +0.189 ms)
+  M= 30 | Base40=0.616 ms (15.39 us/L) | Fused40=0.223 ms ( 5.58 us/L) | 2.76x (save +0.392 ms)
+  M= 48 | Base40=0.879 ms (21.98 us/L) | Fused40=0.307 ms ( 7.67 us/L) | 2.86x (save +0.572 ms)
+  M= 64 | Base40=1.133 ms (28.33 us/L) | Fused40=0.391 ms ( 9.77 us/L) | 2.90x (save +0.742 ms)
+  M=120 | Base40=2.258 ms (56.45 us/L) | Fused40=0.686 ms (17.16 us/L) | 3.29x (save +1.572 ms)
+  M=252 | Base40=4.932 ms (123.31 us/L) | Fused40=1.558 ms (38.94 us/L) | 3.17x (save +3.375 ms)
+
+==============================================================================
+SUB-OPT 3A & 3B: Cross-Layer MLA Metadata Hoisting + Dead Work Elimination
+==============================================================================
+  [PASS] Sub-Opt 3A L1 Parity: 40-layer selectors+plans 100% bit-exact (80 -> 18 launches, 62 eliminated)!
+  3A M=30 40-layer step: Base=0.249 ms (80 launches) | Hoisted=0.061 ms (18 launches) | 4.10x (save +0.188 ms)
+  [PASS] Sub-Opt 3B Parity: lazy Fp4Query (0 decode ops, bit-exact prefill) + static _zero_starts!
+/usr/local/lib/python3.12/site-packages/torch/cuda/graphs.py:169: UserWarning: The CUDA Graph is empty. This usually means that the graph was attempted to be captured on wrong device or stream. (Triggered internally at /builds/dcutoolkit/deeplearing/pytorch/aten/src/ATen/hip/HIPGraph.cpp:212.)
+  super().capture_end()
+  3B M=30 8-indexer step: Base=0.323 ms (40.38 us/L) | Opt=0.001 ms (0 launches) | save +0.322 ms
+
+==============================================================================
+SUB-OPT 4: Compressor BF16xBF16->FP32 Split-K Triton GEMM (4 layers)
+==============================================================================
+  [PASS] L1 Parity across all 22 M values x N={512,1024} + Graph replay: max_abs_err=9.54e-06 (FP32)!
+  M=  6 | N=1024: 21.38->14.82 us (1.44x) | N=512: 82.74->13.25 us (6.25x) | 4-layer: 0.147->0.058 ms (save +0.089 ms)
+  M= 12 | N=1024: 21.31->14.98 us (1.42x) | N=512: 82.78->13.29 us (6.23x) | 4-layer: 0.147->0.058 ms (save +0.088 ms)
+  M= 30 | N=1024: 81.20->16.24 us (5.00x) | N=512: 81.17->13.74 us (5.91x) | 4-layer: 0.325->0.062 ms (save +0.262 ms)
+  M= 48 | N=1024: 81.16->18.97 us (4.28x) | N=512: 82.86->14.77 us (5.61x) | 4-layer: 0.326->0.072 ms (save +0.255 ms)
+  M= 64 | N=1024: 81.15->20.17 us (4.02x) | N=512: 81.13->15.34 us (5.29x) | 4-layer: 0.325->0.076 ms (save +0.249 ms)
+  M=120 | N=1024: 58.71->31.35 us (1.87x) | N=512: 82.93->18.48 us (4.49x) | 4-layer: 0.259->0.113 ms (save +0.147 ms)
+  M=252 | N=1024: 89.97->57.81 us (1.56x) | N=512: 84.34->31.34 us (2.69x) | 4-layer: 0.354->0.205 ms (save +0.149 ms)
+
+==============================================================================
+END-TO-END M=30 COLD-L2 HIP GRAPH SUMMARY (Single-GPU BW1100 gfx938)
+==============================================================================
+  1.  mHC 5-in-1 Layer-Boundary (80 seams)       |  2.938 ->  1.810 ms |  1.62x | save +1.128 ms
+  2A. Q/KV RMSNorm + INT8 Quant (40 layers)      |  0.235 ->  0.120 ms |  1.96x | save +0.115 ms
+  2B. Q-RoPE + KV-RoPE-UE8M0-Insert (40 layers)  |  0.493 ->  0.292 ms |  1.69x | save +0.200 ms
+  2C. Mask-Copy + Inverse RoPE Fix (40 layers)   |  0.616 ->  0.223 ms |  2.76x | save +0.392 ms
+  3A. MLA Selector + Plan Hoisting (80->18 ops)  |  0.249 ->  0.061 ms |  4.10x | save +0.188 ms
+  3B. Dead rotate_bf16 + FillFunctor<int> (8x)   |  0.323 ->  0.001 ms | 354.23x | save +0.322 ms
+  4.  Compressor BF16->FP32 Split-K GEMM (4x)    |  0.325 ->  0.062 ms |  5.20x | save +0.262 ms
+------------------------------------------------------------------------------
+  TOTAL MEASURED TARGETED OPS (M=30 Cold-L2)     |  5.178 ->  2.570 ms |  2.01x | save +2.608 ms
+==============================================================================
+ALL TRA-114-v2 PARITY & GRAPH-REPLAY TESTS PASSED!

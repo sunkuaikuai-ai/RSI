@@ -1,0 +1,566 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
+index 2e51216..92ccf0c 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer.py
+@@ -168,8 +168,7 @@ class Fp4Indexer(common.DeepseekV4Indexer):
+             positions, q, rotary_emb.cos_sin_cache, indexer_weights,
+             self.softmax_scale, self.n_head**-0.5, use_fp4=True,
+             weights_out_dtype=torch.float32)
+-        bf16 = rotate_bf16(q, positions, rotary_emb.cos_sin_cache)
+-        return Fp4Query(*packed, bf16), None, weights
++        return Fp4Query(*packed, lazy_bf16=(q, positions, rotary_emb.cos_sin_cache)), None, weights
+ 
+ 
+ def _compressor_factory(*args, **kwargs):
+@@ -216,8 +215,12 @@ class Fp4Attention(rocm.DeepseekV41ROCMAiterMLAAttention, _Fp4CommonAttention):
+ 
+             self._int8_wq_b_device = configured_device(self.indexer.vllm_config)
+         from .qnorm_token_fp8 import configure
++        from .qnorm_token_int8 import configure as configure_int8
+ 
+         self._hcu_qnorm_token_fp8 = configure(self, cfg)
++        self._hcu_qnorm_token_int8 = (
++            None if self._hcu_qnorm_token_fp8 is not None else configure_int8(self, cfg)
++        )
+ 
+     def _o_proj(self, attn_out, positions):
+         if self._hcu_wo_a_layout and wo_a_layout.supported(self, attn_out):
+@@ -227,12 +230,108 @@ class Fp4Attention(rocm.DeepseekV41ROCMAiterMLAAttention, _Fp4CommonAttention):
+     def _indexer_cls(self, k_cache):
+         return Fp4Indexer
+ 
++    @staticmethod
++    def _compressor_kv_score_mm(hidden_states, weight):
++        from .adapter_api import optional_adapter_module
++        mod = optional_adapter_module('hcu_adapter.kernels.compressor_gemm_triton')
++        if mod is not None and mod.supported(hidden_states, weight):
++            return mod.bf16_to_fp32_mm(hidden_states, weight)
++        return torch.mm(hidden_states, weight.T, out_dtype=torch.float32)
++
++    def _run_parallel_input_projections(self, hidden_states):
++        if self.compressor is None:
++            return super()._run_parallel_input_projections(hidden_states)
++        from vllm import envs
++        try:
++            from vllm.utils.multi_stream_utils import execute_in_parallel
++        except ImportError:
++            from vllm.utils.torch_utils import execute_in_parallel
++
++        aux_streams = self.aux_stream_list
++        if aux_streams is not None:
++            aux_streams = aux_streams[:2]
++        compressor = self.compressor
++        aux_fns = [
++            lambda: self._compressor_kv_score_mm(hidden_states, compressor.fused_wkv_wgate.weight),
++            None,
++        ]
++        if self.indexer is not None:
++            indexer = self.indexer
++            aux_fns[1] = lambda: indexer.weights_proj(hidden_states)[0]
++        qr_kv, (kv_score, indexer_weights) = execute_in_parallel(
++            lambda: self._fused_wqa_wkv_gemm(hidden_states),
++            aux_fns,
++            self.ln_events[0],
++            self.ln_events[1:3],
++            aux_streams,
++            enable=hidden_states.shape[0] <= envs.VLLM_MULTI_STREAM_GEMM_TOKEN_THRESHOLD,
++        )
++        return qr_kv, kv_score, indexer_weights
++
++    def _forward_csa2_full(self, hidden_states, positions):
++        try:
++            from vllm.utils.multi_stream_utils import execute_in_parallel
++        except ImportError:
++            from vllm.utils.torch_utils import execute_in_parallel
++
++        attn_metadata = get_forward_context().attn_metadata
++        compressor = self.compressor
++        indexer = self.indexer
++        assert compressor is not None and indexer is not None
++        aux_streams = self.aux_stream_list
++        assert aux_streams is not None and len(aux_streams) >= 2
++
++        def default_chain():
++            qr_kv = self._fused_wqa_wkv_gemm(hidden_states)
++            qr, qr_scale, kv = self._split_qkv_and_norm(qr_kv)
++            q = self._wq_b_proj(qr, qr_scale).view(
++                -1, self.n_local_heads, self.head_dim
++            )
++            return (
++                self._fused_qnorm_rope_kv_insert(q, kv, positions, attn_metadata),
++                qr,
++                qr_scale,
++                kv,
++            )
++
++        def compressor_chain():
++            kv_score = self._compressor_kv_score_mm(
++                hidden_states, compressor.fused_wkv_wgate.weight
++            )
++            latent = compressor(kv_score, positions)
++            compressor.insert_cache(latent, positions, self.rotary_emb)
++            return latent
++
++        def indexer_weights_chain():
++            weights, _ = indexer.weights_proj(hidden_states)
++            return weights
++
++        (q, qr, qr_scale, kv), (latent, indexer_weights) = execute_in_parallel(
++            default_chain,
++            [compressor_chain, indexer_weights_chain],
++            self.ln_events[0],
++            self.ln_events[1:3],
++            aux_streams[:2],
++            enable=True,
++            default_first=True,
++        )
++
++        indexer._produce_k(latent, positions, self.indexer_rotary_emb)
++        index_q, index_q_scale, index_weights_out = indexer.forward_q(
++            qr, qr_scale, indexer_weights, positions, self.indexer_rotary_emb
++        )
++        return q, kv, index_q, index_q_scale, index_weights_out
++
+     def _split_qkv_and_norm(self, qr_kv):
+         from .qnorm_token_fp8 import try_split
++        from .qnorm_token_int8 import try_split as try_split_int8
+ 
+         fused = try_split(self, qr_kv)
+         if fused is not None:
+             return fused
++        fused_int8 = try_split_int8(self, qr_kv)
++        if fused_int8 is not None:
++            return fused_int8
+         qr, qr_scale, kv = super()._split_qkv_and_norm(qr_kv)
+         if (self._int8_wq_b_device is not None and type(self) is Fp4Attention
+                 and type(self.indexer) is Fp4Indexer
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+index a33a574..f52f62e 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+@@ -21,12 +21,49 @@ from .fp4_workspace import prefill_chunk_rows, workspace_bytes
+ 
+ 
+ class Fp4Query(tuple):
+-    """Native packed Q/scale pair retaining prefill's BF16 RoPE view."""
+-    def __new__(cls, packed, scales, bf16):
++    """Native packed Q/scale pair with lazy prefill BF16 RoPE view.
++
++    Decode only reads the packed FP4 query and scales; deferring rotate_bf16
++    until ``.bf16`` is accessed eliminates ~11 dead eager ops + Memcpy DtoD per
++    indexer layer on pure-decode steps while keeping prefill bit-identical.
++    """
++    def __new__(cls, packed, scales, bf16=None, *, lazy_bf16=None):
+         result = super().__new__(cls, (packed, scales))
+-        result.bf16 = bf16
++        result._bf16 = bf16
++        result._lazy_bf16 = lazy_bf16
+         return result
+ 
++    @property
++    def bf16(self):
++        if self._bf16 is None and self._lazy_bf16 is not None:
++            q, positions, rope = self._lazy_bf16
++            self._bf16 = rotate_bf16(q, positions, rope)
++        return self._bf16
++
++    def _bf16_meta(self):
++        if self._bf16 is not None:
++            t = self._bf16
++            return t.dtype, t.shape, t.device
++        if self._lazy_bf16 is not None:
++            q, _, _ = self._lazy_bf16
++            return q.dtype, q.shape, q.device
++        return None, None, None
++
++
++_ZERO_STARTS_CACHE: dict[torch.device, torch.Tensor] = {}
++
++
++def _zero_starts(n: int, device: torch.device) -> torch.Tensor:
++    """Return a read-only zero int32 [n] slice without launching FillFunctor<int>."""
++    buf = _ZERO_STARTS_CACHE.get(device)
++    if buf is None or buf.shape[0] < n:
++        if torch.cuda.is_current_stream_capturing():
++            return torch.zeros((n,), dtype=torch.int32, device=device)
++        cap = max(n, 4096)
++        buf = torch.zeros((cap,), dtype=torch.int32, device=device)
++        _ZERO_STARTS_CACHE[device] = buf
++    return buf[:n]
++
+ 
+ @dataclass(frozen=True)
+ class Providers:
+@@ -365,9 +402,10 @@ def _validate(layer, meta, hidden, cache, query, weights):
+     if not isinstance(query, Fp4Query):
+         raise TypeError('FP4 reader requires packed/scales/BF16 query views')
+     q, scale = query
++    bf16_dtype, bf16_shape, bf16_device = query._bf16_meta()
+     if (q.dtype != torch.uint8 or q.ndim != 3 or q.shape[1:] != (32, 64)
+-            or q.shape[0] < actual or query.bf16.dtype != torch.bfloat16
+-            or query.bf16.shape != (q.shape[0], 32, 128)
++            or q.shape[0] < actual or bf16_dtype != torch.bfloat16
++            or bf16_shape != (q.shape[0], 32, 128)
+             or scale.dtype != torch.int32 or scale.shape != q.shape[:2]
+             or weights.dtype != torch.float32 or weights.shape != q.shape[:2]):
+         raise ValueError('FP4 query/weight schema mismatch')
+@@ -375,7 +413,7 @@ def _validate(layer, meta, hidden, cache, query, weights):
+     if (out.dtype != torch.int32 or out.ndim != 2 or out.shape[0] < hidden.shape[0]
+             or out.shape[0] < actual or out.shape[1] < layer.topk_tokens):
+         raise ValueError('FP4 output buffer contract mismatch')
+-    if any(t.device != q.device for t in (cache, weights, scale, query.bf16, out)):
++    if any(d != q.device for d in (cache.device, weights.device, scale.device, bf16_device, out.device)):
+         raise ValueError('FP4 tensor devices differ')
+     candidates = layer.candidate_blocks
+     if candidates is not None:
+@@ -441,6 +479,8 @@ def execute(layer, hidden, query, weights):
+         # The real decode reuses the teacher's ratio-specific reserved pool.
+         # Profile only the scratch that coexists with that pool.
+         reserve_staging_plan(layer.fp4_staging_plan, hidden.device)
++        if hidden.is_cuda:
++            _zero_starts(4096, hidden.device)
+         # These allocations are transient in execute(), not consumers of the
+         # persistent WorkspaceManager. Keep the estimate transient too: Core
+         # memory_profiling records allocated_bytes.all.peak after it is freed.
+@@ -455,7 +495,12 @@ def execute(layer, hidden, query, weights):
+     width = (layer.max_model_len + 3) // 4 * 4
+     candidates = layer.candidate_blocks
+     out = layer.topk_indices_buffer[:, :layer.topk_tokens]
+-    out[:hidden.shape[0]].fill_(-1)
++    # Pure-decode rows [0:num_decode_tokens] are completely overwritten by _select();
++    # skip filling them with -1 to eliminate 8x FillFunctor<int> per decode step.
++    if meta.prefill is not None or not meta.num_decode_tokens:
++        out[:hidden.shape[0]].fill_(-1)
++    elif meta.num_decode_tokens < hidden.shape[0]:
++        out[meta.num_decode_tokens:hidden.shape[0]].fill_(-1)
+     page_records = physical_page_records(cache)
+     if meta.prefill is not None:
+         flat = cache.as_strided(
+@@ -561,7 +606,7 @@ def execute(layer, hidden, query, weights):
+         if not live_schedule:
+             columns = torch.arange(logits.shape[1], dtype=lengths.dtype, device=logits.device)
+             logits.masked_fill_(columns[None, :] >= lengths[:, None], -float('inf'))
+-        _select(logits, torch.zeros_like(lengths), lengths, out[:n],
++        _select(logits, _zero_starts(n, lengths.device), lengths, out[:n],
+                 None if layer.candidate_blocks is None else layer.candidate_blocks[:n],
+                 layer.candidate_block_size, layer.candidate_write, bounded=live_schedule)
+     return layer.topk_indices_buffer
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py
+index cbc7956..c89e8f1 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py
+@@ -255,6 +255,84 @@ def bind_shared_overlap(model):
+         shared._hcu_ct_dispatch_branch = StreamBranch(shared._stream)
+         if callable(getattr(shared, "maybe_forward_async", None)):
+             _bind_aux_order(shared, SharedExpertsOrder)
++    bind_deferred_add(model)
++
++
++def bind_deferred_add(model):
++    """Defer MoE ``shared_output + fused_output`` into the next layer's mHC boundary."""
++    import os
++    from types import MethodType
++
++    if os.getenv("HCU_MHC_DEFERRED_ADD", "1") == "0":
++        return 0
++    from vllm.model_executor.layers.fused_moe.runner.moe_runner import MoERunner
++
++    if not hasattr(MoERunner, "_process_moe_output"):
++        return 0
++
++    backbone = getattr(model, "model", model)
++    layers = getattr(backbone, "layers", None)
++    if layers is None or len(layers) < 2:
++        return 0
++    bound = 0
++    for idx in range(len(layers) - 1):
++        cur, nxt = layers[idx], layers[idx + 1]
++        if (not getattr(nxt, "_hcu_seam_norm_fused", False)
++                or getattr(nxt, "engram", None) is not None
++                or getattr(nxt, "use_sequence_parallel", False)
++                or getattr(nxt, "mono", None) is not None):
++            continue
++        ffn = getattr(cur, "ffn", None)
++        if ffn is None:
++            continue
++        for runner in ffn.modules():
++            if not isinstance(runner, MoERunner):
++                continue
++            shared = getattr(runner, "shared_experts", None)
++            if (shared is None or getattr(shared, "enable_dbo", False)
++                    or runner.moe_config.tp_size != 1
++                    or runner.moe_config.is_sequence_parallel
++                    or getattr(runner, "zero_expert_num", 0) != 0
++                    or getattr(runner._process_moe_output, "__func__", None)
++                    is not MoERunner._process_moe_output):
++                continue
++            runner._hcu_orig_process_moe_output = runner._process_moe_output
++            runner._process_moe_output = MethodType(_process_moe_output_deferred, runner)
++            bound += 1
++    return bound
++
++
++def _process_moe_output_deferred(
++    self, result, og_hidden_dim_pre_xform, og_hidden_dim_post_xform
++):
++    from vllm.model_executor.layers.fused_moe.runner.moe_runner import MoERunner
++
++    if (og_hidden_dim_pre_xform is None and og_hidden_dim_post_xform is None
++            and isinstance(result, tuple) and len(result) == 2
++            and not self._fused_output_is_reduced
++            and self.moe_config.tp_size == 1
++            and not self.moe_config.is_sequence_parallel
++            and getattr(self.apply_routed_output_transform, "__func__", None)
++            is MoERunner.apply_routed_output_transform):
++        shared_output, fused_output = result
++        if (isinstance(shared_output, torch.Tensor)
++                and isinstance(fused_output, torch.Tensor)
++                and shared_output.ndim == 2 and fused_output.shape == shared_output.shape
++                and 0 < fused_output.shape[0] <= 256 and fused_output.shape[1] == 5120
++                and shared_output.dtype == torch.bfloat16
++                and fused_output.dtype == torch.bfloat16
++                and shared_output.is_cuda and fused_output.device == shared_output.device
++                and shared_output.is_contiguous() and fused_output.is_contiguous()):
++            shared_output, fused_output = self._maybe_apply_routed_scale_to_output(
++                shared_output, fused_output
++            )
++            from hcu_adapter.rms_int8_scope import publish_deferred_add
++
++            publish_deferred_add(fused_output, shared_output)
++            return fused_output
++    return self._hcu_orig_process_moe_output(
++        result, og_hidden_dim_pre_xform, og_hidden_dim_post_xform
++    )
+ 
+ 
+ def _bind_aux_order(shared, order):
+diff --git a/adapter_extension/src/hcu_vllm_das/qkv_split.py b/adapter_extension/src/hcu_vllm_das/qkv_split.py
+index 609baf9..9001dc6 100644
+--- a/adapter_extension/src/hcu_vllm_das/qkv_split.py
++++ b/adapter_extension/src/hcu_vllm_das/qkv_split.py
+@@ -70,6 +70,7 @@ def supported(q, kv, cache, slots, positions, cos_sin):
+             or cache.shape[1] not in (32, 64) or cache.shape[2] != 584
+             or cache.stride(2) != 1 or cache.stride(1) != 584
+             or cache.stride(0) < cache.shape[1] * 584
++            or cache.stride(0) % 2 != 0 or cache.data_ptr() % 2 != 0
+             or slots.ndim != 1 or slots.shape[0] > q.shape[0]
+             or positions.shape != (q.shape[0],)
+             or cos_sin.ndim != 2 or cos_sin.shape[0] <= 0 or cos_sin.shape[1] != 64
+@@ -163,12 +164,86 @@ def split_qkv(q, kv, cache, slots, positions, cos_sin):
+     return _split_qkv(q, kv, cache, slots, positions, cos_sin)
+ 
+ 
++@triton.jit
++def _q_kv_rope_fused_512(
++    Q, KV, Positions, CosSin, Out, Cache, Slots,
++    SLOTS_LEN, PAGE_STRIDE: tl.constexpr, BLOCK_SIZE: tl.constexpr,
++):
++    """Single-launch Q-RoPE (pid1 in 0..15) + fp8_ds_mla KV-RoPE-quant-insert (pid1 == 16).
++
++    Matches torch.ops._C.fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert bit-for-bit
++    across Q BF16 output and every byte of the 584-byte fp8_ds_mla KV page cache.
++    """
++    token = tl.program_id(0).to(tl.int64)
++    pid1 = tl.program_id(1)
++    if pid1 < 16:
++        head = pid1 * 4 + tl.arange(0, 4)[:, None]
++        col = tl.arange(0, 512)[None, :]
++        raw = tl.load(Q + token * 32768 + head * 512 + col).to(tl.float32)
++        peer = tl.load(Q + token * 32768 + head * 512 + (col ^ 1), col >= 448, other=0).to(tl.float32)
++        position = tl.load(Positions + token)
++        index = (col - 448) // 2
++        cosine = tl.load(CosSin + position * 64 + index, col >= 448, other=1.)
++        sine = tl.load(CosSin + position * 64 + 32 + index, col >= 448, other=0.)
++        even = col % 2 == 0
++        ordinary = tl.where(even, tl.fma(raw, cosine, -peer * sine),
++                            tl.fma(raw, cosine, peer * sine))
++        unfused = raw * cosine + tl.where(even, -peer * sine, peer * sine)
++        value = tl.where(col % 16 == 0, unfused, ordinary)
++        value = tl.where(col >= 448, value, raw)
++        tl.store(Out + token * 32768 + head * 512 + col, value)
++    else:
++        if token < SLOTS_LEN:
++            slot = tl.load(Slots + token).to(tl.int64)
++            if slot >= 0:
++                page = slot // BLOCK_SIZE
++                t_in_page = slot % BLOCK_SIZE
++                page_base = page * PAGE_STRIDE
++                tok_base = page_base + t_in_page * 576
++                scale_base = page_base + BLOCK_SIZE * 576 + t_in_page * 8
++
++                # 7 groups x 64 NoPE elements -> UE8M0 scales + OCP FP8 E4M3FN.
++                grp = tl.arange(0, 8)[:, None]
++                lane = tl.arange(0, 64)[None, :]
++                col_n = grp * 64 + lane
++                valid_n = grp < 7
++                v = tl.load(KV + token * 512 + col_n, mask=valid_n, other=0.0).to(tl.float32)
++                amax = tl.max(tl.abs(v), axis=1)
++                s_raw = tl.maximum(amax, 1e-4) / 448.0
++                s_bits = s_raw.to(tl.uint32, bitcast=True)
++                has_mant = (s_bits & 0x007fffff) != 0
++                exp_u32 = ((s_bits >> 23) & 0xff) + has_mant.to(tl.uint32)
++                exp_u32 = tl.minimum(tl.maximum(exp_u32, 1), 254)
++                exp_u8 = tl.where(tl.arange(0, 8) < 7, exp_u32, 0).to(tl.uint8)
++                tl.store(Cache + scale_base + tl.arange(0, 8), exp_u8)
++                inv_scale = ((254 - exp_u32) << 23).to(tl.float32, bitcast=True)
++                q_fp32 = tl.minimum(tl.maximum(v * inv_scale[:, None], -448.0), 448.0)
++                q_u8 = q_fp32.to(tl.float8e4nv).to(tl.uint8, bitcast=True)
++                tl.store(Cache + tok_base + col_n, q_u8, mask=valid_n)
++
++                # 64 RoPE elements -> BF16 (128 bytes at tok_base + 448).
++                r_col = tl.arange(0, 64)
++                kv_r = tl.load(KV + token * 512 + 448 + r_col).to(tl.float32)
++                kv_peer = tl.load(KV + token * 512 + 448 + (r_col ^ 1)).to(tl.float32)
++                position = tl.load(Positions + token)
++                r_idx = r_col // 2
++                rcos = tl.load(CosSin + position * 64 + r_idx)
++                rsin = tl.load(CosSin + position * 64 + 32 + r_idx)
++                r_even = (r_col % 2) == 0
++                r_ord = tl.where(r_even, tl.fma(kv_r, rcos, -kv_peer * rsin),
++                                 tl.fma(kv_r, rcos, kv_peer * rsin))
++                r_unf = kv_r * rcos + tl.where(r_even, -kv_peer * rsin, kv_peer * rsin)
++                r_val = tl.where(r_col % 16 == 0, r_unf, r_ord)
++                tl.store(Cache.to(tl.pointer_type(tl.bfloat16)) + (tok_base + 448) // 2 + r_col,
++                         r_val.to(tl.bfloat16))
++
++
+ def _split_qkv(q, kv, cache, slots, positions, cos_sin):
+     out = torch.empty_like(q)
+-    _q_rope_native_512[(q.shape[0], 16)](
+-        q, positions, cos_sin, out, num_warps=4, enable_fp_fusion=False)
+-    torch.ops._C.fused_deepseek_v4_kv_rope_insert(
+-        kv, cache, slots, positions, cos_sin, cache.shape[1], None, False)
++    _q_kv_rope_fused_512[(q.shape[0], 17)](
++        q, kv, positions, cos_sin, out, cache, slots,
++        slots.shape[0], cache.stride(0), cache.shape[1],
++        num_warps=4, enable_fp_fusion=False)
+     return out
+ 
+ 
+diff --git a/adapter_extension/src/hcu_vllm_das/qnorm_token_int8.py b/adapter_extension/src/hcu_vllm_das/qnorm_token_int8.py
+new file mode 100644
+index 0000000..3fd6d34
+--- /dev/null
++++ b/adapter_extension/src/hcu_vllm_das/qnorm_token_int8.py
+@@ -0,0 +1,62 @@
++# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
++# SPDX-License-Identifier: Apache-2.0
++"""Owned Channel-INT8 Q/KV RMSNorm + dynamic token-INT8 fusion for Fp4Attention.
++
++Produces bit-identical (qr_int8, qr_scale, kv_bf16) in a single Triton launch,
++replacing fused_q_kv_rmsnorm + per_token_dynamic_quant_int8<128> across all 40
++attention layers (and sharing (qr_int8, qr_scale) with indexer.wq_b on the 8
++indexer layers).
++"""
++import os
++
++import torch
++from .adapter_api import optional_adapter_module
++
++
++def configure(attention, config):
++    """Bind eligible gfx938 W8A8/W4A8 INT8 Fp4Attention layers."""
++    if os.getenv('HCU_DSV41_QKV_NORM_INT8', '1') == '0':
++        return None
++    parallel = config.parallel_config
++    if (parallel.tensor_parallel_size != 1
++            or parallel.prefill_context_parallel_size != 1
++            or parallel.decode_context_parallel_size != 1
++            or attention.use_pcp or attention.kv_mxfp8
++            or attention.accepts_unnormed_unroped_query
++            or attention.q_lora_rank != 1280 or attention.head_dim != 512
++            or getattr(attention, '_wq_b_uses_aiter_block_scaled', False)):
++        return None
++    from .fp4_indexer import Fp4Attention, Fp4Indexer
++    if type(attention) is not Fp4Attention:
++        return None
++    indexer = attention.indexer
++    if indexer is not None and type(indexer) is not Fp4Indexer:
++        return None
++    module = optional_adapter_module('hcu_adapter.kernels.qkv_norm_token_int8_triton')
++    if module is None:
++        return None
++    return module
++
++
++def try_split(attention, x):
++    """Return (qr_int8, qr_scale, kv_bf16) when every consumer matches INT8 ABI."""
++    module = getattr(attention, '_hcu_qnorm_token_int8', None)
++    if module is None:
++        return None
++    if (not isinstance(x, torch.Tensor) or x.ndim != 2
++            or not 1 <= x.shape[0] <= 256
++            or x.shape[1] != attention.q_lora_rank + attention.head_dim
++            or torch.compiler.is_compiling()):
++        return None
++    from .int8_wq_b import _layer_matches
++    if not _layer_matches(attention.wq_b, x.device, indexer=False):
++        return None
++    indexer = attention.indexer
++    if indexer is not None:
++        if not _layer_matches(indexer.wq_b, x.device, indexer=True):
++            return None
++    qw = attention.q_norm.weight.data
++    kw = attention.kv_norm.weight.data
++    if not module.supported(x, qw, kw, attention.eps):
++        return None
++    return module.norm_quantize_int8(x, qw, kw, attention.eps)
+diff --git a/adapter_extension/src/hcu_vllm_das/rms_int8.py b/adapter_extension/src/hcu_vllm_das/rms_int8.py
+index 00fb57e..12c0872 100644
+--- a/adapter_extension/src/hcu_vllm_das/rms_int8.py
++++ b/adapter_extension/src/hcu_vllm_das/rms_int8.py
+@@ -3,6 +3,7 @@
+ """Owned decoder attention RMS and native CT input-quantization handoff."""
+ import logging
+ import math
++import os
+ from functools import cache
+ 
+ import torch
+@@ -64,8 +65,30 @@ def _load_fused():
+     return fused
+ 
+ 
++@cache
++def _load_mhc_stage2():
++    try:
++        from hcu_adapter.kernels.mhc_stage2_cpp import available
++        return available()
++    except torch.cuda.OutOfMemoryError:
++        raise
++    except (ImportError, OSError, RuntimeError) as error:
++        _LOG.warning('HCU mHC Stage-2 Dual-CTA unavailable, keeping separate seam norm: %s', error)
++        return None
++
++
++def _eligible_rms_norm(norm, device):
++    return (type(norm) is HcuRMSNorm
++            and norm.weight.device == device
++            and norm.weight.dtype == torch.bfloat16
++            and norm.hidden_size == 5120
++            and math.isfinite(norm.variance_epsilon) and norm.variance_epsilon >= 0
++            and norm.has_weight and norm.pass_weight
++            and norm.variance_size_override is None)
++
++
+ def install_owned_decoder(decoder):
+-    """Only this FP4 decoder's contiguous, separate attention norm is paired."""
++    """Install paired RMS/INT8 and (when eligible) fused mHC seam norm + INT8."""
+     original = decoder.attn_norm
+     projection = decoder.attn.fused_wqa_wkv
+     scheme = getattr(projection, 'scheme', None)
+@@ -97,5 +120,13 @@ def install_owned_decoder(decoder):
+     if fused is None:
+         return False
+     decoder.attn_norm = PairedAttentionRMSNorm(original, fused)
+-    _LOG.info('HCU W4A8 paired native RMS/dynamic INT8 enabled: %s', decoder.attn.prefix)
++    decoder._hcu_seam_norm_fused = False
++    if (os.getenv('HCU_MHC_FUSE_SEAM_NORM', '1') != '0'
++            and _eligible_rms_norm(getattr(decoder, 'ffn_norm', None), original.weight.device)
++            and _load_mhc_stage2() is not None):
++        decoder.fuse_seam_norm = True
++        decoder._hcu_seam_norm_fused = True
++        _LOG.info('HCU W4A8 fused mHC seam RMS/INT8 enabled: %s', decoder.attn.prefix)
++    else:
++        _LOG.info('HCU W4A8 paired native RMS/dynamic INT8 enabled: %s', decoder.attn.prefix)
+     return True

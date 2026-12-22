@@ -1,0 +1,127 @@
+{
+  "schema_version": 2,
+  "ticket": "TRA-176",
+  "lane": "TRA-176b",
+  "id": "tra176b-layer-split-triton-page-copy",
+  "title": "[AgentX BS64] Replace LayerSplit index_copy_/index_select scalar copy in dsa_cache_layer_split._broadcast_pages with unified vectorized int64 Triton _copy_pages_u64_kernel",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "repo": "vllm-hcu",
+  "zero_persistent_vram_increment": true,
+  "requires_process_restart": false,
+  "tra164_profile_findings": {
+    "source": "/nfs/laibao/decode-agentx-rsi-20261213/workspace/issue/development/_lanes/TRA-164/parsed/",
+    "index_copy_opaque1_ms_per_step": {
+      "rank0_steps_0_to_6_ms": [5.912, 4.410, 6.582, 4.848, 4.518, 3.857, 4.473],
+      "rank0_step_7_ms": 12.024,
+      "rank4_7_steps_0_to_6_ms_range": [4.630, 7.953],
+      "rank4_7_step_7_ms_range": [14.496, 14.549],
+      "calls_per_step_all_ranks": [27, 52],
+      "hits_all_8_ranks": true
+    },
+    "index_select_u8_ms_per_step": {
+      "calls_per_step_all_ranks": [2, 5],
+      "ms_per_step_range": [0.024, 0.083]
+    },
+    "witness_symmetry_rationale": "All 8 PCP ranks own 5 cyclic SWA layers (plus KV sources [2],[8],[14],[20] on ranks 0..3) and act as both owner and receiver. Using one unified _copy_pages_u64_kernel with runtime src_indexed/dst_indexed flags guarantees every rank calls both _broadcast_pages and _copy_pages_u64_kernel the exact same number of times per step (max-min == 0), preventing rsipod witness_uneven while accelerating both scatter and gather."
+  },
+  "restart_rationale": [
+    "Single-file hot-swap of vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py; adapter-das is unmodified.",
+    "vllm_hcu_das.v41_pcp_layer_split calls broadcast_kv_source_cache(), which resolves _broadcast_pages via LOAD_GLOBAL in dsa_cache_layer_split.__dict__, and _broadcast_pages runs strictly in eager mode (line 476 forbids CUDA graph capture). Replacing _broadcast_pages.__code__ and adding _copy_pages_u64_kernel via rsibox.swap takes effect on the very next step with zero worker restart.",
+    "dsa_cache_layer_split.py is not in v41_indexer_activation._digest_paths() (v41_indexer_activation.py:42-71)."
+  ],
+  "targets": [
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.dsa_cache_layer_split",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsa_cache_layer_split.py",
+      "base_commit": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "base_sha256": "2a3196ddaf8325a57073d8ef74ff538d4e914f6e001843df7aec1ebb25fc144e",
+      "new_sha256": "34b7acc7926e1cab473be32f90bf078bc25dce538a75c7196cda53c274de5554",
+      "targets": [
+        [
+          "_broadcast_pages",
+          547
+        ]
+      ],
+      "added": [
+        [
+          "_copy_pages_u64_kernel",
+          631
+        ]
+      ],
+      "removed": [],
+      "new_imports": [
+        ["triton"],
+        ["tl"]
+      ],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false
+    }
+  ],
+  "modules": {
+    "hcu_vllm_das.dsa_cache_layer_split": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "2a3196ddaf8325a5",
+      "base_sha256": "2a3196ddaf8325a57073d8ef74ff538d4e914f6e001843df7aec1ebb25fc144e",
+      "new_sha256": "34b7acc7926e1cab473be32f90bf078bc25dce538a75c7196cda53c274de5554",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsa_cache_layer_split.py",
+      "targets": [
+        [
+          "_broadcast_pages",
+          547
+        ]
+      ],
+      "added": [
+        [
+          "_copy_pages_u64_kernel",
+          631
+        ]
+      ],
+      "removed": [],
+      "new_imports": [
+        ["triton"],
+        ["tl"]
+      ]
+    }
+  },
+  "rsibox_swap": {
+    "outside_changes": false,
+    "new_error": null,
+    "new_fields": [],
+    "removed": [],
+    "stage_and_apply_ok": true,
+    "stage_and_apply_changes": 10,
+    "undo_ok": true,
+    "undo_entries": 10,
+    "all_witness_keys_positive": true,
+    "witness_uneven": [],
+    "witness_keys": [
+      "hcu_vllm_das.dsa_cache_layer_split:_broadcast_pages:547",
+      "hcu_vllm_das.dsa_cache_layer_split:_copy_pages_u64_kernel:631",
+      "hcu_vllm_das.dsa_cache_layer_split:_copy_pages_u64_kernel:631@launch:hcu_vllm_das.dsa_cache_layer_split._copy_pages_u64_kernel"
+    ]
+  },
+  "offline_verification": {
+    "py_compile": "passed",
+    "triton_gfx938_hsaco_compile": ["*i64", "*i32"],
+    "test_tra176b_scatter_pages_cpu": "19 passed",
+    "layer_split_cpu_regression_7files": "425 passed",
+    "check_production_boundary": "clean (457 Python files)",
+    "check_patch_test_coverage": "invalid_contracts=0 (pre-existing untested=1 patch_hy_v4_flash_config_registry)",
+    "l0_gate_strict": "GREEN (0 warn, 872 py / 56 sh / 1084 text files)",
+    "git_apply_check": "passed on clean Delivery vllm-hcu@0f5b844"
+  }
+}

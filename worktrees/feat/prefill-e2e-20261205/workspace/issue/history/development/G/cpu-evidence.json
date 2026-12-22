@@ -1,0 +1,117 @@
+{
+  "torch": "2.12.1+cpu",
+  "core": "5afd48292984d91cf35057e231e4986bd792a284",
+  "checks": {
+    "staged_findings": [],
+    "rsibox_applied": true,
+    "undo_exact_code": true,
+    "witness": "hcu_vllm_das.v41_pcp_layer_split:_reuse_prefill_chunk_plan:45",
+    "live_local_counts": {
+      "hcu_vllm_das.v41_pcp_layer_split:_reuse_prefill_chunk_plan:45": 72,
+      "hcu_vllm_das.v41_pcp_layer_split:_prefill_chunk_plan:50": 96,
+      "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._forward_prefill:50": 186
+    },
+    "stock_core_calls": [
+      42,
+      6
+    ],
+    "prepared_core_calls": [
+      42,
+      6
+    ],
+    "shape_dispatch_mock_output_parity": true,
+    "mock_output_elements_per_arm": 1988,
+    "fresh_scope_and_bypasses": true,
+    "dummy_warmup_shape_and_zero_output_parity": true,
+    "fresh_lists_and_independent_core_reader": true
+  },
+  "plan_only_benchmark": [
+    {
+      "case": "4K",
+      "requests_per_rank": 8,
+      "layers": 40,
+      "step_us_median": [
+        2156.502,
+        370.82
+      ],
+      "step_us_samples": [
+        [
+          2150.905,
+          2155.713,
+          2156.502,
+          2154.976,
+          2160.944,
+          2156.687,
+          2156.816
+        ],
+        [
+          370.032,
+          370.82,
+          369.368,
+          373.597,
+          370.831,
+          371.506,
+          370.452
+        ]
+      ]
+    },
+    {
+      "case": "64K",
+      "requests_per_rank": 16,
+      "layers": 40,
+      "step_us_median": [
+        3484.173,
+        473.32
+      ],
+      "step_us_samples": [
+        [
+          3484.173,
+          3478.258,
+          3483.544,
+          3471.031,
+          3485.491,
+          3491.406,
+          3485.335
+        ],
+        [
+          472.115,
+          472.022,
+          473.074,
+          475.398,
+          473.32,
+          473.956,
+          475.755
+        ]
+      ]
+    },
+    {
+      "case": "small-rank",
+      "requests_per_rank": 1,
+      "layers": 40,
+      "step_us_median": [
+        978.019,
+        284.532
+      ],
+      "step_us_samples": [
+        [
+          978.019,
+          976.317,
+          978.427,
+          978.85,
+          971.56,
+          979.2,
+          977.891
+        ],
+        [
+          284.523,
+          283.865,
+          283.82,
+          284.532,
+          284.847,
+          288.833,
+          288.619
+        ]
+      ]
+    }
+  ]
+}

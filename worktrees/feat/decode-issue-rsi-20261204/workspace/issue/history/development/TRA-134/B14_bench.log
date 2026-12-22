@@ -1,0 +1,29 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       27.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       28.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       26.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       25.0C    151.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+5       33.0C    192.0W     manual   800.0W     91%        0.0%      0.0%      0.0%      Normal   
+6       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       26.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+4e27582d5f63620735a95b810cb938ffd428f112ceed1431cf449de820bf73f7  py_overlay/flash_mla/_tra134_flashmla.cpython-312-x86_64-linux-gnu.so
+8b830997eb647194d6bcb6c59c67f4f4891bd5da87eb719cf457f0fc83838731  py_overlay/lightop/_tra134_lightop.cpython-312-x86_64-linux-gnu.so
+f4ae72860e27ba1916150d94420ba255bb75bee27f24c9d7836973d73ac90788  build_flashmla/_tra134_flashmla.cpython-312-x86_64-linux-gnu.so
+82f22089c6ddf47f9716b6e8ea595b3be33380637a50e10779b0ca8e975ac3b9  build_lightop/_tra134_lightop.cpython-312-x86_64-linux-gnu.so
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+{"track": "B", "bs": 2, "width": 131072, "median_ms": 1.735294723510742, "samples_ms": [1.7268468856811523, 1.735294723510742, 1.7359025955200196, 1.7363828659057616, 1.734046745300293], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+{"track": "B", "bs": 3, "width": 131072, "median_ms": 2.239806365966797, "samples_ms": [2.2301424026489256, 2.239806365966797, 2.2408626556396483, 2.240190124511719, 2.238686370849609], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+{"track": "B", "bs": 4, "width": 131072, "median_ms": 2.785533905029297, "samples_ms": [2.7743980407714846, 2.785533905029297, 2.7845739364624023, 2.7859819412231444, 2.785533905029297], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+{"track": "B", "bs": 5, "width": 131072, "median_ms": 3.695613479614258, "samples_ms": [3.6866535186767577, 3.6941734313964845, 3.698525619506836, 3.696925735473633, 3.695613479614258], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+{"track": "B", "bs": 8, "width": 131072, "median_ms": 4.67369270324707, "samples_ms": [4.662844848632813, 4.674428558349609, 4.67369270324707, 4.674396896362305, 4.673468780517578], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}

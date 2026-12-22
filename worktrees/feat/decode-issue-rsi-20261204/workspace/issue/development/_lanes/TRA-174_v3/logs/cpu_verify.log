@@ -1,0 +1,68 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3
+cachedir: /tmp/pytest_cache
+rootdir: /work/vllm-hcu
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 51 items
+
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_a_preserves_grouped_loader_and_page_selection[False-False] PASSED [  1%]
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_a_preserves_grouped_loader_and_page_selection[True-False] PASSED [  3%]
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_a_preserves_grouped_loader_and_page_selection[True-True] PASSED [  5%]
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_vocab_heads_hit_and_fallback[lm_head] PASSED [  7%]
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_vocab_heads_hit_and_fallback[model.markov_head.markov_w2] PASSED [  9%]
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_a_native_layout_can_fall_back_without_copy PASSED [ 11%]
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_ct_scaled_mm_dtype_gate_still_excludes_fp8 PASSED [ 13%]
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_int8_markov_admission_rejects_when_sglang_roundf_provider_bound PASSED [ 15%]
+tests/vllm033/test_dsv41_packaged_int8_routing.py::test_wo_b_bypass_respects_global_hooks_and_consumer_identity PASSED [ 17%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-1] PASSED [ 19%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-2] PASSED [ 21%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-4] PASSED [ 23%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-8] PASSED [ 25%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-ct-16] PASSED [ 27%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-1] PASSED [ 29%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-2] PASSED [ 31%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-4] PASSED [ 33%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-8] PASSED [ 35%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[False-fp8-16] PASSED [ 37%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-1] PASSED [ 39%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-2] PASSED [ 41%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-4] PASSED [ 43%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-8] PASSED [ 45%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-ct-16] PASSED [ 47%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-1] PASSED [ 49%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-2] PASSED [ 50%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-4] PASSED [ 52%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-8] PASSED [ 54%]
+tests/vllm033/test_wo_a_routing_contract.py::test_bf16_layout_has_no_dp_count_gate[True-fp8-16] PASSED [ 56%]
+tests/vllm033/test_wo_a_routing_contract.py::test_custom_blas_requires_numeric_layout_preflight[False] PASSED [ 58%]
+tests/vllm033/test_wo_a_routing_contract.py::test_custom_blas_requires_numeric_layout_preflight[True] PASSED [ 60%]
+tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[None-False] PASSED [ 62%]
+tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[None-True] PASSED [ 64%]
+tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[mismatch1-False] PASSED [ 66%]
+tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[mismatch1-True] PASSED [ 68%]
+tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[mismatch2-False] PASSED [ 70%]
+tests/vllm033/test_wo_a_routing_contract.py::test_numeric_preflight_covers_unsampled_shapes[mismatch2-True] PASSED [ 72%]
+tests/vllm033/test_wo_a_routing_contract.py::test_checkpoint_weights_use_live_transpose_view PASSED [ 74%]
+tests/vllm033/test_wo_a_routing_contract.py::test_checkpoint_decode_graph_does_not_read_eager_prefill_state[False] PASSED [ 76%]
+tests/vllm033/test_wo_a_routing_contract.py::test_checkpoint_decode_graph_does_not_read_eager_prefill_state[True] PASSED [ 78%]
+tests/vllm033/test_wo_a_routing_contract.py::test_binding_preserves_loader_and_rebinding_is_not_recursive[True] PASSED [ 80%]
+tests/vllm033/test_wo_a_routing_contract.py::test_binding_preserves_loader_and_rebinding_is_not_recursive[False] PASSED [ 82%]
+tests/vllm033/test_wo_a_routing_contract.py::test_missing_paired_kernel_retains_the_existing_int8_projection[True] PASSED [ 84%]
+tests/vllm033/test_wo_a_routing_contract.py::test_missing_paired_kernel_retains_the_existing_int8_projection[False] PASSED [ 86%]
+tests/vllm033/test_wo_a_routing_contract.py::test_failure_inside_an_installed_paired_kernel_is_not_swallowed PASSED [ 88%]
+tests/vllm033/test_wo_a_routing_contract.py::test_explicit_packaged_provider_precedes_default_grouped_kernel[False] PASSED [ 90%]
+tests/vllm033/test_wo_a_routing_contract.py::test_explicit_packaged_provider_precedes_default_grouped_kernel[True] PASSED [ 92%]
+tests/vllm033/test_wo_a_routing_contract.py::test_compiled_ct_layout_skips_eager_packaged_provider PASSED [ 94%]
+tests/vllm033/test_tra174_cached_prefix_routing.py::test_cached_prefix_prefers_quantized_scheme_a_before_try_grouped PASSED [ 96%]
+tests/vllm033/test_tra174_cached_prefix_routing.py::test_cached_prefix_falls_back_to_try_grouped_when_quantized_returns_none PASSED [ 98%]
+tests/vllm033/test_tra174_cached_prefix_routing.py::test_cached_prefix_falls_back_to_try_grouped_when_hook_blocks_bypass PASSED [100%]
+
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/site-packages/torch/jit/_script.py:365: 14 warnings
+  /usr/local/lib/python3.12/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 51 passed, 14 warnings in 12.40s =======================

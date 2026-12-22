@@ -1,0 +1,31 @@
+world=8, num_experts=384, local=48, rdma_bytes=2044729472
+enable_sbo=False: PASS (48 local experts, max_abs_err=0.0234)
+[rank0]: Traceback (most recent call last):
+[rank0]: RuntimeError: expected scalar type Int but found Long
+[rank0]: frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7fb37eb249dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[rank4]: Traceback (most recent call last):
+[rank4]: RuntimeError: expected scalar type Int but found Long
+[rank4]: frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7f86911ce9dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[rank2]: Traceback (most recent call last):
+[rank2]: RuntimeError: expected scalar type Int but found Long
+[rank2]: frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7f3bd81ce9dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[rank1]: Traceback (most recent call last):
+[rank1]: RuntimeError: expected scalar type Int but found Long
+[rank1]: frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7f1d165ce9dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[rank7]: Traceback (most recent call last):
+[rank7]: RuntimeError: expected scalar type Int but found Long
+[rank7]: frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7f4560fce9dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[rank5]: Traceback (most recent call last):
+[rank5]: RuntimeError: expected scalar type Int but found Long
+[rank5]: frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7efe6f5ce9dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[rank3]: Traceback (most recent call last):
+[rank3]: RuntimeError: expected scalar type Int but found Long
+[rank3]: frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7f90cd1249dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+[rank6]: Traceback (most recent call last):
+[rank6]: RuntimeError: expected scalar type Int but found Long
+[rank6]: frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7fb45d9ce9dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+Traceback (most recent call last):
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+PROBE_EXIT=1
+H0:0% H1:0% H2:0% H3:0% H4:0% H5:0% H6:0% H7:0% 

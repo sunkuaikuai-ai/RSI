@@ -1,0 +1,382 @@
+Processing records:   0%|          | 0/164 [00:00<?, ?it/s]Processing records: 100%|██████████| 164/164 [00:00<00:00, 86917.60it/s]
+DATASET {"count": 164, "sha256": "99498bdb6852f50b05bce639e2ca03794024f8629c8fe21c21831c91479e5805", "evalscope_version": "1.15.0"}
+2026-12-07 09:40:25 - evalscope - [32mINFO[0m: Args: Task config is provided with TaskConfig type.[0m
+2026-12-07 09:40:25 - evalscope - [32mINFO[0m: Running with native backend[0m
+2026-12-07 09:40:25 - evalscope - [32mINFO[0m: Dump task config to /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/humaneval/configs/task_config.yaml[0m
+2026-12-07 09:40:25 - evalscope - [32mINFO[0m: {
+    "model_id": "dsv41-flash",
+    "model_args": {},
+    "model_task": "text_generation",
+    "chat_template": null,
+    "datasets": [
+        "humaneval"
+    ],
+    "dataset_args": {
+        "humaneval": {
+            "local_path": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/humaneval"
+        }
+    },
+    "dataset_dir": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/cache",
+    "dataset_hub": "modelscope",
+    "repeats": 1,
+    "eval_type": "openai_api",
+    "eval_backend": "Native",
+    "eval_config": null,
+    "limit": 164,
+    "eval_batch_size": 32,
+    "use_cache": null,
+    "rerun_review": false,
+    "work_dir": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/humaneval",
+    "no_timestamp": true,
+    "enable_progress_tracker": false,
+    "ignore_errors": false,
+    "debug": false,
+    "dry_run": false,
+    "seed": 42,
+    "api_url": "http://127.0.0.1:1659/v1",
+    "api_key": "**********",
+    "timeout": null,
+    "stream": null,
+    "judge": {
+        "strategy": "auto",
+        "models": [],
+        "contract": {
+            "system_prompt": null,
+            "prompt_template": null,
+            "score_mapping": null,
+            "score_type": "pattern"
+        },
+        "repeats": 1,
+        "position_swap": "auto",
+        "aggregation": "mean",
+        "min_valid_judges": 1
+    },
+    "analysis_report": false,
+    "collect_perf": true,
+    "use_sandbox": false,
+    "sandbox_type": "docker",
+    "sandbox_manager_config": {},
+    "evalscope_version": "1.15.0",
+    "model": "dsv41-flash",
+    "generation_config": {
+        "timeout": 1800.0,
+        "batch_size": 32,
+        "stream": true,
+        "max_tokens": 16000,
+        "temperature": 0.0,
+        "extra_body": {
+            "chat_template_kwargs": {
+                "thinking": false
+            }
+        }
+    },
+    "sandbox": {
+        "enabled": false,
+        "engine": "docker",
+        "default_config": {},
+        "manager_config": {},
+        "pool_size": null
+    },
+    "agent_config": null
+}[0m
+Running[eval]:   0%|          | 0/1 [00:00<?, ?benchmark/s]                                                           2026-12-07 09:40:25 - evalscope - [32mINFO[0m: Start loading benchmark dataset: humaneval[0m
+Running[eval]:   0%|          | 0/1 [00:00<?, ?benchmark/s]
+Processing records:   0%|          | 0/164 [00:00<?, ?it/s][AProcessing records: 100%|██████████| 164/164 [00:00<00:00, 95497.13it/s]
+                                                           2026-12-07 09:40:25 - evalscope - [33mWARNING[0m: humaneval: 164 samples to evaluate (1 subset, --limit=164 per subset). Remove `--limit` for a formal evaluation.[0m
+Running[eval]:   0%|          | 0/1 [00:00<?, ?benchmark/s]                                                           2026-12-07 09:40:25 - evalscope - [32mINFO[0m: Subsets of humaneval: ['openai_humaneval'][0m
+Running[eval]:   0%|          | 0/1 [00:00<?, ?benchmark/s]
+Evaluating[humaneval]:   0%|          | 0/164 [00:00<?, ?it/s][A                                                           
+                                                              [A2026-12-07 09:40:25 - evalscope - [32mINFO[0m: Loading model for prediction...[0m
+Running[eval]:   0%|          | 0/1 [00:00<?, ?benchmark/s]
+Evaluating[humaneval]:   0%|          | 0/164 [00:00<?, ?it/s][A                                                           
+                                                              [A2026-12-07 09:40:25 - evalscope - [32mINFO[0m: Creating model dsv41-flash with eval_type=openai_api base_url=http://127.0.0.1:1659/v1, config={'timeout': 1800.0, 'retries': 5, 'retry_interval': 10, 'batch_size': 32, 'stream': True, 'max_tokens': 16000, 'temperature': 0.0, 'anthropic_cache_strategy': 'evaluation', 'extra_body': {'chat_template_kwargs': {'thinking': False}}}, model_args={}[0m
+Running[eval]:   0%|          | 0/1 [00:00<?, ?benchmark/s]
+Evaluating[humaneval]:   0%|          | 0/164 [00:00<?, ?it/s][A                                                           
+                                                              [A2026-12-07 09:40:26 - evalscope - [32mINFO[0m: Model loaded successfully.[0m
+Running[eval]:   0%|          | 0/1 [00:00<?, ?benchmark/s]
+Evaluating[humaneval]:   0%|          | 0/164 [00:00<?, ?it/s][A2026-12-07 09:40:26,288 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,288 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,293 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,297 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,300 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,300 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,302 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,302 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,303 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,307 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,308 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,310 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,313 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,313 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,313 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,316 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,319 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,320 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,320 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,321 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,322 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,322 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,325 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,325 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,326 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,327 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,327 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,328 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,328 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,329 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,330 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:26,330 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:   1%|          | 1/164 [00:13<35:21, 13.01s/it][A2026-12-07 09:40:38,983 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:38,986 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:38,988 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:38,989 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:   3%|▎         | 5/164 [00:15<06:16,  2.37s/it][A2026-12-07 09:40:41,009 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:41,022 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:   4%|▍         | 7/164 [00:16<04:20,  1.66s/it][A2026-12-07 09:40:42,004 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:42,007 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:42,008 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:   6%|▌         | 10/164 [00:17<02:44,  1.07s/it][A2026-12-07 09:40:43,010 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:43,011 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:43,013 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:43,014 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:   9%|▊         | 14/164 [00:18<01:43,  1.44it/s][A2026-12-07 09:40:44,015 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:45,017 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:46,019 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:46,020 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  11%|█         | 18/164 [00:21<01:44,  1.40it/s][A2026-12-07 09:40:47,022 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  13%|█▎        | 21/164 [00:22<01:26,  1.66it/s][A2026-12-07 09:40:48,026 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:48,030 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:48,030 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:50,029 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  15%|█▍        | 24/164 [00:25<01:41,  1.39it/s][A2026-12-07 09:40:51,034 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:51,035 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:51,035 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:52,037 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  16%|█▋        | 27/164 [00:27<01:36,  1.42it/s][A2026-12-07 09:40:53,037 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  18%|█▊        | 29/164 [00:28<01:29,  1.51it/s][A2026-12-07 09:40:54,041 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:54,045 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:54,045 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  19%|█▉        | 31/164 [00:29<01:22,  1.61it/s][A2026-12-07 09:40:55,049 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:55,050 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  20%|██        | 33/164 [00:30<01:17,  1.69it/s][A2026-12-07 09:40:56,051 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:56,053 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  21%|██▏       | 35/164 [00:31<01:13,  1.76it/s][A2026-12-07 09:40:57,057 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:57,060 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  23%|██▎       | 37/164 [00:32<01:09,  1.82it/s][A2026-12-07 09:40:58,058 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  24%|██▍       | 39/164 [00:33<01:07,  1.87it/s][A2026-12-07 09:40:59,061 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:40:59,063 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  25%|██▌       | 41/164 [00:34<01:04,  1.90it/s][A2026-12-07 09:41:00,063 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:00,065 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:01,067 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  26%|██▌       | 43/164 [00:36<01:20,  1.50it/s][A2026-12-07 09:41:02,072 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:02,073 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  27%|██▋       | 45/164 [00:37<01:13,  1.62it/s][A2026-12-07 09:41:03,074 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  29%|██▊       | 47/164 [00:39<01:25,  1.37it/s][A2026-12-07 09:41:05,110 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:05,120 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:05,120 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  30%|██▉       | 49/164 [00:40<01:16,  1.51it/s][A2026-12-07 09:41:06,088 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:06,090 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  31%|███       | 51/164 [00:41<01:09,  1.63it/s][A2026-12-07 09:41:07,093 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  32%|███▏      | 53/164 [00:42<01:04,  1.72it/s][A2026-12-07 09:41:08,096 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:08,098 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:09,100 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  34%|███▎      | 55/164 [00:44<01:17,  1.41it/s][A2026-12-07 09:41:10,105 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:10,108 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  35%|███▍      | 57/164 [00:45<01:09,  1.55it/s][A2026-12-07 09:41:11,110 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  36%|███▌      | 59/164 [00:46<01:03,  1.66it/s][A2026-12-07 09:41:12,114 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:12,239 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:12,241 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:12,245 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:12,246 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  38%|███▊      | 63/164 [00:47<00:46,  2.19it/s][A2026-12-07 09:41:13,249 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:13,251 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:14,251 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  40%|████      | 66/164 [00:50<01:02,  1.57it/s][A2026-12-07 09:41:16,261 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  41%|████▏     | 68/164 [00:51<00:57,  1.66it/s][A2026-12-07 09:41:17,253 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:17,257 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  43%|████▎     | 70/164 [00:52<00:54,  1.73it/s][A2026-12-07 09:41:18,261 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:18,262 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:18,264 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  44%|████▍     | 72/164 [00:53<00:51,  1.79it/s][A2026-12-07 09:41:19,266 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:19,267 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:19,270 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  46%|████▌     | 75/164 [00:54<00:42,  2.10it/s][A2026-12-07 09:41:20,271 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:20,272 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:21,274 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  48%|████▊     | 78/164 [00:56<00:46,  1.84it/s][A2026-12-07 09:41:22,276 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  49%|████▉     | 81/164 [00:57<00:39,  2.11it/s][A2026-12-07 09:41:23,282 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:23,283 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:23,284 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:23,285 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:23,286 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  51%|█████     | 84/164 [00:58<00:34,  2.33it/s][A2026-12-07 09:41:24,286 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:25,291 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+                                                           
+                                                                       [A2026-12-07 09:41:26 - evalscope - [32mINFO[0m: Evaluating[humaneval]  52%| 85/164 [Elapsed: 01:00 < Remaining: 00:33,  2.33it/s][0m
+Running[eval]:   0%|          | 0/1 [01:00<?, ?benchmark/s]
+Evaluating[humaneval]:  52%|█████▏    | 85/164 [01:00<00:33,  2.33it/s][A
+Evaluating[humaneval]:  53%|█████▎    | 87/164 [01:01<00:46,  1.64it/s][A2026-12-07 09:41:27,293 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:27,294 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:28,296 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  55%|█████▍    | 90/164 [01:03<00:46,  1.59it/s][A2026-12-07 09:41:29,300 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:29,301 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  56%|█████▌    | 92/164 [01:04<00:43,  1.67it/s][A2026-12-07 09:41:30,303 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:30,304 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  57%|█████▋    | 94/164 [01:05<00:40,  1.74it/s][A2026-12-07 09:41:31,310 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:31,311 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  59%|█████▊    | 96/164 [01:07<00:46,  1.46it/s][A2026-12-07 09:41:33,314 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:33,317 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:33,318 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:33,320 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  60%|██████    | 99/164 [01:08<00:36,  1.78it/s][A2026-12-07 09:41:34,321 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:35,323 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  62%|██████▏   | 102/164 [01:10<00:37,  1.67it/s][A2026-12-07 09:41:36,325 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:36,332 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:36,333 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  63%|██████▎   | 104/164 [01:11<00:34,  1.74it/s][A2026-12-07 09:41:37,332 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:37,333 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  65%|██████▍   | 106/164 [01:12<00:32,  1.80it/s][A2026-12-07 09:41:38,338 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:38,339 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:38,341 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:38,342 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  67%|██████▋   | 110/164 [01:13<00:23,  2.34it/s][A2026-12-07 09:41:39,344 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:39,346 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:40,348 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  69%|██████▉   | 113/164 [01:15<00:25,  1.99it/s][A2026-12-07 09:41:41,350 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:41,352 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:41,354 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  71%|███████   | 116/164 [01:16<00:21,  2.22it/s][A2026-12-07 09:41:42,355 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+2026-12-07 09:41:43,359 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluating[humaneval]:  73%|███████▎  | 119/164 [01:17<00:18,  2.41it/s]2026-12-07 09:41:43,359 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+[A2026-12-07 09:41:43,362 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:45,365 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  74%|███████▍  | 122/164 [01:20<00:24,  1.68it/s][A2026-12-07 09:41:46,370 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:46,371 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:47,400 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  76%|███████▌  | 125/164 [01:22<00:24,  1.62it/s][A2026-12-07 09:41:48,383 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:48,385 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:49,387 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  77%|███████▋  | 127/164 [01:24<00:26,  1.42it/s][A2026-12-07 09:41:50,388 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  79%|███████▊  | 129/164 [01:25<00:22,  1.53it/s][A2026-12-07 09:41:51,394 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:51,395 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  80%|███████▉  | 131/164 [01:26<00:20,  1.62it/s][A2026-12-07 09:41:52,401 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:52,403 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-07 09:41:52,403 - httpx2 - INFO: HTTP Request: POST http://127.0.0.1:1659/v1/chat/completions "HTTP/1.1 200 OK"
+
+Evaluating[humaneval]:  81%|████████  | 133/164 [01:27<00:18,  1.71it/s][A
+Evaluating[humaneval]:  82%|████████▏ | 135/164 [01:29<00:20,  1.43it/s][A
+Evaluating[humaneval]:  84%|████████▎ | 137/164 [01:31<00:21,  1.27it/s][A
+Evaluating[humaneval]:  85%|████████▍ | 139/164 [01:32<00:17,  1.42it/s][A
+Evaluating[humaneval]:  86%|████████▌ | 141/164 [01:33<00:14,  1.55it/s][A
+Evaluating[humaneval]:  88%|████████▊ | 145/164 [01:34<00:08,  2.15it/s][A
+Evaluating[humaneval]:  90%|█████████ | 148/164 [01:35<00:06,  2.37it/s][A
+Evaluating[humaneval]:  92%|█████████▏| 151/164 [01:38<00:07,  1.65it/s][A
+Evaluating[humaneval]:  94%|█████████▍| 154/164 [01:39<00:05,  1.92it/s][A
+Evaluating[humaneval]:  96%|█████████▌| 157/164 [01:40<00:03,  2.16it/s][A
+Evaluating[humaneval]:  98%|█████████▊| 160/164 [01:41<00:01,  2.36it/s][A
+Evaluating[humaneval]:  99%|█████████▉| 163/164 [01:48<00:01,  1.01s/it][A
+Evaluating[humaneval]:  99%|█████████▉| 163/164 [01:59<00:01,  1.01s/it][A                                                           
+                                                                        [A2026-12-07 09:42:26 - evalscope - [32mINFO[0m: Evaluating[humaneval]  99%| 163/164 [Elapsed: 02:00 < Remaining: 00:01,  1.01s/it][0m
+Running[eval]:   0%|          | 0/1 [02:00<?, ?benchmark/s]
+Evaluating[humaneval]:  99%|█████████▉| 163/164 [02:00<00:01,  1.01s/it][A                                                           
+                                                                        [A2026-12-07 09:43:26 - evalscope - [32mINFO[0m: Evaluating[humaneval]  99%| 163/164 [Elapsed: 03:00 < Remaining: 00:01,  1.01s/it][0m
+Running[eval]:   0%|          | 0/1 [03:00<?, ?benchmark/s]
+Evaluating[humaneval]:  99%|█████████▉| 163/164 [03:00<00:01,  1.01s/it][A
+Evaluating[humaneval]: 100%|██████████| 164/164 [03:31<00:00, 13.92s/it][A                                                           
+                                                                        [A2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Evaluating[humaneval] 100%| 164/164 [Elapsed: 03:31 < Remaining: 00:00, 13.92s/it][0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]
+Evaluating[humaneval]: 100%|██████████| 164/164 [03:31<00:00, 13.92s/it][AEvaluating[humaneval]: 100%|██████████| 164/164 [03:31<00:00,  1.29s/it]
+                                                           2026-12-07 09:43:57 - evalscope - [32mINFO[0m: humaneval: predictions complete, aggregating scores...[0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]                                                           2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Aggregating scores for subset: openai_humaneval[0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]                                                           2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Generating report...[0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]                                                           2026-12-07 09:43:57 - evalscope - [32mINFO[0m: 
+humaneval report table:
+┌─────────────┬───────────┬────────────────┬──────────────────┬───────┬───────────┬─────────┐
+│ Model       │ Dataset   │ Metric         │ Subset           │   Num │ Correct   │ Score   │
+├─────────────┼───────────┼────────────────┼──────────────────┼───────┼───────────┼─────────┤
+│ dsv41-flash │ HumanEval │ Accuracy ↑     │ openai_humaneval │   164 │ 158       │ 96.3%   │
+├─────────────┼───────────┼────────────────┼──────────────────┼───────┼───────────┼─────────┤
+│ dsv41-flash │ HumanEval │ Pass@k ↑ · k 1 │ openai_humaneval │   164 │ -         │ 96.3%   │
+└─────────────┴───────────┴────────────────┴──────────────────┴───────┴───────────┴─────────┘ 
+[0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]                                                           2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Skipping report analysis (`analysis_report=False`).[0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]                                                           2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Dump report to: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/humaneval/reports/dsv41-flash/humaneval.json 
+[0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]                                                           2026-12-07 09:43:57 - evalscope - [32mINFO[0m: 
+humaneval perf table:
+Model        Dataset      Num  Avg Lat    Avg TTFT    Avg TPOT    Avg Thpt      Avg In    Avg Out
+-----------  ---------  -----  ---------  ----------  ----------  ----------  --------  ---------
+dsv41-flash  HumanEval    164  10.284 s   1058.2 ms   105.6 ms    8.61 tok/s       163         89
+[0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]                                                           2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Benchmark humaneval evaluation finished.[0m
+Running[eval]:   0%|          | 0/1 [03:31<?, ?benchmark/s]Running[eval]: 100%|██████████| 1/1 [03:31<00:00, 211.58s/benchmark]                                                                    2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Running[eval] 100%| 1/1 [Elapsed: 03:31 < Remaining: 00:00, 211.58s/benchmark][0m
+Running[eval]: 100%|██████████| 1/1 [03:31<00:00, 211.58s/benchmark]Running[eval]: 100%|██████████| 1/1 [03:31<00:00, 211.58s/benchmark]
+2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Overall report table: 
+┌─────────────┬───────────┬────────────────┬──────────────────┬───────┬───────────┬─────────┐
+│ Model       │ Dataset   │ Metric         │ Subset           │   Num │ Correct   │ Score   │
+├─────────────┼───────────┼────────────────┼──────────────────┼───────┼───────────┼─────────┤
+│ dsv41-flash │ HumanEval │ Accuracy ↑     │ openai_humaneval │   164 │ 158       │ 96.3%   │
+├─────────────┼───────────┼────────────────┼──────────────────┼───────┼───────────┼─────────┤
+│ dsv41-flash │ HumanEval │ Pass@k ↑ · k 1 │ openai_humaneval │   164 │ -         │ 96.3%   │
+└─────────────┴───────────┴────────────────┴──────────────────┴───────┴───────────┴─────────┘ 
+[0m
+2026-12-07 09:43:57 - evalscope - [32mINFO[0m: Overall perf table: 
+Model        Dataset      Num  Avg Lat    Avg TTFT    Avg TPOT    Avg Thpt      Avg In    Avg Out
+-----------  ---------  -----  ---------  ----------  ----------  ----------  --------  ---------
+dsv41-flash  HumanEval    164  10.284 s   1058.2 ms   105.6 ms    8.61 tok/s       163         89 
+[0m
+2026-12-07 09:43:58 - evalscope - [32mINFO[0m: HTML report generated: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/humaneval/reports/report.html[0m
+2026-12-07 09:43:58 - evalscope - [32mINFO[0m: Finished evaluation for dsv41-flash on ['humaneval'][0m
+2026-12-07 09:43:58 - evalscope - [32mINFO[0m: Output directory: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/humaneval[0m
+RESULT {"benchmark": "HumanEval", "num_tasks": 164, "samples_per_task": 1, "correct": 158, "pass_at_1": 0.9634146341463414, "pass_at_1_percent": 96.34146341463415, "evalscope_displayed_pass_at_1": 0.9634, "full_suite": true, "dataset_sha256": "99498bdb6852f50b05bce639e2ca03794024f8629c8fe21c21831c91479e5805", "report": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/humaneval/reports/dsv41-flash/humaneval.json", "task_results": {"HumanEval/30": true, "HumanEval/2": true, "HumanEval/16": true, "HumanEval/15": true, "HumanEval/7": true, "HumanEval/22": true, "HumanEval/13": true, "HumanEval/23": true, "HumanEval/14": true, "HumanEval/3": true, "HumanEval/27": true, "HumanEval/0": true, "HumanEval/28": true, "HumanEval/21": true, "HumanEval/25": true, "HumanEval/24": true, "HumanEval/18": true, "HumanEval/6": true, "HumanEval/29": true, "HumanEval/31": true, "HumanEval/11": true, "HumanEval/1": true, "HumanEval/26": true, "HumanEval/5": true, "HumanEval/12": true, "HumanEval/9": true, "HumanEval/8": true, "HumanEval/19": true, "HumanEval/4": true, "HumanEval/41": true, "HumanEval/42": true, "HumanEval/37": true, "HumanEval/34": true, "HumanEval/36": true, "HumanEval/35": true, "HumanEval/43": true, "HumanEval/48": true, "HumanEval/33": true, "HumanEval/45": true, "HumanEval/52": true, "HumanEval/10": true, "HumanEval/40": true, "HumanEval/51": true, "HumanEval/38": true, "HumanEval/50": true, "HumanEval/58": true, "HumanEval/20": true, "HumanEval/53": true, "HumanEval/46": true, "HumanEval/44": true, "HumanEval/49": true, "HumanEval/56": true, "HumanEval/39": true, "HumanEval/59": true, "HumanEval/66": true, "HumanEval/47": true, "HumanEval/61": true, "HumanEval/17": true, "HumanEval/65": true, "HumanEval/55": true, "HumanEval/67": true, "HumanEval/57": true, "HumanEval/72": true, "HumanEval/60": true, "HumanEval/63": true, "HumanEval/68": true, "HumanEval/69": true, "HumanEval/62": true, "HumanEval/54": true, "HumanEval/74": true, "HumanEval/73": true, "HumanEval/78": true, "HumanEval/71": true, "HumanEval/70": true, "HumanEval/77": true, "HumanEval/76": true, "HumanEval/84": true, "HumanEval/64": true, "HumanEval/82": true, "HumanEval/85": true, "HumanEval/79": true, "HumanEval/86": true, "HumanEval/83": false, "HumanEval/80": true, "HumanEval/88": true, "HumanEval/87": true, "HumanEval/75": true, "HumanEval/92": true, "HumanEval/89": true, "HumanEval/91": true, "HumanEval/100": true, "HumanEval/101": true, "HumanEval/98": true, "HumanEval/95": true, "HumanEval/96": true, "HumanEval/104": true, "HumanEval/102": true, "HumanEval/90": true, "HumanEval/99": true, "HumanEval/93": false, "HumanEval/103": false, "HumanEval/32": true, "HumanEval/105": true, "HumanEval/97": true, "HumanEval/94": true, "HumanEval/112": true, "HumanEval/81": true, "HumanEval/116": true, "HumanEval/106": false, "HumanEval/107": true, "HumanEval/109": true, "HumanEval/115": true, "HumanEval/110": true, "HumanEval/114": true, "HumanEval/111": true, "HumanEval/113": true, "HumanEval/108": true, "HumanEval/121": true, "HumanEval/120": true, "HumanEval/118": true, "HumanEval/122": true, "HumanEval/117": true, "HumanEval/125": true, "HumanEval/133": true, "HumanEval/123": true, "HumanEval/119": true, "HumanEval/126": true, "HumanEval/138": true, "HumanEval/128": true, "HumanEval/135": true, "HumanEval/131": true, "HumanEval/134": true, "HumanEval/127": true, "HumanEval/136": true, "HumanEval/142": true, "HumanEval/137": true, "HumanEval/145": false, "HumanEval/149": true, "HumanEval/130": true, "HumanEval/132": false, "HumanEval/152": true, "HumanEval/144": true, "HumanEval/143": true, "HumanEval/150": true, "HumanEval/140": true, "HumanEval/146": true, "HumanEval/151": true, "HumanEval/139": true, "HumanEval/141": true, "HumanEval/148": true, "HumanEval/158": true, "HumanEval/155": true, "HumanEval/124": true, "HumanEval/154": true, "HumanEval/157": true, "HumanEval/159": true, "HumanEval/162": true, "HumanEval/161": true, "HumanEval/153": true, "HumanEval/163": true, "HumanEval/160": true, "HumanEval/147": true, "HumanEval/156": true, "HumanEval/129": true}, "truncated_task_ids": [], "http_errors": 0, "completion_sha256": {"HumanEval/30": "00833b32d291e9775197a921e1195d14f5263926f9f8939bacca5e0c15fb2869", "HumanEval/2": "6785b92bf5ebff14732ea258b824e39b07868e217376522c33c1e2d4313ba8df", "HumanEval/16": "745716dd90c3869324d79f7fc44ce7a14889f115b32f56be3546a5812e6582d9", "HumanEval/15": "63136a62d9243b8e909d12959d105ef95aee360f342fe8af20c3201d292bdd93", "HumanEval/7": "ed2ee41384366be96a76b7042a93822a8810fe9a1f0e41f10932a80feae73ecb", "HumanEval/14": "a7e04f8cc582e087ee3b5814b6968faa878aa837ad1e62eb61a99ffc377b8136", "HumanEval/22": "479b83bbc5648e13e59ddde3f314cdaf6312f31dd28fac5ed9281a71a9884326", "HumanEval/13": "90dc926a6236ff8d8db3fd6d0a0f277226b9097d0331dda9a2b21212f3ba959b", "HumanEval/23": "d4da8209ed4da3bd540867af01d1f8143dd365bf7f3e08410c0d0d7be1a8aed3", "HumanEval/27": "14450aede34d5abfcf278e5a15756f294ee6d5e817aba7f41c83cafa4a4acd30", "HumanEval/3": "6bed40d437bcb5236582138e94360cbf231131fa75e307ac58eeb93b03dfcd70", "HumanEval/0": "f58f05465cd27bbbe52103ebebe666b8f4e847cd669348b517d698bfc9d1213a", "HumanEval/28": "86b8306358b4a50958157eb163793be653ff11c4d849e2bcc5ff52731f68a8a6", "HumanEval/25": "0a3f60e4418e5bec4b38b77dacb09b4cdaeb27838d4465bea28f8c99ce120476", "HumanEval/21": "fd9df7062e5ebd90578004836fddd480d4c154c8e3255e3243b5ea929d7a6442", "HumanEval/18": "6d834b1f8e1b95336a41ac7b29d10915aa87313b2d4b14ad6e2955b9ec177a91", "HumanEval/24": "4e99cae5fc1b99ae8e3a591c6a46dd301ffb234b26d3d4daeb7c17d3183d0021", "HumanEval/31": "ed37891964ff034c8fba3425f1b12e8450adf6a3fa50ee1698f8dc0eb3971b94", "HumanEval/6": "7e99a8e33ae29784c86566dda668730291bead1f1aff3d6c4ef34238b4b59a8b", "HumanEval/11": "b7fe529aecba6b931cefc6911ae5200d991b9f672eeb605ffa0fd76542d96306", "HumanEval/29": "4b0b13c1ed099ef1c79dbae8f0def3ff678bfddbedfe798501311de107fc2fdf", "HumanEval/1": "35e7cf40538418f1c4fec239ae5ed131d8dd4cd9ea2ee4e79001d546aba1cae7", "HumanEval/12": "750cbeab1375e25cd5ccac1747520d4271ea7e8965c68cc1436799e73b4a0370", "HumanEval/5": "9ae64803b0b6a3db7c2fc22830cfb57714377c241a9308bba99af1fed896666b", "HumanEval/26": "b7607ff1b8f4719c6964aca773c63a83d01fb53eb2370d65b6e5573661b44956", "HumanEval/9": "9fd84d51c399a8332ed414ecf1b6ae4e7b3982d2572b6876cddfc5a3ff3ee3ef", "HumanEval/8": "d68e4a59065b20c374015105738d9835e635fa9faa43a272ef0b9b6172c50aff", "HumanEval/4": "1a84cacaae9b9833ff071824d51d24b51e72ba32adc7efc4cabde805967e1e1a", "HumanEval/19": "030d1440e385f7a2629d1f209d1d99f6b3465b9a4ef18fe55f1ccdf758b2b8e3", "HumanEval/41": "3bcd660ecd874c41438e69ff57733dcb78a2ae1a88741ac3df474686f6da87e7", "HumanEval/42": "b72fd56079ea67bb6731fb9dab1fda3ad75b14ebed5b344b69217611e804dd02", "HumanEval/37": "9c2f1eb2496c57e1d58232c50cd1c088157c826c54f49c657f764d43d294ac9c", "HumanEval/34": "3b64bd4ab02ecde345860107e9e1cffe060f6bce7c4b6cf312b7b9c57196761a", "HumanEval/36": "c93b452a2eb5bde8eb07decff44b8488319ac74491240f1e01215927bd16e8a1", "HumanEval/43": "fd3d7f9e459289ea2860074dc675bf5fc3d5e09f6389d1f0c02f48e0d68351c8", "HumanEval/35": "8fbfb93f4ed7dcd31f27a5242e77a4b21f58a0b89991ef4c99124890db66f58d", "HumanEval/48": "70c1d785dbcd2b501d59a09dcce799c865fc946c2680e43d811b4c5e9a83bfee", "HumanEval/33": "bdd23d715278b75ed7907777e9bb09b0855f071c9da0da999edece5911f03dc3", "HumanEval/45": "cdd0cd89f5ab9bad3e5f4a7b7e48dad18589669b7adfff6ce3dc4dd602e4c258", "HumanEval/10": "7520581cb1cc57cda310cc2a641c3ac3d2ad35ba7fa70a6d2b2a292356341e01", "HumanEval/40": "190ef281cb57a0d543984430bf2288ec6176a52ab86c59573277f09ed8c46d05", "HumanEval/52": "61c42dc0f581ab2fe3781594338eae866a317878564df73a39ed3cdb438bbe8f", "HumanEval/38": "fe7862abf8f4e137c1a4a8aacbf752891d2dae40bd7daf119432cfde820d27fc", "HumanEval/51": "a55561cc3bec5dffdccbee5166b254ea11dee9ccdca599f35f6259e97192a9a2", "HumanEval/50": "9f1ebb613f99b176a0d3f26fb5abcef7aa82280d16c531d7b824c12660463575", "HumanEval/20": "8815305bde070a5e2258ee5a26decbf62f31f4991071bc165bc0a465527c16e4", "HumanEval/53": "4c69312cd1bcb683c45ecaa60cdc8a761d2890de4e2685b9d61c50014ca906fe", "HumanEval/58": "8e3356dbd37949dfa0cf2193346421ebb03023cc58c3e6dc3e16cae7d31fca8a", "HumanEval/44": "fe6a9c44b056334a2628b3010538f504448d85984a4069f78e9f9882d9efc8b9", "HumanEval/46": "780895ffdeac66a356700996fb042fe8612c9fdd2bca2dae456b667d1c446542", "HumanEval/49": "0b6ae7e48820c3acb0c1be8e219bb8666e32308385703f42083b47a6d17bd99c", "HumanEval/56": "a9ee38933faef9577c4441ecafdb841250ecc41ab4a875871862c5804b6a644a", "HumanEval/39": "e4d0bd1f9f37a89d2de50aa7a72da35413b60a3e42a4085675e6c5da80b53f76", "HumanEval/59": "2718c35d080b9f6ecc593bf36b0d7ac7c0bbcc91cf230308575ccb430649ee2a", "HumanEval/47": "ef748e09d8a11301058dcb7fe8648e1dbe1c9bdbd99638c76e9f44de200fd018", "HumanEval/66": "5db29f0b5f7b45c4c6c84b4477d913b101594f3b669c3e052ecf63b02a1e8e04", "HumanEval/61": "af8f17d1a5b11fbded63b3cbd26fcad782c1f8a823a0d2cf7f6f9e77d0427bb7", "HumanEval/55": "3643a8ac42a1eb5e9bfbbcf69c3b31ce2deb24ec4451ae181f8a819adf8f7f55", "HumanEval/17": "5d186e9d21cc14d5083861e775032ef928282e15ad908272a0e24b2d015fb256", "HumanEval/57": "108766607c0fcf613cde664a3ced607124c64665bda89791fc39790bc0252dfa", "HumanEval/65": "8d48325a4b995d0efa5c418890a170f13c356606f3edc970baac3139584fec81", "HumanEval/67": "6101bb66bd211351eeaa970d066eb3acae9f0e4769d771e31d8a38d898911947", "HumanEval/72": "c0e82790b0a21287ccaec2c55df75012d5fd900a7b52e1a206cb0b235b2bd8d1", "HumanEval/60": "929c9b5d4ec1140f7000cb9e71b9fe9f88011c2ad2f5a251cb8d497a1501db05", "HumanEval/63": "cc76cba0ab5fe3d87161df59b220bc2fba380cb83b02529963b86a3c7775410a", "HumanEval/62": "6cf4946f90efd18bba164bdfe9b5c668c348ade72eee163485496c3020551491", "HumanEval/69": "7a0c66c934c5eb2e65760210feee4151a82c93b17081a5e8bf1d32cb6370675b", "HumanEval/68": "ba13ff3408907e8592061a261b03cfa76889255335f7ac93da27a7da8a71b23d", "HumanEval/73": "31fa43d429287a73627e5126916c537eb4fd657a99c8be7312b612047e417fa3", "HumanEval/54": "ffe0128653e2fdcbb89309561443aafcf22a9d6acd6f012d2130ec696835bd6a", "HumanEval/74": "707fb4c57ec9989ab387b36b55ac5ce5a061b64a5e43d244b4261e5ff8af070e", "HumanEval/78": "0b9e1ace4a5e9768e5a0556b7e9b22d5e96aa0259c8dff77657062b04e9837a9", "HumanEval/70": "ba5bbf08e601f456ab956c4da342d86c855627d76031dc58850175bc6b760a34", "HumanEval/71": "a60c9f7c63e71e815f63bf199b7c47a1d9a7066ed0f33294fd58b7d8126a0592", "HumanEval/76": "4cab80d014aa9421aa94f4a14b2fdcbb42c4435e12e06d6f07461344cf0b986e", "HumanEval/77": "0b94c7f4d27b398fcb3ceffc8d4ebd9ba5b74cd47ec1f9ae9345c2276913fa24", "HumanEval/84": "44611e40345a5d54527c7f9125e2a25d7e4b979cb3b4e312e8aabd74acd96e7d", "HumanEval/64": "73ab0fb72e9bec17c98eb6ed31a741ee8c5232a77f03d52095a28c1cf481814e", "HumanEval/79": "a6e0ea7930f5ff3fd02e20cbfcb1b239c965a915b0d243b70788e494219ccbca", "HumanEval/82": "1896d85cb2ac44b9db006744eb8953588bdf47f50ea54e79d574fc272af68b74", "HumanEval/83": "cb85a240f16be0bfce1460d2d54be444615f4d729fa8b719e4d5ceee0990a0c2", "HumanEval/85": "ce605cf2952381509d1f894ef3fc862121338ae7ecba9043459159c2d78a276a", "HumanEval/80": "f086d7e6fc14b549e6c393c8c20236630a0844f894bd0533dc0c205aa1d4885e", "HumanEval/86": "e6449b05841a0d3e65b0b155157f4306fb8812d38d9f717e801029b59f907348", "HumanEval/88": "a671acf4c131c33457959e7fcaefacba16f203efb02ec035a069538e4af139d0", "HumanEval/75": "42475bc3f0942ca182fd8f8d0f554446118cc2ff8247fee40257b4dc42e918f5", "HumanEval/87": "2f24aeaab837a8a40806d40303f5c660afb2da931404c7684fbfdabaf9cbdad8", "HumanEval/92": "6f664876c2201322061eb301ee194b55e38c899b9422ed6325f5d110e9f39dea", "HumanEval/89": "8bd9cf07ffe1b55d1e3fbe2eaf943c76de2c493176bd9ce17c5bd80c7297c576", "HumanEval/91": "bdbe82933a35185ca6453f5b1e792504203d57a16752b981f3655fe4cdbd2643", "HumanEval/101": "f64a56b6a7d514fb4981d3e3ab021b998bb0980a359c4c9f1a5ff45c6c21bd92", "HumanEval/100": "a9a3ea030019a8ef66670394572d90a11ce090be54999b3e4857ef141ed94c61", "HumanEval/95": "5065f9949ae710d41feb333c76ca8e977a1898391813d94b5a6b0240a0c0676b", "HumanEval/98": "4f5aedfa826f28e094bd89b646567645ca02d9703f4ac38b472ff84e2cd8441b", "HumanEval/90": "a0d07c5739260db417b663f6a0968490ec3688720706188d84bd63425829af90", "HumanEval/104": "3afbeb6fe82d0c7d63879233ad94e792c4ff860f54f0205815a79f30b7434c09", "HumanEval/102": "a1eb719b749ef0fe1e44776911cb90cf3d2f69a0238bee1fcb5ec2fe8fedc28e", "HumanEval/96": "851d662afeb4b32e52c46d63af3a8a99b80153946caf07a6f138e6fe77c3eb77", "HumanEval/99": "075b1800f7a4fa355793eba0153bc08494f607e6e7c2634c82e77c7fcb203f4d", "HumanEval/93": "ed85c3c8b9470ddc94f78fb03efcd533031e5e38f3dadcaf2d3a925de4214be7", "HumanEval/32": "bb8ad526897a214484c35625d87521268204ab47ab105b365f8014cc75ca84fa", "HumanEval/105": "c497b9e127a7e6bd0fba6ece37e08826ee0b8b1b2f3683c08248a41de76bfc26", "HumanEval/103": "126e5a92d6be1db950cf8487f61f64608f0f70cc44a1be87c244a9a87cbdf506", "HumanEval/94": "1f2e339d97b84361f7b8830799ae69cf6a1dacf6d5601ff5baa03f4ae0caf99a", "HumanEval/112": "e9108b113498e7a2fafdd31ad3c559d09a305b8034447c84793d1dac52b3fc29", "HumanEval/97": "a299365da216a4d9ce0299acd8a5f2d255249324266af4f6acd4b6027c9ee4e7", "HumanEval/106": "b5800fb2d0043b88115ed2d407f578aade4431112f6be238cce1d69ece469266", "HumanEval/81": "808bd84bf0b8256677d2295e4f00149781f0443ec29d25a8548b43e0d6327de8", "HumanEval/116": "8e53413490411a2b5c86abb8f9bfe8a9992f95c3ef5550a6d9d864f76f88f5bb", "HumanEval/107": "b55acc778a51b705f57efbde2d8351a12c041a271eddd97e493d01683f84415f", "HumanEval/109": "df1072c21c720ea4065c116122eed08c714f8fa0691e8ad7eb0a2efe4c32177a", "HumanEval/115": "f83353f65848dfd6ea1cc7013bf1a4859d4b012685e15a60ad10cc30cc1c2341", "HumanEval/111": "4f4ca74b31d8a57f6366f0d10611a0b95974d9202981addd5d4139c7defa9e9d", "HumanEval/114": "37594de064fb5d99fd6886b9a6f6a7a4a4e8f37d828d6a26da740484a17952e2", "HumanEval/110": "15513262b0e4b3aba90d9763507860c74f7f6ba081ce959c9e4660617c1c110d", "HumanEval/113": "32d6421b3f2a351a8b539ab4d31f3a9efad6d25c37f60e644778a798d4d3b8d3", "HumanEval/108": "7cf459c0b38cc224facf96e17bf35abae2751f1121aeaadc7fd1768437e4b680", "HumanEval/120": "c44b82c966751b7ca4b95778200b64da2ecac6fc6a8e4161b4d7c9656fe8a952", "HumanEval/121": "57e479c2fc506c427707e930818fe8f1ed29872d3fe19ca98f9f4cf18152912e", "HumanEval/118": "7f5832bc025d4fd871a65ae32df41d198461fb728d3e497588793d780bd357ee", "HumanEval/117": "3ef3c35233479322ff8dc74a5281292aba16cf900746a45cb8ec54a1c0d174a5", "HumanEval/122": "cf5dc424fae36686bd3a6e261208a8ef82e32aae64f077fe4bc715fc58482ec9", "HumanEval/123": "d2341d347a3155c3168ab01f9b5b29a7bcc3100094a9a6d6d84bdcb63ac2ada1", "HumanEval/125": "0b369fa4e962882373c2ba011fc82fe51df166d1a2b600361ddc83ea8131fc1f", "HumanEval/133": "96ca4ab8dbb8d9cfb4e86f1c0232c78db6bb3fdaf1be4b1067d2a36a78461dc3", "HumanEval/119": "ba140dc9fd23a285c3fc5af988465d209121a0c29f3c45125e860d1528f4373f", "HumanEval/126": "7ca142286d7e0076dca2aabf1330972cd06b7358365848563602aa2b2dce39cf", "HumanEval/128": "8b155834d5e6155411c65cb52c2a136fa2309084e7c59504f724acf474213b9b", "HumanEval/138": "a898641d6021ca6922b42b14f899233e8705a38cad39100c48fe2aae6794289e", "HumanEval/131": "cee725993a176ead156fd05d293390cfc70ca88e0ed558865de3451615c38232", "HumanEval/134": "5058c137d8a2f58ffeaa222b34cea07ee750628c1073fed5f365752651b5cc51", "HumanEval/135": "679a2f05bada2d1c64db695518cb52b169e65b73f243d184ef72fe49029ee880", "HumanEval/127": "adf2dee27ee58a8112e3283355dc8b5e310f6ffba5ec399e665e2c738befaa88", "HumanEval/136": "48106c155cf4f7f5c2e328e364bc32013408ddb89b06046bacc847e00aff1ee2", "HumanEval/142": "fb4a1b46a985a3792fb3c94402ebf927d6bd25c67b41951f13e6b3a6af8298a8", "HumanEval/137": "cf01ee6f238a99f0e5a4b15e2ee2d6ae2bdff2b18bc3f459799757e6cd7e4ee9", "HumanEval/149": "50a8ae18f3d2970aab23f95d8f0dc9afdfa61f5dcaa10dfb4fea7eae8d9c7af9", "HumanEval/145": "75d40afb0449dcbb5d5c51ada91d52d3dd82550d0c0a159b36981296b5acea30", "HumanEval/130": "b67b3f4957d64e8e95f2e2c0c885a6f2c0239ee2e682f80c56dc080d0ee799a8", "HumanEval/144": "91fe1ebb43be39e83dce27ba5da6c4a3397ee5ed3d29169503993f0e54924658", "HumanEval/143": "4b51e693ccac2616e8caf164e25ccd8d9c9ccafe98c1025f38218ac85f6f9116", "HumanEval/150": "e18943d0be189c8024a72d70b05bea35d740dc2b16ae9461a604e86a8d5976cb", "HumanEval/132": "fd58cc82e0fa839c461f9127f9c47a1bff2ef1d6ad758d762cbac647c822e365", "HumanEval/140": "5db4be3ee73a07638c49c9b1b1a9fd33a4442d363075179e31ef4d1c88cdc342", "HumanEval/152": "351bcbe404b528a14d7fff915a92ec0d64f6c0034109f96c37c8629f97ad1acd", "HumanEval/146": "08350f030a536573001bc3105c1d94195dca6b0a093fdd8e9b2189334851cefc", "HumanEval/141": "23010be1ec6d7b9c491ef5071d40f3e14a93280dfb86fa10ed89bb518b8040ec", "HumanEval/139": "ff27004e1bbf5f27821627ed2301e2388ef7b85a20d9f36f670016255870b133", "HumanEval/151": "8cc27def17c65614c8e7e7aec045e70c7e53e88d904c1116755a686f41e24744", "HumanEval/148": "b524e83218fd821e82dd7ef8e80325837cf86720d823d7eb93ffaeed50413c77", "HumanEval/124": "8486e6d2fcfc6420cd5a34b5b0b399358daf13315d52edb4a42976ec2131df0c", "HumanEval/157": "3843c60dbf5b628cacb9b9753287bed589b1f1ceaac6698688a2d0b04f05fb89", "HumanEval/158": "d470f03504db3a87997637d69b229afffbac32658917b49c3b7b9aac655b8129", "HumanEval/154": "443a65ad5369bab652b35f3f159a52c1afac28eb1ff12c3d927407f66efdca19", "HumanEval/155": "67e5baa3af9a87baa4319467df131bdb46fa17136f246ed64ed056ffbe74fd80", "HumanEval/153": "047ed868a211ee38fd5021aecf61cb8ffd0f0c4f717c708eed0bb90021ceca87", "HumanEval/159": "462580f2b1df4accf0c4700531ddda099828ff5e080ceec1cc6f1c60eed06bb7", "HumanEval/162": "03109be3934fb18baa0416239fd023b005179fec9ac370300ff4f7a21e72e241", "HumanEval/161": "bb4203dfa7ae4316ec14afa22881ac15dcbab502492638fabec4128b8eed64d5", "HumanEval/163": "ee83c0951269859530fcf806cfbf226a47a9005cf35883b3d10f3daf63013e48", "HumanEval/160": "4a30fb3428c33caab698d9e6099dd99165dd25a0db5902f664f9256342ca98f4", "HumanEval/147": "d99b26a8c3d7cd140df007dbac1461c436699938a52765ca38e213939b16289c", "HumanEval/156": "a8045a752d274d50c25dd510bdf2bb3aaf87f8fea4db24ce195a20de71fd6f1d", "HumanEval/129": "c64794098bd68ecdd8873f1446bd3ec2a8bbc2424356ed34ab2b66e285e6a543"}}

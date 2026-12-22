@@ -1,0 +1,90 @@
+{
+  "id": "49f3e7ba-9a40-4a5e-a88e-61eb51c7be87",
+  "identifier": "TRA-88",
+  "title": "[DSV4.1F][Prefill][原生融合] 融合 RMSNorm+quant_int8 与 SwiGLU+Clamp+Quant，消除 220 次 Memcpy DtoD",
+  "description": "### 现象与目标\n\n* **实测基线**（`nmz10` 8 项叠加冷启 32K 满步 `20261206_181021_WXakVc`，rank 0 第 3 步）：\n  * `swiglu_clamp_quant_kernel`（40x，LightOp 原生）：**27.08 ms**\n  * 两类 `per_token_quant_int8`（247x）：**25.11 ms**\n  * `_fixed_ht_gather_5120_kernel`（40x）：**14.07 ms**\n  * `Memcpy DtoD`（220x）：**9.81 ms**\n  * `_scatter_fixed_int8`（40x）：**8.21 ms**\n  * `rms_norm_kernel`（86x）：**5.63 ms** + `act_and_mul_kernel`（40x）：**4.32 ms**\n* 以上量化、激活与搬运合计 **94.23 ms**；前期 `TRA-82` 已证实纯插件/RSI 层受限于 LightOp / DeepGEMM 原生 ABI 无法消除。\n* **目标收益**：通过原生 C++/HIP 算子融合，预计单步节省 **50–65 ms**（整步 MFU 预计 **+3.5%\\~+5.0%**）。\n\n### 改动边界（Scope）\n\n* **In Scope**：LightOp / DeepGEMM / `adapter-das` 原生 HIP 融合算子及 `vllm-hcu` 调用桥接。\n* **实现思路**：\n  1. `RMSNorm + per_token_quant_int8` 原生融合（消掉绝大部分独立 `25.11 ms` 量化 kernel）；\n  2. `SwiGLU + Clamp + INT8 Quant` 融合进 MoE GEMM1 epilogue 或优化 LightOp kernel 跳过 256 行段内 padding（省 `16–22 ms`）；\n  3. 排查并消除 220 次 `Memcpy DtoD`（`9.81 ms`），并评估与 `_scatter_fixed_int8` / `_fixed_ht_gather` 合并。\n\n### 验收标准\n\n* 离线单算子数值对拍 L2/ULP 达标；\n* `nmz10` 4K 零命中与 64K 高命中 64/64 吞吐均正向提升，HumanEval **164/164 ≥ 156**，零 VMFault/XID。\n\n+++ Agent notes\n\n* 基线 Trace：`workspace/ifb/p/test_prof_p/20261206_181021_WXakVc/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796552091451126238.pt.trace.json.gz`\n* 基线提交：`vllm-hcu: 3dceb58` / `adapter-das: 9fcefce` / Core `dfab1733a3`\n\n+++",
+  "url": "https://linear.app/vllm-opt/issue/TRA-88/dsv41fprefill原生融合-融合-rmsnormquant-int8-与-swigluclampquant消除-220-次",
+  "branchName": "a3305372007/tra-88-dsv41fprefill原生融合-融合-rmsnormquant_int8-与",
+  "priority": 2,
+  "estimate": null,
+  "dueDate": null,
+  "createdAt": "2026-12-06T12:06:52.948Z",
+  "updatedAt": "2026-12-07T02:21:21.888Z",
+  "startedAt": null,
+  "completedAt": "2026-12-07T02:21:21.867Z",
+  "canceledAt": null,
+  "archivedAt": null,
+  "snoozedUntilAt": null,
+  "trashed": null,
+  "state": {
+    "id": "539eebcd-005d-439e-af3a-f3f923122e76",
+    "name": "Done"
+  },
+  "creator": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "name": "laibao"
+  },
+  "assignee": null,
+  "delegate": null,
+  "team": {
+    "id": "32714e94-77b7-45c0-a3df-21c51210906e",
+    "key": "TRA",
+    "name": "vllm"
+  },
+  "project": {
+    "id": "fc8958e0-78d9-4490-8a8a-7be02897853e",
+    "name": "DSV4.1F 推理优化"
+  },
+  "labels": {
+    "nodes": []
+  },
+  "cycle": null,
+  "projectMilestone": null,
+  "parent": null,
+  "children": {
+    "nodes": []
+  },
+  "relations": {
+    "nodes": []
+  },
+  "inverseRelations": {
+    "nodes": []
+  },
+  "subscribers": {
+    "nodes": [
+      {
+        "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+        "name": "laibao"
+      }
+    ]
+  },
+  "sharedAccess": {
+    "isShared": false,
+    "sharedWithCount": 0,
+    "viewerHasOnlySharedAccess": false
+  },
+  "comments": {
+    "nodes": [
+      {
+        "id": "6403172a-3828-495f-824d-3a1c3276f552",
+        "body": "### TRA-88-C online verification on nmz10:1659\n\nResult **accepted**.\n\n- A 4K 64/64, 0 failed, 10.998123 RPS, P95 TTFT 1712.422 ms.\n- A 64K 64/64, 0 failed, 6.069588 RPS, P95 TTFT 2917.610 ms.\n- B 4K 64/64, 0 failed, 12.147047 RPS, P95 TTFT 1522.928 ms.\n- B 64K 64/64, 0 failed, 6.640684 RPS, P95 TTFT 2867.320 ms.\n- A2 4K 64/64, 0 failed, 11.966141 RPS, P95 TTFT 1548.861 ms.\n- A2 64K 64/64, 0 failed, 6.550692 RPS, P95 TTFT 2894.722 ms.\n- 4K B vs mean(A, A2) RPS +5.791%, P95 TTFT improvement +6.606%. A/A2 RPS spread 8.802%.\n- 64K B vs mean(A, A2) RPS +5.238%, P95 TTFT improvement +1.337%. A/A2 RPS spread 7.926%.\n- 4K B vs restarted stock A2 RPS +1.512%.\n- 64K B vs restarted stock A2 RPS +1.374%.\n- Eight-rank execution witness `{\"7\":200,\"5\":200,\"2\":200,\"6\":200,\"4\":200,\"1\":200,\"3\":200,\"0\":200}`.\n- Recorded OOM events 0, VMFault/XID events 0. Waived 256 MiB warnings by stage `{\"A/round-gpu-observation.json\":139}`.\n- HumanEval 158/164.\n- Local commits `lightop@064ef606953e8f23215a819c9b59f340771bd2da`.\n\nEvidence `issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-C/result.json`\n"
+      },
+      {
+        "id": "14838625-cbb9-4886-9c99-9c7689984a55",
+        "body": "### TRA-88-B online verification on nmz10:1659\n\nResult **accepted**.\n\n- A 4K 64/64, 0 failed, 11.518138 RPS, P95 TTFT 1619.795 ms.\n- A 64K 64/64, 0 failed, 5.926715 RPS, P95 TTFT 2997.661 ms.\n- B 4K 64/64, 0 failed, 11.690474 RPS, P95 TTFT 1574.719 ms.\n- B 64K 64/64, 0 failed, 5.950603 RPS, P95 TTFT 2975.777 ms.\n- A2 4K 64/64, 0 failed, 11.609708 RPS, P95 TTFT 1576.666 ms.\n- A2 64K 64/64, 0 failed, 5.906824 RPS, P95 TTFT 3002.261 ms.\n- 4K B vs mean(A, A2) RPS +1.094%, P95 TTFT improvement +1.471%.\n- 64K B vs mean(A, A2) RPS +0.572%, P95 TTFT improvement +0.806%.\n- Eight-rank execution witness `{\"0\":{\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed\":480},\"1\":{\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed\":500},\"2\":{\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed\":500},\"3\":{\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed\":500},\"4\":{\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed\":500},\"5\":{\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed\":500},\"6\":{\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed\":500},\"7\":{\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed\":500}}`.\n- Recorded OOM events 0, VMFault/XID events 0. Waived 256 MiB warnings by stage `{\"A-audit.json\":160,\"A2-audit.json\":160,\"A-warmup-audit.json\":160,\"B2-warmup-audit.json\":160,\"A2-warmup-audit.json\":160,\"B-audit.json\":160,\"B-warmup-audit.json\":160}`.\n- HumanEval 158/164.\n- Local commits `vllm-hcu@fc4090e969ac8688a17616f6e64d31c0b38936ba`, `adapter-das@7297d0c82bbd0915e65f3ff891ae0663207ccf03`.\n- Retained RSI transaction `txn-b7048c1d`.\n\nEvidence `issue/history/regression-nmz10-fix3-20261207_093246-759Tnzw8/TRA-88-B/result.json`\n"
+      },
+      {
+        "id": "592df303-7c6d-49df-889a-8c16004bb7de",
+        "body": "nmz10:1659 Batch 2 TRA-88-C — performance gate not met\n\nA 4K 64/64, 0 failed, 11.595165 RPS, P95 TTFT 1587.710 ms / 64K 64/64, 0 failed, 6.389187 RPS, P95 TTFT 2991.670 ms\n\nB 4K 64/64, 0 failed, 11.620437 RPS, P95 TTFT 1627.244 ms / 64K 64/64, 0 failed, 6.469679 RPS, P95 TTFT 2949.528 ms\n\nA2 4K 64/64, 0 failed, 11.527003 RPS, P95 TTFT 1625.606 ms / 64K 64/64, 0 failed, 6.373702 RPS, P95 TTFT 2998.752 ms\n\n4K RPS +0.513% and P95 TTFT improvement -1.281%\n\n64K RPS +1.383% and P95 TTFT improvement +1.525%\n\nEight-rank optimized path proved: True. New VMFault/XID events: 0.\n\n256 MiB allocator warnings by stage: {'A/round': 0, 'A2/round': 0, 'B/round': 0}.\n\nHumanEval skipped because the candidate did not reach the accuracy gate.\n\nDisposition: performance gate not met.\n\nPath counts by rank: {\"5\":200,\"4\":200,\"2\":200,\"6\":200,\"3\":200,\"1\":200,\"0\":200,\"7\":200}.\n\nEvidence: issue/history/regression-nmz10-batch2-online-20261207_021329-R66XC07d/TRA-88-C/result.json and adjacent per-request, RSI and fault receipts."
+      },
+      {
+        "id": "bd309044-409a-4262-b59d-1df7873a3aef",
+        "body": "nmz10:1659 Batch 2 TRA-88-AB — rejected: noncontiguous KV in fused 4K prefill\n\nA 4K 64/64, 0 failed, 11.577518 RPS, P95 TTFT 1590.801 ms / 64K 64/64, 0 failed, 5.920168 RPS, P95 TTFT 3008.093 ms\n\nB-warmup 4K 0/64, 16 failed, 0.000000 RPS, P95 TTFT unavailable\n\nEight-rank optimized path proved: False. New VMFault/XID events: 0.\n\n256 MiB allocator warnings by stage: {'A': 160, 'B-warmup': 0, 'install': 0}.\n\nHumanEval skipped because the candidate did not reach the accuracy gate.\n\nDisposition: The frozen QKV_A fusion returns KV directly from qr_kv.split, which has the packed row stride. The deployed fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert requires contiguous CUDA KV. All 16 dispatched requests failed, 48 were skipped, and 64K, formal B, and HumanEval were not run. No GPU faults were recorded. Recovered by starting the authorized Stage 2b stock control with the committed TRA-75 code and the original LightOp library..\n\nEvidence: issue/history/regression-nmz10-batch2-online-20261207_021329-R66XC07d/TRA-88-AB/result.json and adjacent per-request, RSI and fault receipts."
+      },
+      {
+        "id": "7bc2d29b-c7d0-4869-a53e-02887551d506",
+        "body": "[离线冻结 READY_FOR_8GPU] 三部分全部完成真实 GPU 单测与补丁冻结（合计预计省 **60–81 ms**）：\n- 补丁：`workspace/issue/history/development/TRA-88/{vllm-hcu.patch,adapter-das.patch,lightop.patch}`（均已 `git apply --check` PASS）\n- Part A（MLA QKV_A RMSNorm+INT8 融合）：接入 `mla_qkv_a_rms_norm_dynamic_per_token_quant_sglang` + `rms_int8_scope` 跨层复用，`[4096,1280+512]` `0.2196 -> 0.0772 ms` (**2.84x**，预计省 10–15 ms）。\n- Part B（消除 DtoD）：定位 80x 268MB FlashMLA `output.copy_(result)`（24.28 ms），单 chunk 纯 Prefill 改 O(1) `root.set_(result)` 零拷贝 `0.3287 -> 0.0009 ms` (**349.4x**，位精确，预计省 ~24.3 ms）。\n- Part C（LightOp `swiglu_clamp_quant_2d_wave_kernel`）：wave-per-row 0 barrier / 0 LDS，实测独立编译 `.so` 在 `M=65536, D=2304` `3.7238 -> 2.3318 ms` (**1.60x**，`max_q_diff=0, max_s_diff=0.0` 位精确，预计省 25–42 ms；8 卡验收时需带 `lightop.patch` 重编 LightOp）。"
+      }
+    ]
+  }
+}

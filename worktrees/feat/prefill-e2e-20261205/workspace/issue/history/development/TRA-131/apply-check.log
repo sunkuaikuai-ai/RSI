@@ -1,0 +1,27 @@
+git -C /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/lightop apply --check /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-131/lightop.patch
+PASS lightop
+6dec9024be4e71f80fb1fb32dd74740a429da231925493c603677a1662271657  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-131/lightop.patch
+ python/lightop/quant/silu_clamp_int8.py | 50 +++++++++++++++++++++++++++++++++
+ 1 file changed, 50 insertions(+)
+git -C /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/adapter-das apply --check /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-131/adapter-das.patch
+PASS adapter-das
+b5a1649d841a21a9453575c3d86ab10ec9dde0997728cd3820043b8fd1ae9872  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-131/adapter-das.patch
+ hcu_adapter/features/dsv41/dsv41_int8_linear.py | 14 ++++++-
+ hcu_adapter/kernels/rms_int8_cpp.py             | 55 +++++++++++++++----------
+ hcu_adapter/rms_int8_scope.py                   | 12 ++++--
+ 3 files changed, 55 insertions(+), 26 deletions(-)
+git -C /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/vllm-hcu apply --check /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-131/vllm-hcu.patch
+PASS vllm-hcu
+3a05fc8f8ed4adde19f5b22641cd515ba4c2519e404f1391305320a12234a322  /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-131/vllm-hcu.patch
+ .../src/hcu_vllm_das/models/v41_pcp.py             |   4 +
+ adapter_extension/src/hcu_vllm_das/prefill_int8.py | 131 +++++++++++++++++++++
+ 2 files changed, 135 insertions(+)
+PASS combined TRA-123 + TRA-131 vllm-hcu apply --check
+Python AST PASS lightop/python/lightop/quant/silu_clamp_int8.py
+Python AST PASS adapter-das/hcu_adapter/features/dsv41/dsv41_int8_linear.py
+Python AST PASS adapter-das/hcu_adapter/kernels/rms_int8_cpp.py
+Python AST PASS adapter-das/hcu_adapter/rms_int8_scope.py
+Python AST PASS vllm-hcu/adapter_extension/src/hcu_vllm_das/models/v41_pcp.py
+Python AST PASS vllm-hcu/adapter_extension/src/hcu_vllm_das/prefill_int8.py
+Python AST PASS test_tra131.py
+bash -n PASS run_single_gpu.sh

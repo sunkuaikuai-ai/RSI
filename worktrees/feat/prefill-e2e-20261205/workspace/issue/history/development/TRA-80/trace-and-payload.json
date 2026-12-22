@@ -1,0 +1,125 @@
+{
+  "trace_metric": "Sum of durations of the four kernels on each rank, including cross-rank wait; no critical-path or candidate latency inference.",
+  "payload_metric": "Logical BF16 tensor bytes submitted to and returned from all-gather per rank; excludes protocol, topology and temporary tensor allocations.",
+  "archived_steps": [
+    {
+      "phase": "execute_context_1(6656)_generation_0(0)",
+      "stock_four_gather_kernel_ms_across_ranks": {
+        "min": 1.976154,
+        "median": 4.3441515,
+        "max": 4.385591000000001
+      },
+      "stock_main_proj_gemm_kernel_ms_across_ranks": {
+        "min": 4.770235,
+        "median": 4.784713,
+        "max": 4.792631999999999
+      },
+      "payload_model_assuming_one_logit_row_per_request": {
+        "per_rank_input_bytes_stock": 34078720,
+        "per_rank_input_bytes_candidate": 8529920,
+        "per_rank_output_bytes_stock": 272629760,
+        "per_rank_output_bytes_candidate": 68239360,
+        "row_padding": 832,
+        "logits_rows": 1,
+        "input_reduction_fraction": 0.7496995192307692
+      }
+    },
+    {
+      "phase": "execute_context_5(32768)_generation_0(0)",
+      "stock_four_gather_kernel_ms_across_ranks": {
+        "min": 9.155504,
+        "median": 20.267488,
+        "max": 20.408288
+      },
+      "stock_main_proj_gemm_kernel_ms_across_ranks": {
+        "min": 21.720448,
+        "median": 21.76277,
+        "max": 22.120467
+      },
+      "payload_model_assuming_one_logit_row_per_request": {
+        "per_rank_input_bytes_stock": 167772160,
+        "per_rank_input_bytes_candidate": 41994240,
+        "per_rank_output_bytes_stock": 1342177280,
+        "per_rank_output_bytes_candidate": 335953920,
+        "row_padding": 4096,
+        "logits_rows": 5,
+        "input_reduction_fraction": 0.74969482421875
+      }
+    },
+    {
+      "phase": "execute_context_6(32768)_generation_0(0)",
+      "stock_four_gather_kernel_ms_across_ranks": {
+        "min": 9.143984,
+        "median": 20.269019,
+        "max": 20.507645999999998
+      },
+      "stock_main_proj_gemm_kernel_ms_across_ranks": {
+        "min": 21.802532,
+        "median": 22.0106865,
+        "max": 22.297567
+      },
+      "payload_model_assuming_one_logit_row_per_request": {
+        "per_rank_input_bytes_stock": 167772160,
+        "per_rank_input_bytes_candidate": 42004480,
+        "per_rank_output_bytes_stock": 1342177280,
+        "per_rank_output_bytes_candidate": 336035840,
+        "row_padding": 4096,
+        "logits_rows": 6,
+        "input_reduction_fraction": 0.7496337890625
+      }
+    },
+    {
+      "phase": "execute_context_6(32768)_generation_0(0)",
+      "stock_four_gather_kernel_ms_across_ranks": {
+        "min": 9.144302,
+        "median": 20.037503,
+        "max": 20.126524999999997
+      },
+      "stock_main_proj_gemm_kernel_ms_across_ranks": {
+        "min": 21.615181,
+        "median": 21.8854075,
+        "max": 22.162373
+      },
+      "payload_model_assuming_one_logit_row_per_request": {
+        "per_rank_input_bytes_stock": 167772160,
+        "per_rank_input_bytes_candidate": 42004480,
+        "per_rank_output_bytes_stock": 1342177280,
+        "per_rank_output_bytes_candidate": 336035840,
+        "row_padding": 4096,
+        "logits_rows": 6,
+        "input_reduction_fraction": 0.7496337890625
+      }
+    },
+    {
+      "phase": "execute_context_6(32768)_generation_0(0)",
+      "stock_four_gather_kernel_ms_across_ranks": {
+        "min": 9.140144,
+        "median": 20.011103,
+        "max": 20.143648000000002
+      },
+      "stock_main_proj_gemm_kernel_ms_across_ranks": {
+        "min": 21.704609,
+        "median": 21.7471775,
+        "max": 22.106368
+      },
+      "payload_model_assuming_one_logit_row_per_request": {
+        "per_rank_input_bytes_stock": 167772160,
+        "per_rank_input_bytes_candidate": 42004480,
+        "per_rank_output_bytes_stock": 1342177280,
+        "per_rank_output_bytes_candidate": 336035840,
+        "row_padding": 4096,
+        "logits_rows": 6,
+        "input_reduction_fraction": 0.7496337890625
+      }
+    }
+  ],
+  "synthetic_4k_eight_request_payload_model": {
+    "per_rank_input_bytes_stock": 167772160,
+    "per_rank_input_bytes_candidate": 42024960,
+    "per_rank_output_bytes_stock": 1342177280,
+    "per_rank_output_bytes_candidate": 336199680,
+    "row_padding": 4096,
+    "logits_rows": 8,
+    "input_reduction_fraction": 0.74951171875
+  }
+}

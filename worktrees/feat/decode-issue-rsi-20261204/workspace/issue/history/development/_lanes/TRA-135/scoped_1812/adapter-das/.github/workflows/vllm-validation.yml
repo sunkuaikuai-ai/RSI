@@ -1,0 +1,117 @@
+name: vLLM L1.5 and L2 validation
+
+on:
+  workflow_call:
+    inputs:
+      image:
+        type: string
+        required: true
+      ref:
+        type: string
+        required: true
+      suite:
+        type: string
+        required: true
+      wheel-dir:
+        type: string
+        default: ''
+      source-tree:
+        type: string
+        default: ''
+      models:
+        type: string
+        default: 'q25-05b q3-32b q3-30b-a3b'
+      pip-index-url:
+        type: string
+        default: ''
+      pip-trusted-host:
+        type: string
+        default: ''
+    outputs:
+      summary:
+        value: ${{ jobs.validate.outputs.summary }}
+      models:
+        value: ${{ jobs.validate.outputs.models }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: vLLM ${{ inputs.suite == 'models' && 'L2 e2e models' || 'L1.5 upstream gate' }}
+    runs-on: ${{ inputs.suite == 'models' && 'hygon-bw1100-4card' || 'hygon-bw1100-1card' }}
+    timeout-minutes: 240
+    container:
+      image: ${{ inputs.image }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      HCU_ADAPTER_HOST: none
+      HIP_VISIBLE_DEVICES: '0'
+      CUDA_VISIBLE_DEVICES: '0'
+      PIP_INDEX_URL: ${{ inputs.pip-index-url || vars.PIP_INDEX_URL }}
+      PIP_TRUSTED_HOST: ${{ inputs.pip-trusted-host || vars.PIP_TRUSTED_HOST }}
+    outputs:
+      summary: ${{ steps.summary.outputs.summary }}
+      models: ${{ steps.summary.outputs.models }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Validate suite and reserved device
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          [[ "$SUITE" == upstream || "$SUITE" == models ]]
+          python3 -m tools.hcu_ci_preflight --devices 0
+      - name: Install this checkout's paired wheels
+        env:
+          WHEEL_DIR: ${{ inputs.wheel-dir }}
+          SOURCE_TREE: ${{ inputs.source-tree }}
+        run: bash ci/vllm_validation_install.sh "$WHEEL_DIR" "$SOURCE_TREE"
+      - name: Checkout pinned upstream tests
+        if: inputs.suite == 'upstream'
+        uses: actions/checkout@v4
+        with:
+          repository: vllm-project/vllm
+          ref: 4ba787ec9959e566d3b587a796dff07673324da5
+          path: .upstream-vllm
+          persist-credentials: false
+      - name: Install upstream test-only dependencies
+        if: inputs.suite == 'upstream'
+        run: python3 -m pip install --no-deps tblib
+      - name: vLLM L1.5 upstream selection
+        if: inputs.suite == 'upstream'
+        run: python3 -m tools.vllm_upstream_gate --up-tree .upstream-vllm --out results/vllm-l15
+      - name: vLLM L2 real server suite
+        if: inputs.suite == 'models'
+        env:
+          MODEL_IDS: ${{ inputs.models }}
+        run: |
+          read -r -a models <<< "$MODEL_IDS"
+          [ "${#models[@]}" -gt 0 ]
+          python3 -m tools.vllm_model_suite --devices 0 --out results/vllm-l2 "${models[@]}"
+      - name: Summarize validation
+        id: summary
+        if: always()
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from pathlib import Path
+          path = Path('results') / ('vllm-l2' if os.environ['SUITE'] == 'models' else 'vllm-l15') / 'summary.json'
+          value = json.loads(path.read_text()) if path.is_file() else {'verdict': 'FAIL', 'items': {'execution': 'FAIL'}}
+          print('summary=' + json.dumps(value, separators=(',', ':')))
+          print('models=' + json.dumps(value.get('models', {}), separators=(',', ':')))
+          PY
+      - name: Upload validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vllm-${{ inputs.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/vllm-*/
+          if-no-files-found: warn
+          retention-days: 7

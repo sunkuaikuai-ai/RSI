@@ -1,0 +1,76 @@
+diff --git a/hcu_adapter/features/dsv41/v41_fp8_indexer.py b/hcu_adapter/features/dsv41/v41_fp8_indexer.py
+index 06b8791..694b4a3 100644
+--- a/hcu_adapter/features/dsv41/v41_fp8_indexer.py
++++ b/hcu_adapter/features/dsv41/v41_fp8_indexer.py
+@@ -361,6 +361,7 @@ def build():
+             return helper
+ 
+         def _select(logits, starts, ends, out, candidates, block_size, write, *, bounded=False):
++            """Apply candidate blocks; a None output leaves TopK to the caller."""
+             if candidates is not None:
+                 helper = _collaborator(
+                     "candidate_select" if write else "candidate_mask")
+@@ -392,8 +393,9 @@ def build():
+                     raise V41IndexerError(
+                         "V41 candidate-block selection failed on a non-CUDA "
+                         f"tensor; the helper is likely CUDA-only ({error})") from error
+-            out.copy_(local_topk(logits, starts, ends, out.shape[1],
+-                                 valid_lengths=ends if bounded else None))
++            if out is not None:
++                out.copy_(local_topk(logits, starts, ends, out.shape[1],
++                                     valid_lengths=ends if bounded else None))
+ 
+         @eager_break_during_capture
+         def indexer(hidden_states: torch.Tensor, prefix: str, cache: torch.Tensor,
+diff --git a/hcu_adapter/kernels/indexer_topk_lightop.py b/hcu_adapter/kernels/indexer_topk_lightop.py
+index 0c1edb6..6733a57 100644
+--- a/hcu_adapter/kernels/indexer_topk_lightop.py
++++ b/hcu_adapter/kernels/indexer_topk_lightop.py
+@@ -106,6 +106,47 @@ def select_topk(logits, starts, ends, k, *, valid_lengths=None):
+     return out
+ 
+ 
++def select_decode_paged_top512(logits, starts, lengths, page_table, out):
++    """Consume the FP4 scorer's NaN-free live prefix and write logical IDs."""
++    from os import getenv
++
++    rows, width = logits.shape
++    if (torch.version.hip is None or not logits.is_cuda
++            or logits.dtype != torch.float32 or logits.stride(1) != 1
++            or not 0 < width <= 2**31 - 1024 or logits.stride(0) < width
++            or not 0 < rows <= (2**31 - 1) // 512
++            or out.shape != (rows, 512) or out.dtype != torch.int32
++            or page_table.ndim != 2 or page_table.shape[0] != rows
++            or not 0 < page_table.shape[1] < 2**31 or page_table.stride(1) != 1
++            or page_table.dtype != torch.int32
++            or any(t.shape != (rows,) or t.dtype != torch.int32
++                   or not t.is_contiguous() for t in (starts, lengths))
++            or any(t.device != logits.device for t in (starts, lengths, page_table, out))
++            or any(t.is_neg() for t in (logits, starts, lengths, page_table, out))
++            or getenv('SGL_USE_LIGHTOP_TOPK_BACKAND', '0') not in ('', '0')
++            or not _supported_device(logits.device.index)):
++        return False
++    try:
++        from lightop import op
++        from lightop.fuse_topk_transform import topk_transform_512
++    except ImportError:
++        return False
++    if not callable(getattr(op, 'topk_transform_512', None)):
++        return False
++
++    # The staged page table is only for the scorer. Attention consumes the
++    # optional raw (logical) IDs, with the existing score ordering and mask.
++    mapped = out if out.is_contiguous() else torch.empty(
++        out.shape, dtype=out.dtype, device=out.device)
++    raw = torch.empty_like(mapped)
++    topk_transform_512(logits, lengths, page_table, mapped, 64, raw)
++    _topk_native_output[(rows,)](
++        logits, raw, starts, lengths, mapped, width, logits.stride(0), 512, num_warps=4)
++    if mapped is not out:
++        out.copy_(mapped)
++    return True
++
++
+ def select_topk_candidates(logits, starts, ends, k, *, valid_lengths=None):
+     """Return absolute, unordered native candidates before output translation."""
+     if (torch.version.hip is None or not logits.is_cuda or logits.ndim != 2

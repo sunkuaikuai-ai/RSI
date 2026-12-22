@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCU Adapter 配置台</title>
+<style>
+  :root{
+    --ink:#1c2333; --sub:#5a6478; --line:#d7dce6; --bg:#f5f7fb;
+    --mine:#e8f0fe; --mineline:#7d9bfd; --mineink:#27408b;
+    --ops:#eafaf1; --opsline:#79c998; --opsink:#1e5c3f;
+    --warn:#fff6e8; --warnline:#e8b968; --warnink:#7a5310;
+    --gate:#e8f6f8; --gateline:#5eb6c8; --gateink:#155e6c;
+    --bad:#fdecec; --badline:#e08585; --badink:#8a2222;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:26px 24px 44px;font-family:"PingFang SC","Microsoft YaHei",
+    "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  .page{max-width:1280px;margin:0 auto}
+  header h1{font-size:24px;margin:0 0 4px}
+  header .tag{color:var(--sub);font-size:13.5px;margin:0}
+  header .snap{margin-top:10px;border:1px solid var(--mineline);background:var(--mine);
+    color:var(--mineink);border-radius:8px;padding:7px 12px;font-size:13px}
+  h2{font-size:16.5px;margin:30px 0 10px;border-left:4px solid var(--mineline);padding-left:10px}
+  h2 small{font-weight:400;color:var(--sub);font-size:12.5px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media(max-width:1020px){.cols{grid-template-columns:1fr}}
+  .card{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:13px 15px}
+  .card h3{margin:0 0 4px;font-size:14.5px}
+  .card .desc{color:var(--sub);font-size:12.5px;margin:0 0 10px}
+
+  /* op rows */
+  .op{display:grid;grid-template-columns:150px 1fr 178px;gap:8px;align-items:center;
+    padding:7px 0;border-top:1px dashed var(--line);font-size:13px}
+  .op:first-of-type{border-top:none}
+  .op .nm{font-weight:600}
+  .op .sm{color:var(--sub);font-size:12px}
+  select,input[type=text],input[type=number],textarea{font:inherit;font-size:13px;
+    border:1px solid var(--line);border-radius:6px;padding:4px 7px;background:#fff;
+    color:var(--ink);max-width:100%}
+  textarea{width:100%}
+  .badge{display:inline-block;border-radius:5px;padding:0 6px;font-size:11px;
+    border:1px solid;vertical-align:1px;margin-left:6px}
+  .b-prod{color:var(--opsink);border-color:#9ed3b2;background:var(--ops)}
+  .b-vali{color:var(--mineink);border-color:#a9bef5;background:var(--mine)}
+  .b-cand{color:var(--warnink);border-color:#ecd3a4;background:var(--warn)}
+  .b-plan{color:var(--sub);border-color:#c4cbd8;background:#f1f3f7;text-decoration:line-through}
+  .note{color:var(--sub);font-size:11.5px}
+
+  /* yaml / cmd preview */
+  pre{background:#101623;color:#dce4f5;border-radius:8px;padding:11px 13px;font-size:12px;
+    line-height:1.55;overflow:auto;max-height:340px;margin:8px 0 0;white-space:pre;
+    font-family:Consolas,"Cascadia Mono",monospace}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  button{font:inherit;font-size:13px;border-radius:7px;border:1px solid var(--mineline);
+    background:var(--mine);color:var(--mineink);padding:5px 14px;cursor:pointer}
+  button:hover{background:#dbe7fd}
+  button.ghost{background:#fff;border-color:var(--line);color:var(--sub)}
+  .ok-flash{outline:2px solid var(--opsline)}
+
+  /* parallel form */
+  .frm{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px 14px;font-size:13px}
+  .frm label{display:block;color:var(--sub);font-size:11.5px;margin-bottom:2px}
+  .frm .fld input,.frm .fld select{width:100%}
+  .chk{display:flex;align-items:center;gap:6px;padding-top:14px}
+  .chk input{transform:scale(1.15)}
+  .chips{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+  .chip{border-radius:7px;padding:5px 10px;font-size:12.5px;border:1px solid}
+  .c-info{border-color:#a9d5de;background:var(--gate);color:var(--gateink)}
+  .c-warn{border-color:#ecd3a4;background:var(--warn);color:var(--warnink)}
+  .c-bad{border-color:#e0a3a3;background:var(--bad);color:var(--badink)}
+  .c-ok{border-color:#9ed3b2;background:var(--ops);color:var(--opsink)}
+
+  /* vram */
+  table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:8px}
+  th,td{border-bottom:1px solid var(--line);padding:4px 7px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--sub);font-weight:600;font-size:11.5px}
+  .bar{height:16px;border-radius:8px;background:#eef1f6;border:1px solid var(--line);
+    overflow:hidden;margin-top:10px}
+  .bar>div{height:100%;background:linear-gradient(90deg,#7d9bfd,#5eb6c8)}
+  .bar-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:3px}
+  .big{font-size:21px;font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:8px;font-size:13px}
+  details{margin-top:10px;font-size:12.5px;color:var(--sub)}
+  details summary{cursor:pointer;color:var(--mineink)}
+  footer{margin-top:34px;color:var(--sub);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+  code{background:var(--mine);border-radius:4px;padding:0 4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>HCU Adapter 配置台</h1>
+  <p class="tag">算子后端可视化选择 → 导出 <code>hcu_adapter.yaml</code> ／ 并行方案 → cookbook 启动命令 ／ 模型 config.json → 每卡权重显存评估。
+    纯离线单文件，数据不出本机。</p>
+  <div class="snap">算子目录 = <b>BACKEND_CATALOG</b> 快照（2026-10-14，唯一事实源 <code>hcu_adapter/hcu_config.py</code>，目录变更需同步本页）；
+    启动配方 = <b>docs/cookbook.md</b> 已验证集；模型预设 = <b>docs/models.md</b>。导出文件用 <code>python tools/hcu_config_wizard.py --check</code> 校验。</div>
+</header>
+
+<!-- ================= A. adapter ops ================= -->
+<h2>① Adapter 算子后端 <small>——只导出非默认项（与 wizard 同语义；默认 = production 档）</small></h2>
+<div class="card">
+  <div id="oprows"></div>
+  <div class="btnrow">
+    <button id="btn-yaml-copy">复制 YAML</button>
+    <button id="btn-yaml-dl">下载 hcu_adapter.yaml</button>
+    <button class="ghost" id="btn-yaml-reset">全部恢复默认</button>
+  </div>
+  <pre id="yaml-pre"></pre>
+  <div class="note" id="yaml-note" style="margin-top:6px"></div>
+</div>
+
+<div class="cols">
+<!-- ================= B. parallel -> launch cmd ================= -->
+<div>
+<h2>② 并行方案 → 启动命令 <small>——从 cookbook 已验证配方生成</small></h2>
+<div class="card">
+  <div class="frm" id="pform">
+    <div class="fld"><label>模型路径 --model-path</label><input type="text" id="f-model" value="/root/models/Qwen3-0.6B"></div>
+    <div class="fld"><label>端口 --port</label><input type="number" id="f-port" value="30000"></div>
+    <div class="fld"><label>卡（HIP/CUDA_VISIBLE_DEVICES）</label><input type="text" id="f-gpus" value="6"></div>
+    <div class="fld"><label>TP --tp-size</label><input type="number" id="f-tp" value="1" min="1"></div>
+    <div class="fld"><label>attention 后端（恒显式！）</label>
+      <select id="f-attn">
+        <option value="triton">triton（通用）</option>
+        <option value="fa3">fa3（adapter emu，graph 安全）</option>
+        <option value="mla-mix">混合：prefill triton + decode flashmla（MLA）</option>
+      </select></div>
+    <div class="fld"><label>量化入口 --quantization</label>
+      <select id="f-quant">
+        <option value="">自动（bf16/fp8/int8 checkpoint 识别）</option>
+        <option value="moe_wna16">moe_wna16（AWQ 唯一正确入口）</option>
+      </select></div>
+    <div class="fld"><label>KV cache dtype</label>
+      <select id="f-kv"><option value="">默认 bf16</option><option value="fp8_e4m3">fp8_e4m3</option></select></div>
+    <div class="fld"><label>--mem-fraction-static</label><input type="number" id="f-mem" value="0.85" step="0.05" min="0.1" max="0.95"></div>
+    <div class="fld"><label>--page-size</label><input type="number" id="f-page" value="1" min="1"></div>
+    <div class="fld chk"><input type="checkbox" id="f-graph" checked><span>cuda graph（TP&gt;1 依赖 adapter custom AR，默认可用）</span></div>
+    <div class="fld chk"><input type="checkbox" id="f-dp"><span>dp-attention（--enable-dp-attention）</span></div>
+    <div class="fld"><label>DP --dp-size（须整除 TP）</label><input type="number" id="f-dps" value="2" min="1"></div>
+    <div class="fld chk"><input type="checkbox" id="f-ep"><span>EP（DeepEP，仅 bf16 MoE）</span></div>
+    <div class="fld"><label>--ep-size（须整除 TP）</label><input type="number" id="f-eps" value="2" min="1"></div>
+    <div class="fld"><label>--deepep-mode</label>
+      <select id="f-deepep"><option value="low_latency">low_latency</option><option value="auto">auto</option><option value="normal">normal</option></select></div>
+    <div class="fld chk"><input type="checkbox" id="f-cp"><span>prefill CP（HCU_PREFILL_CP=1）</span></div>
+    <div class="fld"><label>--attn-cp-size（≤TP，配 fa3）</label><input type="number" id="f-cps" value="2" min="1"></div>
+    <div class="fld chk"><input type="checkbox" id="f-mtp"><span>MTP 投机解码（EAGLE）</span></div>
+    <div class="fld"><label>draft 路径（同主模型可留空）</label><input type="text" id="f-draft" placeholder="同主模型路径"></div>
+    <div class="fld chk"><input type="checkbox" id="f-hicache"><span>hicache 分层 KV（dense 已验；GDN 暂缓）</span></div>
+    <div class="fld chk"><input type="checkbox" id="f-trc" checked><span>--trust-remote-code</span></div>
+    <div class="fld chk"><input type="checkbox" id="f-pd"><span>PD 分离（生成 prefill/decode/LB 三段命令）</span></div>
+    <div class="fld"><label>PD 传输</label>
+      <select id="f-pdt"><option value="mooncake_tcp">mooncake_tcp（节点内）</option><option value="mooncake">mooncake（RDMA）</option></select></div>
+    <div class="fld"><label>PD bootstrap 端口（两端一致）</label><input type="number" id="f-pdb" value="30590"></div>
+  </div>
+  <div class="chips" id="pwarn"></div>
+  <div class="btnrow"><button id="btn-cmd-copy">复制命令</button></div>
+  <pre id="cmd-pre"></pre>
+</div>
+</div>
+
+<!-- ================= C. vram estimator ================= -->
+<div>
+<h2>③ 每卡权重显存评估 <small>——粘贴 config.json 或选预设；并行参数取自 ②</small></h2>
+<div class="card">
+  <div class="frm">
+    <div class="fld"><label>预设（docs/models.md 已验模型）</label>
+      <select id="v-preset"><option value="">— 选预设或下方粘贴 —</option></select></div>
+    <div class="fld"><label>单卡显存（GiB）</label>
+      <select id="v-mem">
+        <option value="64">64（BW200 旧记录）</option>
+        <option value="96">96</option>
+        <option value="144" selected>144（validation-host-26 常态）</option>
+        <option value="154">154（validation-host-26 GPU7 大卡）</option>
+      </select></div>
+  </div>
+  <details style="margin-top:8px"><summary>粘贴模型 config.json（或选择本地文件）</summary>
+    <div style="margin-top:6px"><input type="file" id="v-file" accept=".json"></div>
+    <textarea id="v-json" rows="6" placeholder='{"hidden_size": 2048, "num_hidden_layers": 48, ...}' style="margin-top:6px"></textarea>
+    <div class="btnrow"><button class="ghost" id="v-parse">解析并评估</button></div>
+  </details>
+  <div id="v-dims"></div>
+  <div id="v-res"></div>
+  <details><summary>估算口径（假设与公式）</summary>
+    <ul style="margin:6px 0 0;padding-left:18px">
+      <li>参数量：GQA（q/kv/o）或 MLA（q_a 复制，q_b/kv_b/o 按 TP 切）；dense FFN 3·h·inter；MoE = E·3·h·moe_inter（EP≤TP 时每卡总量 = E·3·h·mi/TP，tp=ep 即整专家分布；first_k_dense_replace 前层按 dense 算）；shared expert 按 TP 切。tie_word_embeddings 决定 lm_head 是否单份。</li>
+      <li>字节/参数：bf16/fp16=2；fp8≈1.05（含 scale/元数据）；int8≈1.05；int4(AWQ/GPTQ/slimquant, g128)≈0.5625；embedding 按底模 dtype（量化模型的 embed 常驻高精度）。</li>
+      <li>切分：embedding/lm_head/dense FFN/MoE 按 TP；attention 按 TP（开 dp-attention 时按 TP/DP——attention 复制 DP 份）；CP 不切权重（只切序列/KV）。</li>
+      <li><b>不含</b>：KV cache、激活、CUDA graph 池、NCCL/通信 buffer；DeepEP low_latency 的 HIPC 运行时双份专家权重（②里已提示 mem 0.60）；MTP draft 权重（约 1 层 + lm_head）。</li>
+      <li>GDN/线性注意力（Qwen3.5/3.6 混合）结构未建模——解析到时给出警告，可用"其他/层"输入手补。</li>
+    </ul>
+  </details>
+</div>
+</div>
+</div>
+
+<footer>
+  配套：数据契约 docs/config.md · 环境变量 docs/env-vars.md · 配方出处 docs/cookbook.md ·
+  CLI 向导 tools/hcu_config_wizard.py · 机制总览 docs/architecture.md（配图 architecture.html）。
+  本页为静态快照工具，不联网、不上传。
+</footer>
+
+</div>
+
+<script>
+/*==PURE-BEGIN*/
+// ---- BACKEND_CATALOG snapshot (hcu_config.py, 2026-10-14). default = first prod entry.
+const CATALOG = {
+  "small_copy": {"var": null, "summary": "Upstream batched buffer copy with dynamic tuple arguments", "backends": {"standard-jit": {"s": "candidate", "n": "HCU FastJIT tuple-cache corruption reproduced across batch sizes; retain upstream kernel with standard Triton JIT"}}},
+  "vllm_sparse_flashmla": {"var": null, "summary": "Core D576 sparse FlashMLA with DTK vendor ABI and attention sinks", "backends": {"native": {"s": "candidate", "n": "Explicit FLASHMLA_SPARSE; native metadata/PCP/cache; eager HY4 PCP bounds Q/output workspace locally while keeping global KV gather capacity; DCP excluded; whole-model qualification pending"}}},
+  "vllm_pcp_q_rope": {"var": null, "summary": "vLLM V4.1 PCP prefill Q-only RoPE", "backends": {"stock": {"s": "candidate", "n": "Default: upstream fused query preparation"}, "hcu": {"s": "candidate", "n": "Opt-in eager gfx938 PCP prefill, in-place GPT-J RoPE; GPU validation pending"}}},
+  "vllm_minimax_prefill": {"var":null,"summary":"MiniMax PCP8 native-MSA prefill and static-selector fusion (Plugin provider)","backends":{"triton":{"s":"candidate","n":"Default in the admitted MiniMax path: fused cache/Q/local-pages, stream-owned scratch, metadata reuse, device scale guard and dynamic selector; full model quality remains separate"},"stock":{"s":"candidate","n":"Explicit startup comparison: preserve unfused prefill and original static selector"}}},
+  "vllm_inverse_rope": {"var": null, "summary": "Plugin HCU inverse GPT-J RoPE on V41 PCP BF16 attention output", "backends": {"stock": {"s": "candidate", "n": "Default: original Core inverse RoPE"}, "hcu": {"s": "candidate", "n": "Packaged native kernel compiled before model construction; 64-dimension tail; device/Graph/model gates pending"}}},
+  "vllm_flashmla_decode": {"var": "HCU_VLLM_FLASHMLA_DECODE", "summary": "vLLM 0.33 V4.1 native packed-FP8 sparse decode without BF16 KV gather", "backends": {"stock": {"s": "candidate", "n": "Explicit stock fallback: original decode global, metadata and backend selection"}, "native": {"s": "candidate", "n": "Default gfx938 D512 OCP 584-byte cache; fresh per-call native plan; original MXFP8 epilogue; GPU/Graph/model/performance pending"}}},
+  "vllm_flashmla_prefill": {"var": "HCU_VLLM_FLASHMLA_PREFILL", "summary": "vLLM 0.33 V4.1 gathered-BF16 sparse prefill via native FlashMLA", "backends": {"stock": {"s": "candidate", "n": "Explicit stock fallback: unchanged official ROCm dispatch"}, "native": {"s": "candidate", "n": "Default gfx936/gfx938 D512 BF16 dense-index prefill; DTK FlashMLA, no FP32 API; GPU/Graph/model/performance pending"}}},
+  "vllm_fp4_indexer": {"var": "HCU_VLLM_FP4_INDEXER_IMPL", "summary": "V41 LightOp FP4 indexer with variable allocator pages", "backends": {"lightop": {"s": "candidate", "n": "Eligible V4.1 auto defaults to MXFP4 when the indexer and packer Plugin owners are healthy. Explicit FP8 and stock remain selectable. PCP1 eager/PIECEWISE and constrained eager PCP8 TP1/DP1/EP/HT without speculation; bounded query scores and transient profile budget with ratio-specific decode staging; rebased model validation pending"}, "stock": {"s": "candidate", "n": "Explicit stock fallback: existing FP8"}}},
+  "vllm_fp4_packer": {"var": "HCU_VLLM_FP4_PACKER_IMPL", "summary": "Plugin-owned vLLM 0.33 E2M1 arithmetic lowering", "backends": {"triton": {"s": "candidate", "n": "Default: gfx938 Plugin packer; CPU contracts only; native, Graph and model gates pending"}, "stock": {"s": "candidate", "n": "Explicit stock fallback: audited upstream bindings; no lowering installed"}}},
+  "vllm_minimax_qknorm_abi": {"var": null, "summary": "vLLM MiniMax fused qknorm native ABI compatibility", "backends": {"native-25": {"s": "candidate", "n": "Exact audited wrapper and old native schema only; write_qkv=True, aliases preserved. False or drift refused; GPU model/graph gates pending."}}},
+  "flashmla_kv_indices": {"var": null, "summary": "FlashMLA static-pool page-table import compatibility", "backends": {"triton": {"s": "candidate", "n": "Reuse the existing SGLang page64 kernel; optional starts and strides; no new index math"}}},
+  "w4a8_contiguous_gemm": {"var": null, "summary": "DTK W4A8 HIPC code-object ABI compatibility", "backends": {"dtk": {"s": "candidate", "n": "Optional pinned gfx936 COV5 extension; native1002 and cached aliases preserved; full P/D pending"}}},
+  "vllm_dsv41_pcp_compat": {"var": null, "summary": "vLLM V4.1 compatibility for the opt-in PCP extension", "backends": {"scoped": {"s": "candidate", "n": "FP8 SHUFFLE scoring, delayed mHC and empty CT linear on the owned eager model."}}},
+
+  "mamba_state_scatter": {"var": null, "summary": "SGLang Mamba verify-state copy launch geometry", "backends": {"triton": {"s": "candidate", "n": "gfx936/gfx938 FP32 entries >=1024; flattened grid preserves source-row mapping; gfx938 bitwise/Graph/spawn and TP2 MTP checked. Startup fallback: HCU_DISABLE_OPS=mamba_state_scatter."}}},
+
+  "qsa_scatter": {"var": null, "summary": "QSA state and compressed-key row stores on HCU", "backends": {"triton": {"s": "candidate", "n": "No host sync; duplicate destination zero is a reserved dump slot"}}},
+  "mapped_host_view": {"var": null, "summary": "DTK mapped CPU allocation exposed as a device tensor", "backends": {"dtk": {"s": "candidate", "n": "INT8/BF16/FP8 live-ID Graph replay passed on gfx936; caller retains host allocation"}}},
+  "qsa_mqa": {"var": null, "summary": "QSA indexer MQA on HCU", "backends": {"boltops": {"s": "candidate", "n": "gfx936 BF16 QSA indexer with four 128-wide query heads; ragged prefill and paged decode. HCU_DISABLE_OPS=qsa_mqa selects the Torch reference."}, "torch": {"s": "candidate", "n": "Official Torch reference for unsupported geometry or disabled BoltOPs; in-tree HIP TileLang remains disabled."}}},
+  "qsa_prefill": {"var": null, "summary": "QSA sparse prefill launch geometry on HCU", "backends": {"triton": {"s": "candidate", "n": "gfx936 uses 64/1 through 64 rows and 32/2 above to fit the 64 KiB LDS budget; conservative for all head dimensions."}}},
+  "vllm_hisparse": {"var": null, "summary": "Explicit Core033 target-only HiSparse native HIP cache ops", "backends": {"cpp": {"s": "candidate", "n": "Precompiled explicit load only. CPU compile/contracts do not qualify GPU, Graph, DFly or models."}}},
+  "vllm_paged_mqa_logits": {"var": null, "summary": "vLLM/plugin non-MX FP8 paged MQA with FP32 page-tail scales", "backends": {"aiter": {"s": "candidate", "n": "Default HCU AITER Opus page64 provider on gfx936/gfx938; page-stride capable AITER builds accept pitched page64 caches on gfx938; older builds or unavailable APIs use the existing Triton provider. FP32 owned zero-masked output; explicit emu/triton overrides supported."}, "emu": {"s": "candidate", "n": "Explicit HCU page64/D128 next_n=1 provider; FP32 logits and folded Q scales. CPU and gfx938 eager/Graph contracts covered; serving/wheel/throughput gates pending. Startup kill switch refuses, never selects CUDA."}, "triton": {"s": "candidate", "n": "Opt-in existing official vLLM Triton page64/D128 H32/H64 launcher; zero-masked independent FP32 output. Explicit ops config; Torch fallback for CPU/unsupported strides or heads. HCU model and changing-input Graph gates required."}}},
+  "vllm_sparse_indexer": {"var": "HCU_VLLM_SPARSE_INDEXER_IMPL", "summary": "vLLM 0.33 C4 sparse indexer through public OOT and official helpers", "backends": {"stock": {"s": "candidate", "n": "Default upstream dispatch; gfx936 architecture guard remains"}, "native": {"s": "candidate", "n": "Opt-in gfx936 C4 H64/D128/top512; official logits/top-k, public padded metadata; integration gates pending"}}},
+  "ct_channel_w4a8_components": {"var": null, "summary": "Channel INT4/token INT8 components and explicit BF16 DeepEP LL candidate; model acceptance pending", "backends": {"triton": {"s": "candidate", "n": "Separate FP32-promoting and native-storage contracts. Iteration86: 69 CPU reference and 18 HCU component/graph tests passed. Explicit HCU_W4A8_MOE=int8 retains activation metadata, reuses the official raw INT4 loader, and has fresh selector/DeepEP LL ABI synthetic graph coverage on validation-host-a. Original FP32 failures retained; restricted runner options, distributed dispatch/combine and model acceptance pending."}}},
+  "vllm_mhc": {"var": "HCU_VLLM_MHC_IMPL", "summary": "vLLM 0.33 mHC via public OOT; AITER project with TileLang stage2 by default", "backends": {"stock": {"s": "candidate", "n": "No longer the adapter default; explicit opt-out to the upstream path, diagnostic rollback, known gfx936 pre/fused failures"}, "torch": {"s": "candidate", "n": "Opt-in gfx936/gfx938 official pre/post and public IR RMS; post/head unchanged; independent model gates remain candidate"}, "aiter": {"s": "candidate", "n": "Default gfx936/gfx938 AITER project plus TileLang pre_big_fuse stage2 through public OOT; missing TileLang uses official Torch rather than legacy big_fuse; gfx938 W4A8 eager operator parity and HumanEval 160/164 passed; Graph and other models pending"}}},
+  "vllm_scaled_mm": {"var": null, "summary": "vLLM native FP8/INT8 Linear execution through LightOp with official Triton fallback", "backends": {"auto": {"s": "candidate", "n": "LightOp when installed: INT8 gfx936/gfx938, E4M3FN gfx938; metadata fallback to official Triton; model/performance gates pending"}, "lightop": {"s": "candidate", "n": "Require LightOp wheel; native quantization/loading and asymmetric INT8 correction preserved; unsupported contracts use Triton"}, "triton": {"s": "validated", "n": "Preserve official providers without execution rebinding; diagnostic startup rollback"}}},
+  "vllm_fp8_linear": {"var": null, "summary": "vLLM official dense FP8 fallback via public linear registration", "backends": {"official-triton": {"s": "validated", "n": "gfx936 and gfx938: official TritonFP8ScaledMMLinearKernel last priority; nonunit tensor/token/channel scales, BF16/FP16 bias and changed-input Graph; native support checks remain unchanged. Disable with VLLM_DISABLED_KERNELS=TritonFP8ScaledMMLinearKernel."}}},
+  "vllm_allreduce": {"var": null, "summary": "vLLM official AR constructor compatibility; separate from historical SGLang AR", "backends": {"official-aiter": {"s": "candidate", "n": "HCU ABI/copy-in/limits only; CPU contracts, no new HCU/Graph/model validation; fused registration != fusion-pass admission"}, "official-fallback": {"s": "candidate", "n": "AITER dispatch OFF; preserves official fallback order, not a pure RCCL assertion"}}},
+  "vllm_allreduce_admission": {"var": null, "summary": "vLLM AR-only gate compatibility; global AITER and real architecture unchanged", "backends": {"official-aiter-gate": {"s": "candidate", "n": "Existing HCU kill/resolver policy; available != selected; official fusion pass remains globally gated"}}},
+  "sglang_grouped_topk": {"var": null, "summary": "SGLang biased single-group MoE routing", "backends": {"torch": {"s": "validated", "n": "Default current upstream dispatch"}, "triton": {"s": "candidate", "n": "Opt-in upstream fused router for FP32 288-expert top8 single-group prefill M>=32; preserves renormalize epsilon and fallback. Full-model validation pending."}}},
+  "int8_scaled_mm": {"var": null, "summary": "SGLang symmetric per-token/per-channel INT8 dense GEMM", "backends": {"triton": {"s": "validated", "n": "Default stride-aware INT32 accumulation with FP32 scales and optional bias"}, "lightop": {"s": "candidate", "n": "Opt-in BF16 prefill M>=32, K multiple128, N multiple64, column-major weight, no bias; other cases retain Triton. Full-model validation pending."}, "hipblaslt": {"s": "candidate", "n": "Opt-in LightOp hipBLASLt for bias-free GEMM; biased calls retain Triton."}}},
+  "hicache_mla_transfer": {"var": null, "summary": "MLA HiCache byte transfers through device pointer tables and pinned host memory", "backends": {"triton": {"s": "candidate", "n": "Layer-first and page-first MLA transfers; model validation pending"}}},
+  "sglang_mla_sparse": {"var": null, "summary": "SGLang BF16 NoPE sparse MLA interface", "backends": {"emu": {"s": "candidate", "n": "Default Torch compatibility implementation"}, "dtk": {"s": "candidate", "n": "Opt-in H1-64 D512 topk2048-2112 native FlashMLA; full model validation pending"}}},
+  "sglang_mla_fp8": {"var": null, "summary": "SGLang V32_NO_ROPE packed E4M3 sparse MLA decode", "backends": {"emu": {"s": "candidate", "n": "SGLang-only 528-byte rows; FP32 attention; model validation pending"}}},
+  "silu_and_mul": {"var": "HCU_SILU_MUL_IMPL", "summary": "gated activation out = silu(x[:,:d]) * x[:,d:]", "backends": {"triton": {"s": "production", "n": "default (auto); fp32 accumulate"}, "lightop": {"s": "validated", "n": "lightop.fuse_silu_and_mul (input, output, mask_m, expect_m)"}, "torch": {"s": "production", "n": "reference path, eager debug"}}},
+  "rms_norm": {"var": "HCU_RMS_NORM_IMPL", "summary": "RMSNorm; fused_add_rmsnorm/gemma variants stay triton", "backends": {"triton": {"s": "production", "n": "default"}, "aiter": {"s": "candidate", "n": "aiter.rmsnorm_forward(x,w,eps,training) -> (out, ..); plain rmsnorm only"}, "torch": {"s": "production", "n": "reference path"}}},
+  "allreduce": {"var": null, "summary": "TP all-reduce (+fused AR+RMSNorm seam, HCU_AR_NORM_IMPL)", "backends": {"aiter": {"s": "production", "n": "aiter.dist GraphSafe; 15/15 graph replay; 1/40 skip-think in the R-01 verdict arms — the default landing spot. 2026-10-19 final stress on image sf_b075-20261018-0048 (aiter 2610171925): 4-rank AND 8-rank 15/15 PASS (eager gold + NCCL sanity + graph capture with 4 fresh-input replays per size/dtype), latency on par with NCCL (88 vs 69us small msgs, 0.93-0.95x at 1-16MB). The homegrown custom AR was RETIRED the same day (user decision): the R-13#1 fix is moot and the broken kernel is useless as a numerics reference. R-09① fused AR+RMSNorm seam (2026-10-19, ar_norm_aiter 桥 v2, HCU_AR_NORM_IMPL auto): arm=apply_flashinfer_allreduce_fusion 三副本重绑（上游候选门要 SGLANG_USE_AITER 或 sm90/100，HIP 恒关——不开全局门的外科开法）+dispatch=flashinfer 入口→GroupCoordinator.fused_allreduce_rmsnorm→custom_fused_ar_rms；8rank 探针 fp64 真值 1ulp/0ulp（优于 rccl 3-8ulp）、vs customAR+norm 1.38-2.11×、图回放精确；tp8 serving 实证介入（图捕获期起服、216 次 0 失败、输出正常）；dp-attention 恒退 stock（arm 层即拒）"}, "nccl": {"s": "production", "n": "fallback (HCU_AITER_AR=0); graph-correct"}}},
+  "kda_prefill": {"var": null, "summary": "KDA (gated delta) prefill chunked kernel", "backends": {"fork": {"s": "production", "n": "vendored sglang-das hcu chunk_kda triton — DEFAULT on hip since 2026-10-18. Parity cos 0.99999 vs emu at serving shapes, 473-1009x faster (0.88 vs 414 ms @T=2048). The 10-16 'fork flips Berlin' serving gate was re-attributed to the custom-AR store-ordering bug (160-arm A/B: custom 60/100 vs non-custom 1/60); clean-route re-verification 2026-10-18 (post host GPU reset): bothfork anchors 4/4 + marathon 0/20 + long-ctx 4972 tok correct."}, "emu": {"s": "production", "n": "sequential torch emulation — correct opt-out (HCU_KDA_PREFILL_IMPL=emu), 473-1009x slower"}, "stock": {"s": "broken", "n": "v0.5.21 stock triton mis-compiles on gfx938 (int64 scalar-load div-4 family)"}}},
+  "conv1d": {"var": null, "summary": "causal conv1d fn + decode update", "backends": {"fork": {"s": "production", "n": "vendored hcu conv1d triton — DEFAULT on hip since 2026-10-18. fn cos 0.999996/16.4x, update cos 0.999997/4.3x vs emu; conv-state bit-exact. Polluted-era 'conv1d flips 9-10/20' observation voided (KFD bad-state data); clean re-verification 2026-10-18: conv-only arm marathon 0/20 + Tokyo + long-ctx correct."}, "emu": {"s": "production", "n": "torch emulation — correct opt-out (HCU_CONV1D_IMPL=emu)"}, "stock": {"s": "broken", "n": "red gates kernels/test_conv1d_* on gfx938"}}},
+  "paged_mqa_logits": {"var": null, "summary": "DSA paged MQA logits", "backends": {"emu": {"s": "production", "n": "torch emulation — correct opt-out (HCU_MQA_LOGITS_IMPL=vec; pre-R-13#4 default)"}, "triton": {"s": "production", "n": "homegrown triton kernel (mqa_logits_triton.py, R-02 2026-10-18) — DEFAULT since R-13 #4 promotion 2026-10-18 (HCU_MQA_LOGITS_IMPL, was emu-vec). Reads the production pool layout (writer census: GLM-5.3 IndexerKPool/kpool=4 writes via the kpool family + SetKAndS under the forced preshuffle gate -> 16-tile interleave k + fp32 tail scales; prefill gather reads the same order and is consistent). Sibling fix: the torch emu's row-level 132-byte split misread that page-level layout — decode DSA top-k was deterministically wrong in production (anchors top-k-insensitive); fixed in dsa_mqa_logits_emu.py (interleave-aware page-level unpack; row-major arm behind HCU_DSA_PRESHUFFLE=0 for the kpool=1/fused_store world). Parity: exact vs direct math on real-writer pools, both arms (rel 0.0, top-k full); decode-shape timing 13.2x over emu-vec (0.19 vs 2.52 ms, N=8 window 64K). Gate tests/kernels/test_mqa_triton_gfx938.py (fixed-emu cross-check included). Serving A/B passed 2026-10-18 (zero-env tp4 GLM-5.3, validation-host-26 GPU4-7): four gates green, marathon 0/20 + Tokyo (unified post-think metric), long-ctx 4972 tok correct; decode +9% short / +4% long-ctx vs emu-vec arm (31.35 vs 34.18 s / 256 tok; 64.6 vs 66.7 s). Promoted to production + default flip 2026-10-18 (R-13 #4); emu-vec stays as the opt-out (HCU_MQA_LOGITS_IMPL=vec)."}, "aiter": {"s": "planned", "n": "probed absent 2026-10-18: the on-box aiter wheel ships no paged_mqa_logits API -- revisit when the wheel grows one"}, "lightop": {"s": "planned", "n": "lightop.attention.paged_mqa_logits; gate pending"}, "deepgemm": {"s": "broken", "n": "deepgemm wheel direct call via mqa_vendor.py bridge. Layout contract RECOVERED 2026-10-18 (window-collapse probes): (P,64,1,132) uint8 pages, k row-major + 64 fp32 scales at page tail (upstream SM90 layout = the kpool=1/fused_store world; the GLM-5.3 kpool=4 pool is 16-tile interleave instead — extra relayout needed for kpool models even with a fixed wheel). Metadata gates passed: q fp8e4m3fn 4D [B,R,H,128], H in {8,16,32,64}, weights fp32 (N,H), lens/bt int32. CONVICTED WHEEL BUG: the gfx938 kernel clamps NEGATIVE fp8 q AND k bytes to 0 (logits == sum w*max(q,0)*max(k,0)*s, exact to 4 decimals) — real signed data yields garbage (rel~3 vs emu). All-positive data matches the emu exactly. Blocked on a DTK kernel fix (deepgemm 2.1.0+dtk2604); env override HCU_MQA_LOGITS_IMPL=vendor stays for triage. Dual-fact watchtower: tests/kernels/test_mqa_vendor_gfx938.py"}}},
+  "rotary_embedding": {"var": null, "summary": "RoPE NeoX triton in place; GPT-J interleave = torch", "backends": {"triton": {"s": "production", "n": "no switch needed"}, "aiter": {"s": "planned", "n": "rope_fwd/cached/thd family"}, "lightop": {"s": "planned", "n": "rotary_embedding_fuse family"}}},
+  "moe_gate": {"var": null, "summary": "topk_softmax / topk_sigmoid / moe_fused_gate (contract = torch baseline)", "backends": {"triton": {"s": "production", "n": "no switch needed"}, "aiter": {"s": "planned", "n": "moe_fused_gate_sqrtsoftplus_v41_hcu / biased_grouped_topk"}, "lightop": {"s": "planned", "n": "fast_topk_transform_* family"}}},
+  "platform_detect": {"var": "HCU_PLATFORM_SEMANTICS", "summary": "sglang 平台判定语义（§0.5 is_cuda 路线的落地点）", "backends": {"cuda": {"s": "production", "n": "default (§0.5)；sglang is_cuda/is_hip/platforms 统一回 CUDA 语义，新模型天然走 CUDA 分支"}, "hip": {"s": "validated", "n": "legacy 适配路线；降级调试 / A-B 对照"}}},
+  "model_env": {"var": "HCU_MODEL_ENV", "summary": "模型感知 env 自动化（R-08 B 类）", "backends": {"auto": {"s": "production", "n": "ModelRunner init 按 model_config setdefault：DSA 模型关两项融合（无 HIP 臂）、fp16 GDN 底模 conv dtype float16；显式 export 永远赢"}, "off": {"s": "production", "n": "退回手敲 env（triage）"}}},
+  "kv_pool_strides": {"var": null, "summary": "KV 池 stride 张量构造（行为还原：torch2.11 不能从 numpy 标量推 dtype）", "backends": {"text-patch": {"s": "production", "n": "int(np.prod(...))，白名单 needle"}}},
+  "dist_broadcast": {"var": null, "summary": "TP init 广播 payload（行为还原：torch2.11 dlpack 只读 BufferError）", "backends": {"writable-copy": {"s": "production", "n": "common.np.frombuffer 代理返回可写副本"}}},
+  "int8_linear_gemm": {"var": null, "summary": "SGLang CT and explicit W8A8 INT8 linear scaled GEMM", "backends": {"triton": {"s": "candidate", "n": "Existing scaled GEMM ABI; original methods retained; source unchanged; performance not promoted."}}},
+  "triton_pdl": {"var": null, "summary": "triton 编译期 PDL 指令剥离（行为还原：gfx936 无 griddepcontrol）", "backends": {"strip": {"s": "production", "n": "make_amdgcn 输出剔除 griddepcontrol.* 两行，语义=PDL 关"}}},
+  "triton_libdevice": {"var": null, "summary": "triton extra.cuda libdevice -> hip/OCML 重定向（is_cuda 语义选路修正）", "backends": {"hip-redirect": {"s": "production", "n": "__nv_* -> __ocml_*；hip 缺的名响亮 stub"}}},
+  "diffusion_fp32_numerics": {"var": null, "summary": "SGLang diffusion FP32 算术原语，仅在可见设备均为 gfx936 时启用", "backends": {"triton": {"s": "candidate", "n": "gfx936 上实测乘法与精确除法逐位对拍，倒平方根最大误差 1 ULP。"}}},
+  "diffusion_fa2": {"var": null, "summary": "SGLang Diffusion FA / FA2 后端", "backends": {"vendor": {"s": "candidate", "n": "FA 保留官方后端标识，packed varlen 走 DTK FA2；显式 FA2 的 dense 与 packed 均走 DTK。vendor_fa 快关恢复 FA 上游选路并拒绝显式 FA2。"}}},
+  "diffusion_sol_attn": {"var": null, "summary": "SGLang Diffusion Sol-Attn DAS 后端", "backends": {"triton": {"s": "candidate", "n": "gfx936 BF16、head dim 128。显式 sol_attn 选择 DAS Triton，dense 步和层使用 DTK FA2。"}}},
+  "flash_attention": {"var": "HCU_FA_IMPL", "summary": "fa3 backend 注意力面（kvcache 分页/统一窗 + varlen prefill）", "backends": {"vendor": {"s": "candidate", "n": "DTK flash_attn 2.8.4 wheel（gfx93x kernel）；uniform-window 离线对拍逐位等，但真实 decode 词汤（2026-10-12 bw7，gfx936 wheel paged 内核问题）；=vendor 显式 opt-in 做 A-B。非分页 BF16/FP16 dense/packed FA2 桥保留 batch、out、LSE 与已缓存 dispatcher 入口；vendor_fa 快关回 triton，见 docs/dense-flashattention.md"}, "emu": {"s": "production", "n": "chunked online-softmax torch 模拟（默认；全契约 graph-safe）"}, "triton": {"s": "candidate", "n": "分页 triton 核（自研，fp32 累加）：decode L=1 + 宽窗 L>1 bottom-right causal 全接（tests/tools/_test_paged_attn_triton.py 10/10 双卡型 ALL-PASS；decode 4.7×、prefill ~7× emu）；页号 int64 展开；varlen 预填充面=自研 fa_varlen_triton.py（ragged dense K/V、fp32+ieee dot、swa + fp8-KV descale、静态 grid 图安全；哨兵 test_fa_varlen_triton.py 三段式 + capture-replay + 零长序列 pit）；Dv!=D/fp8-q/softcap/qv/sinks 面仍 emu（BW1101 对拍，性能待 BW1102 复核）。Serving A/B executed 2026-10-19 (glm53f tp4 zero-env vs HCU_FA_IMPL=triton, validation-host-26): quality+perf parity <=8k ctx (anchors/decode 8.27 tok/s identical/prefill within +-10%/LONGCTX facts pass); first boot killed by a wrapper bug=q_v face (only_qv+qv) dropped by the ops rebind -> emu assert (fixed 2759711). RED AT THE EDGE (superseded): long-ctx (11k tok, 8192+2797 chunks) killed the triton-arm server 2/2 boots -- root cause was the emu's un-tiled (maxL x C) score slabs, FIXED for ALL arms by the q-row sub-tile (c59135b, peak 22.02 -> 6.80 GiB on the 8192-face; fp64 golden 0.0046; one-pit test_extend_face_peak_bounded). Post-fix serving verdict (2026-10-19, torch arm on c59135b): wall 11k x3 green (11.3s, = auto arm), full battery green, anchors byte-identical to the auto arm (the pre-fix textual drift was the same tile sensitivity), LONGCTX-6k 28.4 -> 3.1s (~9x, tile working-set bonus), decode 8.27 tok/s unchanged. Stays catalog validated/candidate: glm53f's q_v paged face keeps the emu, so flipping the default is inert on this model -- promote when a model exercising the triton core passes serving A/B."}}},
+  "hook_alias_propagation": {"var": null, "vars": {"fast": {"HCU_HOOK_ALIAS_FAST": "1"}, "stock": {"HCU_HOOK_ALIAS_FAST": "0"}}, "summary": "SGLang from-import alias propagation", "backends": {"fast": {"s": "production", "n": "CPython CPU identity scan behind the known source fingerprint; falls back to stock when unsupported"}, "stock": {"s": "validated", "n": "Official full namespace scan; rollback path"}}},
+  "cuda_graph": {"var": null, "summary": "HIP driver guard for breakable prefill graph capture", "backends": {"prefill-bcg-driver-truth": {"s": "candidate", "n": "Preserves prefill graphs and queries stream state through HIP; HCU_DISABLE_OPS=prefill_graph_driver leaves the current binding unchanged. Registration/dispatch contracts covered; model qualification and hardware-specific graph support remain separate."}}},
+  "flash_attention": {"var": "HCU_FA_IMPL", "summary": "fa3 backend 注意力面（kvcache 分页/统一窗 + varlen prefill）", "backends": {"vendor": {"s": "candidate", "n": "DTK flash_attn 2.8.4 wheel（gfx93x kernel）；uniform-window 离线对拍逐位等，但真实 decode 词汤（2026-10-12 bw7，gfx936 wheel paged 内核问题）；=vendor 显式 opt-in 做 A-B"}, "emu": {"s": "production", "n": "chunked online-softmax torch 模拟（默认；全契约 graph-safe）"}, "triton": {"s": "candidate", "n": "分页 triton 核（自研，fp32 累加）：decode L=1 + 宽窗 L>1 bottom-right causal 全接（tests/tools/_test_paged_attn_triton.py 10/10 双卡型 ALL-PASS；decode 4.7×、prefill ~7× emu）；页号 int64 展开；varlen 预填充面=自研 fa_varlen_triton.py（ragged dense K/V、fp32+ieee dot、swa + fp8-KV descale、静态 grid 图安全；哨兵 test_fa_varlen_triton.py 三段式 + capture-replay + 零长序列 pit）；Dv!=D/fp8-q/softcap/qv/sinks 面仍 emu（BW1101 对拍，性能待 BW1102 复核）。Serving A/B executed 2026-10-19 (glm53f tp4 zero-env vs HCU_FA_IMPL=triton, nmz26): quality+perf parity <=8k ctx (anchors/decode 8.27 tok/s identical/prefill within +-10%/LONGCTX facts pass); first boot killed by a wrapper bug=q_v face (only_qv+qv) dropped by the ops rebind -> emu assert (fixed 2759711). RED AT THE EDGE (superseded): long-ctx (11k tok, 8192+2797 chunks) killed the triton-arm server 2/2 boots -- root cause was the emu's un-tiled (maxL x C) score slabs, FIXED for ALL arms by the q-row sub-tile (c59135b, peak 22.02 -> 6.80 GiB on the 8192-face; fp64 golden 0.0046; one-pit test_extend_face_peak_bounded). Post-fix serving verdict (2026-10-19, torch arm on c59135b): wall 11k x3 green (11.3s, = auto arm), full battery green, anchors byte-identical to the auto arm (the pre-fix textual drift was the same tile sensitivity), LONGCTX-6k 28.4 -> 3.1s (~9x, tile working-set bonus), decode 8.27 tok/s unchanged. Stays catalog validated/candidate: glm53f's q_v paged face keeps the emu, so flipping the default is inert on this model -- promote when a model exercising the triton core passes serving A/B."}}},
+  "sglang_tree_sampling": {"var": null, "summary": "SGLang target-only speculative tree sampling", "backends": {"triton": {"s": "candidate", "n": "Tree traversal, residual mass and CDF sampling; FP32 contiguous upstream ABI; full stochastic serving pending"}}},
+  "sampling": {"var": null, "summary": "top-k/top-p/min-p renorm+sample（§0.5 is_cuda sampler 面）", "backends": {"torch": {"s": "production", "n": "masked filter->renorm->multinomial，fp32；每 decode 一步一次，torch 档合理起步"}, "triton": {"s": "planned", "n": "与 flashinfer renorm 核对拍后可选"}}},
+  "linear_attn_gdn": {"var": "HCU_LINEAR_ATTN_GDN", "summary": "GDN/gated-delta-rule 线性注意力（sglang fla 面）", "backends": {"triton": {"s": "production", "n": "上游 fla triton 核（auto 默认；gfx93x wave64 友好，BT=64）"}, "aiter": {"s": "validated", "n": "DTK aiter CK/triton 核路由（fwd_h 状态递推 blockdim64 + packed decode 同契约直换绑，K=V=128）：门禁 6/6（h 逐位一致、状态池写回 ≤1e-4 fp32 舍入）+ Qwen3.5-27B TP4 e2e 四锚点全对（2026-10-13 bw7）；decode graph 36 桶捕获 577s→20.9s；=aiter 显式启用"}}},
+  "fused_moe": {"var": "HCU_FUSED_MOE_IMPL", "summary": "w8a8 fused MoE experts (standard dispatch, triton runner entry; deepep runner unaffected)", "backends": {"triton": {"s": "production", "n": "stock kernel; default fallback"}, "aiter": {"s": "validated", "n": "DTK aiter_moe; blockwise->ASM tuned csv, channelwise->moe_c; rel 0.02-0.04 gate PASS (nmz18 gfx938); unlisted shapes auto-fallback to triton; swiglu_limit overrides gemm1_clamp_limit at the vendor boundary"}}},
+
+  "linear_attn_gdn_verify": {"var": "HCU_LINEAR_ATTN_GDN_VERIFY", "summary": "SGLang GDN MTP target verification", "backends": {"auto": {"s": "production", "n": "default policy: qualified DTK2610 stack, BF16 packed H8/HV24, FP32 state/snapshots, gfx936/gfx938, no fixed batch ceiling, draft4 -> AITER; other environments/contracts retain upstream"}, "triton": {"s": "production", "n": "explicit upstream rollback; also auto fallback"}, "aiter": {"s": "validated", "n": "vendor verify bridge in gdn_aiter.py; BF16 K=V=128, FP32 contiguous state/snapshots; gfx936 eager/Graph reference and Qwen3.6 TP2 MATH500/serving passed 2026-11-14"}}},
+
+
+  "w4a16_moe": {"var": "HCU_W4A16_MOE_IMPL", "summary": "W4A16 fused MoE experts (moe_wna16 AWQ/GPTQ-int4 line)", "backends": {"triton": {"s": "production", "n": "stock MoeWNA16 triton arm; auto answers it until the deepgemm tier passes serving A/B"}, "deepgemm": {"s": "candidate", "n": "R-05 bridge 2026-10-19: DTK deepgemm masked w4a16 grouped C++ GEMMs as the experts compute behind a hand dispatch/silu/combine pipeline (eager-only v1 -- capture/inplace stay on triton). Engage guards: no-zeros symmetric (q-8)*s (same fixed convention as the wheel), group 32/64/128 (one-time scale expansion to the g32 grid), K%128/I%128/2I%16 aligned, qweight already in the wheel's b layout so engagement is a marlin repack + cached scale expansion only. Recon rel 0.0022; three-tier gate tests/kernels/test_w4a16_moe_deepgemm.py; bench vs triton + e2e pending."}}},
+  "hadamard": {"var": "HCU_HADAMARD_IMPL", "summary": "SGLang DSA indexer rotate_activation Hadamard transform", "backends": {"triton": {"s": "candidate", "n": "Radix-2 butterfly (no warp-shuffle; fp32 compute, 2^k contract, graph-capture safe). Oracle parity cos=1.0 fp32 n<=4096; bf16 bit-exact vs emu."}, "emu": {"s": "candidate", "n": "Torch Sylvester matrix multiply reference (A/B probe; 64MB streamed per call at n=4096)."}}},
+  "per_token_quant": {"var": "HCU_QUANT_IMPL", "summary": "per-token fp8/int8 quant (dynamic)", "backends": {"torch": {"s": "production", "n": "upstream natives（scaled_fp8_quant torch fallback+triton raw group；rowwise 包装在 HIP NameError=断，quant_aiter 桥修复）"}, "aiter": {"s": "candidate", "n": "R-09③ 2026-10-19 落位（quant_aiter 桥，auto 默认）：rowwise=行为还原（HIP NameError 修复）+group plain 臂 15.1×（尺度与金标准逐位一致/q RTN 命中 99.8%）+scaled 两 dynamic natives=上游 SGLANG_USE_AITER 同款调用（static 恒原生：aiter 轮 kernel 无 clamp，|x/s|>448 溢出 NaN 21% 实证）+整行 fused silu+quant 臂（R-09②，7.5×）；门禁 tests/kernels/test_quant_aiter_gfx938.py；异形臂恒走上游、aiter 失败 log-once 回退；production 晋级待 fp8 模型 serving A/B"}, "lightop": {"s": "planned", "n": "per-token quant family"}}},
+  "deep_gemm.cublaslt_gemm_nt": {"var": null, "summary": "deep_gemm.cublaslt_gemm_nt", "backends": {"native": {"s": "candidate", "n": "BF16 contiguous aligned-K uses qualified LightOp provider, FP32/strided fallback uses FP32 torch matmul; C/D alias and empty-K semantics; FP16/FP8 operands unsupported; vision model pending"}}},
+  "tile_kernels.quant.swiglu_forward": {"var": null, "summary": "tile_kernels.quant.swiglu_forward", "backends": {"torch": {"s": "candidate", "n": "Standalone BF16/FP32 V4.1 ViT activation; same FP32/clamp/weight math as fused cast provider; clamp counting unsupported; model qualification pending"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately"}}},
+  "tile_kernels.utils.dtype_to_str": {"var": null, "summary": "tile_kernels.utils.dtype_to_str", "backends": {"native": {"s": "candidate", "n": "Pinned host map: FP32/BF16/E4M3/int8 packed-E2M1 only"}}},
+  "deep_select.topk": {"var": null, "summary": "deep_select.topk", "backends": {"torch": {"s": "candidate", "n": "Pinned GPU top-k, native stable sort; no e2e/throughput qualification"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately"}}},
+  "tilelang_ops.gather_tl": {"var": null, "summary": "tilelang_ops.gather_tl", "backends": {"triton": {"s": "candidate", "n": "Pinned int8 factory contract; no model/e2e qualification"}, "torch": {"s": "candidate", "n": "Pinned int8 factory contract; no model/e2e qualification"}}},
+  "tilelang_ops.norm_tl": {"var": null, "summary": "tilelang_ops.norm_tl", "backends": {"triton": {"s": "candidate", "n": "BF16/FP32, FP8 per32/per128; no model/e2e qualification"}, "torch": {"s": "candidate", "n": "BF16/FP32, FP8 per32/per128; no model/e2e qualification"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately"}}},
+  "tilelang_ops.expand_swa_index_tl": {"var": null, "summary": "tilelang_ops.expand_swa_index_tl", "backends": {"triton": {"s": "candidate", "n": "Exact int32 contract incl. wraparound/clipping; no model/e2e qualification"}, "torch": {"s": "candidate", "n": "Exact int32 contract incl. wraparound/clipping; no model/e2e qualification"}}},
+  "tilelang_ops.fused_norm_rope_hadamard_cast_store_kvcache_tl": {"var": null, "summary": "tilelang_ops.fused_norm_rope_hadamard_cast_store_kvcache_tl", "backends": {"triton": {"s": "candidate", "n": "Norm via norm_tl provider, torch RoPE/cast mirroring the pinned CUDA rounding; E4M3/E2M1 with UE8M0/E4M3/FP32 scales; no Hadamard (no V4.1 caller); no model/performance qualification"}, "torch": {"s": "candidate", "n": "Norm via norm_tl provider, torch RoPE/cast mirroring the pinned CUDA rounding; E4M3/E2M1 with UE8M0/E4M3/FP32 scales; no Hadamard (no V4.1 caller); no model/performance qualification"}, "lightop": {"s": "candidate", "n": "Native norm/RoPE and block32/128 FP8; original BF16 stage boundaries, FP4 quantization and V4.1 paged scatter retained; finite and model qualification recorded separately"}}},
+  "tile_kernels.transform.apply_rotary": {"var": null, "summary": "tile_kernels.transform.apply_rotary", "backends": {"triton": {"s": "candidate", "n": "In-place FP32 fma rotation, NeoX/interleaved/conjugate; 4D input needs mergeable batch/seq strides; no model/performance qualification"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately"}}},
+  "tile_kernels.quant.per_token_cast_and_cast_back": {"var": null, "summary": "tile_kernels.quant.per_token_cast_and_cast_back", "backends": {"torch": {"s": "candidate", "n": "In-place E4M3/E2M1 round trip with FP32 or rounded scales; no E4M3 scales or model qualification"}}},
+  "tilelang_ops.load_paged_kv_cache_tl": {"var": null, "summary": "tilelang_ops.load_paged_kv_cache_tl", "backends": {"triton": {"s": "candidate", "n": "Torch gather/scatter of compact segments; cast layouts dequantize as bf16(float(q)*sf); no model/performance qualification"}, "torch": {"s": "candidate", "n": "Torch gather/scatter of compact segments; cast layouts dequantize as bf16(float(q)*sf); no model/performance qualification"}}},
+  "tilelang_ops.store_kv_cache_tl": {"var": null, "summary": "tilelang_ops.store_kv_cache_tl", "backends": {"triton": {"s": "candidate", "n": "Torch quantize+scatter mirroring the pinned CUDA store rounding (division-based UE8M0); no model/performance qualification"}, "torch": {"s": "candidate", "n": "Torch quantize+scatter mirroring the pinned CUDA store rounding (division-based UE8M0); no model/performance qualification"}}},
+  "flash_mla.fused_norm_rope_attn_rope_cast.decode": {"var": null, "summary": "flash_mla.fused_norm_rope_attn_rope_cast.decode", "backends": {"torch": {"s": "candidate", "n": "Torch sparse MLA decode on V4.1 FP8 (528B) / FP4 (288B) paged caches; FP32 O-RoPE through FP8 cast follows pinned CUDA finish_tile, not Python ref's intermediate BF16; pinned config only; candidate precision correction"}, "native": {"s": "candidate", "n": "Explicit code-object-v4 1287a01 plus optional FP32 API, gfx938 H64/H128 D512; LightOp Q/O-RoPE and FP8; decode gathers V4.1 packed cache to BF16, not native paged decode; qualification recorded separately"}}},
+  "flash_mla.fused_norm_rope_attn_rope_cast.prefill": {"var": null, "summary": "flash_mla.fused_norm_rope_attn_rope_cast.prefill", "backends": {"torch": {"s": "candidate", "n": "Torch sparse MLA prefill mirroring vendor ref (FP32 softmax, chunked gather); pinned V4.1 config only; correctness tier, no performance qualification"}, "native": {"s": "candidate", "n": "Explicit code-object-v4 1287a01 plus optional FP32 API, gfx938 H64/H128 D512; LightOp Q/O-RoPE and FP8; decode gathers V4.1 packed cache to BF16, not native paged decode; qualification recorded separately"}}},
+  "tile_kernels.quant.swiglu_forward_and_per_token_cast": {"var": null, "summary": "tile_kernels.quant.swiglu_forward_and_per_token_cast", "backends": {"torch": {"s": "candidate", "n": "FP32 SwiGLU (+clamp, topk weight) then per-token cast; no clamp counting; computes PSUM gap rows (vendor leaves them unspecified)"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately"}}},
+  "tilelang_ops.compress_and_update_state_prefill_tl": {"var": null, "summary": "tilelang_ops.compress_and_update_state_prefill_tl", "backends": {"triton": {"s": "candidate", "n": "Torch gather/softmax/scatter on device metadata (graph-safe); no model/performance qualification"}, "torch": {"s": "candidate", "n": "Torch gather/softmax/scatter on device metadata (graph-safe); no model/performance qualification"}}},
+  "tilelang_ops.compress_and_update_state_decode_tl": {"var": null, "summary": "tilelang_ops.compress_and_update_state_decode_tl", "backends": {"triton": {"s": "candidate", "n": "Torch gather/softmax/scatter on device metadata (graph-safe); no model/performance qualification"}, "torch": {"s": "candidate", "n": "Torch gather/softmax/scatter on device metadata (graph-safe); no model/performance qualification"}}},
+  "tilelang_ops.load_kv_index_tl": {"var": null, "summary": "tilelang_ops.load_kv_index_tl", "backends": {"triton": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}, "torch": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}}},
+  "tilelang_ops.kv_index_cat_tl": {"var": null, "summary": "tilelang_ops.kv_index_cat_tl", "backends": {"triton": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}, "torch": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}}},
+  "tilelang_ops.convert_kv_index_tl": {"var": null, "summary": "tilelang_ops.convert_kv_index_tl", "backends": {"triton": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}, "torch": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}}},
+  "tilelang_ops.candidate_block_max_tl": {"var": null, "summary": "tilelang_ops.candidate_block_max_tl", "backends": {"triton": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}, "torch": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}}},
+  "tilelang_ops.get_candidate_compact_lens_tl": {"var": null, "summary": "tilelang_ops.get_candidate_compact_lens_tl", "backends": {"triton": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}, "torch": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}}},
+  "tilelang_ops.restore_candidate_indices_inplace_tl": {"var": null, "summary": "tilelang_ops.restore_candidate_indices_inplace_tl", "backends": {"triton": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}, "torch": {"s": "candidate", "n": "Torch index op mirroring the upstream *_ref (device-only); no performance qualification"}}},
+  "tile_kernels.quant.batched_transpose_weight_sf": {"var": null, "summary": "tile_kernels.quant.batched_transpose_weight_sf", "backends": {"torch": {"s": "candidate", "n": "GPU UE8M0 int32, block32/block128, grouped layouts and reused outs; no model qualification"}}},
+  "tile_kernels.quant.per_token_cast": {"var": null, "summary": "tile_kernels.quant.per_token_cast", "backends": {"torch": {"s": "candidate", "n": "Deterministic BF16/FP32 to E4M3 or packed E2M1, row/column SF and packed UE8M0; no prequantized input, E4M3 scales, stochastic cast or model qualification"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately"}}},
+  "deep_gemm.bf16_gemm_nt": {"var": null, "summary": "deep_gemm.bf16_gemm_nt", "backends": {"lightop": {"s": "candidate", "n": "Contiguous BF16 inputs, K divisible by 32; no e2e qualification"}}},
+  "deep_gemm.transform_sf_into_required_layout": {"var": null, "summary": "deep_gemm.transform_sf_into_required_layout", "backends": {"torch": {"s": "candidate", "n": "SM100 packed UE8M0 ABI; no PSUM gaps or SM90 float-scale mode; no model qualification"}}},
+  "deep_gemm.set_num_sms": {"var": null, "summary": "deep_gemm.set_num_sms", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned DeepGEMM; non-SM100 MK alignment 128; num_sms = HIP CU count"}}},
+  "deep_gemm.get_num_sms": {"var": null, "summary": "deep_gemm.get_num_sms", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned DeepGEMM; non-SM100 MK alignment 128; num_sms = HIP CU count"}}},
+  "deep_gemm.set_mk_alignment_for_contiguous_layout": {"var": null, "summary": "deep_gemm.set_mk_alignment_for_contiguous_layout", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned DeepGEMM; non-SM100 MK alignment 128; num_sms = HIP CU count"}}},
+  "deep_gemm.get_mk_alignment_for_contiguous_layout": {"var": null, "summary": "deep_gemm.get_mk_alignment_for_contiguous_layout", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned DeepGEMM; non-SM100 MK alignment 128; num_sms = HIP CU count"}}},
+  "deep_gemm.get_theoretical_mk_alignment_for_contiguous_layout": {"var": null, "summary": "deep_gemm.get_theoretical_mk_alignment_for_contiguous_layout", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned DeepGEMM; non-SM100 MK alignment 128; num_sms = HIP CU count"}}},
+  "deep_gemm.get_tma_aligned_size": {"var": null, "summary": "deep_gemm.get_tma_aligned_size", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned DeepGEMM; non-SM100 MK alignment 128; num_sms = HIP CU count"}}},
+  "tile_kernels.set_num_sms": {"var": null, "summary": "tile_kernels.set_num_sms", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned TileKernels 2.1.0 config.py; num_sms = HIP CU count"}}},
+  "tile_kernels.get_num_sms": {"var": null, "summary": "tile_kernels.get_num_sms", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned TileKernels 2.1.0 config.py; num_sms = HIP CU count"}}},
+  "tile_kernels.set_token_alignment": {"var": null, "summary": "tile_kernels.set_token_alignment", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned TileKernels 2.1.0 config.py; num_sms = HIP CU count"}}},
+  "tile_kernels.get_token_alignment": {"var": null, "summary": "tile_kernels.get_token_alignment", "backends": {"host": {"s": "candidate", "n": "Host-side vendor knob mirrored from pinned TileKernels 2.1.0 config.py; num_sms = HIP CU count"}}},
+  "deep_gemm.fp8_fp4_gemm_nt": {"var": null, "summary": "deep_gemm.fp8_fp4_gemm_nt", "backends": {"torch": {"s": "candidate", "n": "FP8 E4M3 operands only; exact BF16/FP32 dequant + torch GEMM (FP32 accumulate); no alpha/epilogue; correctness tier, not performance"}}},
+  "deep_gemm.fp8_einsum": {"var": null, "summary": "deep_gemm.fp8_einsum", "backends": {"torch": {"s": "candidate", "n": "'bhr,hdr->bhd' only; exact dequant + torch bmm; FP8-pair output via per-32 UE8M0 cast of the BF16 result; correctness tier"}}},
+  "deep_gemm.mega_mhc": {"var": null, "summary": "deep_gemm.mega_mhc", "backends": {"torch": {"s": "candidate", "n": "Composed torch mHC post+mixes+pre+RMSNorm(+per-32 FP8, gemm/routed SF); no Mega MoE shared-SF layout; correctness tier"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately"}}},
+  "deep_gemm.m_grouped_fp8_fp4_gemm_nt_contiguous": {"var": null, "summary": "deep_gemm.m_grouped_fp8_fp4_gemm_nt_contiguous", "backends": {"torch": {"s": "candidate", "n": "Route A correctness tier: exact BF16 dequant of FP8 acts x MXFP4/FP8 experts + dense per-group torch GEMM (graph-safe, O(G) work); DTK m_grouped_wfp4a16 rejected (calc_diff~1 on gfx938, see config.md)"}, "triton": {"s": "candidate", "n": "Route A fast tier: per-BLOCK_M group lookup, FP8/E2M1 x UE8M0 dequantized to BF16 in registers, FP32 accumulate (same products as the torch tier); per-32 packed UE8M0 recipes only, others use the torch tier; tiles from a BW1101 sweep (tests/tools/_probe_grouped_gemm_bench.py)"}}},
+  "deep_gemm.fp8_fp4_mqa_logits": {"var": null, "summary": "deep_gemm.fp8_fp4_mqa_logits", "backends": {"torch": {"s": "candidate", "n": "Dense prefill indexer logits (compressed layout, BF16, tail zeroed); FP8/FP4 with per-row MX scales; KV-chunked torch; correctness tier"}, "lightop": {"s": "candidate", "n": "D128 H8/16/32 MXFP4 uses packed LightOp sparse/paged math; unpaged sparse K is byte-repaged for unaligned request starts, not dequantized per query; paged dense requires page64; BF16 logits default/zero tail retained; explicit output_dtype supports the independent plugin FP32 policy; other layouts use counted compatibility bridge; qualification recorded separately"}}},
+  "deep_gemm.fp8_fp4_sparse_mqa_logits": {"var": null, "summary": "deep_gemm.fp8_fp4_sparse_mqa_logits", "backends": {"torch": {"s": "candidate", "n": "Sparse (candidate-block) indexer logits per vendor test contract; metadata is an HCU-private dict; correctness tier"}, "lightop": {"s": "candidate", "n": "D128 H8/16/32 MXFP4 uses packed LightOp sparse/paged math; unpaged sparse K is byte-repaged for unaligned request starts, not dequantized per query; paged dense requires page64; BF16 logits default/zero tail retained; explicit output_dtype supports the independent plugin FP32 policy; other layouts use counted compatibility bridge; qualification recorded separately"}}},
+  "deep_gemm.get_sparse_mqa_logits_metadata": {"var": null, "summary": "deep_gemm.get_sparse_mqa_logits_metadata", "backends": {"torch": {"s": "candidate", "n": "Sparse (candidate-block) indexer logits per vendor test contract; metadata is an HCU-private dict; correctness tier"}}},
+  "deep_gemm.fp8_fp4_paged_mqa_logits": {"var": null, "summary": "deep_gemm.fp8_fp4_paged_mqa_logits", "backends": {"torch": {"s": "candidate", "n": "Sparse (candidate-block) indexer logits per vendor test contract; metadata is an HCU-private dict; correctness tier"}, "lightop": {"s": "candidate", "n": "D128 H8/16/32 MXFP4 uses packed LightOp sparse/paged math; unpaged sparse K is byte-repaged for unaligned request starts, not dequantized per query; paged dense requires page64; BF16 logits default/zero tail retained; explicit output_dtype supports the independent plugin FP32 policy; other layouts use counted compatibility bridge; qualification recorded separately"}}},
+  "deep_gemm.get_paged_mqa_logits_metadata": {"var": null, "summary": "deep_gemm.get_paged_mqa_logits_metadata", "backends": {"torch": {"s": "candidate", "n": "Sparse (candidate-block) indexer logits per vendor test contract; metadata is an HCU-private dict; correctness tier"}}},
+  "deep_gemm.fp8_fp4_paged_sparse_mqa_logits": {"var": null, "summary": "deep_gemm.fp8_fp4_paged_sparse_mqa_logits", "backends": {"torch": {"s": "candidate", "n": "Sparse (candidate-block) indexer logits per vendor test contract; metadata is an HCU-private dict; correctness tier"}, "lightop": {"s": "candidate", "n": "D128 H8/16/32 MXFP4 uses packed LightOp sparse/paged math; unpaged sparse K is byte-repaged for unaligned request starts, not dequantized per query; paged dense requires page64; BF16 logits default/zero tail retained; explicit output_dtype supports the independent plugin FP32 policy; other layouts use counted compatibility bridge; qualification recorded separately"}}},
+  "deep_gemm.get_paged_sparse_mqa_logits_metadata": {"var": null, "summary": "deep_gemm.get_paged_sparse_mqa_logits_metadata", "backends": {"torch": {"s": "candidate", "n": "Sparse (candidate-block) indexer logits per vendor test contract; metadata is an HCU-private dict; correctness tier"}}},
+  "deep_gemm.bf16_mega_gate": {"var": null, "summary": "deep_gemm.bf16_mega_gate", "backends": {"torch": {"s": "candidate", "n": "FP32 gate GEMM + graph-safe sqrtsoftplus stable top-k (tile_kernels reference); no force_random; correctness tier"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately; 256/384 expert routing uses LightOp; 128/top3 draft uses SGLang-aligned Triton log1p/NaN-first/lowest-id ties; force_random metadata retains existing HCU normal routing; forced-balance benchmark remains guarded"}}},
+  "tile_kernels.moe.moe_topk_gate": {"var": null, "summary": "tile_kernels.moe.moe_topk_gate", "backends": {"torch": {"s": "candidate", "n": "Graph-safe rewrite of tile_kernels torch reference; no force_random or training scores output"}, "lightop": {"s": "candidate", "n": "Explicit LightOp b2f8c9d; preserve residual/clamp/FP32 intermediate and SF ABI; quant native only rounded block32/128 FP8, other formats counted as compatibility; mega-MoE shared SF unsupported; finite and model qualification recorded separately; 256/384 expert routing uses LightOp; 128/top3 draft uses SGLang-aligned Triton log1p/NaN-first/lowest-id ties; force_random metadata retains existing HCU normal routing; forced-balance benchmark remains guarded"}}},
+  "deep_gemm.tf32_hc_prenorm_gemm": {"var": null, "summary": "deep_gemm.tf32_hc_prenorm_gemm", "backends": {"torch": {"s": "candidate", "n": "BF16 x FP32 prenorm GEMM, contiguous K-major contract, K tiled in 64-element blocks; no model or performance qualification"}}},
+  "tile_kernels.mhc.expand_kernel.expand_to_mhc_fwd": {"var": null, "summary": "tile_kernels.mhc.expand_kernel.expand_to_mhc_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "tile_kernels.mhc.pre_apply_mix_kernel.mhc_pre_apply_mix_fwd": {"var": null, "summary": "tile_kernels.mhc.pre_apply_mix_kernel.mhc_pre_apply_mix_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "tile_kernels.mhc.head_compute_mix_kernel.mhc_head_compute_mix_fwd": {"var": null, "summary": "tile_kernels.mhc.head_compute_mix_kernel.mhc_head_compute_mix_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "tile_kernels.mhc.pre_split_mixes_kernel.mhc_pre_split_mixes_fwd": {"var": null, "summary": "tile_kernels.mhc.pre_split_mixes_kernel.mhc_pre_split_mixes_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "tile_kernels.mhc.sinkhorn_kernel.mhc_sinkhorn_fwd": {"var": null, "summary": "tile_kernels.mhc.sinkhorn_kernel.mhc_sinkhorn_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "tile_kernels.mhc.post_kernel.mhc_post_fwd": {"var": null, "summary": "tile_kernels.mhc.post_kernel.mhc_post_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "tile_kernels.mhc.norm_fn_kernel.mhc_fn_normw_merge_fwd": {"var": null, "summary": "tile_kernels.mhc.norm_fn_kernel.mhc_fn_normw_merge_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "tile_kernels.mhc.norm_fn_kernel.mhc_reduce_partials_and_rmsnorm_fwd": {"var": null, "summary": "tile_kernels.mhc.norm_fn_kernel.mhc_reduce_partials_and_rmsnorm_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "tile_kernels.mhc.pre_big_fuse_kernel.mhc_pre_big_fuse_fwd": {"var": null, "summary": "tile_kernels.mhc.pre_big_fuse_kernel.mhc_pre_big_fuse_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned mHC forward contract; eager candidate, no model or performance qualification"}}},
+  "flash_mla.fused_norm_rope_attn_rope_cast.permute_q_b_proj": {"var": null, "summary": "flash_mla.fused_norm_rope_attn_rope_cast.permute_q_b_proj", "backends": {"torch": {"s": "candidate", "n": "Byte-preserving initialization permutation only; no fused attention or model qualification"}}},
+  "flash_mla.fused_norm_rope_attn_rope_cast.permute_wv_proj": {"var": null, "summary": "flash_mla.fused_norm_rope_attn_rope_cast.permute_wv_proj", "backends": {"torch": {"s": "candidate", "n": "Byte-preserving initialization permutation only; no fused attention or model qualification"}}},
+  "deep_ep.BucketBuffer": {"var": null, "summary": "deep_ep.BucketBuffer", "backends": {"rccl": {"s": "candidate", "n": "RCCL session storage with pinned 2MiB/64B alignments; byte-preserving CP all-gather; numerical/graph/CP model qualification pending; no symmetric-memory registration"}}},
+  "deep_ep.BucketSession": {"var": null, "summary": "deep_ep.BucketSession", "backends": {"rccl": {"s": "candidate", "n": "RCCL session storage with pinned 2MiB/64B alignments; byte-preserving CP all-gather; numerical/graph/CP model qualification pending; no symmetric-memory registration"}}},
+  "deep_ep.get_num_allocation_alignment": {"var": null, "summary": "deep_ep.get_num_allocation_alignment", "backends": {"rccl": {"s": "candidate", "n": "RCCL session storage with pinned 2MiB/64B alignments; byte-preserving CP all-gather; numerical/graph/CP model qualification pending; no symmetric-memory registration"}}},
+  "deep_ep.get_num_rdma_alignment": {"var": null, "summary": "deep_ep.get_num_rdma_alignment", "backends": {"rccl": {"s": "candidate", "n": "RCCL session storage with pinned 2MiB/64B alignments; byte-preserving CP all-gather; numerical/graph/CP model qualification pending; no symmetric-memory registration"}}},
+  "flash_attn.cute.interface._flash_attn_fwd": {"var": null, "summary": "flash_attn.cute.interface._flash_attn_fwd", "backends": {"torch": {"s": "candidate", "n": "Pinned ViT noncausal varlen Q/K/V call; bounded FP32 query tiles; numerical/graph/model qualification pending"}}},
+  "deep_ep.EngramBuffer": {"var": null, "summary": "deep_ep.EngramBuffer", "backends": {"rccl_gpu": {"s": "candidate", "n": "GPU tables, eager, byte-exact collective lookup; no CPU RDMA/graph/e2e qualification"}, "rccl_gpu_graph": {"s": "candidate", "n": "Explicit graph candidate for GPU tables and fixed query capacity; 8-rank BF16/FP8 changed-query replay and model smoke (attempt44) passed; formal accuracy/long-context pending, no CPU RDMA"}}},
+  "deep_ep.EPBuffer": {"var": null, "summary": "deep_ep.EPBuffer", "backends": {"dtk_v1_expanded": {"s": "candidate", "n": "Single-host eager expanded dispatch; no graph, cached dispatch, EPLB or e2e qualification"}, "dtk_v1_expanded_graph": {"s": "candidate", "n": "Explicit single-host graph candidate; fixed receive bound and do_cpu_sync=False during capture; largest decode warmup must create the separate fixed-capacity Buffer before capture; 8-rank mixed graph/prefill and model smoke (attempt44) passed; formal accuracy/long-context pending; no cached dispatch/EPLB"}}},
+  "deep_ep.get_physical_domain_size": {"var": null, "summary": "deep_ep.get_physical_domain_size", "backends": {"lsa1": {"s": "candidate", "n": "Reports LSA domain 1 on DTK2610 (no RCCL LSA team, R-16 VMM cap); routes MoE off MegaMoE and EPLB off intranode symm-mem shuffle"}}},
+  "deep_ep.get_logical_domain_size": {"var": null, "summary": "deep_ep.get_logical_domain_size", "backends": {"lsa1": {"s": "candidate", "n": "Reports LSA domain 1 on DTK2610 (no RCCL LSA team, R-16 VMM cap); routes MoE off MegaMoE and EPLB off intranode symm-mem shuffle"}}},
+  "tilelang_ops.fused_sample_tl": {"var": null, "summary": "tilelang_ops.fused_sample_tl", "backends": {"triton": {"s": "candidate", "n": "Mirrors upstream fused_sample_ref/random_sampling_ref (torch sort/cumsum, SplitMix64); property-equivalent to the TileLang kernel, not bitwise; no performance qualification"}, "torch": {"s": "candidate", "n": "Mirrors upstream fused_sample_ref/random_sampling_ref (torch sort/cumsum, SplitMix64); property-equivalent to the TileLang kernel, not bitwise; no performance qualification"}}},
+  "tilelang_ops.random_sampling_tl": {"var": null, "summary": "tilelang_ops.random_sampling_tl", "backends": {"triton": {"s": "candidate", "n": "Mirrors upstream fused_sample_ref/random_sampling_ref (torch sort/cumsum, SplitMix64); property-equivalent to the TileLang kernel, not bitwise; no performance qualification"}, "torch": {"s": "candidate", "n": "Mirrors upstream fused_sample_ref/random_sampling_ref (torch sort/cumsum, SplitMix64); property-equivalent to the TileLang kernel, not bitwise; no performance qualification"}}},
+  "tilelang_ops.prepare_v4_decode_metadata_tl": {"var": null, "summary": "tilelang_ops.prepare_v4_decode_metadata_tl", "backends": {"triton": {"s": "candidate", "n": "Fused device-only Triton metadata; 50 exact integer/changed-input Graph cases and V4.1 CP8EP8/DP8EP8 DSpark regression passed (2026-10-28); pinned layouts only"}, "torch": {"s": "candidate", "n": "Device-only torch reference for decode/ZOS metadata"}}},
+  "tilelang_ops.copy_block_tables_tl": {"var": null, "summary": "tilelang_ops.copy_block_tables_tl", "backends": {"triton": {"s": "candidate", "n": "Fused device-only Triton metadata; 50 exact integer/changed-input Graph cases and V4.1 CP8EP8/DP8EP8 DSpark regression passed (2026-10-28); pinned layouts only"}, "torch": {"s": "candidate", "n": "Device-only torch reference for decode/ZOS metadata"}}},
+  "tilelang_ops.gather_input_ids_zos_tl": {"var": null, "summary": "tilelang_ops.gather_input_ids_zos_tl", "backends": {"triton": {"s": "candidate", "n": "Fused device-only Triton metadata; 50 exact integer/changed-input Graph cases and V4.1 CP8EP8/DP8EP8 DSpark regression passed (2026-10-28); pinned layouts only"}, "torch": {"s": "candidate", "n": "Device-only torch reference for decode/ZOS metadata"}}},
+  "tilelang_ops.gather_engram_tokens_zos_tl": {"var": null, "summary": "tilelang_ops.gather_engram_tokens_zos_tl", "backends": {"triton": {"s": "candidate", "n": "Fused device-only Triton metadata; 50 exact integer/changed-input Graph cases and V4.1 CP8EP8/DP8EP8 DSpark regression passed (2026-10-28); pinned layouts only"}, "torch": {"s": "candidate", "n": "Device-only torch reference for decode/ZOS metadata"}}},
+  "tilelang_ops.compute_seqlens_k_zos_tl": {"var": null, "summary": "tilelang_ops.compute_seqlens_k_zos_tl", "backends": {"triton": {"s": "candidate", "n": "Fused device-only Triton metadata; 50 exact integer/changed-input Graph cases and V4.1 CP8EP8/DP8EP8 DSpark regression passed (2026-10-28); pinned layouts only"}, "torch": {"s": "candidate", "n": "Device-only torch reference for decode/ZOS metadata"}}},
+  "tilelang_ops.prepare_verification_metadata_tl": {"var": null, "summary": "tilelang_ops.prepare_verification_metadata_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}, "torch": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}}},
+  "tilelang_ops.expand_sampling_params_tl": {"var": null, "summary": "tilelang_ops.expand_sampling_params_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}, "torch": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}}},
+  "tilelang_ops.map_lookup_tl": {"var": null, "summary": "tilelang_ops.map_lookup_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}, "torch": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}}},
+  "tilelang_ops.remap_draft_topk_tl": {"var": null, "summary": "tilelang_ops.remap_draft_topk_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}, "torch": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}}},
+  "tilelang_ops.get_accept_result_tl": {"var": null, "summary": "tilelang_ops.get_accept_result_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}, "torch": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}}},
+  "tilelang_ops.finalize_verification_tl": {"var": null, "summary": "tilelang_ops.finalize_verification_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}, "torch": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}}},
+  "tilelang_ops.sum_smaller_probs_tl": {"var": null, "summary": "tilelang_ops.sum_smaller_probs_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}, "torch": {"s": "candidate", "n": "Device-only torch mirror of the upstream sampler *_ref (scatter instead of mask indexing); no performance qualification"}}},
+  "tile_kernels.engram.fused_weight": {"var": null, "summary": "tile_kernels.engram.fused_weight", "backends": {"torch": {"s": "candidate", "n": "Pinned initialization contract; no model/e2e or throughput qualification"}}},
+  "tile_kernels.torch.engram.make_offsets": {"var": null, "summary": "tile_kernels.torch.engram.make_offsets", "backends": {"torch": {"s": "candidate", "n": "Pinned initialization contract; no model/e2e or throughput qualification"}}},
+  "tile_kernels.engram.engram_gate_fwd": {"var": null, "summary": "tile_kernels.engram.engram_gate_fwd", "backends": {"triton": {"s": "candidate", "n": "SGLang 7b91060 fused inference gate with pre-fused FP32 weights; saved backward intermediates retain torch reference; model qualification recorded separately"}}},
+  "tile_kernels.engram.engram_hash": {"var": null, "summary": "tile_kernels.engram.engram_hash", "backends": {"torch": {"s": "candidate", "n": "Hash requires nonnegative INT64-safe unmasked inputs; model qualification recorded separately"}}},
+  "tilelang_ops.confidence_head_fused_tl": {"var": null, "summary": "tilelang_ops.confidence_head_fused_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.dflash_input_store_tl": {"var": null, "summary": "tilelang_ops.dflash_input_store_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.copy_dflash_decode_input_tl": {"var": null, "summary": "tilelang_ops.copy_dflash_decode_input_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.store_mtp_info_tl": {"var": null, "summary": "tilelang_ops.store_mtp_info_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.compute_seqlens_q_by_confidence_rates_tl": {"var": null, "summary": "tilelang_ops.compute_seqlens_q_by_confidence_rates_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.get_fused_dflash_get_input_tl": {"var": null, "summary": "tilelang_ops.get_fused_dflash_get_input_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.select_state_slice_tl": {"var": null, "summary": "tilelang_ops.select_state_slice_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.load_state_to_cache_tl": {"var": null, "summary": "tilelang_ops.load_state_to_cache_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.apply_token_bitmask_by_step_inplace_tl": {"var": null, "summary": "tilelang_ops.apply_token_bitmask_by_step_inplace_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.detect_outlier_and_abort_tl": {"var": null, "summary": "tilelang_ops.detect_outlier_and_abort_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}, "torch": {"s": "candidate", "n": "Device-only MTP/state/constraint contract; affected upstream refs and changed-input graph passed; no full feature qualification"}}},
+  "tilelang_ops.batch_downsample_tl": {"var": null, "summary": "tilelang_ops.batch_downsample_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}, "torch": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}}},
+  "tilelang_ops.prepare_cp_mirror_tl": {"var": null, "summary": "tilelang_ops.prepare_cp_mirror_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}, "torch": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}}},
+  "tilelang_ops.replace_input_embeds_tl": {"var": null, "summary": "tilelang_ops.replace_input_embeds_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}, "torch": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}}},
+  "tilelang_ops.rgb_pad_to_patches_tl": {"var": null, "summary": "tilelang_ops.rgb_pad_to_patches_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}, "torch": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}}},
+  "tilelang_ops.yoco_cp_boundary_fused_tl": {"var": null, "summary": "tilelang_ops.yoco_cp_boundary_fused_tl", "backends": {"triton": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}, "torch": {"s": "candidate", "n": "Device-only vision/CP metadata contract; upstream refs and changed-input graph passed; full vision/CP model qualification pending"}}},
+  "runtime.device_visibility": {"var": null, "summary": "runtime.device_visibility", "backends": {"ordinal_mask": {"s": "candidate", "n": "Before GPU initialization, align HIP with upstream numeric physical CUDA assignment without expanding an explicit HIP mask; ROCR/UUID mappings unsupported; native DP topology qualification pending"}}},
+  "worker.driver_exposure": {"var": null, "summary": "worker.driver_exposure", "backends": {"rccl_engram": {"s": "candidate", "n": "RCCL Engram has no NVIDIA peer-memory driver requirement; defer HIP initialization to Worker; guard exact active provider classes; original CP8 offline example completed (attempt61), formal quality still pending"}}},
+  "platform.device_inventory": {"var": null, "summary": "platform.device_inventory", "backends": {"drm": {"s": "candidate", "n": "DRM cardinality through GPU discovery, cache invalidation and spawn startup; no torch/GPU context; NUMA mapping remains unavailable, no SM100 identity"}}},
+  "runtime.upstream_defaults": {"var": null, "summary": "runtime.upstream_defaults", "backends": {"compatible": {"s": "candidate", "n": "Default GPU Engram storage and non-batch-invariant kernels; eager-only installer defaults main/draft eager; explicit environment choices preserved"}}},
+  "runtime.configuration": {"var": null, "summary": "runtime.configuration", "backends": {"file": {"s": "candidate", "n": "Strict JSON/YAML installer options; two configurable backend groups and two fixed providers; explicit function arguments win; per-operator hot switching unsupported"}}},
+  "runtime.dump": {"var": null, "summary": "runtime.dump", "backends": {"json": {"s": "candidate", "n": "Atomic per-PID report of actual bindings/catalog/env/version/module paths and installer selection sources; never probes GPU"}}},
+  "worker.cpu_affinity": {"var": null, "summary": "worker.cpu_affinity", "backends": {"inherited_mask": {"s": "candidate", "n": "Worker and SO builder share inherited allowed-CPU partitions; avoids NVIDIA procfs GPU census; NUMA optimization pending"}}},
+  "worker.bootstrap.context": {"var": null, "summary": "worker.bootstrap.context", "backends": {"inherited": {"s": "candidate", "n": "Internal provider context propagated after explicit complete installation; spawned CP qualification pending"}}},
+  "worker.bootstrap.import_hook": {"var": null, "summary": "worker.bootstrap.import_hook", "backends": {"lazy": {"s": "candidate", "n": "No torch import at Python startup; install providers before the engine is unpickled in CP children; qualification pending"}}},
+  "worker.runtime": {"var": null, "summary": "worker.runtime", "backends": {"hip_eager": {"s": "candidate", "n": "Eager by default; explicit allow_cuda_graph=True passed DP8/EP8/ENP8 CP1 NEXTN0 model smoke (attempt44, 2 rounds); formal accuracy/long-context pending; PDL/VMM segments/CuMem RCCL disabled, batch-invariant rejected"}}},
+  "platform.bf16_tflops_limit": {"var": null, "summary": "platform.bf16_tflops_limit", "backends": {"guard": {"s": "candidate", "n": "MFU denominator only; BW1101 peak not verified, defaults to uncalibrated (MFU 0) unless HCU_BF16_TFLOPS is set"}}},
+  "vendors.import_surface": {"var": null, "summary": "vendors.import_surface", "backends": {"stub": {"s": "candidate", "n": "Missing fused MLA, HC GEMM and vision imports only; calls fail explicitly"}}},
+  "tile_kernels.import_surface": {"var": null, "summary": "tile_kernels.import_surface", "backends": {"stub": {"s": "candidate", "n": "Pinned production imports; only separately registered numerical providers execute"}}},
+  "deepinfer._C": {"var": null, "summary": "deepinfer._C", "backends": {"hip_staged": {"s": "candidate", "n": "Pinned source build; external GCC13 runtime path; no e2e qualification"}}}
+};
+const OP_DEFAULT = {vllm_allreduce:"official-fallback", linear_attn_gdn_verify:"auto",
+  silu_and_mul:"triton", rms_norm:"triton", allreduce:"aiter",
+  vllm_paged_mqa_logits:"aiter", paged_mqa_logits:"emu", rotary_embedding:"triton", moe_gate:"triton",
+  fused_moe:"triton", per_token_quant:"aiter(auto)", platform_detect:"cuda",
+  flash_attention:"emu", sampling:"torch", linear_attn_gdn:"triton",
+  kv_pool_strides:"text-patch", dist_broadcast:"writable-copy", int8_linear_gemm:"triton",
+  triton_pdl:"strip", triton_libdevice:"hip-redirect", model_env:"auto",
+  kda_prefill:"fork", conv1d:"fork"};
+const OP_ENV = {vllm_allreduce:{"official-aiter":{HCU_AITER_AR:"1"},"official-fallback":{HCU_AITER_AR:"0"}},allreduce:{custom:{HCU_TRITON_AR:"1"}, aiter:{HCU_TRITON_AR:"0",HCU_AITER_AR:"1"},
+                             nccl:{HCU_TRITON_AR:"0",HCU_AITER_AR:"0"}},
+                paged_mqa_logits:{emu:{HCU_MQA_EMU:"1"},
+                                  triton:{HCU_MQA_LOGITS_IMPL:"triton"},
+                                  deepgemm:{HCU_MQA_LOGITS_IMPL:"vendor"}},
+                kda_prefill:{fork:{HCU_KDA_PREFILL_IMPL:"fork"},
+                             emu:{HCU_KDA_PREFILL_IMPL:"emu"},
+                             stock:{HCU_KDA_PREFILL_IMPL:"stock"}},
+                per_token_quant:{aiter:{HCU_QUANT_IMPL:"aiter"},
+                                  stock:{HCU_QUANT_IMPL:"stock"}},
+                conv1d:{fork:{HCU_CONV1D_IMPL:"fork"},
+                        emu:{HCU_CONV1D_IMPL:"emu"},
+                        stock:{HCU_CONV1D_IMPL:"stock"}},
+                flash_attention:{triton:{HCU_FA_IMPL:"triton"},
+                                 vendor:{HCU_FA_IMPL:"vendor"}},
+                platform_detect:{cuda:{HCU_PLATFORM_SEMANTICS:"cuda"},
+                                 hip:{HCU_PLATFORM_SEMANTICS:"hip"}},
+                linear_attn_gdn:{aiter:{HCU_LINEAR_ATTN_GDN:"aiter"}},
+                model_env:{auto:{HCU_MODEL_ENV:"auto"}, off:{HCU_MODEL_ENV:"off"}}};
+
+function buildYaml(sel){ // sel: {op: backend} non-default only
+  const lines = ["# HCU adapter backend selection -- generated by tools/hcu_config_ui.html",
+    "# 放到 sitecustomize.py 同级或 $HCU_CONFIG 指向的路径；校验：",
+    "#   python tools/hcu_config_wizard.py --check hcu_adapter.yaml",
+    "version: 1","ops:"];
+  const picked = Object.keys(sel).filter(op => sel[op] !== OP_DEFAULT[op]);
+  if(!picked.length){
+    lines.push("  {}   # 全部默认（production 档）——此文件可省略");
+  } else {
+    for(const op of Object.keys(CATALOG)){
+      if(sel[op] && sel[op] !== OP_DEFAULT[op]){
+        const b = CATALOG[op].backends[sel[op]];
+        lines.push("  " + op + ": " + sel[op] + "    # " + b.s + " — " + b.n);
+      }
+    }
+  }
+  return lines.join("\n");
+}
+
+// ---- launch command builder (cookbook recipes, sglang v0.5.21 + adapter) ----
+function buildCommand(f){ // f: form state {model,port,gpus,tp,attn,quant,kv,mem,page,graph,dp,dps,ep,eps,deepep,cp,cps,mtp,draft,hicache,trc,pd,pdt,pdb}
+  const warn = [];
+  const envs = ["SGLANG_UNIFIED_RADIX_TREE_CORE_BACKEND=python  # 恒带：rust TreeCore 在 HCU 无预编译扩展"];
+  const gpuEnv = (f.gpus||"").trim();
+  const vis = gpuEnv ? ("HIP_VISIBLE_DEVICES=" + gpuEnv + " CUDA_VISIBLE_DEVICES=" + gpuEnv) : "";
+  let flags = [];
+  let wrapEnv = [];
+  const P = f.port || 30000;
+
+  // attention backend (mandatory, explicit)
+  if(f.attn === "mla-mix"){
+    flags.push("--decode-attention-backend flashmla --prefill-attention-backend triton");
+    if((+f.page||1) < 64) { f.page = 64; warn.push(["warn","flashmla 混合配方要求 --page-size 64（已自动改写）"]); }
+  } else {
+    flags.push("--attention-backend " + f.attn);
+  }
+  if(f.trc) flags.push("--trust-remote-code");
+  const tp = Math.max(1, +f.tp||1);
+  if(tp>1) flags.push("--tp-size " + tp);
+  if(f.quant) flags.push("--quantization " + f.quant);
+  if(f.kv) flags.push("--kv-cache-dtype " + f.kv);
+  flags.push("--mem-fraction-static " + (+f.mem||0.85));
+  if((+f.page||1) > 1) flags.push("--page-size " + f.page);
+
+  // dp attention
+  let dps = 1;
+  if(f.dp){
+    dps = Math.max(1, +f.dps||2);
+    if(tp % dps) warn.push(["bad","dp-size " + dps + " 不整除 tp-size " + tp + "（sglang 要求 dp | tp）"]);
+    else if(dps>1){
+      flags.push("--dp-size " + dps + " --enable-dp-attention");
+      warn.push(["ok","dp-attention 已验证配方：TP" + tp + "+DP" + dps + " graph ON 零 adapter 改动（models.md 30198）"]);
+    } else warn.push(["warn","dp-attention 需要 dp-size ≥ 2"]);
+  }
+  // EP
+  if(f.ep){
+    const eps = Math.max(1, +f.eps||2);
+    if(![1,2,4,8].includes(eps) || eps>tp) { warn.push(["bad","ep-size " + eps + " 非法：须 ≤ tp-size 且 2 的幂"]); }
+    else if(tp % eps) warn.push(["bad","ep-size " + eps + " 不整除 tp-size " + tp]);
+    else {
+      const mode = f.deepep || "auto";
+      flags.push("--ep-size " + eps + " --moe-a2a-backend deepep --deepep-mode " + mode +
+                 " --moe-runner-backend deep_gemm");
+      wrapEnv.push("HCU_DEEPGEMM_BRIDGE=1 SGLANG_JIT_DEEPGEMM_PRECOMPILE=false");
+      flags.push("--deepep-dispatcher-output-dtype bf16");   // gfx936 无 fp8 dispatch 结界的 production 形态
+      flags.push("--disable-cuda-graph --disable-radix-cache");
+      if(+f.mem > 0.55 || +f.mem < 0.45){
+        f.mem = 0.50; flags = flags.map(x=>x.startsWith("--mem-fraction")?"--mem-fraction-static 0.50":x);
+        warn.push(["warn","EP 配方 mem-fraction 已改写为 0.50（夹缝甜点：0.456=新 KV 下限校验；0.55±=masked 权重 pack 翻倍上限；bw7 auto/LL 实测同公式）"]);
+      }
+      warn.push(["ok","EP is_cuda 实测（#335/30197）：anchor 5/5、32 并发 1012 tok/s（auto）；LL 5/5+6/6 并发。根镜像若带 DeepGEMM 预热会话（每形状 5.7-7.4G）必须 PRECOMPILE=false（已自动加）"]);
+      warn.push(["warn","EP 仅 bf16 MoE 已验证；FP8 dispatch 仍锁（gfx936 contig triton 编不了 fp8e4nv + DTK a_scale row/tensor-wise ≠ sglang 128-block）"]);
+    }
+  }
+  // CP
+  if(f.cp){
+    const cps = Math.max(2, +f.cps||2);
+    if(cps > tp || tp % cps) warn.push(["bad","attn-cp-size " + cps + " 须整除 tp-size " + tp]);
+    else {
+      flags.push("--enable-prefill-cp --cp-strategy zigzag --attn-cp-size " + cps);
+      wrapEnv.push("HCU_PREFILL_CP=1");
+      warn.push(["ok","prefill CP 已验证：zigzag 输出对齐 TP 基线（891cba2）；建议 fa3 后端"]);
+      if(f.attn!=="fa3") warn.push(["warn","CP 验证配方用的是 fa3；triton 未验"]);
+    }
+  }
+  // MTP
+  if(f.mtp){
+    const d = (f.draft||"").trim();
+    flags.push("--speculative-algorithm EAGLE --speculative-num-steps 1 " +
+               "--speculative-eagle-topk 1 --speculative-num-draft-tokens 2" +
+               (d ? (" --speculative-draft-model-path " + d) : ""));
+    wrapEnv.push("HCU_DEEPGEMM_BRIDGE=1  # 必带：draft 图捕获懒加载 dsa_backend 顶层 import deep_gemm");
+    warn.push(["ok","MTP 正确性已验：8/8 锚点、三 CUDA 图捕获成功、accept 0.53-0.93。k 取 2：每步 ~0.8-1.0s host 固定常数未解前，大 k 只加 draft 时延（16a3fe2 判决链）"]);
+    warn.push(["warn","大模型 rig 建议配 --disable-prefill-cuda-graph（64 层单桶 prefill graph ~15G 静态钉死）；待 host 常数 profiler 破案后吞吐才可能翻正"]);
+    if(f.attn!=="fa3") warn.push(["warn","MTP 验证配方用 fa3（含 qv 分支）；建议同选"]);
+  }
+  if(f.hicache){
+    flags.push("--enable-hierarchical-cache");
+    warn.push(["warn","hicache：dense 模型全通；GDN 混合模型 MAMBA 宿主状态迁移漂移待修，生产 GDN 暂不开"]);
+  }
+  if(!f.graph && !f.ep) flags.push("--disable-cuda-graph");
+
+  flags.push("--host 0.0.0.0 --port " + P);
+  let cmd;
+  if(f.pd){
+    // PD disaggregation: prefill/decode/LB three blocks (cookbook §3)
+    const ncclP = P + 390, ncclD = P + 391;
+    const pdCommon = "--disaggregation-transfer-backend " + f.pdt +
+      " --disaggregation-bootstrap-port " + (f.pdb||30590);
+    const pageFlag = " --page-size " + (f.page>1?f.page:64);
+    const g0 = gpuEnv ? gpuEnv.split(",")[0].trim() : "";
+    const g1 = gpuEnv ? (gpuEnv.split(",")[1] || gpuEnv.split(",")[0]).trim() : "";
+    const pf = ["--model-path " + f.model, f.trc?"--trust-remote-code":"", "--attention-backend " + (f.attn||"fa3"),
+      "--disable-radix-cache --mem-fraction-static 0.45",
+      "--cuda-graph-bs-prefill 4 8 32 128 512 1024 2048 4096 8192",
+      "--disaggregation-mode prefill", pdCommon, "--nccl-port " + ncclP, "--tp 1", pageFlag,
+      "--host 0.0.0.0 --port " + (P+100)].filter(Boolean).join(" \\\n  ");
+    const df = ["--model-path " + f.model, f.trc?"--trust-remote-code":"", "--attention-backend " + (f.attn||"fa3"),
+      "--disable-radix-cache --mem-fraction-static 0.45",
+      "--disaggregation-mode decode", pdCommon, "--nccl-port " + ncclD, "--tp 1", pageFlag,
+      "--host 0.0.0.0 --port " + (P+101)].filter(Boolean).join(" \\\n  ");
+    const mcb = f.pdt==="mooncake_tcp" ? "MC_TCP_ENABLE_CONNECTION_POOL=true " : "";
+    cmd = "export PYTHONPATH=/root/hcu_t2:/root/sglang-v0521-src/python\n" +
+      "export SGLANG_RUST_BUILD_MODE=never " + envs[0].slice(0, envs[0].indexOf("  #")) + "\n\n" +
+      "# 1) prefill 端（GPU " + g0 + "）— 9 桶显式列：默认 58 桶在 mem0.45 必 OOM（GDN 137b9a2 同病）\n" +
+      (g0 ? "HIP_VISIBLE_DEVICES=" + g0 + " " : "") + mcb +
+      "python -m sglang.launch_server \\\n  " + pf + "\n\n" +
+      "# 2) decode 端（GPU " + g1 + "）— decode 角色无视 --disable-radix-cache，靠 TREE_CORE=python 回退\n" +
+      (g1 ? "HIP_VISIBLE_DEVICES=" + g1 + " " : "") + mcb +
+      "python -m sglang.launch_server \\\n  " + df + "\n\n" +
+      "# 3) mini-LB（CPU；客户端打 " + P + "）— 每角色单独 docker exec -d 启（串在一条里 D 永不启动）\npython -m sglang_router.launch_router --pd-disaggregation --mini-lb \\\n" +
+      "  --prefill http://127.0.0.1:" + (P+100) + " --decode http://127.0.0.1:" + (P+101) + " \\\n  --host 0.0.0.0 --port " + P + "\n\n" +
+      "# ⚠ 勿加 --disaggregation-enable-kv-checksum（并发≥2 必误报）";
+    if(f.pdt==="mooncake")
+      warn.push(["warn","RDMA 版须 docker exec --privileged 启动两端 + 设备/cgroup/memlock 三步注入（cookbook §3 注入配方）"]);
+    warn.push(["ok","PD is_cuda 实测（10-13，0.6B mooncake_tcp）：8/8 差异化零串扰；三坑=decode 强制 radix（python 树回退解）/prefill 58 桶 OOM（9 桶列解）/恒显式 attention-backend"]);
+    warn.push(["info","PD 配方按 TP1×2 角色 + page 64 生成（已验证形态）；并行特性（EP/CP/MTP/DP）与 PD 的组合未验证，已忽略"]);
+  } else {
+    // strip inline comments from each env piece -- "VAR=x  # why" is only
+    // for the warn channel; a comment here would eat the rest of the line
+    const clean = s => s.replace(/\s*#\s*[^"]*$/, "").trim();
+    const lead = (wrapEnv.length? wrapEnv.map(clean).filter(Boolean).join(" ") + " " : "");
+    cmd = "export PYTHONPATH=/root/hcu_t2:/root/sglang-v0521-src/python  # adapter 优先 + 官方 v0.5.21 源码\n" +
+      "export " + envs[0] + "\n" +
+      (vis ? "export " + vis + "\n" : "") +
+      "\n" + lead + "python -m sglang.launch_server \\\n  --model-path " + f.model + " \\\n  " +
+      flags.join(" \\\n  ");
+  }
+  return {cmd, warn};
+}
+
+// ---- VRAM estimator --------------------------------------------------------
+function classifyQuant(cfg){
+  const q = cfg.quantization_config || {};
+  const m = (q.quant_method || "") + " " + (q.format || "") + " " + (q.checkpoint_format || "");
+  if(cfg.dtype && String(cfg.dtype).includes("float32")) return {b:4, name:"fp32"};
+  if(/fp8/.test(m)) return {b:1.05, name:"fp8(+scale)"};
+  if(/slimquant|int4|awq|gptq|w4/.test(m)) return {b:0.5625, name:"int4(g128, 含 scale/zp)"};
+  if(/int8|w8/.test(m)) return {b:1.05, name:"int8"};
+  const dt = cfg.dtype || cfg.torch_dtype || "bfloat16";
+  return {b:2, name: String(dt).replace("bfloat","bf").replace("float","fp")};
+}
+function estimate(cfg, par){ // par: {tp, dp(0/1 flag->use dps), dps, ep, mtp}
+  const h = cfg.hidden_size, L = cfg.num_hidden_layers || 0;
+  const vocab = cfg.vocab_size || 0;
+  const tie = !!cfg.tie_word_embeddings;
+  const heads = cfg.num_attention_heads || 0;
+  const kvh = cfg.num_key_value_heads || heads;
+  const hd = cfg.head_dim || (heads ? h/heads : 0);
+  const mla = cfg.kv_lora_rank != null;
+  const tp = Math.max(1, par.tp||1);
+  const dpOn = !!par.dp, dps = dpOn ? Math.max(1, par.dps||1) : 1;
+  const attnTp = dpOn ? Math.max(1, tp/dps) : tp;   // dp-attention replicates attn
+  const q = classifyQuant(cfg);
+  const eb = 2, wb = q.b;                            // embedding stays base-dtype
+
+  let attnFull, attnRepl;   // per-layer attention params: sharded part / replicated part
+  if(mla){
+    const ql = cfg.q_lora_rank || cfg.kv_lora_rank, kl = cfg.kv_lora_rank;
+    const rope = cfg.qk_rope_head_dim || 64, nope = cfg.qk_nope_head_dim || 128, vh = cfg.v_head_dim || nope;
+    attnRepl = h*ql + h*(kl+rope);                                  // q_a + kv_a replicated
+    attnFull = ql*heads*(nope+rope) + kl*heads*(nope+vh) + heads*vh*h; // q_b + kv_b + o (sharded)
+  } else {
+    attnRepl = 0;
+    attnFull = h*heads*hd + 2*h*kvh*hd + heads*hd*h;
+  }
+  const inter = cfg.intermediate_size || 0;
+  const mi = cfg.moe_intermediate_size || 0;
+  const E = cfg.num_experts || cfg.n_routed_experts || 0;
+  const sharedI = cfg.shared_expert_intermediate_size || 0;
+  const densePrefix = Math.min(cfg.first_k_dense_replace || 0, L);
+  const step = cfg.decoder_sparse_step || (E?1:0);
+  const rest = L - densePrefix;
+  const nMoe = E ? (step > 1 ? Math.floor(rest/step) : rest) : 0;   // sparse_step>1 为近似
+  const nDenseFfn = E ? (rest - nMoe + densePrefix) : L;   // dense-FFN layers
+  const nMoeL = Math.max(0, nMoe);
+  const sharedPerLayer = sharedI ? 3*h*sharedI : 0;
+  const moePerModel = 3*h*mi*E;
+
+  // unknown structure warning (GDN / mamba / linear attn)
+  const lin = ["linear_attn_config","mamba","ssm","linear_attention","mamba_num_heads"]
+    .filter(k => cfg[k] != null);
+  const otherPerLayer = +(cfg.__other_per_layer || 0);
+
+  const embedParams = vocab*h, lmParams = tie?0:vocab*h;
+  const total = embedParams + lmParams + L*(attnFull+attnRepl) +
+    nDenseFfn*3*h*inter + nMoeL*(moePerModel + sharedPerLayer) + L*otherPerLayer;
+
+  const GiB = b => b/2**30;
+  const perCard = {
+    embed:  GiB(embedParams*eb/tp),
+    lm:     GiB(lmParams*eb/tp),
+    attn:   GiB(L*(attnFull/attnTp + attnRepl)*wb),
+    dense:  GiB(nDenseFfn*3*h*inter*wb/tp),
+    moe:    GiB(nMoeL*moePerModel*wb/tp + nMoeL*sharedPerLayer*wb/tp),
+    other:  GiB(L*otherPerLayer*wb/tp),
+  };
+  const cardBytes = Object.values(perCard).reduce((a,b)=>a+b,0);
+  return {h,L,vocab,tie,heads,kvh,hd,mla,E,mi,inter,sharedI,densePrefix,nDenseFfn,nMoeL,
+    attnFull,attnRepl,q,lin,otherPerLayer,total, perCard, cardGiB:cardBytes,
+    totalGiB: GiB(total*wb), attnTp, tp, ep:par.ep?Math.max(1,par.eps||1):1,
+    mtpOn: !!par.mtp};
+}
+
+// ---- model presets (docs/models.md; dims verified against public configs) ----
+const PRESETS = {
+  "Qwen3-0.6B (bf16, dense)": {fp16_gdn:false, cfg:{hidden_size:1024,num_hidden_layers:28,
+    intermediate_size:3072,num_attention_heads:16,num_key_value_heads:8,head_dim:128,
+    vocab_size:151936,tie_word_embeddings:true,dtype:"bfloat16"}},
+  "Qwen3-4B (bf16, dense)": {fp16_gdn:false, cfg:{hidden_size:2560,num_hidden_layers:36,
+    intermediate_size:9728,num_attention_heads:32,num_key_value_heads:8,head_dim:128,
+    vocab_size:151936,tie_word_embeddings:true,dtype:"bfloat16"}},
+  "Qwen3-30B-A3B (bf16, MoE 128e8)": {fp16_gdn:false, cfg:{hidden_size:2048,num_hidden_layers:48,
+    moe_intermediate_size:768,num_experts:128,num_experts_per_tok:8,
+    num_attention_heads:32,num_key_value_heads:4,head_dim:128,
+    vocab_size:151936,tie_word_embeddings:true,dtype:"bfloat16"}},
+  "DeepSeek-R1 (MLA+MoE, fp8 全量 671B)": {fp16_gdn:false, cfg:{hidden_size:7168,num_hidden_layers:61,
+    first_k_dense_replace:3, moe_intermediate_size:2048,num_experts:256,num_experts_per_tok:8,
+    num_attention_heads:128,kv_lora_rank:512,q_lora_rank:1536,qk_rope_head_dim:64,
+    qk_nope_head_dim:128,v_head_dim:128,vocab_size:129280,tie_word_embeddings:true,
+    quantization_config:{quant_method:"fp8",weight_block_size:[128,128]}}},
+};
+/*==PURE-END*/
+
+// ================= DOM wiring =================
+const $ = id => document.getElementById(id);
+
+// ---- A. ops panel ----
+const sel = {};
+function renderOps(){
+  const box = $("oprows"); box.innerHTML = "";
+  for(const [op,spec] of Object.entries(CATALOG)){
+    const row = document.createElement("div"); row.className = "op";
+    const d = document.createElement("div");
+    d.innerHTML = '<div class="nm">'+op+'</div><div class="sm">'+spec.summary+'</div>';
+    const s = document.createElement("select");
+    for(const [b,info] of Object.entries(spec.backends)){
+      const o = document.createElement("option");
+      o.value = b; o.textContent = b + " (" + info.s + (info.s==="planned"?"，未接线":info.s==="broken"?"，选配即拒":"") + ")";
+      if(info.s==="planned" || info.s==="broken") o.disabled = true;
+      s.appendChild(o);
+    }
+    s.value = sel[op] = (sel[op] || OP_DEFAULT[op]);
+    s.onchange = () => { sel[op] = s.value; refreshYaml(); };
+    const nt = document.createElement("div"); nt.className = "note";
+    row.append(d, s, nt); box.appendChild(row);
+    const upd = () => nt.textContent = spec.backends[s.value].n + "（env 映射：" +
+      (spec.var || (OP_ENV[op] ? JSON.stringify(OP_ENV[op][s.value]) : "无（无运行时开关）")) + "）";
+    s.addEventListener("change", upd); upd();
+  }
+}
+function refreshYaml(){
+  const y = buildYaml(sel);
+  $("yaml-pre").textContent = y;
+  const picked = Object.keys(sel).filter(op=>sel[op]!==OP_DEFAULT[op]);
+  $("yaml-note").textContent = picked.length
+    ? "非默认 " + picked.length + " 项（" + picked.join(", ") + "）。放到 $HCU_CONFIG 指向路径或 adapter 根目录即生效；env 显式设置仍可压制文件（调试层）。"
+    : "全部默认——正确部署零配置零环境变量；此文件可省略（导出仅含注释骨架）。";
+}
+$("btn-yaml-copy").onclick = () => copyText($("yaml-pre").textContent, $("btn-yaml-copy"));
+$("btn-yaml-reset").onclick = () => { for(const op of Object.keys(OP_DEFAULT)) sel[op]=OP_DEFAULT[op]; renderOps(); refreshYaml(); };
+$("btn-yaml-dl").onclick = () => download("hcu_adapter.yaml", $("yaml-pre").textContent);
+
+// ---- B. parallel panel ----
+function formState(){
+  return {model:$("f-model").value.trim(), port:+$("f-port").value||30000, gpus:$("f-gpus").value,
+    tp:+$("f-tp").value||1, attn:$("f-attn").value, quant:$("f-quant").value, kv:$("f-kv").value,
+    mem:+$("f-mem").value||0.85, page:+$("f-page").value||1, graph:$("f-graph").checked,
+    dp:$("f-dp").checked, dps:+$("f-dps").value||2, ep:$("f-ep").checked, eps:+$("f-eps").value||2,
+    deepep:$("f-deepep").value, cp:$("f-cp").checked, cps:+$("f-cps").value||2,
+    mtp:$("f-mtp").checked, draft:$("f-draft").value, hicache:$("f-hicache").checked,
+    trc:$("f-trc").checked, pd:$("f-pd").checked, pdt:$("f-pdt").value, pdb:+$("f-pdb").value||30590};
+}
+function refreshCmd(){
+  const {cmd, warn} = buildCommand(JSON.parse(JSON.stringify(formState())));
+  $("cmd-pre").textContent = cmd;
+  const box = $("pwarn"); box.innerHTML = "";
+  for(const [lv, msg] of warn){
+    const c = document.createElement("div");
+    c.className = "chip c-" + (lv==="ok"?"ok":lv==="warn"?"warn":lv==="bad"?"bad":"info");
+    c.textContent = (lv==="bad"?"✖ ":lv==="warn"?"⚠ ":"› ") + msg;
+    box.appendChild(c);
+  }
+  refreshVram();
+}
+for(const id of ["f-model","f-port","f-gpus","f-tp","f-attn","f-quant","f-kv","f-mem","f-page",
+  "f-dps","f-eps","f-deepep","f-cps","f-draft","f-pdt"])
+  $(id).addEventListener("input", refreshCmd);
+for(const id of ["f-graph","f-dp","f-ep","f-cp","f-mtp","f-hicache","f-trc","f-pd","f-port","f-pdb"])
+  $(id).addEventListener("change", refreshCmd);
+$("btn-cmd-copy").onclick = () => copyText($("cmd-pre").textContent, $("btn-cmd-copy"));
+
+// ---- C. vram panel ----
+let curCfg = null;
+(function initPresets(){
+  const s = $("v-preset");
+  for(const k of Object.keys(PRESETS)){ const o=document.createElement("option"); o.value=k; o.textContent=k; s.appendChild(o); }
+  s.onchange = () => { if(s.value){ curCfg = JSON.parse(JSON.stringify(PRESETS[s.value].cfg)); refreshVram(); } };
+})();
+$("v-parse").onclick = () => {
+  try{
+    curCfg = JSON.parse($("v-json").value);
+    $("v-preset").value = "";
+    refreshVram();
+  }catch(e){ $("v-res").innerHTML = '<div class="chip c-bad">✖ JSON 解析失败：' + e.message + "</div>"; curCfg=null; }
+};
+$("v-file").onchange = ev => {
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { $("v-json").value = r.result; $("v-parse").onclick(); };
+  r.readAsText(f);
+};
+function refreshVram(){
+  const box = $("v-res");
+  if(!curCfg){ box.innerHTML = ""; $("v-dims").innerHTML = ""; return; }
+  const par = {tp:+$("f-tp").value||1, dp:$("f-dp").checked, dps:+$("f-dps").value||2,
+    ep:$("f-ep").checked, eps:+$("f-eps").value||2, mtp:$("f-mtp").checked};
+  const e = estimate(curCfg, par);
+  const memGiB = +$("v-mem").value;
+  const rows = [
+    ["Embedding" + (e.tie?"（tied，单份）":"") + " ×TP", e.perCard.embed, "vocab " + e.vocab + " × h " + e.h],
+    e.lm ? ["LM head ×TP", e.perCard.lm, "untied"] : null,
+    ["Attention ×" + e.L + " 层 ×" + (par.dp?("TP/DP=" + e.attnTp):("TP=" + e.tp)) +
+      (e.mla?"（MLA：a 投影复制）":""), e.perCard.attn,
+      e.mla ? "MLA lora 布局" : ("GQA " + e.heads + ":" + e.kvh + " hd" + e.hd)],
+    e.nDenseFfn ? ["Dense FFN ×" + e.nDenseFfn + " 层 ×TP", e.perCard.dense, "inter " + e.inter] : null,
+    e.nMoeL ? ["MoE 专家 ×" + e.nMoeL + " 层（E=" + e.E + (par.ep?("，EP=" + e.ep):"") + "）×TP", e.perCard.moe,
+      "moe_inter " + e.mi + (e.sharedI?(" + shared " + e.sharedI):"")] : null,
+    e.otherPerLayer ? ["其他/层（手填）×" + e.L, e.perCard.other, "GDN 等未建模结构"] : null,
+  ].filter(Boolean);
+  const pct = Math.min(100, e.cardGiB/memGiB*100);
+  const verdict = e.cardGiB/memGiB < 0.55 ? ["c-ok","✓ 放得下：权重占 " + (e.cardGiB/memGiB*100).toFixed(0) +
+      "%，余量可给 KV cache/激活/graph 池（经验：权重 ≤85% 可用）"]
+    : e.cardGiB/memGiB <= 0.85 ? ["c-warn","△ 偏紧：权重占 " + (e.cardGiB/memGiB*100).toFixed(0) +
+      "%，mem-fraction-static 相应下调，KV 池会偏小"]
+    : ["c-bad","✖ 超限：权重 " + e.cardGiB.toFixed(1) + " GiB > 单卡 " + memGiB + " GiB 的 85% —— 加 TP/EP 或换大卡"];
+  let html = '<div class="grid2">' +
+    '<div>总参数 <span class="big">' + (e.total/1e9).toFixed(2) + "B</span></div>" +
+    '<div>权重精度 <span class="big">' + e.q.name + "</span></div>" +
+    '<div>总权重（全部卡合计）<span class="big">' + e.totalGiB.toFixed(1) + " GiB</span></div>" +
+    '<div><b>每卡权重 <span class="big">' + e.cardGiB.toFixed(2) + " GiB</span></b>（TP" + e.tp +
+      (par.dp?"+DP"+par.dps:"") + (par.ep?"+EP"+e.ep:"") + "）</div></div>";
+  html += '<table><tr><th>组件</th><th>每卡 GiB</th><th>说明</th></tr>';
+  for(const [nm, v, note] of rows) html += "<tr><td>" + nm + "</td><td>" + v.toFixed(3) + "</td><td class='note'>" + note + "</td></tr>";
+  html += "</table>";
+  html += '<div class="bar"><div style="width:' + pct + '%"></div></div>' +
+    '<div class="bar-lbl"><span>每卡权重 ' + e.cardGiB.toFixed(2) + " GiB</span><span>单卡 " + memGiB + " GiB（" + pct.toFixed(0) + "%）</span></div>";
+  const chips = [];
+  chips.push(verdict);
+  if(e.lin.length) chips.push(["c-warn","⚠ 检测到未建模结构（" + e.lin.join(", ") + "，GDN/线性注意力）：上表缺这部分——展开『估算口径』下面的手填框补每层参数量"]);
+  if(par.ep && e.nMoeL) chips.push(["c-warn","⚠ DeepEP low_latency 会在运行时 HIPC 双份缓存专家权重：显存预算按 MoE 行 ×2 考虑（cookbook 配方 mem 0.60）"]);
+  if(par.mtp) chips.push(["c-info","MTP draft ≈ 1 层 + lm_head（同 TP 切分），未计入上表"]);
+  if(e.lin.length){
+    html += '<div class="frm" style="margin-top:8px"><div class="fld"><label>其他/层 参数量（GDN 等手补，如 3*h*h）</label>' +
+      '<input type="number" id="v-other" value="' + (curCfg.__other_per_layer||0) + '" step="1000000"></div></div>';
+  }
+  html += '<div class="chips">' + chips.map(([c,t])=>'<div class="chip '+c+'">'+t+"</div>").join("") + "</div>";
+  box.innerHTML = html;
+  const oc = $("v-other");
+  if(oc) oc.addEventListener("input", () => { curCfg.__other_per_layer = +oc.value||0; refreshVram(); });
+  $("v-dims").innerHTML = '<span class="note">解析：h=' + e.h + "，L=" + e.L + "，inter=" + e.inter +
+    "，moe_inter=" + e.mi + "（E=" + e.E + "），" + (e.mla?"MLA":"GQA " + e.heads + ":" + e.kvh) +
+    "，dense 前 " + e.densePrefix + " 层，量化=" + e.q.name + "</span>";
+}
+$("v-mem").addEventListener("change", refreshVram);
+
+// ---- helpers ----
+function copyText(t, btn){
+  const done = () => { btn.classList.add("ok-flash"); btn.textContent="已复制 ✓";
+    setTimeout(()=>{btn.classList.remove("ok-flash"); btn.textContent=btn.dataset.orig;}, 1200); };
+  btn.dataset.orig = btn.textContent;
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(done);
+  else { const ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove(); done(); }
+}
+function download(name, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"text/plain;charset=utf-8"}));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+// ---- init ----
+renderOps(); refreshYaml(); refreshCmd();
+// test hooks (browser smoke / console)
+window.HCU_UI = {CATALOG, PRESETS, buildYaml, buildCommand, estimate, classifyQuant,
+  setCfg: c => { curCfg = c; refreshVram(); }, getYaml: () => $("yaml-pre").textContent,
+  getCmd: () => $("cmd-pre").textContent};
+</script>
+</body>
+</html>

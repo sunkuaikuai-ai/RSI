@@ -1,0 +1,111 @@
+{
+  "cpu_only": true,
+  "page_plans": [
+    {
+      "case": "4K cold",
+      "equal": true,
+      "main_page_counts": {
+        "0": 64,
+        "1": 32
+      }
+    },
+    {
+      "case": "4K cold c16",
+      "equal": true,
+      "main_page_counts": {
+        "0": 1024,
+        "1": 512
+      }
+    },
+    {
+      "case": "64K cold",
+      "equal": true,
+      "main_page_counts": {
+        "0": 1024,
+        "1": 512
+      }
+    },
+    {
+      "case": "64K warm c6",
+      "equal": true,
+      "main_page_counts": {
+        "0": 2304,
+        "1": 1792
+      }
+    },
+    {
+      "case": "mixed prefixes",
+      "equal": true,
+      "main_page_counts": {
+        "0": 1088,
+        "1": 544
+      }
+    },
+    {
+      "case": "chunked continuation",
+      "equal": true,
+      "main_page_counts": {
+        "0": 954,
+        "1": 482
+      }
+    }
+  ],
+  "page_slice_edge_cases": 113,
+  "benchmark_plan_only": {
+    "4K cold": {
+      "median_us_base": 26.011,
+      "median_us_candidate": 24.038,
+      "delta_us": 1.973,
+      "trials": 11,
+      "calls_per_trial": 75
+    },
+    "4K cold c16": {
+      "median_us_base": 391.516,
+      "median_us_candidate": 363.975,
+      "delta_us": 27.541,
+      "trials": 11,
+      "calls_per_trial": 75
+    },
+    "64K cold": {
+      "median_us_base": 321.707,
+      "median_us_candidate": 252.078,
+      "delta_us": 69.629,
+      "trials": 11,
+      "calls_per_trial": 75
+    },
+    "64K warm c6": {
+      "median_us_base": 1206.581,
+      "median_us_candidate": 878.694,
+      "delta_us": 327.887,
+      "trials": 11,
+      "calls_per_trial": 75
+    },
+    "mixed prefixes": {
+      "median_us_base": 305.621,
+      "median_us_candidate": 241.907,
+      "delta_us": 63.714,
+      "trials": 11,
+      "calls_per_trial": 75
+    },
+    "chunked continuation": {
+      "median_us_base": 241.492,
+      "median_us_candidate": 192.633,
+      "delta_us": 48.859,
+      "trials": 11,
+      "calls_per_trial": 75
+    }
+  },
+  "mock_rsi": {
+    "targets": [
+      [
+        "_request_pages",
+        81
+      ]
+    ],
+    "witness": {
+      "hcu_vllm_das.dsa_prefill_pages:_request_pages:81": 213
+    },
+    "stale_hash_rejected": true,
+    "undo_and_replay_equal": true
+  }
+}

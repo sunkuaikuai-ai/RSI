@@ -1,0 +1,1860 @@
+{
+  "outcome": "pass",
+  "scope": "real extracted Python methods and CPU BF16; simulated collectives and cache sink",
+  "torch": "2.12.1+cpu",
+  "numpy": "2.4.6",
+  "positive": [
+    {
+      "shape": "4K batch",
+      "reason": "",
+      "ranks": 8,
+      "padded_rows": 4096,
+      "local_rows": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "gather_input_shapes": [
+        [
+          8,
+          8
+        ],
+        [
+          4096,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          8
+        ],
+        [
+          "postprocess",
+          8
+        ],
+        [
+          "replicated-kv-writes",
+          1024
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "64K one suffix",
+      "reason": "",
+      "ranks": 8,
+      "padded_rows": 832,
+      "local_rows": [
+        832,
+        832,
+        832,
+        832,
+        832,
+        832,
+        832,
+        832
+      ],
+      "gather_input_shapes": [
+        [
+          1,
+          8
+        ],
+        [
+          832,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          1
+        ],
+        [
+          "postprocess",
+          1
+        ],
+        [
+          "replicated-kv-writes",
+          128
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "64K mixed progress",
+      "reason": "",
+      "ranks": 8,
+      "padded_rows": 4100,
+      "local_rows": [
+        4068,
+        4100,
+        4100,
+        4100,
+        4100,
+        4100,
+        4100,
+        4100
+      ],
+      "gather_input_shapes": [
+        [
+          6,
+          8
+        ],
+        [
+          4100,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          6
+        ],
+        [
+          "postprocess",
+          6
+        ],
+        [
+          "replicated-kv-writes",
+          768
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "",
+      "ranks": 8,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    }
+  ],
+  "stock_fallbacks": [
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "prompt",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "prompt-token-ids",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "verify",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "draft-query",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "draft-eplb",
+          15
+        ],
+        [
+          "draft-query",
+          3
+        ],
+        [
+          "published-drafts",
+          5
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "target-graph",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "draft-graph",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "layer-split-off",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "pcp4",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "non-dspark",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "non-ct",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "short prefill with empty ranks",
+      "reason": "other-projection",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          3
+        ],
+        [
+          "postprocess",
+          3
+        ],
+        [
+          "replicated-kv-writes",
+          6
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    },
+    {
+      "shape": "mixed decode",
+      "reason": "mixed",
+      "ranks": 1,
+      "padded_rows": 3,
+      "local_rows": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "gather_input_shapes": [
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "events": [
+        [
+          "logits",
+          2
+        ],
+        [
+          "postprocess",
+          2
+        ],
+        [
+          "replicated-kv-writes",
+          10
+        ],
+        [
+          "published-drafts",
+          0
+        ],
+        [
+          "eplb",
+          1
+        ]
+      ],
+      "byte_equal": true
+    }
+  ],
+  "undo_stock_replay": {
+    "shape": "short prefill with empty ranks",
+    "reason": "",
+    "ranks": 8,
+    "padded_rows": 3,
+    "local_rows": [
+      3,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "gather_input_shapes": [
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        8
+      ]
+    ],
+    "events": [
+      [
+        "logits",
+        3
+      ],
+      [
+        "postprocess",
+        3
+      ],
+      [
+        "replicated-kv-writes",
+        6
+      ],
+      [
+        "published-drafts",
+        0
+      ],
+      [
+        "eplb",
+        1
+      ]
+    ],
+    "byte_equal": true
+  },
+  "rsi": {
+    "prepare": {
+      "ok": true,
+      "findings": [],
+      "staged": {
+        "vllm.v1.worker.gpu.model_runner:GPUModelRunner.sample_tokens:2147": {
+          "changed": true,
+          "base_hash": "2abfe1b62910ef9b",
+          "new_hash": "c9e7f59358c5c850",
+          "functions": 1,
+          "via": 1
+        },
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.restore_sampled_hidden_states:839": {
+          "added": true
+        },
+        "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM.get_pcp_context_projector:104": {
+          "added": true
+        },
+        "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM._project_pcp_context:143": {
+          "added": true
+        }
+      },
+      "timings": {
+        "vllm.v1.worker.gpu.model_runner": {
+          "scan": "namespace",
+          "locate_s": 4.8e-05,
+          "analyze_s": 0.1977,
+          "parse_s": 0.078951,
+          "compile_s": 0.024673,
+          "parse_compile_s": 0.103624,
+          "suspended": false,
+          "live_frames_s": 5.6e-05,
+          "compare_s": 0.059099,
+          "stage_s": 0.19901
+        },
+        "vllm.v1.worker.gpu.pcp_manager": {
+          "scan": "namespace",
+          "locate_s": 0.000106,
+          "analyze_s": 0.054856,
+          "parse_s": 0.009471,
+          "compile_s": 0.009904,
+          "parse_compile_s": 0.019375,
+          "suspended": false,
+          "live_frames_s": 3.7e-05,
+          "compare_s": 0.024488,
+          "stage_s": 0.055641
+        },
+        "hcu_vllm_das.models.dsv41_dspark": {
+          "scan": "namespace",
+          "locate_s": 3.6e-05,
+          "analyze_s": 0.011024,
+          "parse_s": 0.002194,
+          "compile_s": 0.001935,
+          "parse_compile_s": 0.004129,
+          "suspended": false,
+          "live_frames_s": 8.9e-05,
+          "compare_s": 0.004068,
+          "stage_s": 0.011462
+        }
+      },
+      "targets": {
+        "vllm.v1.worker.gpu.model_runner": [
+          [
+            "GPUModelRunner.sample_tokens",
+            2147
+          ]
+        ],
+        "vllm.v1.worker.gpu.pcp_manager": [],
+        "hcu_vllm_das.models.dsv41_dspark": []
+      },
+      "txn": "tra80-offline"
+    },
+    "validate": {
+      "ok": true,
+      "findings": [],
+      "checked": 1,
+      "txn": "tra80-offline"
+    },
+    "commit": {
+      "ok": true,
+      "findings": [],
+      "changes": 151,
+      "journal": [
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "functools"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "gc"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "time"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Iterable"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AbstractContextManager"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "deepcopy"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Any"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "NamedTuple"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "np"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "nn"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "envs"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "BreakableCUDAGraphWrapper"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "compilation_counter"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "CUDAGraphStat"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "CUDAGraphWrapper"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "compile_model_with_stock_torch"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "VllmConfig"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "set_current_vllm_config"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "CompilationMode"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "CUDAGraphMode"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AuxOutputWorkerConnector"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_aux_output_connector"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_dcp_group"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_pp_group"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "BatchDescriptor"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "set_forward_context"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "init_logger"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_ep_all2all_manager"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "initialize_mamba_ssu_backend"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "refresh_quantized_lm_heads"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_model_loader"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "reload_weights"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "requires_raw_input_tokens"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "create_offloader"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_offloader"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "set_offloader"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "JitWarmupRegistry"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "MULTIMODAL_REGISTRY"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "MultiModalBudget"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "current_platform"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "SamplingParams"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "IntermediateTensors"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "SupportedTask"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "freeze_gc_for_cudagraph_capture"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "DeviceMemoryProfiler"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "format_gib"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "STR_DTYPE_TO_TORCH_DTYPE"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "async_tensor_h2d"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "SchedulerOutput"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "KVCacheConfig"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "MambaSpec"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "SlidingWindowSpec"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "UniformTypeKVCacheSpecs"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "DraftTokenIds"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "ECConnectorOutput"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "create_watermarker"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "create_speculative_target_watermarker"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "speculative_target_watermark_key"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_block_table_width"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "check_attention_cp_compatibility"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "pcp"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AsyncPoolingOutput"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "StepTimingCollector"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "FastPrefillHelper"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "build_slot_mappings_by_layer"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_kv_cache_spec"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "init_attn_backend"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "init_kv_cache"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "BlockTables"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "set_default_max_concurrency"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "prepare_dcp_local_seq_lens"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "BatchExecutionDescriptor"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "ModelCudaGraphManager"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "has_compiled_submodule"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "make_cudagraph_stats"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_profile_cudagraph_memory"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "DPSyncState"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "dispatch_cg_and_sync_dp"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_ec_connector"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "EPLBController"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "InputBuffers"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "combine_sampled_and_draft_tokens"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "expand_idx_mapping"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "post_update"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "post_update_num_computed_tokens"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "prepare_pos_seq_lens"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "prepare_prefill_inputs"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "set_dummy_context"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "NO_OP_KV_CONNECTOR"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "KVConnector"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_kv_connector"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "LoraState"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "create_lora_capture_hook"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_lora_capture_cases"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_num_active_loras_for_dispatch"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "EncoderCache"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "set_active_mm_loras"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "init_model_state"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "PoolingRunner"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "PPHandler"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "BatchSharder"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "all_to_all_logits"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "gather_sampler_output"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "build_custom_logits_processors"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "PromptLogprobsWorker"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "Sampler"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "free_before_shutdown"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "init_speculator"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "AdaptiveVerificationManager"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "maybe_create_adaptive_verification_manager"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "resolve_adaptive_cudagraph_mode"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "requires_aux_hidden_states"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "set_eagle3_aux_hidden_state_layers"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "RejectionSampler"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_max_chunk_logits"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "DraftTokensHandler"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "RequestState"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "StructuredOutputsWorker"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "grammar_invalid_drafts"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "UBatchRunner"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "UBatchState"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "maybe_build_ubatch_runner"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "KVBlockZeroer"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "clear_layer_kv_caches"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "copy_kv_cache_blocks_inplace"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_uniform_decode_token_count"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "lock_workspace"
+        },
+        {
+          "kind": "closures",
+          "target": "nested codes",
+          "name": "1"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.worker.gpu.model_runner:GPUModelRunner.sample_tokens:2147"
+        },
+        {
+          "kind": "code",
+          "target": "GPUModelRunner.sample_tokens",
+          "name": "GPUModelRunner.sample_tokens"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "TYPE_CHECKING"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "CUDAGraphMode"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "VllmConfig"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_dcp_group"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "get_pcp_group"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "init_logger"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "PAD_SLOT_ID"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "get_dcp_local_seq_lens"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "BlockTables"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "InputBatch"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "InputBuffers"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "vllm.v1.worker.gpu.pcp_manager:PCPManager.restore_sampled_hidden_states:839"
+        },
+        {
+          "kind": "added",
+          "target": "PCPManager",
+          "name": "restore_sampled_hidden_states"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "_adapter_module"
+        },
+        {
+          "kind": "object",
+          "target": "dict",
+          "name": "__rsipod_hit__"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM.get_pcp_context_projector:104"
+        },
+        {
+          "kind": "added",
+          "target": "dict",
+          "name": "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM._project_pcp_context:143"
+        },
+        {
+          "kind": "added",
+          "target": "HcuDSparkDeepseekV41ForCausalLM",
+          "name": "get_pcp_context_projector"
+        },
+        {
+          "kind": "added",
+          "target": "HcuDSparkDeepseekV41ForCausalLM",
+          "name": "_project_pcp_context"
+        }
+      ],
+      "timings": {
+        "quiesce_wait_s": 2e-06,
+        "apply_s": 0.756532,
+        "cells_s": 0.000105,
+        "commit_s": 0.756637,
+        "committed_mono": 1601305.517895066
+      },
+      "txn": "tra80-offline"
+    },
+    "proof": {
+      "ok": true,
+      "findings": [],
+      "hashes": {
+        "vllm.v1.worker.gpu.model_runner:GPUModelRunner.sample_tokens:2147": [
+          "c9e7f59358c5c850"
+        ]
+      },
+      "witness": {
+        "vllm.v1.worker.gpu.model_runner:GPUModelRunner.sample_tokens:2147": 44,
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.restore_sampled_hidden_states:839": 32,
+        "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM.get_pcp_context_projector:104": 39,
+        "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM._project_pcp_context:143": 32
+      },
+      "witness_capture": {
+        "vllm.v1.worker.gpu.model_runner:GPUModelRunner.sample_tokens:2147": 0,
+        "vllm.v1.worker.gpu.pcp_manager:PCPManager.restore_sampled_hidden_states:839": 0,
+        "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM.get_pcp_context_projector:104": 0,
+        "hcu_vllm_das.models.dsv41_dspark:HcuDSparkDeepseekV41ForCausalLM._project_pcp_context:143": 0
+      }
+    },
+    "undo": {
+      "ok": true,
+      "findings": [],
+      "undone": 151,
+      "closures_restored": 0,
+      "closure_codes_scanned": 1,
+      "closure_scan_s": 0.155192,
+      "txn": "tra80-offline"
+    },
+    "at_base": {
+      "ok": true,
+      "findings": [],
+      "pending_txns": [],
+      "journal_len": 0,
+      "modules": {
+        "vllm.v1.worker.gpu.model_runner": [
+          "c1343da39fbca0af",
+          "c1343da39fbca0af"
+        ],
+        "vllm.v1.worker.gpu.pcp_manager": [
+          "bfd066bbf46248c8",
+          "bfd066bbf46248c8"
+        ],
+        "hcu_vllm_das.models.dsv41_dspark": [
+          "edc70847a5069e78",
+          "edc70847a5069e78"
+        ]
+      },
+      "extra_names": {},
+      "missing_names": {},
+      "extra_attrs": {},
+      "engine_names": {},
+      "lazy_imports": {},
+      "poisoned": false
+    }
+  }
+}

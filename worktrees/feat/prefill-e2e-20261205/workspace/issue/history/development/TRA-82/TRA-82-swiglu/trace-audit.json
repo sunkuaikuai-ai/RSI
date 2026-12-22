@@ -1,0 +1,1630 @@
+{
+  "runs": [
+    {
+      "trace_dir": "ifb/p/test_prof_p/20261205_210655_E8jK7e/torch_profiler",
+      "ranks": [
+        {
+          "rank": 0,
+          "trace": "dp0_pp0_tp0_dcp0_ep0_rank0.1796476973697884199.pt.trace.json.gz",
+          "sha256": "78d023faf838e63b2e9149b483c9e04857bea3d79e4903821c4a3ce3dabe28f1",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "101/101/101": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.555142,
+              "native_us_min_median_max": [
+                129.119,
+                240.479,
+                465.598
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.13978
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.81496,
+              "native_us_min_median_max": [
+                216.159,
+                595.358,
+                1229.118
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.335632
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 27.073363,
+              "native_us_min_median_max": [
+                245.599,
+                594.078,
+                1217.597
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.067974
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 27.253041,
+              "native_us_min_median_max": [
+                245.119,
+                607.758,
+                1235.357
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.018401
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 27.035919,
+              "native_us_min_median_max": [
+                238.398,
+                601.3575000000001,
+                1247.037
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.020045
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "trace": "dp0_pp0_tp0_dcp0_ep1_rank1.1796476975117230005.pt.trace.json.gz",
+          "sha256": "767e9af42cb2a96fac5042057ecc6909f45e6a08fced140e555ca3e547d998c4",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 10.827622,
+              "native_us_min_median_max": [
+                86.879,
+                231.038,
+                509.279
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.601669
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.877522,
+              "native_us_min_median_max": [
+                162.399,
+                618.4775,
+                1264.797
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.67208
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.706481,
+              "native_us_min_median_max": [
+                208.159,
+                638.398,
+                1270.717
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.703785
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.503448,
+              "native_us_min_median_max": [
+                223.199,
+                612.8785,
+                1215.677
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.593879
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.502967,
+              "native_us_min_median_max": [
+                185.439,
+                622.3185000000001,
+                1217.277
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.72795
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "trace": "dp0_pp0_tp0_dcp0_ep2_rank2.1796476976089749043.pt.trace.json.gz",
+          "sha256": "03563aaa699282c34870d948adfe1fbf7ca5650de1fb1586dd22abae6e65a62f",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 10.969699,
+              "native_us_min_median_max": [
+                87.038,
+                252.4785,
+                499.038
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.483293
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.905044,
+              "native_us_min_median_max": [
+                137.599,
+                591.838,
+                1323.997
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.664389
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.764562,
+              "native_us_min_median_max": [
+                222.718,
+                590.878,
+                1321.757
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.606339
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.286482,
+              "native_us_min_median_max": [
+                161.599,
+                583.2785,
+                1340.317
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.594931
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.18264,
+              "native_us_min_median_max": [
+                170.078,
+                558.6379999999999,
+                1319.837
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.665141
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "trace": "dp0_pp0_tp0_dcp0_ep3_rank3.1796476977694615152.pt.trace.json.gz",
+          "sha256": "14dc90c3aa337240baacebdf1776500ca705be7019cb4c4750dcdfa29c6be420",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 10.932433,
+              "native_us_min_median_max": [
+                102.559,
+                237.999,
+                475.358
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.463173
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.788575,
+              "native_us_min_median_max": [
+                170.239,
+                593.838,
+                1235.838
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.800457
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.306816,
+              "native_us_min_median_max": [
+                209.119,
+                589.518,
+                1225.598
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.678508
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.099939,
+              "native_us_min_median_max": [
+                163.519,
+                589.518,
+                1235.038
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.635589
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.106339,
+              "native_us_min_median_max": [
+                201.439,
+                593.5985000000001,
+                1189.278
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.64783
+            }
+          ]
+        },
+        {
+          "rank": 4,
+          "trace": "dp0_pp0_tp0_dcp0_ep4_rank4.1796476976215199837.pt.trace.json.gz",
+          "sha256": "6d8a7f24f3a0d5f8a7c8be5b28542eef2225a6c5216d95615a4d90319ecb1aea",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.154513,
+              "native_us_min_median_max": [
+                87.199,
+                248.55900000000003,
+                481.759
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.583672
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.253547,
+              "native_us_min_median_max": [
+                138.079,
+                587.8389999999999,
+                1250.559
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.786301
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.649228,
+              "native_us_min_median_max": [
+                178.078,
+                597.919,
+                1281.439
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.660579
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.411947,
+              "native_us_min_median_max": [
+                155.519,
+                589.919,
+                1235.519
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.632671
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.298826,
+              "native_us_min_median_max": [
+                162.399,
+                583.759,
+                1273.759
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.834255
+            }
+          ]
+        },
+        {
+          "rank": 5,
+          "trace": "dp0_pp0_tp0_dcp0_ep5_rank5.1796476975801110687.pt.trace.json.gz",
+          "sha256": "d20292abb56b87671654aa3f0308272cd3a6819b19afa4d9ae2c6c506a1106e5",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.08794,
+              "native_us_min_median_max": [
+                103.838,
+                228.5585,
+                493.758
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.72498
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.937524,
+              "native_us_min_median_max": [
+                179.039,
+                555.5185,
+                1273.597
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.845419
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.333527,
+              "native_us_min_median_max": [
+                206.719,
+                576.0785000000001,
+                1249.758
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.695308
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.321842,
+              "native_us_min_median_max": [
+                170.399,
+                573.518,
+                1236.798
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.778297
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.301043,
+              "native_us_min_median_max": [
+                193.279,
+                568.3985,
+                1235.518
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.733666
+            }
+          ]
+        },
+        {
+          "rank": 6,
+          "trace": "dp0_pp0_tp0_dcp0_ep6_rank6.1796476976411968211.pt.trace.json.gz",
+          "sha256": "50043c3457cc54264d35fe32816b352f4f0738d0d21559aba958a58f55d25e13",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.073066,
+              "native_us_min_median_max": [
+                79.839,
+                244.4785,
+                516.318
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.645091
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.032717,
+              "native_us_min_median_max": [
+                153.598,
+                567.438,
+                1225.758
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.945298
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.71256,
+              "native_us_min_median_max": [
+                177.759,
+                592.958,
+                1217.757
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.870968
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.326009,
+              "native_us_min_median_max": [
+                170.079,
+                586.158,
+                1207.037
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.819729
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.21704,
+              "native_us_min_median_max": [
+                186.398,
+                580.8779999999999,
+                1235.678
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 7.091826
+            }
+          ]
+        },
+        {
+          "rank": 7,
+          "trace": "dp0_pp0_tp0_dcp0_ep7_rank7.1796476976108075120.pt.trace.json.gz",
+          "sha256": "d6eb0b6cd3cbbc532a87fb44de05acfcb88ca9d32cfddb0ce3e36bf80af006ed",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "101/101/101": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.170829,
+              "native_us_min_median_max": [
+                87.519,
+                257.5185,
+                477.598
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.61667
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.226491,
+              "native_us_min_median_max": [
+                170.239,
+                601.8385000000001,
+                1255.198
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 7.179774
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.559127,
+              "native_us_min_median_max": [
+                200.478,
+                614.238,
+                1257.278
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.85773
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.263449,
+              "native_us_min_median_max": [
+                170.558,
+                607.5185,
+                1273.597
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.939236
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.39801,
+              "native_us_min_median_max": [
+                178.719,
+                608.7185,
+                1246.077
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 6.92539
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace_dir": "ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler",
+      "ranks": [
+        {
+          "rank": 0,
+          "trace": "dp0_pp0_tp0_dcp0_ep0_rank0.1796536678590773636.pt.trace.json.gz",
+          "sha256": "14196555327895af1f26f39b4ed0f377d3e99e6fe31698231d42810db84ad014",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "101/101/101": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.512269,
+              "native_us_min_median_max": [
+                120.959,
+                246.47899999999998,
+                456.959
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 2.986124
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.826815,
+              "native_us_min_median_max": [
+                192.959,
+                577.2785,
+                1223.198
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.481493
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.937701,
+              "native_us_min_median_max": [
+                247.039,
+                595.5989999999999,
+                1215.998
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.450644
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 27.030659,
+              "native_us_min_median_max": [
+                230.079,
+                600.239,
+                1233.438
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.48344
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 27.144577,
+              "native_us_min_median_max": [
+                245.279,
+                603.8385,
+                1237.438
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.4865
+            }
+          ]
+        },
+        {
+          "rank": 1,
+          "trace": "dp0_pp0_tp0_dcp0_ep1_rank1.1796536686617625937.pt.trace.json.gz",
+          "sha256": "66d71188c6ee1ebec5ceaafc5e0b0ab5a484f01ea2b831ae5e9b2b36dad99455",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 10.749547,
+              "native_us_min_median_max": [
+                79.358,
+                228.4785,
+                499.678
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.315967
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.798815,
+              "native_us_min_median_max": [
+                170.239,
+                609.8385000000001,
+                1264.478
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.576373
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.666335,
+              "native_us_min_median_max": [
+                209.758,
+                629.118,
+                1270.558
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.599052
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.600896,
+              "native_us_min_median_max": [
+                215.359,
+                617.8385,
+                1222.718
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.572591
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.519936,
+              "native_us_min_median_max": [
+                193.759,
+                631.998,
+                1215.678
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.588682
+            }
+          ]
+        },
+        {
+          "rank": 2,
+          "trace": "dp0_pp0_tp0_dcp0_ep2_rank2.1796536687007460290.pt.trace.json.gz",
+          "sha256": "8e3aaa2ef28e90afb7cfbfbc0429ca05ad99c604fb2570f6b18c191241e0a8a8",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.060271,
+              "native_us_min_median_max": [
+                95.199,
+                251.75900000000001,
+                498.239
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.24382
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.917694,
+              "native_us_min_median_max": [
+                120.799,
+                594.1585,
+                1314.237
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.613391
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.644579,
+              "native_us_min_median_max": [
+                201.759,
+                585.6785,
+                1315.678
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.636211
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.116414,
+              "native_us_min_median_max": [
+                161.118,
+                579.9985,
+                1337.437
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.560329
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.175936,
+              "native_us_min_median_max": [
+                163.838,
+                577.9185,
+                1334.077
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.566971
+            }
+          ]
+        },
+        {
+          "rank": 3,
+          "trace": "dp0_pp0_tp0_dcp0_ep3_rank3.1796536687096049923.pt.trace.json.gz",
+          "sha256": "7bdc16ff41609068a9dc65e7eeb3c9c8c02ff21effe8399a8c160990a7c8aa09",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 10.838183,
+              "native_us_min_median_max": [
+                95.358,
+                234.95850000000002,
+                474.718
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.171289
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.728735,
+              "native_us_min_median_max": [
+                162.879,
+                589.1985,
+                1207.678
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.543698
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.367614,
+              "native_us_min_median_max": [
+                207.518,
+                600.5585,
+                1235.197
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.524522
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.032099,
+              "native_us_min_median_max": [
+                178.239,
+                580.5585,
+                1235.038
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.505228
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.171296,
+              "native_us_min_median_max": [
+                194.239,
+                585.0385,
+                1207.518
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.54698
+            }
+          ]
+        },
+        {
+          "rank": 4,
+          "trace": "dp0_pp0_tp0_dcp0_ep4_rank4.1796536688443098231.pt.trace.json.gz",
+          "sha256": "7ee0cdc35947894c67cab5a6ccaee4ba39fc0c7cfd34403a2265ae29d02412e6",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.052588,
+              "native_us_min_median_max": [
+                71.839,
+                242.559,
+                481.278
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.162024
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.251453,
+              "native_us_min_median_max": [
+                136.959,
+                589.7585,
+                1237.758
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.772269
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.66809,
+              "native_us_min_median_max": [
+                171.839,
+                607.358,
+                1279.197
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.565829
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.36393,
+              "native_us_min_median_max": [
+                154.399,
+                586.7180000000001,
+                1255.677
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.506874
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.356571,
+              "native_us_min_median_max": [
+                146.719,
+                579.678,
+                1252.318
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.513754
+            }
+          ]
+        },
+        {
+          "rank": 5,
+          "trace": "dp0_pp0_tp0_dcp0_ep5_rank5.1796536686858530653.pt.trace.json.gz",
+          "sha256": "ce0c8fdbc02ee6f8de7de5ba22b0991baaaa26345710b405a3acd5b9c63f8ed1",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.060754,
+              "native_us_min_median_max": [
+                111.839,
+                230.7985,
+                497.919
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.118674
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.89003,
+              "native_us_min_median_max": [
+                170.399,
+                554.639,
+                1280.958
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.445247
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.246666,
+              "native_us_min_median_max": [
+                207.679,
+                567.2785,
+                1243.838
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.56704
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.219949,
+              "native_us_min_median_max": [
+                186.878,
+                572.5585000000001,
+                1236.798
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.599861
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.277548,
+              "native_us_min_median_max": [
+                192.319,
+                580.4784999999999,
+                1245.278
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.6042
+            }
+          ]
+        },
+        {
+          "rank": 6,
+          "trace": "dp0_pp0_tp0_dcp0_ep6_rank6.1796536687110815101.pt.trace.json.gz",
+          "sha256": "b1496591a6a0ea2994e76a24ecb350505b2688a17e83aa560de7ffa5641d6a93",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "133/133/133": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.056428,
+              "native_us_min_median_max": [
+                71.359,
+                243.839,
+                515.679
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.114942
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 25.855134,
+              "native_us_min_median_max": [
+                153.279,
+                568.798,
+                1223.517
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.539258
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.610818,
+              "native_us_min_median_max": [
+                178.079,
+                590.7985,
+                1224.798
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.443726
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.317216,
+              "native_us_min_median_max": [
+                178.879,
+                589.7585,
+                1233.438
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.475162
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.335295,
+              "native_us_min_median_max": [
+                177.438,
+                581.5185,
+                1237.278
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.48536
+            }
+          ]
+        },
+        {
+          "rank": 7,
+          "trace": "dp0_pp0_tp0_dcp0_ep7_rank7.1796536686743146563.pt.trace.json.gz",
+          "sha256": "7e60def133b07b5ec236ddf09d3b5862701db7752c6d6296523e11d1427e823c",
+          "kernel_counts": {
+            "native": 200,
+            "segmented": 0,
+            "row_id": 0,
+            "scatter": 200,
+            "gemm": 400
+          },
+          "linked_sequences": {
+            "scatter gemm native gemm": 200
+          },
+          "native_kernel_symbols": [
+            "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)"
+          ],
+          "native_wrapper_frames": {
+            "lightop/fuse_silu_mul_quant.py(98): fuse_silu_mul_clamp_quant": 200
+          },
+          "gemm1_clamp_gemm2_streams": {
+            "101/101/101": 200
+          },
+          "steps": [
+            {
+              "annotation": "execute_context_1(6656)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 11.038985,
+              "native_us_min_median_max": [
+                102.719,
+                260.7985,
+                477.438
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.261871
+            },
+            {
+              "annotation": "execute_context_5(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.181371,
+              "native_us_min_median_max": [
+                170.079,
+                603.9985,
+                1256.478
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.54789
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.444894,
+              "native_us_min_median_max": [
+                193.599,
+                600.3185,
+                1259.998
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.619962
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.277051,
+              "native_us_min_median_max": [
+                177.439,
+                596.2384999999999,
+                1286.398
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.597488
+            },
+            {
+              "annotation": "execute_context_6(32768)_generation_0(0)",
+              "native_launches": 40,
+              "native_ms": 26.357692,
+              "native_us_min_median_max": [
+                176.639,
+                601.0385,
+                1235.998
+              ],
+              "grid_x_counts": {
+                "4096": 40
+              },
+              "row_count_calls": 40,
+              "row_count_inclusive_host_ms": 3.641682
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

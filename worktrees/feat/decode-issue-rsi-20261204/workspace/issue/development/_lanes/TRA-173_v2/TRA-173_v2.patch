@@ -1,0 +1,1140 @@
+diff --git a/adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py b/adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py
+index 4b1ba9b..963e741 100644
+--- a/adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py
++++ b/adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py
+@@ -1,10 +1,12 @@
+ # Copyright (c) 2026 Hygon Information Technology Co., Ltd.
+ # SPDX-License-Identifier: Apache-2.0
+-"""Split-K Triton BF16xBF16->FP32 GEMM for DeepSeek-V4.1 compressor projection.
++"""Triton BF16xBF16->FP32 GEMM for DeepSeek-V4.1 compressor projection.
+ 
+ Replaces rocBLAS BSS MT128x128x32 (GSU1, ~81-95 us on gfx938) on
+ (M, 5120) @ (N, 5120)^T -> FP32 (N in {512, 1024}, M <= 256) with a
+-deterministic 2-stage Split-K Triton GEMM (~13.8-16.3 us at M=30, 5.0-5.9x).
++deterministic 2-stage Split-K Triton GEMM (~13.8-16.3 us at M=30, 5.0-5.9x),
++and replaces rocBLAS ISA000 fallback on Prefill (256 < M <= 32768) with a
++single-stage BF16->FP32 MFMA Triton kernel (zero extra workspace).
+ """
+ import os
+ 
+@@ -56,6 +58,40 @@ def _splitk_reduce_fp32_kernel(
+     tl.store(C_ptr + pid_m * N + offs_n, acc)
+ 
+ 
++@triton.jit
++def _bf16_fp32_prefill_kernel(
++    A_ptr, B_ptr, C_ptr,
++    M, N: tl.constexpr, K: tl.constexpr,
++    stride_am, stride_bk, stride_bn, stride_cm,
++    BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr,
++    GROUP_SIZE_M: tl.constexpr,
++):
++    pid = tl.program_id(0)
++    num_pid_m = tl.cdiv(M, BM)
++    num_pid_n = N // BN
++    num_pid_in_group = GROUP_SIZE_M * num_pid_n
++    group_id = pid // num_pid_in_group
++    first_pid_m = group_id * GROUP_SIZE_M
++    group_size_m = tl.minimum(num_pid_m - first_pid_m, GROUP_SIZE_M)
++    pid_m = first_pid_m + ((pid % num_pid_in_group) % group_size_m)
++    pid_n = (pid % num_pid_in_group) // group_size_m
++    offs_m = pid_m.to(tl.int64) * BM + tl.arange(0, BM).to(tl.int64)
++    offs_n = pid_n.to(tl.int64) * BN + tl.arange(0, BN).to(tl.int64)
++    offs_k = tl.arange(0, BK).to(tl.int64)
++    m_mask = offs_m < M
++    acc = tl.zeros((BM, BN), dtype=tl.float32)
++    a_ptrs = A_ptr + offs_m[:, None] * stride_am + offs_k[None, :]
++    b_ptrs = B_ptr + offs_k[:, None] * stride_bk + offs_n[None, :] * stride_bn
++    for _ in range(0, K, BK):
++        a = tl.load(a_ptrs, mask=m_mask[:, None], other=0.0)
++        b = tl.load(b_ptrs)
++        acc = tl.dot(a, b, acc=acc)
++        a_ptrs += BK
++        b_ptrs += BK * stride_bk
++    c_ptrs = C_ptr + offs_m[:, None] * stride_cm + offs_n[None, :]
++    tl.store(c_ptrs, acc, mask=m_mask[:, None])
++
++
+ def _batch_invariant_enabled():
+     try:
+         import vllm.envs as envs
+@@ -68,7 +104,7 @@ def _batch_invariant_enabled():
+ 
+ 
+ def supported(x, weight):
+-    """Admit gfx938 Decode compressor shapes (M <= 256, K=5120, N in {512, 1024})."""
++    """Admit gfx938 compressor shapes (0 < M <= 32768, K=5120, N in {512, 1024})."""
+     if (_batch_invariant_enabled()
+             or not isinstance(x, torch.Tensor) or not isinstance(weight, torch.Tensor)
+             or torch.is_grad_enabled() or torch.is_autocast_enabled('cuda')
+@@ -76,7 +112,7 @@ def supported(x, weight):
+             or x.dtype != torch.bfloat16 or weight.dtype != torch.bfloat16
+             or not x.is_cuda or weight.device != x.device
+             or not x.is_contiguous() or not weight.is_contiguous()
+-            or not 0 < x.shape[0] <= 256
++            or not 0 < x.shape[0] <= 32768
+             or x.shape[1] != 5120 or weight.shape[1] != 5120
+             or weight.shape[0] not in (512, 1024)):
+         return False
+@@ -86,22 +122,32 @@ def supported(x, weight):
+ 
+ 
+ def bf16_to_fp32_mm(x, weight):
+-    """Compute ``torch.mm(x, weight.T, out_dtype=torch.float32)`` via Split-K Triton."""
++    """Compute ``torch.mm(x, weight.T, out_dtype=torch.float32)`` via Triton."""
+     if not supported(x, weight):
+         raise ValueError('Unsupported compressor BF16->FP32 GEMM contract')
+     m, k = x.shape
+     n = weight.shape[0]
+-    bm, bn, bk = 32, 64, 64
+-    split_k = 8 if (m <= 64 or (n == 512 and m <= 128)) else 4
+-    part = torch.empty((split_k, m, n), dtype=torch.float32, device=x.device)
++    if m <= 256:
++        bm, bn, bk = 32, 64, 64
++        split_k = 8 if (m <= 64 or (n == 512 and m <= 128)) else 4
++        part = torch.empty((split_k, m, n), dtype=torch.float32, device=x.device)
++        out = torch.empty((m, n), dtype=torch.float32, device=x.device)
++        _bf16_fp32_splitk_kernel[(triton.cdiv(m, bm), n // bn, split_k)](
++            x, weight, part, m, n, k,
++            x.stride(0), 1, weight.stride(0),
++            BM=bm, BN=bn, BK=bk, SPLIT_K=split_k,
++            num_warps=4, matrix_instr_nonkdim=16,
++        )
++        _splitk_reduce_fp32_kernel[(m, n // 128)](
++            part, out, m, n, SPLIT_K=split_k, BN=128, num_warps=2,
++        )
++        return out
++    bm, bn, bk, group_m = 128, 128, 64, 8
+     out = torch.empty((m, n), dtype=torch.float32, device=x.device)
+-    _bf16_fp32_splitk_kernel[(triton.cdiv(m, bm), n // bn, split_k)](
+-        x, weight, part, m, n, k,
+-        x.stride(0), 1, weight.stride(0),
+-        BM=bm, BN=bn, BK=bk, SPLIT_K=split_k,
+-        num_warps=4, matrix_instr_nonkdim=16,
+-    )
+-    _splitk_reduce_fp32_kernel[(m, n // 128)](
+-        part, out, m, n, SPLIT_K=split_k, BN=128, num_warps=2,
++    _bf16_fp32_prefill_kernel[(triton.cdiv(m, bm) * (n // bn),)](
++        x, weight, out, m, n, k,
++        x.stride(0), 1, weight.stride(0), out.stride(0),
++        BM=bm, BN=bn, BK=bk, GROUP_SIZE_M=group_m,
++        num_warps=8, num_stages=2, matrix_instr_nonkdim=16,
+     )
+     return out
+diff --git a/adapter-das/tests/kernels/test_tra173_compressor_prefill_gpu.py b/adapter-das/tests/kernels/test_tra173_compressor_prefill_gpu.py
+new file mode 100644
+index 0000000..d17cf81
+--- /dev/null
++++ b/adapter-das/tests/kernels/test_tra173_compressor_prefill_gpu.py
+@@ -0,0 +1,73 @@
++# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
++# SPDX-License-Identifier: Apache-2.0
++"""GPU parity and zero-persistent-memory tests for TRA-173 compressor prefill GEMM."""
++
++import pytest
++import torch
++
++from hcu_adapter.kernels import compressor_gemm_triton
++
++
++def _is_gfx938():
++    if torch.version.hip is None or not torch.cuda.is_available():
++        return False
++    arch = torch.cuda.get_device_properties(torch.cuda.current_device()).gcnArchName
++    return arch.split(":", 1)[0] == "gfx938"
++
++
++pytestmark = pytest.mark.skipif(
++    not _is_gfx938(),
++    reason="TRA-173 compressor GEMM GPU parity requires HIP gfx938 device",
++)
++
++
++@pytest.mark.parametrize(
++    "m", [1, 30, 128, 256, 257, 511, 1024, 2048, 4096, 8192, 16384, 32768]
++)
++@pytest.mark.parametrize("n", [512, 1024])
++def test_compressor_gemm_parity_and_zero_persistent_vram(m, n):
++    gen = torch.Generator(device="cuda").manual_seed(173 + m + n)
++    x = torch.randn((m, 5120), device="cuda", dtype=torch.bfloat16, generator=gen) * 0.25
++    w = torch.randn((n, 5120), device="cuda", dtype=torch.bfloat16, generator=gen) * 0.25
++
++    with torch.inference_mode():
++        assert compressor_gemm_triton.supported(x, w)
++        ref = torch.mm(x, w.T, out_dtype=torch.float32)
++
++        # Warmup once so Triton JIT cache does not skew allocation check.
++        warm = compressor_gemm_triton.bf16_to_fp32_mm(x, w)
++        del warm
++        torch.cuda.synchronize()
++
++        before = torch.cuda.memory_allocated()
++        got = compressor_gemm_triton.bf16_to_fp32_mm(x, w)
++        torch.cuda.synchronize()
++        after_out = torch.cuda.memory_allocated()
++        assert got.shape == (m, n)
++        assert got.dtype == torch.float32
++        assert after_out - before <= got.numel() * got.element_size()
++
++        del got
++        torch.cuda.synchronize()
++        assert torch.cuda.memory_allocated() == before
++
++        got_cmp = compressor_gemm_triton.bf16_to_fp32_mm(x, w)
++        torch.testing.assert_close(got_cmp, ref, rtol=1e-3, atol=5e-3)
++        cos = torch.nn.functional.cosine_similarity(
++            got_cmp.flatten().float(), ref.flatten().float(), dim=0
++        )
++        assert float(cos) > 0.99999
++
++
++def test_compressor_gemm_bounds_and_guards():
++    w = torch.randn((512, 5120), device="cuda", dtype=torch.bfloat16)
++    with torch.inference_mode():
++        assert not compressor_gemm_triton.supported(
++            torch.empty((0, 5120), device="cuda", dtype=torch.bfloat16), w
++        )
++        assert not compressor_gemm_triton.supported(
++            torch.empty((32769, 5120), device="cuda", dtype=torch.bfloat16), w
++        )
++        assert not compressor_gemm_triton.supported(
++            torch.empty((512, 5120), device="cuda", dtype=torch.bfloat16)[::2], w
++        )
+diff --git a/adapter-das/tests/manifests/cpu_contracts.json b/adapter-das/tests/manifests/cpu_contracts.json
+index 50fe242..be2e083 100644
+--- a/adapter-das/tests/manifests/cpu_contracts.json
++++ b/adapter-das/tests/manifests/cpu_contracts.json
+@@ -169,6 +169,7 @@
+   "tests/kernels/test_weak_ref_decouple.py",
+   "tests/test_indexpool_top511_gfx936_admission.py",
+   "tests/test_ops_cpu.py",
++  "tests/test_tra173_compressor_prefill_cpu.py",
+   "tests/test_vllm_expert_gather_bridge.py",
+   "tests/test_vllm_ihc_bridge.py",
+   "tests/vendor/test_flash_attn.py"
+@@ -289,6 +290,7 @@
+   "tests/kernels/test_shared_act_quant_precision.py": "needs 'triton' (absent from the CPU job)",
+   "tests/kernels/test_small_copy_jit_gpu.py": "no card: every test skips without a device",
+   "tests/kernels/test_tra114_regressions.py": "needs gfx938 ROCm GPU, triton, and vllm host packages (absent from the CPU job)",
++  "tests/kernels/test_tra173_compressor_prefill_gpu.py": "needs gfx938 ROCm GPU and triton (absent from the CPU job)",
+   "tests/kernels/test_int8_scaled_mm_cpp.py": "needs gfx938 and installed hipBLASLt; exercises device algorithms and graph replay",
+   "tests/kernels/test_int8_hip_gemm.py": "needs gfx938 HCU device; exercises native HIP INT8 GEMM and Triton Markov kernels",
+   "tests/kernels/test_vllm_paged_mqa_mask.py": "no card: every test skips without a device",
+diff --git a/adapter-das/tests/test_tra173_compressor_prefill_cpu.py b/adapter-das/tests/test_tra173_compressor_prefill_cpu.py
+new file mode 100644
+index 0000000..d5823a1
+--- /dev/null
++++ b/adapter-das/tests/test_tra173_compressor_prefill_cpu.py
+@@ -0,0 +1,452 @@
++# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
++# SPDX-License-Identifier: Apache-2.0
++"""CPU contracts for TRA-173 Prefill BF16->FP32 compressor Triton GEMM."""
++
++import ast
++import importlib.util
++import os
++from pathlib import Path
++import sys
++from types import ModuleType, SimpleNamespace
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++SOURCE = ROOT / "hcu_adapter" / "kernels" / "compressor_gemm_triton.py"
++
++
++class _FakeTensor:
++    def __init__(
++        self,
++        shape,
++        *,
++        dtype="bfloat16",
++        device="cuda:0",
++        is_cuda=True,
++        contiguous=True,
++        strides=None,
++    ):
++        self.shape = tuple(shape)
++        self.ndim = len(self.shape)
++        self.dtype = dtype
++        self.device = device
++        self.is_cuda = is_cuda
++        self._contiguous = contiguous
++        if strides is not None:
++            self._strides = tuple(strides)
++        else:
++            st = []
++            acc = 1
++            for dim in reversed(self.shape):
++                st.append(acc)
++                acc *= dim
++            self._strides = tuple(reversed(st))
++
++    def is_contiguous(self):
++        return self._contiguous
++
++    def stride(self, dim):
++        return self._strides[dim]
++
++
++def _load_under_stub(
++    *,
++    hip="6.0",
++    gcn_arch="gfx938:sramecc+:xnack-",
++    grad_enabled=False,
++    autocast_enabled=False,
++    vllm_batch_invariant=None,
++):
++    saved = {}
++    managed = (
++        "torch",
++        "triton",
++        "triton.language",
++        "vllm",
++        "vllm.envs",
++        "_tra173_compressor_under_test",
++    )
++    for name in managed:
++        saved[name] = sys.modules.get(name)
++
++    launches = []
++    allocs = []
++
++    class _FakeKernel:
++        def __init__(self, fn):
++            self.fn = fn
++            self.__name__ = fn.__name__
++
++        def __getitem__(self, grid):
++            def _launcher(*args, **kwargs):
++                launches.append((self.fn.__name__, tuple(grid), args, kwargs))
++
++            return _launcher
++
++    fake_tl = ModuleType("triton.language")
++    fake_tl.constexpr = object
++    fake_tl.int64 = "int64"
++    fake_tl.float32 = "float32"
++
++    fake_triton = ModuleType("triton")
++    fake_triton.jit = lambda fn: _FakeKernel(fn)
++    fake_triton.language = fake_tl
++    fake_triton.cdiv = lambda a, b: (a + b - 1) // b
++
++    def _empty(shape, dtype=None, device=None):
++        t = _FakeTensor(shape, dtype=dtype, device=device, is_cuda=True)
++        allocs.append((tuple(shape), dtype, device))
++        return t
++
++    fake_torch = ModuleType("torch")
++    fake_torch.Tensor = _FakeTensor
++    fake_torch.bfloat16 = "bfloat16"
++    fake_torch.float16 = "float16"
++    fake_torch.float32 = "float32"
++    fake_torch.is_grad_enabled = lambda: grad_enabled
++    fake_torch.is_autocast_enabled = lambda *args, **kwargs: autocast_enabled
++    fake_torch.empty = _empty
++    fake_torch.version = SimpleNamespace(hip=hip)
++    fake_torch.cuda = SimpleNamespace(
++        get_device_properties=lambda dev: SimpleNamespace(gcnArchName=gcn_arch)
++    )
++
++    sys.modules["torch"] = fake_torch
++    sys.modules["triton"] = fake_triton
++    sys.modules["triton.language"] = fake_tl
++
++    if vllm_batch_invariant is not None:
++        fake_vllm = ModuleType("vllm")
++        fake_envs = ModuleType("vllm.envs")
++        fake_envs.VLLM_BATCH_INVARIANT = vllm_batch_invariant
++        fake_vllm.envs = fake_envs
++        sys.modules["vllm"] = fake_vllm
++        sys.modules["vllm.envs"] = fake_envs
++    else:
++        sys.modules.pop("vllm", None)
++        sys.modules.pop("vllm.envs", None)
++
++    def _cleanup():
++        for name, prev in saved.items():
++            if prev is None:
++                sys.modules.pop(name, None)
++            else:
++                sys.modules[name] = prev
++
++    try:
++        spec = importlib.util.spec_from_file_location(
++            "_tra173_compressor_under_test", SOURCE
++        )
++        mod = importlib.util.module_from_spec(spec)
++        sys.modules["_tra173_compressor_under_test"] = mod
++        spec.loader.exec_module(mod)
++        return mod, launches, allocs, _FakeTensor, _cleanup
++    except BaseException:
++        _cleanup()
++        raise
++
++
++class CompressorPrefillCpuContractTests(unittest.TestCase):
++    def test_ast_and_decode_path_invariants(self):
++        src = SOURCE.read_text(encoding="utf-8")
++        tree = ast.parse(src)
++
++        top_assigns = [
++            n for n in tree.body
++            if not isinstance(
++                n, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.Expr)
++            )
++        ]
++        self.assertEqual(
++            top_assigns,
++            [],
++            "Top-level statements outside defs break rsipod zero-outside-changes hot-swap",
++        )
++
++        funcs = {
++            n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)
++        }
++        for name in (
++            "_bf16_fp32_splitk_kernel",
++            "_splitk_reduce_fp32_kernel",
++            "_bf16_fp32_prefill_kernel",
++            "_batch_invariant_enabled",
++            "supported",
++            "bf16_to_fp32_mm",
++        ):
++            self.assertIn(name, funcs)
++
++        # Decode kernels remain untouched in signature and Split-K structure.
++        splitk_args = [a.arg for a in funcs["_bf16_fp32_splitk_kernel"].args.args]
++        self.assertEqual(
++            splitk_args,
++            [
++                "A_ptr", "B_ptr", "P_ptr", "M", "N", "K",
++                "stride_am", "stride_bk", "stride_bn",
++                "BM", "BN", "BK", "SPLIT_K",
++            ],
++        )
++        reduce_args = [a.arg for a in funcs["_splitk_reduce_fp32_kernel"].args.args]
++        self.assertEqual(
++            reduce_args,
++            ["P_ptr", "C_ptr", "M", "N", "SPLIT_K", "BN"],
++        )
++
++        # Prefill kernel uses tl.int64 index arithmetic, m_mask bounds guard, and tl.dot.
++        prefill_fn = funcs["_bf16_fp32_prefill_kernel"]
++        prefill_args = [a.arg for a in prefill_fn.args.args]
++        self.assertEqual(
++            prefill_args,
++            [
++                "A_ptr", "B_ptr", "C_ptr", "M", "N", "K",
++                "stride_am", "stride_bk", "stride_bn", "stride_cm",
++                "BM", "BN", "BK", "GROUP_SIZE_M",
++            ],
++        )
++        prefill_src = ast.get_source_segment(src, prefill_fn)
++        self.assertIsNotNone(prefill_src)
++        self.assertIn("tl.int64", prefill_src)
++        self.assertIn("m_mask = offs_m < M", prefill_src)
++        self.assertIn("mask=m_mask[:, None]", prefill_src)
++        self.assertIn("tl.dot(a, b, acc=acc)", prefill_src)
++
++    def test_supported_admission_and_rejection_boundaries(self):
++        old_env = os.environ.get("VLLM_BATCH_INVARIANT")
++        os.environ["VLLM_BATCH_INVARIANT"] = "0"
++        mod, _, _, Tensor, cleanup = _load_under_stub(vllm_batch_invariant=False)
++        try:
++            for m in (1, 30, 128, 256, 257, 511, 1024, 4096, 16384, 32768):
++                for n in (512, 1024):
++                    x = Tensor((m, 5120))
++                    w = Tensor((n, 5120))
++                    self.assertTrue(
++                        mod.supported(x, w),
++                        f"expected supported for M={m}, N={n}",
++                    )
++
++            # Out-of-range M, bad K, bad N, non-bf16, non-cuda, non-contig, wrong ndim
++            w512 = Tensor((512, 5120))
++            self.assertFalse(mod.supported(Tensor((0, 5120)), w512))
++            self.assertFalse(mod.supported(Tensor((32769, 5120)), w512))
++            self.assertFalse(mod.supported(Tensor((4096, 4096)), w512))
++            self.assertFalse(mod.supported(Tensor((4096, 5120)), Tensor((256, 5120))))
++            self.assertFalse(mod.supported(Tensor((4096, 5120)), Tensor((768, 5120))))
++            self.assertFalse(mod.supported(Tensor((4096, 5120), dtype="float16"), w512))
++            self.assertFalse(mod.supported(Tensor((4096, 5120), is_cuda=False), w512))
++            self.assertFalse(mod.supported(Tensor((4096, 5120), device="cuda:1"), w512))
++            self.assertFalse(mod.supported(Tensor((4096, 5120), contiguous=False), w512))
++            self.assertFalse(mod.supported(Tensor((1, 4096, 5120)), w512))
++            self.assertFalse(mod.supported("not-a-tensor", w512))
++        finally:
++            cleanup()
++            if old_env is None:
++                os.environ.pop("VLLM_BATCH_INVARIANT", None)
++            else:
++                os.environ["VLLM_BATCH_INVARIANT"] = old_env
++
++    def test_supported_rejects_guards_and_non_gfx938(self):
++        old_env = os.environ.get("VLLM_BATCH_INVARIANT")
++        os.environ["VLLM_BATCH_INVARIANT"] = "0"
++        try:
++            for kwargs in (
++                {"hip": None},
++                {"gcn_arch": "gfx936:sramecc+"},
++                {"gcn_arch": "gfx942"},
++                {"grad_enabled": True},
++                {"autocast_enabled": True},
++                {"vllm_batch_invariant": True},
++            ):
++                mod, _, _, Tensor, cleanup = _load_under_stub(**kwargs)
++                try:
++                    self.assertFalse(
++                        mod.supported(Tensor((4096, 5120)), Tensor((512, 5120))),
++                        f"expected reject for {kwargs}",
++                    )
++                finally:
++                    cleanup()
++
++            os.environ["VLLM_BATCH_INVARIANT"] = "1"
++            mod, _, _, Tensor, cleanup = _load_under_stub(vllm_batch_invariant=False)
++            try:
++                self.assertFalse(
++                    mod.supported(Tensor((4096, 5120)), Tensor((512, 5120)))
++                )
++            finally:
++                cleanup()
++        finally:
++            if old_env is None:
++                os.environ.pop("VLLM_BATCH_INVARIANT", None)
++            else:
++                os.environ["VLLM_BATCH_INVARIANT"] = old_env
++
++    def test_decode_splitk_and_prefill_dispatch_contracts(self):
++        old_env = os.environ.get("VLLM_BATCH_INVARIANT")
++        os.environ["VLLM_BATCH_INVARIANT"] = "0"
++        mod, launches, allocs, Tensor, cleanup = _load_under_stub(
++            vllm_batch_invariant=False
++        )
++        try:
++            with self.assertRaises(ValueError):
++                mod.bf16_to_fp32_mm(Tensor((32769, 5120)), Tensor((512, 5120)))
++
++            # Decode path (0 < M <= 256): Split-K + reduce unchanged
++            for m, n, expected_sk in (
++                (1, 512, 8),
++                (30, 1024, 8),
++                (128, 512, 8),
++                (128, 1024, 4),
++                (256, 512, 4),
++                (256, 1024, 4),
++            ):
++                launches.clear()
++                allocs.clear()
++                x = Tensor((m, 5120))
++                w = Tensor((n, 5120))
++                out = mod.bf16_to_fp32_mm(x, w)
++                self.assertEqual(out.shape, (m, n))
++                self.assertEqual(
++                    [l[0] for l in launches],
++                    ["_bf16_fp32_splitk_kernel", "_splitk_reduce_fp32_kernel"],
++                )
++                self.assertEqual(
++                    allocs,
++                    [((expected_sk, m, n), "float32", "cuda:0"), ((m, n), "float32", "cuda:0")],
++                )
++                k1_name, k1_grid, _, k1_kw = launches[0]
++                self.assertEqual(k1_grid, ((m + 31) // 32, n // 64, expected_sk))
++                self.assertEqual(
++                    k1_kw,
++                    {
++                        "BM": 32, "BN": 64, "BK": 64, "SPLIT_K": expected_sk,
++                        "num_warps": 4, "matrix_instr_nonkdim": 16,
++                    },
++                )
++
++            # Prefill path (256 < M <= 32768): single-stage kernel, zero workspace buffer
++            for m in (257, 511, 1024, 4096, 8192, 16384, 32768):
++                for n in (512, 1024):
++                    launches.clear()
++                    allocs.clear()
++                    x = Tensor((m, 5120))
++                    w = Tensor((n, 5120))
++                    out = mod.bf16_to_fp32_mm(x, w)
++                    self.assertEqual(out.shape, (m, n))
++                    self.assertEqual(out.dtype, "float32")
++                    self.assertEqual(allocs, [((m, n), "float32", "cuda:0")])
++                    self.assertEqual(len(launches), 1)
++                    kname, grid, args, kw = launches[0]
++                    self.assertEqual(kname, "_bf16_fp32_prefill_kernel")
++                    expected_grid = (((m + 127) // 128) * (n // 128),)
++                    self.assertEqual(grid, expected_grid)
++                    self.assertEqual(args[3:], (m, n, 5120, 5120, 1, 5120, n))
++                    self.assertEqual(
++                        kw,
++                        {
++                            "BM": 128,
++                            "BN": 128,
++                            "BK": 64,
++                            "GROUP_SIZE_M": 8,
++                            "num_warps": 8,
++                            "num_stages": 2,
++                            "matrix_instr_nonkdim": 16,
++                        },
++                    )
++        finally:
++            cleanup()
++            if old_env is None:
++                os.environ.pop("VLLM_BATCH_INVARIANT", None)
++            else:
++                os.environ["VLLM_BATCH_INVARIANT"] = old_env
++
++    def test_prefill_swizzle_bijection_and_bounds_safety(self):
++        bm, bn, group_size_m = 128, 128, 8
++        for m in (257, 384, 511, 1024, 1537, 4096, 32768):
++            for n in (512, 1024):
++                num_pid_m = (m + bm - 1) // bm
++                num_pid_n = n // bn
++                num_pid_in_group = group_size_m * num_pid_n
++                seen = []
++                for pid in range(num_pid_m * num_pid_n):
++                    group_id = pid // num_pid_in_group
++                    first_pid_m = group_id * group_size_m
++                    group_size_m_cur = min(num_pid_m - first_pid_m, group_size_m)
++                    pid_m = first_pid_m + ((pid % num_pid_in_group) % group_size_m_cur)
++                    pid_n = (pid % num_pid_in_group) // group_size_m_cur
++                    seen.append((pid_m, pid_n))
++                    # Check row & column bounds with m_mask
++                    for dm in range(bm):
++                        row = pid_m * bm + dm
++                        if row < m:
++                            self.assertGreaterEqual(row, 0)
++                            self.assertLess(row, m)
++                    for dn in range(bn):
++                        col = pid_n * bn + dn
++                        self.assertGreaterEqual(col, 0)
++                        self.assertLess(col, n)
++
++                expected = [
++                    (pm, pn)
++                    for pm in range(num_pid_m)
++                    for pn in range(num_pid_n)
++                ]
++                self.assertEqual(len(seen), len(expected))
++                self.assertEqual(set(seen), set(expected))
++
++    def test_prefill_addressing_and_tail_mask_numerical_oracle(self):
++        # Verify the exact prefill pointer strides (stride_am=K, stride_bk=1,
++        # stride_bn=K, stride_cm=N) and m_mask=offs_m<M on an uneven row count.
++        m, n, k = 259, 512, 128
++        bm, bn, bk, group_size_m = 128, 128, 64, 8
++        # Include sentinel rows past M in flat A buffer to detect masked read leaks.
++        a_rows_alloc = ((m + bm - 1) // bm) * bm
++        a_flat = [0.0] * (a_rows_alloc * k)
++        b_flat = [0.0] * (n * k)
++        c_flat = [-999.0] * (m * n)
++
++        probe_rows = (0, 127, 128, 255, 256, 258)
++        for r in probe_rows:
++            for c in range(k):
++                a_flat[r * k + c] = ((r + 1) % 7 - 3) * 0.25 + ((c % 5) - 2) * 0.125
++        # Sentinel non-zero values in padded rows [m, a_rows_alloc)
++        for r in range(m, a_rows_alloc):
++            for c in range(k):
++                a_flat[r * k + c] = 1e6
++        for col in (0, 1, 127, 128, 511):
++            for c in range(k):
++                b_flat[col * k + c] = ((col + c) % 9 - 4) * 0.125
++
++        num_pid_m = (m + bm - 1) // bm
++        num_pid_n = n // bn
++        num_pid_in_group = group_size_m * num_pid_n
++        for pid in range(num_pid_m * num_pid_n):
++            group_id = pid // num_pid_in_group
++            first_pid_m = group_id * group_size_m
++            group_size_m_cur = min(num_pid_m - first_pid_m, group_size_m)
++            pid_m = first_pid_m + ((pid % num_pid_in_group) % group_size_m_cur)
++            pid_n = (pid % num_pid_in_group) // group_size_m_cur
++
++            offs_m = [pid_m * bm + i for i in range(bm)]
++            offs_n = [pid_n * bn + j for j in range(bn)]
++            acc = [[0.0] * bn for _ in range(bm)]
++            for k_base in range(0, k, bk):
++                for i, rm in enumerate(offs_m):
++                    m_ok = rm < m
++                    for r in range(bk):
++                        av = a_flat[rm * k + (k_base + r)] if m_ok else 0.0
++                        if av == 0.0:
++                            continue
++                        for j, cn in enumerate(offs_n):
++                            bv = b_flat[(k_base + r) * 1 + cn * k]
++                            acc[i][j] += av * bv
++            for i, rm in enumerate(offs_m):
++                if rm < m:
++                    for j, cn in enumerate(offs_n):
++                        c_flat[rm * n + cn] = acc[i][j]
++
++        for r in range(m):
++            for cn in (0, 1, 127, 128, 511):
++                ref = sum(a_flat[r * k + idx] * b_flat[cn * k + idx] for idx in range(k))
++                self.assertAlmostEqual(c_flat[r * n + cn], ref, places=5)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/vllm-hcu/tests/vllm033/test_tra173_compressor_attention_cpu.py b/vllm-hcu/tests/vllm033/test_tra173_compressor_attention_cpu.py
+new file mode 100644
+index 0000000..32d0051
+--- /dev/null
++++ b/vllm-hcu/tests/vllm033/test_tra173_compressor_attention_cpu.py
+@@ -0,0 +1,436 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright (c) 2026 Hygon Information Technology Co., Ltd.
++"""CPU contract tests for DeepSeek-V4 PCP prefill compressor routing (TRA-173 v2)."""
++
++from __future__ import annotations
++
++import ast
++from contextlib import contextmanager
++import importlib.util
++from pathlib import Path
++import sys
++import types
++import unittest
++
++REPO_ROOT = Path(__file__).resolve().parents[2]
++PATCH_PATH = (
++    REPO_ROOT
++    / "vllm_hcu"
++    / "patch"
++    / "worker"
++    / "core_fix"
++    / "patch_deepseek_v4_attention.py"
++)
++
++
++class _FakeTensor:
++    def __init__(self, shape, dtype="bf16", device="cuda", contiguous=True):
++        self.shape = tuple(shape)
++        self.dtype = dtype
++        self.device = types.SimpleNamespace(type=device, index=0)
++        self.is_cuda = device == "cuda"
++        self._contiguous = contiguous
++
++    @property
++    def ndim(self) -> int:
++        return len(self.shape)
++
++    @property
++    def T(self) -> "_FakeTensor":
++        return _FakeTensor(
++            (self.shape[1], self.shape[0]),
++            dtype=self.dtype,
++            device=self.device.type,
++            contiguous=False,
++        )
++
++    def is_contiguous(self) -> bool:
++        return self._contiguous
++
++    def stride(self, dim: int | None = None):
++        s = (self.shape[1], 1) if self.ndim == 2 else (1,)
++        return s if dim is None else s[dim]
++
++
++class _NoOpGrad:
++    def __call__(self, fn):
++        return fn
++
++    def __enter__(self):
++        return None
++
++    def __exit__(self, *args):
++        return False
++
++
++def _pkg(name: str) -> types.ModuleType:
++    mod = types.ModuleType(name)
++    mod.__path__ = []
++    return mod
++
++
++def _load_patch_with_stubs(triton_mod_impl=None, *, fail_triton_import: bool = False):
++    saved_modules = sys.modules.copy()
++    calls: list[tuple] = []
++
++    torch_mod = types.ModuleType("torch")
++    torch_mod.Tensor = _FakeTensor
++    torch_mod.bfloat16 = "bf16"
++    torch_mod.float32 = "fp32"
++    torch_mod.uint8 = "uint8"
++    torch_mod.int32 = "int32"
++    torch_mod.int64 = "int64"
++    torch_mod.version = types.SimpleNamespace(hip="6.2.0")
++    torch_mod.no_grad = lambda: _NoOpGrad()
++    torch_mod.nn = types.SimpleNamespace(Module=object, Parameter=object)
++    torch_mod.is_grad_enabled = lambda: False
++    torch_mod.is_autocast_enabled = lambda *args: False
++    torch_mod.empty = lambda shape, **kw: _FakeTensor(
++        shape, dtype=kw.get("dtype", "fp32")
++    )
++
++    def _fake_mm(x, rhs, out_dtype=None):
++        calls.append(("torch.mm", x.shape, rhs.shape, out_dtype))
++        return _FakeTensor((x.shape[0], rhs.shape[1]), dtype="fp32")
++
++    def _fake_hcu_linear(x, nt):
++        calls.append(("hcu_linear_bf16_fp32", x.shape, nt.shape))
++        return _FakeTensor((x.shape[0], nt.shape[0]), dtype="fp32")
++
++    torch_mod.mm = _fake_mm
++    torch_mod.cuda = types.SimpleNamespace(
++        get_device_properties=lambda _idx: types.SimpleNamespace(
++            gcnArchName="gfx938:sramecc+:xnack-"
++        )
++    )
++    torch_mod.ops = types.SimpleNamespace(
++        vllm=types.SimpleNamespace(hcu_linear_bf16_fp32=_fake_hcu_linear)
++    )
++
++    class _DeepseekV4Attention:
++        def __init__(
++            self,
++            vllm_config,
++            prefix,
++            topk_indices_buffer=None,
++            aux_stream_list=None,
++        ):
++            pass
++
++        def forward(self, positions, hidden_states, llama_4_scaling=None):
++            pass
++
++        def _run_parallel_input_projections(self, hidden_states):
++            raise NotImplementedError
++
++        def _fused_qnorm_rope_kv_insert(self, q, kv, positions, attn_metadata):
++            pass
++
++    def _execute_in_parallel(primary_fn, aux_fns, *args, **kwargs):
++        primary = primary_fn()
++        aux = [fn() if fn is not None else None for fn in aux_fns]
++        return primary, aux
++
++    fake_attention_mod = types.ModuleType("vllm.models.deepseek_v4.attention")
++    fake_attention_mod.DeepseekV4Attention = _DeepseekV4Attention
++    fake_attention_mod.execute_in_parallel = _execute_in_parallel
++    fake_attention_mod.envs = types.SimpleNamespace(
++        VLLM_MULTI_STREAM_GEMM_TOKEN_THRESHOLD=256
++    )
++
++    common_mod = types.ModuleType("vllm_hcu.patch.worker.core_fix._common")
++
++    class PatchCompatibilityError(RuntimeError):
++        pass
++
++    common_mod.PatchCompatibilityError = PatchCompatibilityError
++    common_mod.load_exact_module = lambda *args, **kwargs: fake_attention_mod
++    common_mod.require_callable = lambda obj, attr, sym: getattr(obj, attr)
++    common_mod.require_class = lambda mod, name, sym: getattr(mod, name)
++    common_mod.require_exact_signature = lambda *args, **kwargs: None
++
++    stubs = {
++        "torch": torch_mod,
++        "vllm_hcu": _pkg("vllm_hcu"),
++        "vllm_hcu.platforms": _pkg("vllm_hcu.platforms"),
++        "vllm_hcu.platforms.envs": types.SimpleNamespace(
++            VLLM_MULTI_STREAM_GEMM_TOKEN_THRESHOLD=256,
++            custom_ops_enabled=lambda: True,
++            VLLM_HCU_COMPRESSOR_GEMM_BACKEND="blaslt",
++        ),
++        "vllm_hcu.platforms.hcu": types.SimpleNamespace(on_gfx938=lambda: True),
++        "vllm_hcu.utils": _pkg("vllm_hcu.utils"),
++        "vllm_hcu.utils.bf16_fp32_gemm": types.ModuleType(
++            "vllm_hcu.utils.bf16_fp32_gemm"
++        ),
++        "vllm_hcu.patch": _pkg("vllm_hcu.patch"),
++        "vllm_hcu.patch.worker": _pkg("vllm_hcu.patch.worker"),
++        "vllm_hcu.patch.worker.core_fix": _pkg("vllm_hcu.patch.worker.core_fix"),
++        "vllm_hcu.patch.worker.core_fix._common": common_mod,
++    }
++
++    if fail_triton_import:
++        hcu_adapter_pkg = _pkg("hcu_adapter")
++        hcu_kernels_pkg = _pkg("hcu_adapter.kernels")
++        stubs["hcu_adapter"] = hcu_adapter_pkg
++        stubs["hcu_adapter.kernels"] = hcu_kernels_pkg
++    else:
++        hcu_adapter_pkg = _pkg("hcu_adapter")
++        hcu_kernels_pkg = _pkg("hcu_adapter.kernels")
++        if triton_mod_impl is None:
++            triton_mod_impl = types.ModuleType(
++                "hcu_adapter.kernels.compressor_gemm_triton"
++            )
++
++            def _supported(x, w):
++                ok = (
++                    0 < x.shape[0] <= 32768
++                    and x.shape[1] == 5120
++                    and w.shape[1] == 5120
++                    and w.shape[0] in (512, 1024)
++                    and x.is_contiguous()
++                    and w.is_contiguous()
++                )
++                calls.append(("triton.supported", x.shape, w.shape, ok))
++                return ok
++
++            def _mm(x, w):
++                calls.append(("triton.bf16_to_fp32_mm", x.shape, w.shape))
++                return _FakeTensor((x.shape[0], w.shape[0]), dtype="fp32")
++
++            triton_mod_impl.supported = _supported
++            triton_mod_impl.bf16_to_fp32_mm = _mm
++        hcu_kernels_pkg.compressor_gemm_triton = triton_mod_impl
++        stubs["hcu_adapter"] = hcu_adapter_pkg
++        stubs["hcu_adapter.kernels"] = hcu_kernels_pkg
++        stubs["hcu_adapter.kernels.compressor_gemm_triton"] = triton_mod_impl
++
++    @contextmanager
++    def _ctx():
++        # Block real sys.path lookup for hcu_adapter when simulating ImportError.
++        saved_meta = list(sys.meta_path)
++        try:
++            for k in list(sys.modules):
++                if k == "hcu_adapter" or k.startswith("hcu_adapter."):
++                    sys.modules.pop(k, None)
++            sys.modules.update(stubs)
++            if fail_triton_import:
++                sys.modules["hcu_adapter.kernels.compressor_gemm_triton"] = None  # type: ignore[assignment]
++            spec = importlib.util.spec_from_file_location(
++                "vllm_hcu.patch.worker.core_fix.patch_deepseek_v4_attention",
++                str(PATCH_PATH),
++            )
++            assert spec is not None and spec.loader is not None
++            patch_mod = importlib.util.module_from_spec(spec)
++            sys.modules[
++                "vllm_hcu.patch.worker.core_fix.patch_deepseek_v4_attention"
++            ] = patch_mod
++            spec.loader.exec_module(patch_mod)
++            yield patch_mod, fake_attention_mod, calls, torch_mod
++        finally:
++            sys.meta_path[:] = saved_meta
++            sys.modules.clear()
++            sys.modules.update(saved_modules)
++
++    return _ctx()
++
++
++class TestTra173CompressorAttentionCpu(unittest.TestCase):
++    def test_compressor_mm_nt_routes_to_compressor_gemm_triton(self):
++        with _load_patch_with_stubs() as (patch_mod, _attn_mod, calls, _torch):
++            for m, n in ((4096, 1024), (4096, 512), (64, 1024), (32768, 1024)):
++                calls.clear()
++                x = _FakeTensor((m, 5120))
++                linear = types.SimpleNamespace(weight=_FakeTensor((n, 5120)))
++                out = patch_mod._compressor_mm(x, linear)
++                self.assertEqual(out.shape, (m, n))
++                self.assertEqual(
++                    calls,
++                    [
++                        ("triton.supported", (m, 5120), (n, 5120), True),
++                        ("triton.bf16_to_fp32_mm", (m, 5120), (n, 5120)),
++                    ],
++                )
++
++    def test_compressor_mm_nn_layout_uses_torch_mm(self):
++        with _load_patch_with_stubs() as (patch_mod, _attn_mod, calls, torch_mod):
++            x = _FakeTensor((4096, 5120))
++            linear = types.SimpleNamespace(weight=_FakeTensor((5120, 1024)))
++            out = patch_mod._compressor_mm(x, linear)
++            self.assertEqual(out.shape, (4096, 1024))
++            self.assertEqual(
++                calls,
++                [("torch.mm", (4096, 5120), (5120, 1024), torch_mod.float32)],
++            )
++
++    def test_compressor_mm_nt_buffer_uses_hcu_linear(self):
++        with _load_patch_with_stubs() as (patch_mod, _attn_mod, calls, _torch):
++            x = _FakeTensor((4096, 5120))
++            linear = types.SimpleNamespace(
++                weight=_FakeTensor((5120, 1024)),
++                _vllm_hcu_compressor_nt_weight=_FakeTensor((1024, 5120)),
++            )
++            out = patch_mod._compressor_mm(x, linear)
++            self.assertEqual(out.shape, (4096, 1024))
++            self.assertEqual(
++                calls,
++                [("hcu_linear_bf16_fp32", (4096, 5120), (1024, 5120))],
++            )
++
++    def test_compressor_mm_fallbacks_import_error_and_unsupported(self):
++        with _load_patch_with_stubs(fail_triton_import=True) as (
++            patch_mod,
++            _attn_mod,
++            calls,
++            torch_mod,
++        ):
++            x = _FakeTensor((4096, 5120))
++            linear = types.SimpleNamespace(weight=_FakeTensor((1024, 5120)))
++            out = patch_mod._compressor_mm(x, linear)
++            self.assertEqual(out.shape, (4096, 1024))
++            self.assertEqual(
++                calls,
++                [("torch.mm", (4096, 5120), (5120, 1024), torch_mod.float32)],
++            )
++
++        with _load_patch_with_stubs() as (patch_mod, _attn_mod, calls, torch_mod):
++            for x_shape, w_shape, contig in (
++                ((32769, 5120), (1024, 5120), True),
++                ((4096, 5120), (768, 5120), True),
++                ((4096, 5120), (1024, 5120), False),
++            ):
++                calls.clear()
++                x = _FakeTensor(x_shape, contiguous=contig)
++                linear = types.SimpleNamespace(weight=_FakeTensor(w_shape))
++                out = patch_mod._compressor_mm(x, linear)
++                self.assertEqual(out.shape, (x_shape[0], w_shape[0]))
++                self.assertEqual(
++                    calls,
++                    [
++                        ("triton.supported", x_shape, w_shape, False),
++                        (
++                            "torch.mm",
++                            x_shape,
++                            (w_shape[1], w_shape[0]),
++                            torch_mod.float32,
++                        ),
++                    ],
++                )
++
++    def test_hcu_run_parallel_input_projections_dispatches_both_compressors(self):
++        with _load_patch_with_stubs() as (patch_mod, attn_mod, calls, _torch):
++            self.assertTrue(patch_mod.apply_to_module(attn_mod))
++            cls = attn_mod.DeepseekV4Attention
++            attn = cls.__new__(cls)
++            attn.aux_stream_list = None
++            attn.ln_events = [None, None, None, None]
++            attn._fused_wqa_wkv_gemm = lambda h: (
++                calls.append(("fused_wqa_wkv", h.shape)),
++                "QR_KV",
++            )[1]
++            attn.compressor = types.SimpleNamespace(
++                fused_wkv_wgate=types.SimpleNamespace(weight=_FakeTensor((1024, 5120)))
++            )
++            attn.indexer = types.SimpleNamespace(
++                weights_proj=lambda h: (
++                    calls.append(("weights_proj", h.shape)),
++                    ("W_PROJ", None),
++                )[1],
++                compressor=types.SimpleNamespace(
++                    fused_wkv_wgate=types.SimpleNamespace(weight=_FakeTensor((512, 5120)))
++                ),
++            )
++
++            qr_kv, kv_score, idx_kv_score, idx_w = attn._run_parallel_input_projections(
++                _FakeTensor((4096, 5120))
++            )
++            self.assertEqual(qr_kv, "QR_KV")
++            self.assertEqual(kv_score.shape, (4096, 1024))
++            self.assertEqual(idx_kv_score.shape, (4096, 512))
++            self.assertEqual(idx_w, "W_PROJ")
++            self.assertFalse(any(c[0] == "torch.mm" for c in calls))
++            self.assertEqual(
++                [c for c in calls if c[0] == "triton.bf16_to_fp32_mm"],
++                [
++                    ("triton.bf16_to_fp32_mm", (4096, 5120), (1024, 5120)),
++                    ("triton.bf16_to_fp32_mm", (4096, 5120), (512, 5120)),
++                ],
++            )
++
++    def test_hot_swap_prebound_method_and_ast_single_function_scope(self):
++        tree = ast.parse(PATCH_PATH.read_text(encoding="utf-8"))
++        compressor_mm_nodes = [
++            node
++            for node in tree.body
++            if isinstance(node, ast.FunctionDef) and node.name == "_compressor_mm"
++        ]
++        self.assertEqual(len(compressor_mm_nodes), 1)
++        fn_node = compressor_mm_nodes[0]
++        nested = [
++            type(child).__name__
++            for child in ast.walk(fn_node)
++            if child is not fn_node
++            and isinstance(
++                child,
++                (
++                    ast.FunctionDef,
++                    ast.AsyncFunctionDef,
++                    ast.Lambda,
++                    ast.GeneratorExp,
++                    ast.ListComp,
++                    ast.SetComp,
++                    ast.DictComp,
++                ),
++            )
++        ]
++        self.assertEqual(nested, [])
++
++        with _load_patch_with_stubs() as (patch_mod, attn_mod, calls, torch_mod):
++            self.assertTrue(patch_mod.apply_to_module(attn_mod))
++            cls = attn_mod.DeepseekV4Attention
++            prebound = cls.__dict__["_run_parallel_input_projections"]
++            attn = cls.__new__(cls)
++            attn.aux_stream_list = None
++            attn.ln_events = [None, None, None, None]
++            attn._fused_wqa_wkv_gemm = lambda _h: "QR_KV"
++            attn.compressor = types.SimpleNamespace(
++                fused_wkv_wgate=types.SimpleNamespace(weight=_FakeTensor((1024, 5120)))
++            )
++            attn.indexer = None
++
++            # Emulate pre-swap baseline behavior with 0 free vars (global lookup).
++            legacy_src = (
++                "def _legacy_compressor_mm(hidden_states, linear):\n"
++                "    weight = linear.weight\n"
++                "    nt = getattr(linear, _COMPRESSOR_NT_BUFFER, None)\n"
++                "    if nt is not None:\n"
++                "        return torch.ops.vllm.hcu_linear_bf16_fp32(hidden_states, nt)\n"
++                "    nn_layout = weight.shape[0] == hidden_states.shape[-1]\n"
++                "    rhs = weight if nn_layout else weight.T\n"
++                "    return torch.mm(hidden_states, rhs, out_dtype=torch.float32)\n"
++            )
++            legacy_ns: dict[str, object] = {}
++            exec(compile(legacy_src, "<legacy>", "exec"), legacy_ns)
++            legacy_fn = legacy_ns["_legacy_compressor_mm"]
++            assert isinstance(legacy_fn, types.FunctionType)
++
++            new_code = patch_mod._compressor_mm.__code__
++            try:
++                patch_mod._compressor_mm.__code__ = legacy_fn.__code__
++                prebound(attn, _FakeTensor((4096, 5120)))
++                self.assertEqual([c[0] for c in calls], ["torch.mm"])
++
++                # Hot-swap _compressor_mm.__code__ in place; prebound method must switch immediately.
++                calls.clear()
++                patch_mod._compressor_mm.__code__ = new_code
++                prebound(attn, _FakeTensor((4096, 5120)))
++                self.assertEqual(
++                    [c[0] for c in calls],
++                    ["triton.supported", "triton.bf16_to_fp32_mm"],
++                )
++            finally:
++                patch_mod._compressor_mm.__code__ = new_code
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/vllm-hcu/vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py b/vllm-hcu/vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py
+index 40f57cb..6b670f0 100644
+--- a/vllm-hcu/vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py
++++ b/vllm-hcu/vllm_hcu/patch/worker/core_fix/patch_deepseek_v4_attention.py
+@@ -141,6 +141,13 @@ def _compressor_mm(hidden_states: torch.Tensor, linear) -> torch.Tensor:
+     if nt is not None:
+         return torch.ops.vllm.hcu_linear_bf16_fp32(hidden_states, nt)
+     nn_layout = weight.shape[0] == hidden_states.shape[-1]
++    if not nn_layout:
++        try:
++            from hcu_adapter.kernels import compressor_gemm_triton as mod
++        except ImportError:
++            mod = None
++        if mod is not None and mod.supported(hidden_states, weight):
++            return mod.bf16_to_fp32_mm(hidden_states, weight)
+     rhs = weight if nn_layout else weight.T
+     return torch.mm(hidden_states, rhs, out_dtype=torch.float32)
+ 

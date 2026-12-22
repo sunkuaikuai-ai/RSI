@@ -1,0 +1,246 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_topk_lightop.py b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_topk_lightop.py
+new file mode 100644
+index 0000000..79c717f
+--- /dev/null
++++ b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_topk_lightop.py
+@@ -0,0 +1,159 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Direct LightOp ragged TopK for prefill without full-matrix score staging."""
++from __future__ import annotations
++
++from functools import cache
++import os
++
++import torch
++from vllm.triton_utils import tl, triton
++
++FAST_TOPK_ENV = 'VLLM_HCU_DSV41_FAST_PREFILL_TOPK'
++WIDE_1024_ENV = 'VLLM_HCU_DSV41_FAST_PREFILL_TOPK_WIDE_1024'
++
++_SUPPORTED_K = (256, 512, 1024, 2048)
++_WIDE_1024_MIN_WIDTH = 32769
++_MAX_WIDTH = 2**31 - 1 - 1023
++
++
++@cache
++def _load_ragged_topk():
++    try:
++        from lightop.fuse_topk_transform import topk_transform_ragged_v2
++    except Exception:
++        return None
++    return topk_transform_ragged_v2 if callable(topk_transform_ragged_v2) else None
++
++
++@cache
++def _supported_wave64_device(device_index: int) -> bool:
++    if torch.version.hip is None:
++        return False
++    props = torch.cuda.get_device_properties(device_index)
++    arch = getattr(props, 'gcnArchName', '').split(':', 1)[0]
++    return arch in ('gfx936', 'gfx938', 'gfx942', 'gfx950')
++
++
++def fast_prefill_topk_enabled() -> bool:
++    if os.environ.get(FAST_TOPK_ENV, '1') != '1':
++        return False
++    return _load_ragged_topk() is not None
++
++
++@triton.jit
++def _radix_key(value):
++    bits = value.to(tl.uint32, bitcast=True)
++    key = tl.where((bits & 0x80000000) != 0, ~bits, bits ^ 0x80000000)
++    # Collapse -0.0 (0x7fffffff) to +0.0 (0x80000000) so signed zeros tie cleanly.
++    key = tl.where(key == 0x7fffffff, 0x80000000, key)
++    return tl.where((bits & 0x7fffffff) > 0x7f800000, 0xffffffff, key).to(tl.uint32)
++
++
++@triton.jit(do_not_specialize=['WIDTH', 'XROW'])
++def _finalize_prefill_topk_kernel(
++    X,
++    Candidates,
++    Starts,
++    Lengths,
++    Out,
++    WIDTH,
++    XROW,
++    K_IN: tl.constexpr,
++    K_OUT: tl.constexpr,
++):
++    row = tl.program_id(0).to(tl.int64)
++    lane = tl.arange(0, K_IN)
++    local_idx = tl.load(Candidates + row * K_IN + lane)
++    start = tl.load(Starts + row)
++    length = tl.load(Lengths + row)
++    abs_col = start + local_idx
++    in_range = (local_idx >= 0) & (local_idx < length) & (abs_col >= 0) & (abs_col < WIDTH)
++    value = tl.load(X + row * XROW + abs_col.to(tl.int64), in_range, other=-float('inf'))
++    valid = in_range & (value != -float('inf'))
++    if length <= K_OUT:
++        ordered = tl.sort(tl.where(valid, local_idx, 2147483647), descending=False)
++        result = tl.where(ordered == 2147483647, -1, ordered)
++    else:
++        key = _radix_key(value)
++        # Break equal-score ties deterministically by smaller local index.
++        packed = (key.to(tl.uint64) << 32) | (~local_idx.to(tl.uint32)).to(tl.uint64)
++        ranked = tl.sort(tl.where(valid, packed, 0), descending=True)
++        selected = (~(ranked & 0xffffffff).to(tl.uint32)).to(tl.int32)
++        result = tl.where((ranked >> 32) == 0, -1, selected)
++    tl.store(Out + row * K_OUT + lane, result, lane < K_OUT)
++
++
++def try_lightop_prefill_topk(
++    logits: torch.Tensor,
++    starts: torch.Tensor,
++    lengths: torch.Tensor,
++    out: torch.Tensor,
++    *,
++    use_wide_1024: bool | None = None,
++) -> bool:
++    """Run direct LightOp ragged TopK on FP32 logits without full-matrix copy.
++
++    Selects top-k indices within ``[starts[r], starts[r] + lengths[r])`` for each
++    row, masks ``-inf`` entries to ``-1``, sorts short rows (``length <= k``)
++    ascending, and writes window-local ``int32`` indices into ``out``.
++    Returns ``False`` cleanly when disabled or outside supported geometry.
++    """
++    if not fast_prefill_topk_enabled():
++        return False
++    ragged_topk = _load_ragged_topk()
++    if ragged_topk is None:
++        return False
++    if (not logits.is_cuda or logits.ndim != 2 or logits.dtype != torch.float32
++            or logits.stride(1) != 1 or logits.stride(0) < logits.shape[1]
++            or logits.is_neg() or torch.cuda.is_current_stream_capturing()):
++        return False
++    rows, width = logits.shape
++    if rows <= 0 or width <= 0 or width > _MAX_WIDTH:
++        return False
++    if (out.ndim != 2 or out.shape[0] != rows or out.dtype != torch.int32
++            or not out.is_contiguous() or out.device != logits.device or out.is_neg()):
++        return False
++    k_out = out.shape[1]
++    if k_out not in _SUPPORTED_K:
++        return False
++    if (starts.shape != (rows,) or lengths.shape != (rows,)
++            or starts.dtype != torch.int32 or lengths.dtype != torch.int32
++            or not starts.is_contiguous() or not lengths.is_contiguous()
++            or starts.device != logits.device or lengths.device != logits.device
++            or starts.is_neg() or lengths.is_neg()):
++        return False
++    if not _supported_wave64_device(logits.device.index):
++        return False
++
++    wide_1024 = (
++        os.environ.get(WIDE_1024_ENV, '1') == '1'
++        if use_wide_1024 is None else use_wide_1024
++    )
++    # On gfx938, adaptive_topk_kernel<1024> is 22-35% faster than <512> at width > 32768.
++    k_in = 1024 if (k_out == 512 and wide_1024 and width >= _WIDE_1024_MIN_WIDTH) else k_out
++
++    bounded_starts = starts.clamp(0, width)
++    bounded_lens = lengths.clamp(min=0).minimum(width - bounded_starts)
++    offsets = torch.zeros_like(bounded_lens)
++    candidates = torch.empty((rows, k_in), dtype=torch.int32, device=logits.device)
++    ragged_topk(
++        logits,
++        bounded_lens,
++        out_offsets=offsets,
++        out_indices=candidates,
++        row_starts=bounded_starts,
++    )
++    warps = 4 if k_in <= 512 else 8
++    _finalize_prefill_topk_kernel[(rows,)](
++        logits,
++        candidates,
++        bounded_starts,
++        bounded_lens,
++        out,
++        width,
++        logits.stride(0),
++        K_IN=k_in,
++        K_OUT=k_out,
++        num_warps=warps,
++    )
++    return True
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+index 2ca7ed3..e7fedc2 100644
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+@@ -556,7 +556,10 @@ def execute(layer, hidden, query, weights):
+                 starts = torch.zeros_like(lengths)
+                 bank = None if candidates is None else candidates[row_start:row_end]
+                 selected = out[row_start:row_end]
++                from .dsv41.prefill_topk_lightop import try_lightop_prefill_topk
++
+                 if bank is not None:
++                    done = False
+                     if layer.candidate_write:
+                         kernel = optional_adapter_module(
+                             'hcu_adapter.kernels.indexer_prefill_candidates_triton')
+@@ -566,11 +569,23 @@ def execute(layer, hidden, query, weights):
+                             # The writer selects positions from the full causal
+                             # window. Only subsequent layers use the block mask.
+                             bank = None
+-                    _select(logits, starts, lengths, selected, bank,
+-                            layer.candidate_block_size, layer.candidate_write, bounded=True)
++                            done = try_lightop_prefill_topk(logits, starts, lengths, selected)
++                    else:
++                        mask_mod = optional_adapter_module(
++                            'hcu_adapter.kernels.indexer_live_mask_triton')
++                        mask_fn = getattr(mask_mod, 'mask_decode_candidates', None)
++                        if (mask_fn is not None
++                                and mask_fn(logits, lengths, bank, layer.candidate_block_size)):
++                            done = try_lightop_prefill_topk(logits, starts, lengths, selected)
++                            if not done:
++                                # Mask already applied; finish via _select without remasking.
++                                bank = None
++                    if not done:
++                        _select(logits, starts, lengths, selected, bank,
++                                layer.candidate_block_size, layer.candidate_write, bounded=True)
+                 else:
+-                    compact = False
+-                    if pages is not None and pages.has_cached_prefix:
++                    compact = try_lightop_prefill_topk(logits, starts, lengths, selected)
++                    if not compact and pages is not None and pages.has_cached_prefix:
+                         kernel = optional_adapter_module(
+                             'hcu_adapter.kernels.indexer_prefill_wide_topk_triton')
+                         compact = kernel is not None and kernel.select_wide_prefill_topk(
+diff --git a/vllm_hcu/v1/attention/ops/rocm_aiter_mla_sparse.py b/vllm_hcu/v1/attention/ops/rocm_aiter_mla_sparse.py
+index f20b621..09bd5ad 100644
+--- a/vllm_hcu/v1/attention/ops/rocm_aiter_mla_sparse.py
++++ b/vllm_hcu/v1/attention/ops/rocm_aiter_mla_sparse.py
+@@ -1413,6 +1413,33 @@ def _topk_indices_torch(
+         ends = torch.maximum(ends, starts)
+ 
+     row_lens = (ends - starts).clamp_min(0)
++    if (
++        logits.is_cuda
++        and logits.dtype == torch.float32
++        and topk_tokens in (256, 512, 1024, 2048)
++        and num_rows > 0
++        and logits.shape[1] > 0
++    ):
++        try:
++            from hcu_vllm_das.dsv41.prefill_topk_lightop import (
++                try_lightop_prefill_topk,
++            )
++        except Exception:
++            try_lightop_prefill_topk = None
++        if try_lightop_prefill_topk is not None:
++            fast_out = torch.empty(
++                (num_rows, topk_tokens),
++                dtype=torch.int32,
++                device=logits.device,
++            )
++            if try_lightop_prefill_topk(
++                logits,
++                starts.to(torch.int32).contiguous(),
++                row_lens.to(torch.int32).contiguous(),
++                fast_out,
++            ):
++                return fast_out
++
+     cols = torch.arange(logits.shape[1], device=logits.device)
+     valid = (cols.unsqueeze(0) >= starts.unsqueeze(1)) & (
+         cols.unsqueeze(0) < ends.unsqueeze(1)

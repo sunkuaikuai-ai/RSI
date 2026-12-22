@@ -1,0 +1,538 @@
+{
+  "startup": "ae9f97e0e40bfeb7abc396e7251279845790b976",
+  "R": "91863429787136bf305dadc451d88b1fd040be86",
+  "R_txn": "txn-77791cc0",
+  "Adapter": "6a1648f1389a5aeb3ca8bf8886215ccccdb494ba",
+  "torch": "2.12.1+cpu",
+  "triton": "3.9.0",
+  "target": [
+    [
+      "_combine_selectors",
+      127
+    ]
+  ],
+  "base_hash": "12c4aaca24735cda",
+  "cases": {
+    "stock": {
+      "R": [
+        [
+          "Core",
+          "Core"
+        ],
+        []
+      ],
+      "R+V": [
+        [
+          "V",
+          "V"
+        ],
+        []
+      ],
+      "exact_tensors": 18
+    },
+    "prepared_bounded": {
+      "R": [
+        [
+          "Core",
+          "Core"
+        ],
+        [],
+        [
+          "Core",
+          "Core"
+        ]
+      ],
+      "R+V": [
+        [
+          "V",
+          "V"
+        ],
+        [],
+        [
+          "V",
+          "V"
+        ]
+      ],
+      "exact_tensors": 27
+    },
+    "adapter_decline": {
+      "R": [
+        [
+          "Core",
+          "Core"
+        ],
+        []
+      ],
+      "R+V": [
+        [
+          "V",
+          "V"
+        ],
+        []
+      ],
+      "exact_tensors": 18
+    },
+    "pcp4": {
+      "R": [
+        [
+          "Core",
+          "Core"
+        ],
+        []
+      ],
+      "R+V": [
+        [
+          "Core",
+          "Core"
+        ],
+        []
+      ],
+      "exact_tensors": 18
+    },
+    "mixed_decode": {
+      "R": [
+        [
+          "Core",
+          "Core"
+        ],
+        [
+          "Core",
+          "Core"
+        ]
+      ],
+      "R+V": [
+        [
+          "Core",
+          "Core"
+        ],
+        [
+          "Core",
+          "Core"
+        ]
+      ],
+      "exact_tensors": 18
+    },
+    "strided_index": {
+      "R": [
+        [
+          "Core",
+          "Core"
+        ],
+        []
+      ],
+      "R+V": [
+        [
+          "Core",
+          "Core"
+        ],
+        []
+      ],
+      "exact_tensors": 18
+    },
+    "r_budget_exhausted": {
+      "R": [
+        [
+          "Core",
+          "Core"
+        ],
+        [
+          "Core",
+          "Core"
+        ]
+      ],
+      "R+V": [
+        [
+          "V",
+          "V"
+        ],
+        [
+          "V",
+          "V"
+        ]
+      ],
+      "exact_tensors": 18
+    }
+  },
+  "direct_interpreter_rows": {
+    "worker_stride_full_topk_internal_empty": 263,
+    "bounded_gather_zero_and_negative_warmup": 17
+  },
+  "kernel_launch_hook": {
+    "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264": 14
+  },
+  "R_reader_identity_and_cached_bindings_preserved": true,
+  "R_fingerprint_and_behavior_restored": true,
+  "receipts": {
+    "R": {
+      "prepare": {
+        "ok": true,
+        "findings": [],
+        "staged": {
+          "hcu_vllm_das.dsv41.prefill_workspace:_selector_context:118": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:_reused_prefill_selectors:123": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:_selector_reader:150": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:_selector_device:156": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:_selector_batch:162": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:layer_split_prefill:204": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:try_prepared_prefill:104": {
+            "changed": true,
+            "base_hash": "ce550f764084ebf1",
+            "new_hash": "c0197d3b6bfa3c03",
+            "functions": 1,
+            "via": 1
+          },
+          "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._forward_prefill:50": {
+            "changed": true,
+            "base_hash": "6631cdbea005bb57",
+            "new_hash": "d0f92ee6b15113bf",
+            "functions": 1,
+            "via": 1
+          }
+        },
+        "timings": {
+          "hcu_vllm_das.dsv41.prefill_workspace": {
+            "scan": "namespace",
+            "locate_s": 6.5e-05,
+            "analyze_s": 0.018604,
+            "parse_s": 0.003955,
+            "compile_s": 0.003781,
+            "parse_compile_s": 0.007736,
+            "suspended": false,
+            "live_frames_s": 8e-05,
+            "compare_s": 0.005875,
+            "stage_s": 0.019275
+          },
+          "hcu_vllm_das.v41_pcp_layer_split": {
+            "scan": "namespace",
+            "locate_s": 7.8e-05,
+            "analyze_s": 0.011961,
+            "parse_s": 0.002155,
+            "compile_s": 0.002418,
+            "parse_compile_s": 0.004573,
+            "suspended": false,
+            "live_frames_s": 2.8e-05,
+            "compare_s": 0.005413,
+            "stage_s": 0.013011
+          }
+        },
+        "targets": {
+          "hcu_vllm_das.dsv41.prefill_workspace": [
+            [
+              "try_prepared_prefill",
+              104
+            ]
+          ],
+          "hcu_vllm_das.v41_pcp_layer_split": [
+            [
+              "LayerSplitAttentionMixin._forward_prefill",
+              50
+            ]
+          ]
+        },
+        "txn": "txn-77791cc0"
+      },
+      "validate": {
+        "ok": true,
+        "findings": [],
+        "checked": 2,
+        "txn": "txn-77791cc0"
+      },
+      "commit": {
+        "ok": true,
+        "findings": [],
+        "changes": 22,
+        "journal": [
+          {
+            "kind": "closures",
+            "target": "nested codes",
+            "name": "1"
+          },
+          {
+            "kind": "object",
+            "target": "dict",
+            "name": "__rsipod_hit__"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_selector_context:118"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_reused_prefill_selectors:123"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_selector_reader:150"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_selector_device:156"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_selector_batch:162"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:layer_split_prefill:204"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:try_prepared_prefill:104"
+          },
+          {
+            "kind": "code",
+            "target": "try_prepared_prefill",
+            "name": "try_prepared_prefill"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_SelectorBatch"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_selector_context"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_reused_prefill_selectors"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_combine_selectors"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_selector_reader"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_selector_device"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_selector_batch"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "layer_split_prefill"
+          },
+          {
+            "kind": "object",
+            "target": "dict",
+            "name": "__rsipod_hit__"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._forward_prefill:50"
+          },
+          {
+            "kind": "code",
+            "target": "LayerSplitAttentionMixin._forward_prefill",
+            "name": "LayerSplitAttentionMixin._forward_prefill"
+          }
+        ],
+        "timings": {
+          "quiesce_wait_s": 2e-06,
+          "apply_s": 0.000541,
+          "cells_s": 5e-05,
+          "commit_s": 0.000591,
+          "committed_mono": 1547259.073607199
+        },
+        "txn": "txn-77791cc0"
+      }
+    },
+    "V": {
+      "prepare": {
+        "ok": true,
+        "findings": [],
+        "staged": {
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:_try_full_width_selectors:296": {
+            "added": true
+          },
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127": {
+            "changed": true,
+            "base_hash": "4c00045791a18cce",
+            "new_hash": "0c7ac91355f7964d",
+            "functions": 1,
+            "via": 1
+          }
+        },
+        "timings": {
+          "hcu_vllm_das.dsv41.prefill_workspace": {
+            "scan": "namespace",
+            "locate_s": 9.4e-05,
+            "analyze_s": 0.026424,
+            "parse_s": 0.005111,
+            "compile_s": 0.005223,
+            "parse_compile_s": 0.010334,
+            "suspended": false,
+            "live_frames_s": 7.5e-05,
+            "compare_s": 0.010792,
+            "stage_s": 0.026822
+          }
+        },
+        "targets": {
+          "hcu_vllm_das.dsv41.prefill_workspace": [
+            [
+              "_combine_selectors",
+              127
+            ]
+          ]
+        },
+        "txn": "local-V"
+      },
+      "validate": {
+        "ok": true,
+        "findings": [],
+        "checked": 1,
+        "txn": "local-V"
+      },
+      "commit": {
+        "ok": true,
+        "findings": [],
+        "changes": 11,
+        "journal": [
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "tl"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "triton"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_try_full_width_selectors:296"
+          },
+          {
+            "kind": "object",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127"
+          },
+          {
+            "kind": "code",
+            "target": "_combine_selectors",
+            "name": "_combine_selectors"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_combine_topk_swa_full_width"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "_try_full_width_selectors"
+          },
+          {
+            "kind": "object",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264"
+          },
+          {
+            "kind": "added",
+            "target": "dict",
+            "name": "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264@launch:hcu_vllm_das.dsv41.prefill_workspace._combine_topk_swa_full_width"
+          },
+          {
+            "kind": "call",
+            "target": "unhook hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264",
+            "name": "unhook hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264"
+          }
+        ],
+        "timings": {
+          "quiesce_wait_s": 2e-06,
+          "apply_s": 0.001707,
+          "cells_s": 3.1e-05,
+          "commit_s": 0.001737,
+          "committed_mono": 1547271.7388344
+        },
+        "txn": "local-V"
+      },
+      "witness_check": {
+        "ok": true,
+        "findings": [],
+        "counts": {
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264": 14,
+          "hcu_vllm_das.dsv41.prefill_workspace:_try_full_width_selectors:296": 18,
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127": 26
+        },
+        "capture_counts": {
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264": 0,
+          "hcu_vllm_das.dsv41.prefill_workspace:_try_full_width_selectors:296": 0,
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127": 0
+        },
+        "ran": {
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264": "ran during capture 0, ran live 14",
+          "hcu_vllm_das.dsv41.prefill_workspace:_try_full_width_selectors:296": "ran during capture 0, ran live 18",
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127": "ran during capture 0, ran live 26"
+        },
+        "probe_errors": {},
+        "first_hit": {
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264": 1547271.747650666,
+          "hcu_vllm_das.dsv41.prefill_workspace:_try_full_width_selectors:296": 1547271.747585166,
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127": 1547271.747572816
+        },
+        "first_hit_wall": {
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_topk_swa_full_width:264": 1796434308.3642552,
+          "hcu_vllm_das.dsv41.prefill_workspace:_try_full_width_selectors:296": 1796434308.3641894,
+          "hcu_vllm_das.dsv41.prefill_workspace:_combine_selectors:127": 1796434308.364178
+        }
+      },
+      "undo": {
+        "ok": true,
+        "findings": [],
+        "undone": 11,
+        "txn": "local-V"
+      }
+    }
+  }
+}

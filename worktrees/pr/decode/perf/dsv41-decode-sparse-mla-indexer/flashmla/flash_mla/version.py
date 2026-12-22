@@ -1,0 +1,7 @@
+version = '1.2.0'
+git_hash = '5ef71a2'
+git_branch = 'master-aicc'
+abi = 'abi1'
+dtk = '2604'
+torch_version = '2.11'
+hcu_version = '1.2.0+das.opt0.dtk2604'

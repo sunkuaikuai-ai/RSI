@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/tmp/hcusim-venv/lib/python3.12/site-packages/hcusim/hcusim.py", line 36, in <module>
+    import llm_perf_core
+ImportError: /lib64/libm.so.6: version `GLIBC_2.29' not found (required by /tmp/hcusim-venv/lib/python3.12/site-packages/hcusim/llm_perf_core.cpython-312-x86_64-linux-gnu.so)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-83/replay_sim.py", line 5, in <module>
+    from hcusim.hcusim import hcusim
+  File "/tmp/hcusim-venv/lib/python3.12/site-packages/hcusim/__init__.py", line 19, in <module>
+    from .hcusim import hcusim, resolve_model_json
+  File "/tmp/hcusim-venv/lib/python3.12/site-packages/hcusim/hcusim.py", line 40, in <module>
+    raise ImportError(
+ImportError: llm_perf_core 后端加载失败 (原始错误: /lib64/libm.so.6: version `GLIBC_2.29' not found (required by /tmp/hcusim-venv/lib/python3.12/site-packages/hcusim/llm_perf_core.cpython-312-x86_64-linux-gnu.so))。若为 '模块未找到' 请先运行: bash build.sh; 若为 'ABI mismatch' 说明后端与运行库版本不一致, 需重编 hcusim。

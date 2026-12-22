@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "ticket": "TRA-175",
+  "lane": "TRA-175",
+  "title": "Raise VLLM_SPARSE_INDEXER_MAX_LOGITS_MB from 32 to ${AX_MAX_LOGITS_MB:-128} for P prefill chunking",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213",
+    "companion_lane": "/nfs/laibao/decode-agentx-rsi-20261213/workspace/issue/development/_lanes/TRA-169_v3"
+  },
+  "requires_process_restart": true,
+  "code_edits_required": false,
+  "in_v41_indexer_digest_paths": false,
+  "env_switch": {
+    "var": "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB",
+    "override_var": "AX_MAX_LOGITS_MB",
+    "old": 32,
+    "default": 128,
+    "patch_file": "wheel_p_max_logits.patch",
+    "targets": [
+      "verification/tra168_wheel_pd_01/bin/wheel_p.sh",
+      "verification/tra169_online_03/bin/wheel_p.sh"
+    ]
+  },
+  "workspace_bytes_analysis": {
+    "pcp8_sharded_ratio1_tsl3m": {
+      "params": {
+        "max_model_len": 524288,
+        "query_rows": 4096,
+        "total_seq_lens": 3145728,
+        "topk_tokens": 512,
+        "num_query_heads": 32,
+        "physical_page_size": 64,
+        "widen_short_prefill": false,
+        "decode_rows": 192,
+        "decode_group_rows": 6
+      },
+      "by_mb": {
+        "32": {"bytes": 341835776, "mib": 326.0, "delta_vs_32_bytes": 0, "delta_vs_32_mib": 0.0},
+        "64": {"bytes": 440401920, "mib": 420.0, "delta_vs_32_bytes": 98566144, "delta_vs_32_mib": 94.0},
+        "128": {"bytes": 637534208, "mib": 608.0, "delta_vs_32_bytes": 295698432, "delta_vs_32_mib": 282.0},
+        "256": {"bytes": 1031798784, "mib": 984.0, "delta_vs_32_bytes": 689963008, "delta_vs_32_mib": 658.0},
+        "512": {"bytes": 1820327936, "mib": 1736.0, "delta_vs_32_bytes": 1478492160, "delta_vs_32_mib": 1410.0}
+      }
+    },
+    "unsharded_decode1536_tsl628k": {
+      "params": {
+        "max_model_len": 524288,
+        "query_rows": 4096,
+        "total_seq_lens": 643072,
+        "topk_tokens": 512,
+        "num_query_heads": 32,
+        "physical_page_size": 64,
+        "widen_short_prefill": false,
+        "decode_rows": 1536,
+        "decode_group_rows": 6
+      },
+      "by_mb": {
+        "32": {"bytes": 166920192, "mib": 159.1875, "delta_vs_32_bytes": 0, "delta_vs_32_mib": 0.0},
+        "64": {"bytes": 250806272, "mib": 239.1875, "delta_vs_32_bytes": 83886080, "delta_vs_32_mib": 80.0},
+        "128": {"bytes": 447332352, "mib": 426.6094, "delta_vs_32_bytes": 280412160, "delta_vs_32_mib": 267.4219},
+        "256": {"bytes": 841596928, "mib": 802.6094, "delta_vs_32_bytes": 674676736, "delta_vs_32_mib": 643.4219},
+        "512": {"bytes": 1630126080, "mib": 1554.6094, "delta_vs_32_bytes": 1463205888, "delta_vs_32_mib": 1395.4219}
+      }
+    },
+    "p160_kv_capacity_worst_case_check": {
+      "bottleneck_rank": "PCP4",
+      "kv_requested_post_margin_bytes": 9491772404,
+      "kv_13x_pool_total_bytes": 9095630848,
+      "spare_above_13x_bytes": 396141556,
+      "mb_128_worst_case_fits_13x": true,
+      "mb_256_worst_case_fits_13x": false
+    }
+  },
+  "files": [
+    "RESULT.md",
+    "manifest.json",
+    "test_tra175_max_logits_cpu.py",
+    "verify_tra175_max_logits.py",
+    "wheel_p_max_logits.patch"
+  ]
+}

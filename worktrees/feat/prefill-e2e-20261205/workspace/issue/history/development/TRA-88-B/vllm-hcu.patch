@@ -1,0 +1,16 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+index 3c64224..ce242cf 100644
+--- a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
++++ b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+@@ -142,6 +142,11 @@ class LayerSplitAttentionMixin:
+                 self._compressed_kv_cache(),
+             )
+ 
++    # The adapter may hand off the FlashMLA result to this layer's owned
++    # output when the native prefill reader fills it in one call. The
++    # prepared-KV, sparse-dequant and selector-reuse routes share that ABI.
++    _hcu_flashmla_prefill_storage_swap = True
++
+     def forward_mqa(self, q, kv, positions, output):
+         if get_forward_context().attn_metadata is not None:
+             # Empty query ranks must enter the same cache collectives.

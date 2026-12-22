@@ -1,0 +1,184 @@
+{
+  "stage": {
+    "ok": true,
+    "findings": [],
+    "staged": {
+      "hcu_vllm_das.moe.ct_w4a8_prepare:_pcp8_native_count_provider:94": {
+        "added": true
+      },
+      "hcu_vllm_das.moe.ct_w4a8_prepare:_fixed_ht_native_counts_int32:130": {
+        "added": true
+      },
+      "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._dispatch_fixed:174": {
+        "changed": true,
+        "base_hash": "6da7f1873282dd8b",
+        "new_hash": "75d592f7ef39b2e3",
+        "functions": 1,
+        "via": 1
+      }
+    },
+    "timings": {
+      "hcu_vllm_das.moe.ct_w4a8_prepare": {
+        "scan": "namespace",
+        "locate_s": 0.00014,
+        "analyze_s": 0.03536,
+        "line_map_aliases": [
+          [
+            "fixed_ht_batch_capacity",
+            53,
+            24
+          ],
+          [
+            "_check_quant",
+            70,
+            41
+          ],
+          [
+            "_quantize_ht_rows",
+            75,
+            46
+          ],
+          [
+            "_check_ht_quantized",
+            86,
+            57
+          ],
+          [
+            "HcuCTHTPrepareAndFinalize.__init__",
+            97,
+            68
+          ],
+          [
+            "HcuCTHTPrepareAndFinalize._prefill_config",
+            103,
+            74
+          ],
+          [
+            "HcuCTHTPrepareAndFinalize._get_dispatch_config",
+            111,
+            82
+          ],
+          [
+            "HcuCTHTPrepareAndFinalize.prepare_async",
+            144,
+            91
+          ],
+          [
+            "HcuCTHTPrepareAndFinalize.prepare_async.<locals>.receive",
+            165,
+            112
+          ],
+          [
+            "HcuCTLLPrepareAndFinalize.__init__",
+            256,
+            198
+          ],
+          [
+            "HcuCTLLPrepareAndFinalize.prepare_async",
+            262,
+            204
+          ],
+          [
+            "HcuCTLLPrepareAndFinalize.prepare_async.<locals>.receive",
+            313,
+            255
+          ],
+          [
+            "HcuCTLLPrepareAndFinalize.prepare_async.<locals>.<lambda>",
+            331,
+            273
+          ]
+        ],
+        "parse_s": 0.005848,
+        "compile_s": 0.007102,
+        "parse_compile_s": 0.01295,
+        "suspended": false,
+        "live_frames_s": 7.4e-05,
+        "compare_s": 0.01323,
+        "stage_s": 0.035968
+      }
+    },
+    "targets": {
+      "hcu_vllm_das.moe.ct_w4a8_prepare": [
+        [
+          "HcuCTHTPrepareAndFinalize._dispatch_fixed",
+          174
+        ]
+      ]
+    },
+    "txn": "local-O"
+  },
+  "commit": {
+    "ok": true,
+    "findings": [],
+    "changes": 7,
+    "journal": [
+      {
+        "kind": "closures",
+        "target": "nested codes",
+        "name": "1"
+      },
+      {
+        "kind": "added",
+        "target": "dict",
+        "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_pcp8_native_count_provider:94"
+      },
+      {
+        "kind": "added",
+        "target": "dict",
+        "name": "hcu_vllm_das.moe.ct_w4a8_prepare:_fixed_ht_native_counts_int32:130"
+      },
+      {
+        "kind": "added",
+        "target": "dict",
+        "name": "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._dispatch_fixed:174"
+      },
+      {
+        "kind": "code",
+        "target": "HcuCTHTPrepareAndFinalize._dispatch_fixed",
+        "name": "HcuCTHTPrepareAndFinalize._dispatch_fixed"
+      },
+      {
+        "kind": "added",
+        "target": "dict",
+        "name": "_pcp8_native_count_provider"
+      },
+      {
+        "kind": "added",
+        "target": "dict",
+        "name": "_fixed_ht_native_counts_int32"
+      }
+    ],
+    "timings": {
+      "quiesce_wait_s": 1e-06,
+      "apply_s": 0.000279,
+      "cells_s": 2.2e-05,
+      "commit_s": 0.000301,
+      "committed_mono": 1526600.512488437
+    },
+    "txn": "local-O"
+  },
+  "positive": {
+    "hcu_vllm_das.moe.ct_w4a8_prepare:_pcp8_native_count_provider:94": 1,
+    "hcu_vllm_das.moe.ct_w4a8_prepare:_fixed_ht_native_counts_int32:130": 8,
+    "hcu_vllm_das.moe.ct_w4a8_prepare:HcuCTHTPrepareAndFinalize._dispatch_fixed:174": 8
+  },
+  "undo": {
+    "ok": true,
+    "findings": [],
+    "undone": 7,
+    "closures_restored": 1,
+    "closure_codes_scanned": 1,
+    "closure_scan_s": 0.006719,
+    "txn": "local-O"
+  },
+  "coverage": [
+    "existing owners and saved bound method",
+    "pending old and hot closures",
+    "eight rank mappings, duplicate slots, all-invalid row and padding",
+    "capacity exactly full and overflow in CPU model",
+    "dtype, shape, device, stride, BF16, replay, dynamic and geometry fallback",
+    "non-fused only, legacy API, outside RECORD and changed binary fallback",
+    "48 SM handle and BF16 combine pairing, exact witness and undo fingerprint"
+  ]
+}

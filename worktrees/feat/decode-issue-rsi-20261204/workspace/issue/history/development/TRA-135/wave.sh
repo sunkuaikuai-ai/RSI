@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -eu
+export GPU_MAX_HW_QUEUES=3 HIP_GRAPH_ACCUMULATE_DISPATCH=0 HCU_DEEPEP_IPC_FAST=1
+export ROCSHMEM_DISABLE_HDP_FLUSH=1
+exec "$@"

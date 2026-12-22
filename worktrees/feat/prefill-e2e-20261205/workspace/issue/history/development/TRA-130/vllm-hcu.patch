@@ -1,0 +1,72 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/dsv41/sparse_kv_dequant.py b/adapter_extension/src/hcu_vllm_das/dsv41/sparse_kv_dequant.py
+index 9b8a255..962accb 100644
+--- a/adapter_extension/src/hcu_vllm_das/dsv41/sparse_kv_dequant.py
++++ b/adapter_extension/src/hcu_vllm_das/dsv41/sparse_kv_dequant.py
+@@ -50,6 +50,15 @@ def _load_ops():
+     return sparse, paged
+ 
+ 
++@cache
++def _load_unpadded_op():
++    try:
++        from lightop.kvcache.topk_workspace import _get_workspace_native
++        return getattr(_get_workspace_native(), 'dsv4_dequantize_sparse_topk_unpadded_out', None)
++    except (ImportError, AttributeError):
++        return None
++
++
+ @cache
+ def _supported_sparse_device(device_index: int) -> bool:
+     if torch.version.hip is None:
+@@ -245,9 +254,13 @@ def try_sparse_dequant_compressed(
+         return False
+     sparse_indices = combined_indices
+     sparse_lens = combined_lens
+-    if total_rows > num_queries * topk:
+-        if not sparse_pad_small_q_enabled():
+-            return False
++    small_q = total_rows > num_queries * topk
++    if small_q and not sparse_pad_small_q_enabled():
++        return False
++    unpadded_op = _load_unpadded_op() if small_q else None
++    if unpadded_op is not None:
++        sparse_op = unpadded_op
++    elif small_q:
+         padded_queries = (total_rows + topk - 1) // topk
+         if padded_queries <= num_queries or padded_queries > _MAX_INT32:
+             return False
+diff --git a/tests/vllm033/test_dsv41_sparse_kv_dequant.py b/tests/vllm033/test_dsv41_sparse_kv_dequant.py
+index f07b728..857d627 100644
+--- a/tests/vllm033/test_dsv41_sparse_kv_dequant.py
++++ b/tests/vllm033/test_dsv41_sparse_kv_dequant.py
+@@ -74,6 +74,7 @@ def _setup_sparse_mocks(monkeypatch, *, total_rows: int, recorded_calls: list):
+             }
+         )
+ 
++    monkeypatch.setattr(sparse_kv_dequant, '_load_unpadded_op', lambda: None)
+     monkeypatch.setattr(sparse_kv_dequant, '_load_ops', lambda: (fake_sparse_op, None))
+     monkeypatch.setattr(
+         sparse_kv_dequant,
+@@ -168,6 +169,22 @@ def test_pad_small_q_enabled_by_default(
+     assert torch.equal(combined_lens, orig_lens)
+ 
+ 
++def test_small_q_native_receives_original_views(monkeypatch):
++    total_rows = 8193
++    recorded = []
++    _setup_sparse_mocks(monkeypatch, total_rows=total_rows, recorded_calls=recorded)
++    native, _ = sparse_kv_dequant._load_ops()
++    monkeypatch.setattr(sparse_kv_dequant, '_load_unpadded_op', lambda: native)
++    out, cache, seq_lens, block_table = _make_dummy_inputs(total_rows)
++    indices = torch.zeros((4, 641), dtype=torch.int32)[:, :640]
++    lengths = torch.full((4,), 512, dtype=torch.int32)
++    assert sparse_kv_dequant.try_sparse_dequant_compressed(
++        out, cache, seq_lens, block_table, 64, total_rows, indices, lengths, 512, min_rows=1,
++    )
++    assert recorded[0]['indices'] is indices
++    assert recorded[0]['lens'] is lengths
++
++
+ def test_pad_small_q_disabled_rejects_small_q(monkeypatch):
+     monkeypatch.setenv(sparse_kv_dequant.PAD_SMALL_Q_ENV, '0')
+     recorded = []

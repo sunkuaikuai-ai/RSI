@@ -1,0 +1,64 @@
+=== Suite 1: CPU & Adapter Contract Verification ===
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+[PASS] test_part_b_config_gates
+[PASS] test_part_b_dspark_backend_and_entry_reset
+[PASS] test_part_b_merge_slices_and_lookback
+[GPU] Device: BW1100, deep_ep=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-108-dbo/DeepEP/deep_ep/__init__.py
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1209 04:22:43.372426 282644 ProcessGroupNCCL.cpp:1769] [PG ID 0 PG GUID 0 Rank 0] HeartbeatMonitor environments: TORCH_NCCL_ENABLE_MONITORING (Whether to kill program when no watchdog heartbeat detected): 1, TORCH_NCCL_DUMP_ON_TIMEOUT: 1, TORCH_NCCL_WAIT_TIMEOUT_DUMP_MILSEC: 15000, TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC: 480, TORCH_NCCL_COORD_CHECK_MILSEC: 1000, TORCH_NCCL_LOG_CPP_STACK_ON_UNCLEAN_SHUTDOWN: 1
+I1209 04:22:43.372443 282644 ProcessGroupNCCL.cpp:2108] [PG ID 0 PG GUID 0 Rank 0] PGNCCL Watchdog environments: TORCH_NCCL_RETHROW_CUDA_ERRORS: 1, TORCH_NCCL_PROPAGATE_ERROR: 0, TORCH_NCCL_DESYNC_DEBUG: 0
+I1209 04:22:43.372550 282644 ProcessGroupNCCL.cpp:1022] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL initialization options: size: 1, global rank: 0, TIMEOUT(ms): 600000, USE_HIGH_PRIORITY_STREAM: 0, SPLIT_FROM: 0, SPLIT_COLOR: -2, PG Name: 0
+I1209 04:22:43.372553 282644 ProcessGroupNCCL.cpp:1033] [PG ID 0 PG GUID 0 Rank 0] ProcessGroupNCCL environments: NCCL version: 2.27.7, TORCH_NCCL_ASYNC_ERROR_HANDLING: 3, TORCH_NCCL_ENABLE_TIMING: 0, TORCH_NCCL_BLOCKING_WAIT: 0, TORCH_DISTRIBUTED_DEBUG: OFF, TORCH_NCCL_USE_TENSOR_REGISTER_ALLOCATOR_HOOK: 0, TORCH_NCCL_TRACE_BUFFER_SIZE: 2000, TORCH_NCCL_NAN_CHECK: 0, TORCH_NCCL_CUDA_EVENT_CACHE: 1
+I1209 04:22:43.458703 282644 ProcessGroupNCCL.cpp:1097] [PG ID 0 PG GUID 0(default_pg) Rank 0] Using non-blocking mode: 0
+I1209 04:22:43.652765 282644 ProcessGroupNCCL.cpp:3209] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL broadcast unique ID through store took 0.085958 ms
+I1209 04:22:43.652799 282644 NCCLUtils.cpp:90] Rank 0: creating NCCL communicator with mode: blocking
+I1209 04:22:44.005789 282644 ProcessGroupNCCL.cpp:3239] [PG ID 0 PG GUID 0(default_pg) Rank 0] NCCL_DEBUG: N/A
+
+=== Part A: Real-GPU DeepEP Pinned Layout, Zero-Clean Graph, Zero-Copy Bench ===
+[PASS] Target(40L,384e)<->Draft(5L,128e) 3 cycles ZERO in-graph cleans: max_target_err=0.015625, max_draft_err=0.000000, final_idx=0
+[PASS] Alternating 40L Target + 5L Draft HIP Graph replay (5 steps, 0 cleans, 0 counter memsets)
+[BENCH] clean_low_latency_buffer (1-rank IPC, 384e): 11.47 us/call (8-rank nmz10 trace w/ dual-barrier skew: 231.8 us Target + 89.6 us Draft = 321.4 us)
+[BENCH] Target 40L pure-EP Graph (M=48): with_clean=5.142 ms vs pinned_noclean=5.097 ms (delta=+0.045 ms)
+[BENCH] Draft  5L  Graph (M=40): with_clean=0.345 ms vs pinned_noclean=0.333 ms (delta=+0.012 ms)
+
+--- Part A.2: zero_copy=True (strided) vs zero_copy=False Parity & IPC Microbench ---
+[BENCH] combine IPC M= 12 (stride=5200 vs 5120): zero_copy=False  84.35 us | zero_copy=True  85.02 us | copy+zc 1923.87 us | L1_diff=0.0
+[BENCH] combine IPC M= 48 (stride=5200 vs 5120): zero_copy=False  88.47 us | zero_copy=True  88.72 us | copy+zc 1930.10 us | L1_diff=0.0
+[BENCH] combine IPC M= 96 (stride=5200 vs 5120): zero_copy=False  97.71 us | zero_copy=True  97.70 us | copy+zc 1938.01 us | L1_diff=0.0
+[BENCH] combine IPC M=192 (stride=5200 vs 5120): zero_copy=False 139.79 us | zero_copy=True 118.43 us | copy+zc 1954.80 us | L1_diff=0.0
+[BENCH] combine IPC M=252 (stride=5200 vs 5120): zero_copy=False 132.98 us | zero_copy=True 124.01 us | copy+zc 1961.39 us | L1_diff=0.0
+
+=== Part B.1: Real-GPU Engram Per-Ubatch Staging & Event Isolation ===
+[PASS] Engram per-ubatch staging verified: unpatched corrupted (11->37), patched exact bit-parity (u0=11/12, u1=37/38)
+
+=== Part B.2: Real-GPU 2-Ubatch Cooperative-Coroutine + FusedMoEKernel + HcuCTLLPrepareAndFinalize + Real DeepEP Parity & HIP Graph ===
+[PASS] M=6 single-ubatch non-regression with HCU_DSV41_LL_SHARED_OVERLAP=dispatch/aux: max_abs_diff=0.0
+[PASS] Eager 2-ubatch DBO parity M= 12 (split=  6+  6): exact_diff=0.0, aux_exact=0.0, vs_full_cos=1.0000000 (max=0.0000), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M= 18 (split= 12+  6): exact_diff=0.0, aux_exact=0.0, vs_full_cos=0.9999964 (max=0.0938), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M= 24 (split= 12+ 12): exact_diff=0.0, aux_exact=0.0, vs_full_cos=0.9999967 (max=0.0625), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M= 30 (split= 18+ 12): exact_diff=0.0, aux_exact=0.0, vs_full_cos=0.9999989 (max=0.0938), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M= 42 (split= 24+ 18): exact_diff=0.0, aux_exact=0.0, vs_full_cos=1.0000001 (max=0.0000), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M= 48 (split= 24+ 24): exact_diff=0.0, aux_exact=0.0, vs_full_cos=0.9999999 (max=0.0000), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M= 96 (split= 48+ 48): exact_diff=0.0, aux_exact=0.0, vs_full_cos=1.0000000 (max=0.0000), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M=144 (split= 72+ 72): exact_diff=0.0, aux_exact=0.0, vs_full_cos=1.0000000 (max=0.0000), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M=192 (split= 96+ 96): exact_diff=0.0, aux_exact=0.0, vs_full_cos=1.0000000 (max=0.0000), buf_idx=0
+[PASS] Eager 2-ubatch DBO parity M=252 (split=126+126): exact_diff=0.0, aux_exact=0.0, vs_full_cos=0.9999958 (max=0.1250), buf_idx=0
+[PASS] Verified exact DBO interleaving sequence (56 events): u0_attn_L0 -> u0_disp_send -> u1_attn_L0 -> u0_disp_recv -> u1_disp_send -> u0_moe_gemm -> u0_comb_send_enter -> u1_disp_recv -> u0_shared_in_mk -> u1_moe_gemm -> u1_comb_send_enter -> u0_comb_recv -> u1_shared_in_mk -> ...
+
+--- Part B.3: 2-Ubatch Cooperative-Coroutine HIP Graph Capture & Multi-Step Replay ---
+[PASS] HIP Graph 2-ubatch DBO M= 18 (5 replays): worst_h_diff=0.000000, worst_aux_diff=0.000000, 1u_graph=2.387ms, 2u_graph=4.656ms (1-GPU IPC loopback)
+[PASS] HIP Graph 2-ubatch DBO M= 48 (5 replays): worst_h_diff=0.000000, worst_aux_diff=0.000000, 1u_graph=2.459ms, 2u_graph=4.852ms (1-GPU IPC loopback)
+[PASS] HIP Graph 2-ubatch DBO M= 96 (5 replays): worst_h_diff=0.000000, worst_aux_diff=0.000000, 1u_graph=2.852ms, 2u_graph=4.979ms (1-GPU IPC loopback)
+[PASS] HIP Graph 2-ubatch DBO M=252 (5 replays): worst_h_diff=0.000000, worst_aux_diff=0.000000, 1u_graph=3.728ms, 2u_graph=5.981ms (1-GPU IPC loopback)
+
+=== Part B.4: Synthetic Dual-Stream Comm-Compute Overlap HIP Graph Microbench (40L) ===
+[BENCH-SYNTHETIC] 40L modeled comm=3.526 ms (iters=402/L) | 1-ubatch serial=6.016 ms | 2-ubatch overlapped=5.841 ms | hidden=+0.175 ms (5.0% of 40L comm)
+I1209 04:23:00.371883 282644 ProcessGroupNCCL.cpp:1541] [PG ID 0 PG GUID 0(default_pg) Rank 0] Starting to destroy process group, flushing operations.
+I1209 04:23:00.374387 282644 ProcessGroupNCCL.cpp:1568] [PG ID 0 PG GUID 0(default_pg) Rank 0] Operations flushed, joining watchdog thread.
+I1209 04:23:00.374531 282644 ProcessGroupNCCL.cpp:2138] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL watchdog thread joined.
+I1209 04:23:00.374540 282644 ProcessGroupNCCL.cpp:1579] [PG ID 0 PG GUID 0(default_pg) Rank 0] Watchdog joined, destroying NCCL communicators.
+I1209 04:23:00.377236 282644 ProcessGroupNCCL.cpp:1587] [PG ID 0 PG GUID 0(default_pg) Rank 0] Destroy complete.
+
+ALL TRA-108 PHASE 2 TESTS PASSED!
+I1209 04:23:01.182042 282644 ProcessGroupNCCL.cpp:1592] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL destructor entered.
+I1209 04:23:01.182157 282644 ProcessGroupNCCL.cpp:1798] [PG ID 0 PG GUID 0(default_pg) Rank 0] ProcessGroupNCCL heart beat monitor thread joined.

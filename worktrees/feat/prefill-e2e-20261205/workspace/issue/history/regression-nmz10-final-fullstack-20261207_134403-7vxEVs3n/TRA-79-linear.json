@@ -1,0 +1,14 @@
+{
+  "id": "37cce7fc-d706-4789-9a83-7972e6dd3c76",
+  "body": "## nmz10 TRA-80 + TRA-79-int32-gated · 通过三轮确认并本地提交\n\n一轮 warmup 后三轮无采样，4K 零命中和 64K 高命中各轮均 64/64，失败 0。相对 Fix3 的延迟变化以降幅表示。\n\n- 4K 12.4852 RPS (+2.49%)，P95 1511.1 ms (-0.01%)，中位数 1222.7 ms (+3.45%)\n- 64K 6.8372 RPS (+3.81%)，P95 2774.1 ms (+3.27%)，中位数 2073.2 ms (+2.94%)\n\nTRA-80 的 4K/64K 紧凑恢复次数分别为每 rank 9/14 次，TRA-79 int32 打包为 0/64 与 64/64。审计窗口 OOM 0，新增 VMFault/XID 0。 HumanEval 158/164。Full-step MFU 39.9056%（714.936 ms），Main-body MFU 42.9496%（664.267 ms）。\n\nnmz10:1659 HTTP 200，API PID 710，EngineCore PID 1167。 服务代码为 vllm-hcu@da973f18b993cfadc707493e2e35838c5a57bc2d。证据见 workspace/issue/history/regression-nmz10-final-fullstack-summary.md 和 workspace/issue/history/regression-nmz10-final-fullstack-20261207_134403-7vxEVs3n/performance.json。",
+  "createdAt": "2026-12-07T06:01:04.645Z",
+  "editedAt": null,
+  "parentId": null,
+  "resolvedAt": null,
+  "resolvingComment": null,
+  "resolvingUser": null,
+  "user": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "displayName": "a3305372007"
+  }
+}

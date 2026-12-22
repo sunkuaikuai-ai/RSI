@@ -1,0 +1,27 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       27.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       29.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       27.0C    151.0W     manual   800.0W     90%        0.0%      0.0%      0.0%      Normal   
+5       29.0C    149.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+6       29.0C    158.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       27.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+{"track": "A", "bs": 2, "width": 131072, "median_ms": 2.1640296936035157, "samples_ms": [2.1638378143310546, 2.1630056381225584, 2.1640296936035157, 2.1647653579711914, 2.1645416259765624], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+{"track": "A", "bs": 3, "width": 131072, "median_ms": 3.2967960357666017, "samples_ms": [3.2967960357666017, 3.2973403930664062, 3.296700286865234, 3.2960285186767577, 3.2971805572509765], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+USDT:2026-12-10 14:46:18 566808:566808 SyncActivityProfilerHandler.cpp:52] profiler_start
+{"track": "A", "bs": 4, "width": 131072, "median_ms": 3.303676223754883, "samples_ms": [3.303676223754883, 3.3043800354003907, 3.3039642333984376, 3.3028446197509767, 3.3021724700927733], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {"void gfx93::decode::sparse_fp8::sq6::flash_sq6_shared_kv<false>(SparseAttnDecodeParams)": 3}}
+USDT:2026-12-10 14:46:18 566808:566808 SyncActivityProfilerHandler.cpp:59] profiler_stop
+{"track": "A", "bs": 5, "width": 131072, "median_ms": 3.3137561798095705, "samples_ms": [3.3137561798095705, 3.315324401855469, 3.3135002136230467, 3.3129562377929687, 3.3150680541992186], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+{"track": "A", "bs": 8, "width": 131072, "median_ms": 6.479448699951172, "samples_ms": [6.479832458496094, 6.479448699951172, 6.478392791748047, 6.478936767578125, 6.481688690185547], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}

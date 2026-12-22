@@ -1,0 +1,77 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+@@ -18,6 +18,7 @@
+ from vllm.model_executor.layers.fused_moe.utils import _resize_cache
+ from vllm.model_executor.layers.quantization.utils.quant_utils import kInt4W4A8StaticChannelSym, kInt8DynamicTokenSym
+ from vllm.platforms import current_platform
++from vllm.triton_utils import tl, triton
+ from .ct_w4a8_hints import expected_m, masked_gemm
+ from .ct_w4a8_prepare import (
+     DeepEPHTPrepareAndFinalize,
+@@ -288,6 +289,54 @@
+     return padded.sum(dtype=torch.int32).view(1)
+ 
+ 
++@triton.jit
++def _fixed_ht_gather_5120_kernel(down, routes, weights, inverse, output, rows,
++                                down_stride, route_stride, weight_stride,
++                                inverse_stride, output_stride):
++    head = tl.arange(0, 4096)
++    tail = 4096 + tl.arange(0, 1024)
++    for token in range(tl.program_id(0), rows, tl.num_programs(0)):
++        acc_head = tl.zeros((4096,), dtype=tl.float32)
++        acc_tail = tl.zeros((1024,), dtype=tl.float32)
++        for slot in range(6):
++            expert = tl.load(routes + token * route_stride + slot)
++            if expert >= 0:
++                row = tl.load(inverse + token * inverse_stride + slot).to(tl.int64)
++                weight = tl.load(weights + token * weight_stride + slot)
++                source = down + row * down_stride
++                acc_head += tl.load(source + head).to(tl.float32) * weight
++                acc_tail += tl.load(source + tail).to(tl.float32) * weight
++        dest = output + tl.cast(token, tl.int64) * output_stride
++        tl.store(dest + head, acc_head.to(tl.bfloat16))
++        tl.store(dest + tail, acc_tail.to(tl.bfloat16))
++
++
++def _try_fixed_ht_gather_5120(down, routes, weights, inverse, output):
++    rows = output.size(0)
++    if (rows < 4096 or not down.is_cuda or torch.version.hip is None
++            or down.ndim != 2 or down.size(1) != 5120 or down.dtype != torch.bfloat16
++            or output.shape != (rows, 5120) or output.dtype != torch.bfloat16
++            or routes.dtype not in (torch.int32, torch.int64)
++            or weights.dtype != torch.float32 or inverse.dtype != torch.int32):
++        return False
++    for tensor in (routes, weights, inverse):
++        if tensor.shape != (rows, 6):
++            return False
++    for tensor in (down, routes, weights, inverse, output):
++        if (tensor.device != down.device or tensor.stride(1) != 1
++                or tensor.stride(0) < tensor.size(1)):
++            return False
++    props = torch.cuda.get_device_properties(down.device)
++    if (getattr(props, 'gcnArchName', '').split(':')[0] != 'gfx938'
++            or props.multi_processor_count != 64 or torch.cuda.is_current_stream_capturing()):
++        return False
++    _fixed_ht_gather_5120_kernel[(1024,)](
++        down, routes, weights, inverse, output, rows, down.stride(0), routes.stride(0),
++        weights.stride(0), inverse.stride(0), output.stride(0), num_warps=8,
++    )
++    return True
++
++
+ class HcuCTContiguousExperts(_Experts):
+     ALIGNMENT=256
+     def __init__(self,moe,quant,weights,ops):
+@@ -364,6 +413,10 @@
+         down=_resize_cache(workspace2,(aligned,k))
+         self.ops.gemm_contiguous((mid,ms),(self.weights[1],self.w2_scale),down,indices)
+         weights=torch.ones_like(topk_weights) if apply_router_weight_on_input else topk_weights
++        if (e == 52 and isinstance(expert_tokens_meta, FixedHTInt8ExpertTokens)
++                and self._gather is deepgemm_unpermute_and_reduce
++                and _try_fixed_ht_gather_5120(down, topk_ids, weights, inverse, output)):
++            return
+         self._gather(a=down,topk_ids=topk_ids,topk_weights=weights,
+             inv_perm=inverse,expert_map=expert_map,output=output)
+ 

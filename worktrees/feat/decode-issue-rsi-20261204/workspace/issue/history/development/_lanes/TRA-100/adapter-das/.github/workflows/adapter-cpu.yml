@@ -1,0 +1,73 @@
+name: Adapter CPU
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adapter-cpu-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name || 'auto' }}
+  cancel-in-progress: true
+
+jobs:
+  cpu:
+    name: Structure and CPU contracts
+    # Common contracts accompany either host label; unrelated labels do not
+    # restart this job or cancel its automatic run.
+    if: >-
+      github.event.action != 'labeled' ||
+      contains(fromJSON('["sglang", "vllm", "ci-sglang", "ci-vllm", "ci-hcu", "ci-all"]'), github.event.label.name)
+    runs-on: ubuntu-latest
+    # 150 个文件各起一个解释器、4 路并行：托管 runner 实测 2.5 分钟，留出十倍余量
+    timeout-minutes: 30
+    env:
+      HCU_ADAPTER_HOST: none
+      HIP_VISIBLE_DEVICES: ""
+      CUDA_VISIBLE_DEVICES: ""
+      ROCR_VISIBLE_DEVICES: ""
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install structural check dependency
+        run: python -m pip install tomli
+      - name: Structural checks
+        run: python ci/l0_gate.py
+      - name: Install CPU test dependencies
+        # safetensors / transformers / compressed-tensors: pure-python reference packages three
+        # cpu-listed files import (test_slimquant_shim, test_l15_checkpoint_reference,
+        # test_ct_w4a8_int8_moe); without them those files error at import (Adapter CPU run
+        # 46624476223). The installed CPU torch already satisfies their torch requirement.
+        run: |
+          python -m pip install pytest numpy pyyaml packaging setuptools wheel
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install safetensors transformers compressed-tensors
+      - name: Validate manifests
+        run: |
+          python -m tools.l15_manifest validate tests/manifests/l15_v0522.json
+          python -m tools.l15_manifest validate tests/manifests/l15_v0522_classified.json
+          python -m tools.l15_family_matrix validate
+          python -m tools.l16_model_readiness validate
+          bash -n ci/l1_gpu_gate.sh ci/l15_readiness_gate.sh ci/l16_model_readiness_gate.sh
+      - name: CPU and orchestration contracts
+        # The list is tests/manifests/cpu_contracts.json (tools/cpu_contracts.py), not this file:
+        # every test file is classified 'cpu' or 'gpu' there and l0_gate fails on an unclassified
+        # one, so a CPU-runnable test cannot land GPU-only unnoticed (nightly 2026-12-01: four
+        # of five reds were such files). A new test file goes into the manifest in the same MR.
+        # One interpreter per file: in a shared session the files leak sys.meta_path finders and
+        # patched modules into each other.
+        run: python -m tools.cpu_contracts run --junit cpu-results.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adapter-cpu-results
+          path: cpu-results.xml
+          if-no-files-found: ignore

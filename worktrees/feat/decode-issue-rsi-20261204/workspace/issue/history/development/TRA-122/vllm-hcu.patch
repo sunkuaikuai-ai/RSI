@@ -1,0 +1,100 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+index 86355d3..d795958 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+@@ -5,6 +5,8 @@ from functools import lru_cache, partial
+ import copy
+ import inspect
+ import logging
++import math
++import os
+ from types import SimpleNamespace
+ import torch
+ from ..adapter_api import adapter_module
+@@ -47,6 +49,7 @@ def get_ops():
+         view_n32=getattr(deepgemm,'view_w4a8_moe_hipc_weight_n32_layout',None),
+         gemm_contiguous=getattr(deepgemm,'m_grouped_w4a8_gemm_nt_contiguous_hipc',None),
+         gemm_masked=getattr(deepgemm,'m_grouped_w4a8_gemm_nt_masked_hipc',None),
++        gemm_masked_silu_clamp_quant=getattr(deepgemm,'m_grouped_w4a8_gemm_nt_masked_silu_clamp_quant_hipc',None),
+         silu_quant=getattr(activation,'fuse_silu_mul_quant',None),
+         silu_quant_ep=getattr(activation,'fuse_silu_mul_quant_ep',None),
+         clamp_quant=getattr(lightop,'fuse_silu_mul_clamp_quant',None),
+@@ -397,6 +400,31 @@ class HcuCTMaskedExperts(_Experts):
+             props = torch.cuda.get_device_properties(weights[0].device)
+             arch = getattr(props, 'gcnArchName', '').split(':', 1)[0]
+             self._small_batch_hint = arch == 'gfx938' and props.multi_processor_count == 64
++        self._use_fused_w13_silu_quant = False
++        self._fused_row_amax = None
++        self._fused_mid_scale = None
++        fused_env = os.environ.get('HCU_DSV41_W4A8_FUSED_W13_SILU_QUANT', '1').strip().lower()
++        fused_op = getattr(ops, 'gemm_masked_silu_clamp_quant', None)
++        limit = quant.gemm1_clamp_limit
++        n_w13 = int(self.w1_scale.shape[1])
++        k_w13 = int(self.w2_scale.shape[1])
++        if (fused_env not in ('0', 'false', 'off', 'no')
++                and callable(fused_op)
++                and isinstance(limit, (int, float))
++                and math.isfinite(limit) and limit > 0
++                and 0 < local_experts <= 256
++                and n_w13 % 256 == 0
++                and k_w13 >= 256 and k_w13 % 256 == 0
++                and weights[0].device.type == 'cuda'):
++            props = torch.cuda.get_device_properties(weights[0].device)
++            arch = getattr(props, 'gcnArchName', '').split(':', 1)[0]
++            if arch in ('gfx936', 'gfx938'):
++                total = self.max_num_tokens * self.num_dispatchers
++                self._fused_row_amax = torch.zeros(
++                    (local_experts * total,), dtype=torch.int32, device=weights[0].device)
++                self._fused_mid_scale = torch.empty(
++                    (local_experts, total, 1), dtype=torch.float32, device=weights[0].device)
++                self._use_fused_w13_silu_quant = True
+     @staticmethod
+     def activation_format(): return mk.FusedMoEActivationFormat.BatchedExperts
+     def finalize_weight_and_reduce_impl(self): return TopKWeightAndReduceDelegate()
+@@ -420,19 +448,35 @@ class HcuCTMaskedExperts(_Experts):
+         if use_hint:
+             hint = expected_m(topk_ids.shape[0], self.num_dispatchers, topk_ids.shape[1],
+                               global_num_experts, t)
+-        gateup=_resize_cache(workspace13,(e,t,n))
+-        self._masked_gemm((hidden_states, a1q_scale), (self.weights[0], self.w1_scale),
+-                          gateup, counts, hint, use_hint)
+         limit=self.quant_config.gemm1_clamp_limit
+-        activation_hint=hint if use_hint else t
+-        if (self._live_row_activation
+-                and self._qualify_live_activation(t, activation_hint)):
+-            from .clamped_int8_triton import clamped_int8_2304
+-            mid,ms=clamped_int8_2304(gateup,counts,masked=True,expected_m=activation_hint)
+-        elif limit is not None and limit>0:
+-            mid,ms=self.ops.clamp_quant_ep(gateup,limit=limit,mask_m=counts,expect_m=activation_hint)
++        if (self._use_fused_w13_silu_quant
++                and (not use_hint or hint <= 48)
++                and workspace13.dtype == torch.bfloat16
++                and workspace2.dtype == torch.bfloat16):
++            # Core FusedMoEModularKernel aliases workspace13 with output when
++            # allocate_fused_expert_output() is None; keep ws_act (dead once
++            # quant_only_kernel finishes) in workspace13 and mid in workspace2.
++            ws_act = _resize_cache(workspace13, (e, t, n // 2))
++            mid = _resize_cache(workspace2.view(dtype=torch.int8), (e, t, n // 2))
++            ms = self._fused_mid_scale
++            self.ops.gemm_masked_silu_clamp_quant(
++                (hidden_states, a1q_scale), (self.weights[0], self.w1_scale),
++                mid, ms, ws_act, self._fused_row_amax, counts, hint,
++                clamp_limit=float(limit),
++            )
+         else:
+-            mid,ms=self.ops.silu_quant_ep(gateup,tokens_per_expert=counts)
++            gateup=_resize_cache(workspace13,(e,t,n))
++            self._masked_gemm((hidden_states, a1q_scale), (self.weights[0], self.w1_scale),
++                              gateup, counts, hint, use_hint)
++            activation_hint=hint if use_hint else t
++            if (self._live_row_activation
++                    and self._qualify_live_activation(t, activation_hint)):
++                from .clamped_int8_triton import clamped_int8_2304
++                mid,ms=clamped_int8_2304(gateup,counts,masked=True,expected_m=activation_hint)
++            elif limit is not None and limit>0:
++                mid,ms=self.ops.clamp_quant_ep(gateup,limit=limit,mask_m=counts,expect_m=activation_hint)
++            else:
++                mid,ms=self.ops.silu_quant_ep(gateup,tokens_per_expert=counts)
+         forward = active_forward()
+         down_args = (mid, ms), (self.weights[1], self.w2_scale), output, counts, hint, use_hint
+         if forward is not None and getattr(forward.prepare, "sbo", None) is not None:

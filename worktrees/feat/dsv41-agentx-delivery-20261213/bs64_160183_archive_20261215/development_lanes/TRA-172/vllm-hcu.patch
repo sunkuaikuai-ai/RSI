@@ -1,0 +1,1086 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/dsa_cache_scheduler.py b/adapter_extension/src/hcu_vllm_das/dsa_cache_scheduler.py
+index a3beb31..98c9d30 100644
+--- a/adapter_extension/src/hcu_vllm_das/dsa_cache_scheduler.py
++++ b/adapter_extension/src/hcu_vllm_das/dsa_cache_scheduler.py
+@@ -145,26 +145,35 @@ def _prefill_batch_wait_ms(config):
+     return wait_ms
+ 
+ 
+-def _protect_oldest(jobs, arrivals, available, budget, max_wait, now):
+-    if max_wait <= 0 or available <= 0 or len(jobs) < 2:
+-        return False
++def _protect_oldest(jobs, arrivals, available, budget, max_wait, now,
++                    req_slots=None, misses=None):
++    if max_wait <= 0 or available <= 0 or not jobs:
++        return None
++    if req_slots is not None and req_slots <= 0:
++        return None
+     oldest = min(range(len(jobs)), key=lambda index: arrivals[jobs[index][2].request_id][2])
+-    if not oldest or now - arrivals[jobs[oldest][2].request_id][2] < max_wait:
+-        return False
+-    allowance = min(available, budget) // 2
+-    position = 0
+-    for miss, charge, _ in jobs[:oldest]:
+-        if miss > 4096 or charge > allowance:
+-            break
+-        allowance -= charge
+-        position += 1
+-    if position == oldest:
+-        return False
+-    jobs.insert(position, jobs.pop(oldest))
+-    return True
++    oldest_id = jobs[oldest][2].request_id
++    if now - arrivals[oldest_id][2] < max_wait:
++        return None
++    prior_misses = 0 if misses is None else misses.get(oldest_id, 0)
++    if prior_misses >= 1:
++        position = 0
++    else:
++        allowance = min(available, budget) // 2
++        slot_limit = None if req_slots is None else max(0, req_slots - 1)
++        position = 0
++        for miss, charge, _ in jobs[:oldest]:
++            if (slot_limit is not None and position >= slot_limit) or miss > 4096 or charge > allowance:
++                break
++            allowance -= charge
++            position += 1
++    if position < oldest:
++        jobs.insert(position, jobs.pop(oldest))
++    return oldest_id
+ 
+ 
+-def _spf_plan(waiting, running, arrivals, budget, slots, replay, page, max_wait=0):
++def _plan_spf(waiting, running, arrivals, budget, slots, replay, page, max_wait=0,
++              req_slots=None, misses=None):
+     if not isinstance(waiting, FCFSRequestQueue) or not waiting or len(running) > 1:
+         return None
+     jobs = []
+@@ -186,7 +195,7 @@ def _spf_plan(waiting, running, arrivals, budget, slots, replay, page, max_wait=
+             return None
+         remaining = active.num_prompt_tokens - active.num_computed_tokens
+         for miss, charge, _ in jobs:
+-            if miss >= remaining or reserved + charge > budget // 2:
++            if (req_slots is not None and admitted >= req_slots) or miss >= remaining or reserved + charge > budget // 2:
+                 break
+             reserved += charge
+             admitted += 1
+@@ -194,12 +203,23 @@ def _spf_plan(waiting, running, arrivals, budget, slots, replay, page, max_wait=
+             cap = ((budget - reserved - slots) // page) * page
+             if cap <= 0 or cap < jobs[0][0]:
+                 return None
++    protected_id = None
+     if max_wait and cap:
+         jobs = jobs[:admitted]
+     elif max_wait:
+         available = budget - remaining - slots if running else budget
+-        _protect_oldest(jobs, arrivals, available, budget, max_wait, time.monotonic())
+-    return [job[2] for job in jobs], cap, reserved
++        protected_id = _protect_oldest(
++            jobs, arrivals, available, budget, max_wait, time.monotonic(),
++            req_slots=req_slots, misses=misses,
++        )
++        if protected_id is not None and misses and misses.get(protected_id, 0) >= 2:
++            jobs = [job for job in jobs if job[2].request_id == protected_id]
++    return [job[2] for job in jobs], cap, reserved, protected_id
++
++
++def _spf_plan(waiting, running, arrivals, budget, slots, replay, page, max_wait=0):
++    plan = _plan_spf(waiting, running, arrivals, budget, slots, replay, page, max_wait)
++    return None if plan is None else plan[:3]
+ 
+ 
+ class IndependentScheduler(Scheduler):
+@@ -217,6 +237,7 @@ class IndependentScheduler(Scheduler):
+                      and is_layer_split_mooncake_producer(cfg))
+         self._spf_max_wait = 0.0
+         self._spf_arrivals = OrderedDict()
++        self._spf_aged_misses = {}
+         if self._spf:
+             self._spf_max_wait = float(os.getenv("AX_TRA158_WAIT_S", "0"))
+             if not 0 <= self._spf_max_wait <= 240:
+@@ -230,9 +251,33 @@ class IndependentScheduler(Scheduler):
+                     or self.scheduler_config.policy != "fcfs"):
+                 raise ValueError("SPF requires a synchronous PCP8 producer with FCFS and prefix probing")
+ 
++    def _prune_spf_arrivals(self):
++        arrivals = self._spf_arrivals
++        misses = getattr(self, "_spf_aged_misses", None)
++        if len(arrivals) <= 4096:
++            return
++        waiting_ids = {req.request_id for req in self.waiting}
++        stale = [
++            rid for rid in arrivals
++            if rid not in waiting_ids
++            and (rid not in self.requests or self.requests[rid].is_finished())
++        ]
++        for rid in stale:
++            arrivals.pop(rid, None)
++            if misses is not None:
++                misses.pop(rid, None)
++        while len(arrivals) > 4096:
++            rid, _ = arrivals.popitem(last=False)
++            if misses is not None:
++                misses.pop(rid, None)
++
+     def add_request(self, request):
+         if not self._spf or request.request_id in self.requests:
+             return super().add_request(request)
++        if getattr(self, "_spf_arrivals", None) is not None:
++            self._spf_arrivals.pop(request.request_id, None)
++        if getattr(self, "_spf_aged_misses", None) is not None:
++            self._spf_aged_misses.pop(request.request_id, None)
+         result = super().add_request(request)
+         if (request.status != RequestStatus.WAITING or request.resumable
+                 or not request.block_hashes or request.num_computed_tokens
+@@ -243,9 +288,42 @@ class IndependentScheduler(Scheduler):
+         _, hit, _ = coordinator.find_longest_cache_hit(request.block_hashes, request.num_tokens - 1)
+         self._spf_arrivals[request.request_id] = (request.num_prompt_tokens, hit, started)
+         if len(self._spf_arrivals) > 4096:
+-            self._spf_arrivals.popitem(last=False)
++            self._prune_spf_arrivals()
+         return result
+ 
++    def finish_requests(self, request_ids, finished_status):
++        if not getattr(self, "_spf", False):
++            return super().finish_requests(request_ids, finished_status)
++        if request_ids is None:
++            targets = None
++        elif isinstance(request_ids, str):
++            targets = (request_ids,)
++        else:
++            targets = tuple(request_ids)
++        finished = super().finish_requests(targets, finished_status)
++        if RequestStatus.is_finished(finished_status):
++            arrivals = getattr(self, "_spf_arrivals", None)
++            misses = getattr(self, "_spf_aged_misses", None)
++            if targets is None:
++                if arrivals is not None:
++                    arrivals.clear()
++                if misses is not None:
++                    misses.clear()
++            else:
++                for rid in targets:
++                    if arrivals is not None:
++                        arrivals.pop(rid, None)
++                    if misses is not None:
++                        misses.pop(rid, None)
++                for req in finished or ():
++                    rid = getattr(req, "request_id", None)
++                    if rid is not None:
++                        if arrivals is not None:
++                            arrivals.pop(rid, None)
++                        if misses is not None:
++                            misses.pop(rid, None)
++        return finished
++
+     def schedule(self, throttle_prefills=False):
+         if self._prefill_batch_wait and self._should_wait_for_prefill():
+             # Allow the engine to ingest the next arrivals. Do not reorder the
+@@ -263,11 +341,19 @@ class IndependentScheduler(Scheduler):
+         spec = self.vllm_config.speculative_config
+         slots = spec.max_num_new_slots_for_drafting if spec is not None else 0
+         budget = min(self.max_num_scheduled_tokens, self.scheduler_config.max_num_batched_tokens)
+-        plan = _spf_plan(self.waiting, self.running, self._spf_arrivals, budget,
+-                         slots, self.prefix_replay_tokens, 64, getattr(self, "_spf_max_wait", 0))
++        max_active = getattr(self, "max_num_active_reqs", None)
++        if max_active is None:
++            max_active = getattr(self, "max_num_running_reqs", None)
++        if max_active is None:
++            max_active = getattr(self.scheduler_config, "max_num_seqs", None)
++        in_flight = len(self.running) + getattr(self, "num_waiting_for_streaming_input", 0)
++        req_slots = None if max_active is None else max(0, max_active - in_flight)
++        plan = _plan_spf(self.waiting, self.running, self._spf_arrivals, budget,
++                         slots, self.prefix_replay_tokens, 64, getattr(self, "_spf_max_wait", 0),
++                         req_slots=req_slots, misses=getattr(self, "_spf_aged_misses", None))
+         if plan is None:
+             return super().schedule(throttle_prefills)
+-        ordered, cap, _ = plan
++        ordered, cap, _, protected_id = plan
+         config = self.scheduler_config
+         original = tuple(self.waiting)
+         changed = len(ordered) != len(original) or any(
+@@ -275,7 +361,7 @@ class IndependentScheduler(Scheduler):
+         visible = {id(req) for req in ordered}
+         deferred = [req for req in original if id(req) not in visible]
+         if not changed and not cap:
+-            return super().schedule(throttle_prefills)
++            return self._record_spf_outcome(super().schedule(throttle_prefills), protected_id)
+         try:
+             if cap:
+                 self.scheduler_config = copy(config)
+@@ -283,7 +369,7 @@ class IndependentScheduler(Scheduler):
+             if changed:
+                 self.waiting.clear()
+                 self.waiting.extend(ordered)
+-            return super().schedule(throttle_prefills)
++            return self._record_spf_outcome(super().schedule(throttle_prefills), protected_id)
+         finally:
+             self.scheduler_config = config
+             if changed:
+@@ -295,10 +381,32 @@ class IndependentScheduler(Scheduler):
+                 self.waiting.clear()
+                 self.waiting.extend(restored)
+ 
++    def _record_spf_outcome(self, output, protected_id):
++        misses = getattr(self, "_spf_aged_misses", None)
++        if misses is None:
++            return output
++        tokens = getattr(output, "num_scheduled_tokens", None)
++        new_reqs = getattr(output, "scheduled_new_reqs", None)
++        if not isinstance(tokens, dict) and new_reqs is None:
++            return output
++        admitted = set(tokens) if isinstance(tokens, dict) else set()
++        if new_reqs:
++            admitted.update(req.req_id for req in new_reqs)
++        for rid in admitted:
++            misses.pop(rid, None)
++        if protected_id is not None and protected_id not in admitted:
++            misses[protected_id] = misses.get(protected_id, 0) + 1
++        return output
++
+     def _update_after_schedule(self, output):
+-        if getattr(self, "_spf_arrivals", None):
++        arrivals = getattr(self, "_spf_arrivals", None)
++        misses = getattr(self, "_spf_aged_misses", None)
++        if arrivals or misses:
+             for request in output.scheduled_new_reqs:
+-                self._spf_arrivals.pop(request.req_id, None)
++                if arrivals:
++                    arrivals.pop(request.req_id, None)
++                if misses:
++                    misses.pop(request.req_id, None)
+         # SchedulerOutput is pickled to the local multiprocessing workers.
+         # Capture the full allocation after scheduling and before advancing
+         # num_computed_tokens. Core's cached-request payload only has deltas.
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_hints.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_hints.py
+index a6b1094..da281a6 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_hints.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_hints.py
+@@ -1,5 +1,21 @@
+ # SPDX-License-Identifier: Apache-2.0
+ """Host-only scheduling hint for masked W4A8 experts."""
++import inspect
++
++_LAST_SELECTOR = (None, False)
++
++
++def _selector_accepts_device(selector) -> bool:
++    global _LAST_SELECTOR
++    cached_fn, cached_accepts = _LAST_SELECTOR
++    if selector is cached_fn:
++        return cached_accepts
++    try:
++        accepts = "device" in inspect.signature(selector).parameters
++    except (TypeError, ValueError):
++        accepts = False
++    _LAST_SELECTOR = (selector, accepts)
++    return accepts
+ 
+ 
+ def expected_m(local_tokens: int, dispatchers: int, topk: int,
+@@ -19,7 +35,12 @@ def masked_gemm(function, inputs, weights, output, counts, hint):
+ 
+     experts, _, reduction = inputs[0].shape
+     width = output.shape[2]
+-    config = select_w4a8_hipc_masked_config(hint, width, reduction, experts)
++    device = getattr(inputs[0], "device", None)
++    if device is not None and _selector_accepts_device(select_w4a8_hipc_masked_config):
++        config = select_w4a8_hipc_masked_config(
++            hint, width, reduction, experts, device=device)
++    else:
++        config = select_w4a8_hipc_masked_config(hint, width, reduction, experts)
+     weight, scale = weights
+     if config.get('MODE') == 1070:
+         weight = weight.view(experts, width, reduction // 2)
+diff --git a/adapter_extension/src/hcu_vllm_das/pcp_q_rope.py b/adapter_extension/src/hcu_vllm_das/pcp_q_rope.py
+index 61cf4a1..4595531 100644
+--- a/adapter_extension/src/hcu_vllm_das/pcp_q_rope.py
++++ b/adapter_extension/src/hcu_vllm_das/pcp_q_rope.py
+@@ -4,12 +4,45 @@
+ """Use the HCU rotary kernel for eager PCP prefill queries."""
+ 
+ from .adapter_api import adapter_module as _adapter_module
++from contextlib import nullcontext
+ from functools import lru_cache, partial
++import logging
+ import os
+ 
+ import torch
+ from vllm.triton_utils import tl, triton
+ 
++try:
++    from triton.errors import TritonError
++except ImportError:  # pragma: no cover - optional Triton version fallback
++    TritonError = ()
++
++_logger = logging.getLogger(f"vllm.{__name__}")
++_FATAL_ERRORS = tuple(
++    err for err in (
++        getattr(torch, "OutOfMemoryError", None),
++        getattr(getattr(torch, "cuda", None), "OutOfMemoryError", None),
++        getattr(torch, "AcceleratorError", None),
++    )
++    if isinstance(err, type) and issubclass(err, BaseException)
++)
++_RECOVERABLE_PROBE_ERRORS = (
++    AttributeError,
++    ImportError,
++    NotImplementedError,
++    OSError,
++    RuntimeError,
++    TritonError,
++    TypeError,
++    ValueError,
++)
++_FATAL_RUNTIME_MARKERS = (
++    "out of memory",
++    "illegal memory",
++    "device-side assert",
++    "unspecified launch failure",
++)
++
+ registry = _adapter_module('registry')
+ 
+ from . import inverse_rope_hcu
+@@ -41,22 +74,56 @@ def _packed_forward(query, positions, table):
+     )
+ 
+ 
++def _probe_device(device):
++    resolved = torch.device(device)
++    if resolved.type == "cuda" and resolved.index is None:
++        return torch.device("cuda", torch.cuda.current_device())
++    return resolved
++
++
++def _is_fatal_probe_error(exc):
++    if _FATAL_ERRORS and isinstance(exc, _FATAL_ERRORS):
++        return True
++    message = str(exc).lower()
++    return any(marker in message for marker in _FATAL_RUNTIME_MARKERS)
++
++
+ @lru_cache(maxsize=None)
+ @torch.inference_mode()
+ def _matches_packed_forward(device):
+-    query = torch.zeros((2, 64, 512), dtype=torch.bfloat16, device=device)
+-    query[0, :, 448::2], query[0, :, 449::2] = -1.7890625, -1.6484375
+-    query[1, :, 448::2], query[1, :, 449::2] = 1.6484375, -1.7890625
+-    table = torch.empty((2, 64), dtype=torch.float32, device=device)
+-    table[:, :32], table[:, 32:] = -0.6776129007339478, -0.7354187369346619
+-    positions = torch.arange(2, dtype=torch.long, device=device)
+-    cache = torch.empty((1, 64 * 584), dtype=torch.uint8, device=device)
+-    expected = torch.ops._C.fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert(
+-        query, query[:, 0].contiguous(), cache, positions[:0], positions,
+-        table, 64, 1e-6, 64, False, False, True, False,
+-    )
+-    _packed_forward(query, positions, table)
+-    return torch.equal(expected.view(torch.int16), query.view(torch.int16))
++    resolved = _probe_device(device)
++    device_ctx = torch.cuda.device(resolved) if resolved.type == "cuda" else nullcontext()
++    try:
++        with device_ctx:
++            query = torch.zeros((2, 64, 512), dtype=torch.bfloat16, device=resolved)
++            query[0, :, 448::2], query[0, :, 449::2] = -1.7890625, -1.6484375
++            query[1, :, 448::2], query[1, :, 449::2] = 1.6484375, -1.7890625
++            table = torch.empty((2, 64), dtype=torch.float32, device=resolved)
++            table[:, :32], table[:, 32:] = -0.6776129007339478, -0.7354187369346619
++            positions = torch.arange(2, dtype=torch.long, device=resolved)
++            cache = torch.empty((1, 64 * 584), dtype=torch.uint8, device=resolved)
++            expected = torch.ops._C.fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert(
++                query, query[:, 0].contiguous(), cache, positions[:0], positions,
++                table, 64, 1e-6, 64, False, False, True, False,
++            )
++            _packed_forward(query, positions, table)
++            return torch.equal(expected.view(torch.int16), query.view(torch.int16))
++    except _RECOVERABLE_PROBE_ERRORS as exc:
++        if _is_fatal_probe_error(exc):
++            raise
++        _logger.warning(
++            "Disabling PCP short-extend Q RoPE on %s after optional probe failure: %s",
++            resolved, exc,
++        )
++        return False
++
++
++def _qualify_short_extend(device):
++    resolved = _probe_device(device)
++    with torch.cuda.device(resolved):
++        if torch.cuda.is_current_stream_capturing():
++            return False
++        return _matches_packed_forward(resolved)
+ 
+ 
+ @lru_cache(maxsize=1)
+@@ -115,6 +182,6 @@ def initialize(cos_sin_cache):
+         return partial(operator, q[..., -64:], positions, table)
+ 
+     if (os.environ.get("AX_TRA160_EXACT_ROPE") == "1" and cos_sin_cache.is_cuda
+-            and cos_sin_cache.is_contiguous() and _matches_packed_forward(cos_sin_cache.device)):
++            and cos_sin_cache.is_contiguous() and _qualify_short_extend(cos_sin_cache.device)):
+         prepare.short_extend = _packed_forward
+     return prepare
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+index 6ed2e22..07b5edd 100644
+--- a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
++++ b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+@@ -5,9 +5,17 @@ The base owns native PCP preparation, scoring and query extents. This extension
+ only owns cache write filtering, cache broadcasts and placement metadata.
+ """
+ import copy
++from contextvars import ContextVar
+ from functools import cache
+ 
+-from vllm.forward_context import get_forward_context, override_forward_context
++from vllm.forward_context import (
++    get_forward_context,
++    is_forward_context_available,
++    override_forward_context,
++)
++
++
++_short_extend_blocked = ContextVar("hcu_layer_split_short_extend_blocked", default=False)
+ from vllm.models.deepseek_v41.attention import DeepseekV4Attention
+ from hcu_adapter.kernels import pcp_fork
+ from .dsa_prefill_pages import active_prefill_pages
+@@ -52,10 +60,19 @@ class LayerSplitAttentionMixin:
+         return pages.kv_allgather_stream if pages is not None else None
+ 
+     def _pcp_short_extends_are_prefill(self, attn_metadata):
++        if _short_extend_blocked.get():
++            return False
+         pages = active_prefill_pages()
+         if pages is None or not pages.can_fill_swa(self.swa_cache_layer.prefix, attn_metadata):
+             return False
+         replay = pages.replay_layers.replay_batch if pages.replay_layers is not None else None
++        if is_forward_context_available():
++            current = get_forward_context().attn_metadata
++            if current is not None:
++                if replay is not None and current is replay.forward_context.attn_metadata:
++                    return False
++                if attn_metadata is not current:
++                    return False
+         return replay is None or attn_metadata is not replay.forward_context.attn_metadata
+ 
+     def _forward_prefill(self, q, positions, compressed_k_cache, swa_k_cache, output,
+@@ -95,7 +112,11 @@ class LayerSplitAttentionMixin:
+             pages.local_swa_write = (prefix, attn_metadata)
+             return query
+         metadata = owner_swa_write_metadata(attn_metadata, prefix)
+-        return super()._fused_qnorm_rope_kv_insert(q, kv, positions, metadata)
++        token = _short_extend_blocked.set(True)
++        try:
++            return super()._fused_qnorm_rope_kv_insert(q, kv, positions, metadata)
++        finally:
++            _short_extend_blocked.reset(token)
+ 
+     def forward_kv(self, positions, hidden_states):
+         # Decoder replay first writes all rows at the cut layer, then reruns
+diff --git a/tests/vllm033/test_fair.py b/tests/vllm033/test_fair.py
+index 5cd1ffd..7e89363 100644
+--- a/tests/vllm033/test_fair.py
++++ b/tests/vllm033/test_fair.py
+@@ -128,3 +128,100 @@ def test_protection_under_sustained_arrivals():
+         return None
+     assert begin(0) is None
+     assert begin(6) == 6
++
++
++def test_slot_cap_stops_short_saturation_at_max_num_seqs_one():
++    engine = fixture()
++    engine.scheduler_config.max_num_seqs = 1
++    engine.max_num_running_reqs = 1
++    engine.max_num_active_reqs = 1
++    engine._spf_max_wait = 60
++    submit(engine, "old", 8192)
++    engine._spf_arrivals["old"] = (8192, 0, -61)
++    for idx in range(5):
++        submit(engine, f"short-{idx}", 700)
++        engine._spf_arrivals[f"short-{idx}"] = (700, 0, -1)
++    clock = SimpleNamespace(monotonic=lambda: 0, time_ns=lambda: 0)
++    with patch.object(scheduler, "time", clock):
++        counts = engine.schedule().num_scheduled_tokens
++    assert counts == {"old": 8192}
++
++
++def test_slot_cap_reserves_admission_slot_under_small_short_traffic():
++    engine = fixture()
++    engine.scheduler_config.max_num_seqs = 4
++    engine.max_num_running_reqs = 4
++    engine.max_num_active_reqs = 4
++    engine._spf_max_wait = 60
++    submit(engine, "old", 4096)
++    engine._spf_arrivals["old"] = (4096, 0, -61)
++    for idx in range(6):
++        submit(engine, f"tiny-{idx}", 512)
++        engine._spf_arrivals[f"tiny-{idx}"] = (512, 0, -1)
++    clock = SimpleNamespace(monotonic=lambda: 0, time_ns=lambda: 0)
++    with patch.object(scheduler, "time", clock):
++        counts = engine.schedule().num_scheduled_tokens
++    assert "old" in counts
++    assert len(counts) == 4
++    assert counts["old"] == 4096
++
++
++def test_consecutive_non_admission_promotes_to_head_and_blocks_overtaking(monkeypatch):
++    engine = fixture()
++    engine.scheduler_config.max_num_seqs = 4
++    engine.max_num_running_reqs = 4
++    engine.max_num_active_reqs = 4
++    engine._spf_max_wait = 60
++    submit(engine, "old", 4096)
++    engine._spf_arrivals["old"] = (4096, 0, -61)
++    for idx in range(5):
++        submit(engine, f"short-{idx}", 512)
++        engine._spf_arrivals[f"short-{idx}"] = (512, 0, -1)
++
++    clock = SimpleNamespace(monotonic=lambda: 0, time_ns=lambda: 0)
++    orders = []
++    step = {"count": 0}
++    real_schedule = type(engine).__mro__[1].schedule
++
++    def controlled_schedule(self, throttle_prefills=False):
++        orders.append([req.request_id for req in self.waiting])
++        idx = step["count"]
++        step["count"] += 1
++        if idx == 0:
++            admitted = {}
++            for _ in range(3):
++                req = self.waiting.popleft()
++                admitted[req.request_id] = req.num_prompt_tokens
++            return SimpleNamespace(num_scheduled_tokens=admitted, scheduled_new_reqs=[])
++        if idx == 1:
++            return SimpleNamespace(num_scheduled_tokens={}, scheduled_new_reqs=[])
++        return real_schedule(self, throttle_prefills)
++
++    monkeypatch.setattr(type(engine).__mro__[1], "schedule", controlled_schedule)
++    with patch.object(scheduler, "time", clock):
++        out0 = engine.schedule()
++        assert "old" not in out0.num_scheduled_tokens
++        assert engine._spf_aged_misses.get("old") == 1
++        out1 = engine.schedule()
++        assert orders[1][0] == "old"
++        assert not out1.num_scheduled_tokens
++        assert engine._spf_aged_misses.get("old") == 2
++        out2 = engine.schedule()
++    assert orders[2] == ["old"]
++    assert "old" in out2.num_scheduled_tokens
++    assert "old" not in engine._spf_aged_misses
++
++
++def test_off_switch_matches_native_fcfs_strictly():
++    engine = fixture()
++    engine._spf = False
++    submit_native = lambda ident, size: engine.add_request(
++        __import__("test_dsa_cache_pools").request(ident, size))
++    submit_native("long", 6000)
++    submit_native("short", 512)
++    assert not engine._spf_arrivals
++    counts = engine.schedule().num_scheduled_tokens
++    assert list(counts.items()) == [("long", 6000), ("short", 512)]
++    engine.finish_requests(["long", "short"], RequestStatus.FINISHED_ABORTED)
++    assert not engine._spf_arrivals
++    assert not engine._spf_aged_misses
+diff --git a/tests/vllm033/test_hy4_ll_experts.py b/tests/vllm033/test_hy4_ll_experts.py
+index 46be4dc..6901571 100644
+--- a/tests/vllm033/test_hy4_ll_experts.py
++++ b/tests/vllm033/test_hy4_ll_experts.py
+@@ -208,3 +208,50 @@ def test_enabled_factory_resolves_real_adapter_without_mutating_shared_ops(monke
+     with pytest.raises(ValueError, match='CUDA|cuda|device'):
+         private.clamp_quant_ep(torch.zeros(1, 2, 4, dtype=torch.bfloat16),
+             limit=10., mask_m=torch.zeros(1, dtype=torch.int32), expect_m=512)
++
++
++def test_masked_gemm_forwards_input_device_over_current_device(monkeypatch):
++    import sys
++    from types import ModuleType
++    from hcu_vllm_das.moe import ct_w4a8_hints
++
++    seen = []
++
++    def selector_with_device(m, n, k, experts, device=None):
++        seen.append(('with_device', m, n, k, experts, device))
++        return {'MODE': 1070} if getattr(device, 'index', None) == 3 else {'MODE': 1642}
++
++    fake_hipc = ModuleType('deepgemm.configs.w4a8_masked_hipc')
++    fake_hipc.select_w4a8_hipc_masked_config = selector_with_device
++    fake_configs = ModuleType('deepgemm.configs')
++    fake_configs.w4a8_masked_hipc = fake_hipc
++    fake_deepgemm = ModuleType('deepgemm')
++    fake_deepgemm.configs = fake_configs
++    monkeypatch.setitem(sys.modules, 'deepgemm', fake_deepgemm)
++    monkeypatch.setitem(sys.modules, 'deepgemm.configs', fake_configs)
++    monkeypatch.setitem(sys.modules, 'deepgemm.configs.w4a8_masked_hipc', fake_hipc)
++    monkeypatch.setattr(ct_w4a8_hints, '_LAST_SELECTOR', (None, False))
++
++    gemm_calls = []
++
++    def fake_gemm(inputs, weights, output, counts, hint, config=None):
++        gemm_calls.append((tuple(weights[0].shape), config))
++        return 'ok'
++
++    tensor_dev3 = NS(shape=(16, 4, 128), device=torch.device('cuda', 3))
++    weights = (torch.empty(16, 128, 128, dtype=torch.int8), torch.empty(16, 256, 1))
++    out = torch.empty(16, 4, 256)
++    res = ct_w4a8_hints.masked_gemm(fake_gemm, (tensor_dev3, None), weights, out, None, 84)
++    assert res == 'ok'
++    assert seen == [('with_device', 84, 256, 128, 16, torch.device('cuda', 3))]
++    assert gemm_calls == [((16, 256, 64), {'MODE': 1070})]
++
++    def legacy_selector(m, n, k, experts):
++        seen.append(('legacy', m, n, k, experts))
++        return {'MODE': 1642}
++
++    fake_hipc.select_w4a8_hipc_masked_config = legacy_selector
++    res_legacy = ct_w4a8_hints.masked_gemm(fake_gemm, (tensor_dev3, None), weights, out, None, 56)
++    assert res_legacy == 'ok'
++    assert seen[-1] == ('legacy', 56, 256, 128, 16)
++    assert gemm_calls[-1] == ((16, 128, 128), {'MODE': 1642})
+diff --git a/tests/vllm033/test_pcp_q_rope.py b/tests/vllm033/test_pcp_q_rope.py
+index c0f3e0d..e00079b 100644
+--- a/tests/vllm033/test_pcp_q_rope.py
++++ b/tests/vllm033/test_pcp_q_rope.py
+@@ -360,3 +360,108 @@ def test_loader_preserves_forward_q_rounding(monkeypatch):
+         assert calls == [(("rope", "positions", "table"), {"fuse_cosine": False})]
+     finally:
+         pcp_q_rope.load_operator.cache_clear()
++
++
++@pytest.mark.parametrize("case", [
++    "owner_prefill",
++    "non_owner_prefill",
++    "non_owner_bare",
++    "owner_replay",
++    "owner_mirrored_replay",
++])
++def test_layer_split_non_owner_copied_swa_metadata_excludes_short_extend(monkeypatch, case):
++    from vllm.forward_context import override_forward_context
++    from vllm.models.deepseek_v41.amd.rocm import DeepseekV41ROCMAiterMLAAttention
++    from hcu_vllm_das import dsa_cache_layer_split
++    from hcu_vllm_das.dsa_prefill_pages import PrefillPages, prefill_pages_scope
++    from hcu_vllm_das.v41_pcp_layer_split import LayerSplitAttentionMixin
++
++    cls = pcp_fork.build_classes()["attention"]
++
++    class SyntheticLayerSplit(LayerSplitAttentionMixin, cls):
++        pass
++
++    prefix = "model.layers.0.attn.swa_cache"
++    layer = SyntheticLayerSplit.__new__(SyntheticLayerSplit)
++    torch.nn.Module.__init__(layer)
++    layer.swa_cache_layer = SimpleNamespace(
++        prefix=prefix, kv_cache=torch.zeros(1, 64, 584, dtype=torch.uint8))
++    layer.rotary_emb = SimpleNamespace(is_neox_style=False, cos_sin_cache=torch.ones(257, 64))
++    layer.use_pcp = True
++    layer.kv_mxfp8 = False
++    layer.kv_cache_torch_dtype = torch.uint8
++    layer.n_local_heads = layer.padded_heads = 64
++    layer.rope_head_dim = 64
++    layer._initialize_q_rope = None
++
++    calls = []
++    short_extend_calls = []
++
++    def fake_prepare(q, positions, cos_sin):
++        calls.append("prepare")
++        return lambda *a, **kw: calls.append("rotate")
++
++    fake_prepare.short_extend = lambda q, positions, cos_sin: short_extend_calls.append(q.shape[0])
++    layer._prepare_q_rope = fake_prepare
++    layer._packed_query = lambda tensor, *args: calls.append(("tile", tensor.shape[0])) or tensor
++    from vllm import distributed
++    monkeypatch.setattr(cls, "accepts_unnormed_unroped_query", property(lambda self: False))
++    monkeypatch.setattr(
++        DeepseekV41ROCMAiterMLAAttention,
++        "_fused_qnorm_rope_kv_insert",
++        lambda self, q, kv, positions, meta: (calls.append(("native", meta is base_meta)), q)[1],
++    )
++    monkeypatch.setattr(distributed, "get_pcp_group", lambda: SimpleNamespace(
++        all_gather=lambda tensor, dim: calls.append("gather") or tensor))
++    monkeypatch.setattr(torch.ops._C, "fused_deepseek_v4_kv_rope_insert",
++                        lambda *args: calls.append("insert"), raising=False)
++
++    pos = torch.arange(257)
++    swa = SimpleNamespace(
++        num_prefill_tokens=200,
++        num_decode_tokens=6,
++        cache_slot_mapping=torch.arange(257, dtype=torch.int32),
++        cache_positions=pos,
++        block_size=64,
++    )
++    base_meta = {prefix: swa}
++    if case.startswith("non_owner"):
++        # On a non-owner PCP rank, this rank does not own `prefix` in `by_prefix`,
++        # so LayerSplit copies metadata via `owner_swa_write_metadata`.
++        pages = PrefillPages({}, {})
++    else:
++        pages = PrefillPages({prefix: ()}, {})
++        pages.swa_history_by_prefix[prefix] = None
++    if case in ("owner_replay", "owner_mirrored_replay"):
++        replay = SimpleNamespace(forward_context=SimpleNamespace(attn_metadata=base_meta))
++        pages.replay_layers = SimpleNamespace(first_swa_prefix="other", replay_batch=replay)
++        if case == "owner_mirrored_replay":
++            pages.swa_replay_by_prefix[prefix] = ()
++            pages.swa_replay_history_by_prefix[prefix] = ()
++
++    owner_rank = dsa_cache_layer_split.swa_cache_owner_rank(prefix, 2)
++    rank = owner_rank if case.startswith("owner") else 1 - owner_rank
++    monkeypatch.setattr(dsa_cache_layer_split, "_state", (2, 0, rank))
++    monkeypatch.setattr(pcp_fork, "_forward_context_resolver", None)
++
++    q = torch.zeros(257, 64, 512, dtype=torch.bfloat16)
++    kv = torch.zeros(257, 512, dtype=torch.bfloat16)
++
++    with prefill_pages_scope(pages):
++        if case == "non_owner_bare":
++            layer._fused_qnorm_rope_kv_insert(q, kv, pos, base_meta)
++        else:
++            with override_forward_context(SimpleNamespace(attn_metadata=base_meta)):
++                layer._fused_qnorm_rope_kv_insert(q, kv, pos, base_meta)
++
++    if case == "owner_prefill":
++        assert calls == ["prepare", "gather", "insert"]
++        assert short_extend_calls == [257]
++        assert pages.local_swa_write == (prefix, base_meta)
++    elif case == "owner_mirrored_replay":
++        assert calls == ["native"] or calls == [("native", True)]
++        assert short_extend_calls == []
++    else:
++        assert calls == [("native", case == "owner_replay")]
++        assert short_extend_calls == []
++        assert pages.local_swa_write is None
+diff --git a/tests/vllm033/test_pcp_short_extend.py b/tests/vllm033/test_pcp_short_extend.py
+index a8ea50d..8a44ca9 100644
+--- a/tests/vllm033/test_pcp_short_extend.py
++++ b/tests/vllm033/test_pcp_short_extend.py
+@@ -1,3 +1,4 @@
++import inspect
+ from types import SimpleNamespace
+ 
+ import pytest
+@@ -64,8 +65,118 @@ def test_short_extend(monkeypatch, route):
+         return
+     assert result is query
+     assert calls[:2] == ["gather", "insert"]
+-    if route in ("no_provider", "bad_extent", "too_many_rows"):
++    supports_short_extend = "short_extend" in inspect.getsource(cls._fused_qnorm_rope_kv_insert)
++    if route in ("no_provider", "bad_extent", "too_many_rows") or not supports_short_extend:
+         assert calls[2:] == [256] * (query.shape[0] // 256) + [1]
+     else:
+         assert calls[2:] == ["plain" if route == "plain" else "mixed"]
+     assert (swa.num_prefill_tokens, swa.num_decode_tokens) == (prefill, decode)
++
++
++def _fake_cuda_cos_sin():
++    class FakeCudaTable:
++        def __init__(self):
++            self.device = torch.device("cuda:0")
++            self.dtype = torch.float32
++            self.ndim = 2
++            self.shape = (4, 64)
++            self.is_cuda = True
++            self._backing = torch.ones((4, 64), dtype=torch.float32)
++
++        def is_contiguous(self):
++            return True
++
++        def clone(self, **kwargs):
++            return self._backing.clone(**kwargs)
++
++    return FakeCudaTable()
++
++
++def test_pcp_q_rope_initialize_degrades_on_recoverable_probe_error(monkeypatch, caplog):
++    from contextlib import nullcontext
++    from hcu_vllm_das import pcp_q_rope
++
++    pcp_q_rope.initialize.cache_clear()
++    pcp_q_rope._matches_packed_forward.cache_clear()
++    monkeypatch.setenv("AX_TRA160_EXACT_ROPE", "1")
++    monkeypatch.setattr(pcp_q_rope, "_supports_table", lambda cache: True)
++    monkeypatch.setattr(pcp_q_rope, "load_operator", lambda: lambda *a, **kw: None)
++    monkeypatch.setattr(pcp_q_rope, "_probe_device", lambda dev: torch.device("cpu"))
++    monkeypatch.setattr(torch.cuda, "device", lambda dev: nullcontext())
++    monkeypatch.setattr(torch.cuda, "is_current_stream_capturing", lambda: False)
++
++    probes = {"count": 0}
++
++    def broken_insert(*args, **kwargs):
++        probes["count"] += 1
++        raise RuntimeError("triton JIT kernel failed")
++
++    monkeypatch.setattr(
++        torch.ops._C,
++        "fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert",
++        broken_insert,
++        raising=False,
++    )
++    cos_sin_a = _fake_cuda_cos_sin()
++    cos_sin_b = _fake_cuda_cos_sin()
++    try:
++        with caplog.at_level("WARNING"):
++            prep_a = pcp_q_rope.initialize(cos_sin_a)
++            prep_b = pcp_q_rope.initialize(cos_sin_b)
++        assert prep_a is not None and prep_b is not None
++        assert getattr(prep_a, "short_extend", None) is None
++        assert getattr(prep_b, "short_extend", None) is None
++        assert probes["count"] == 1
++        assert "Disabling PCP short-extend Q RoPE" in caplog.text
++    finally:
++        pcp_q_rope.initialize.cache_clear()
++        pcp_q_rope._matches_packed_forward.cache_clear()
++
++
++def test_pcp_q_rope_initialize_skips_capture_without_poisoning_and_propagates_oom(monkeypatch):
++    from contextlib import nullcontext
++    from hcu_vllm_das import pcp_q_rope
++
++    pcp_q_rope.initialize.cache_clear()
++    pcp_q_rope._matches_packed_forward.cache_clear()
++    monkeypatch.setenv("AX_TRA160_EXACT_ROPE", "1")
++    monkeypatch.setattr(pcp_q_rope, "_supports_table", lambda cache: True)
++    monkeypatch.setattr(pcp_q_rope, "load_operator", lambda: lambda *a, **kw: None)
++    monkeypatch.setattr(pcp_q_rope, "_probe_device", lambda dev: torch.device("cpu"))
++    monkeypatch.setattr(torch.cuda, "device", lambda dev: nullcontext())
++
++    state = {"capturing": True, "mode": "match"}
++    monkeypatch.setattr(torch.cuda, "is_current_stream_capturing", lambda: state["capturing"])
++
++    def fake_insert(query, *args, **kwargs):
++        if state["mode"] == "oom":
++            raise torch.OutOfMemoryError("HIP out of memory")
++        return query.clone()
++
++    def fake_packed(query, positions, table):
++        return None
++
++    monkeypatch.setattr(
++        torch.ops._C,
++        "fused_deepseek_v4_qnorm_rope_kv_rope_quant_insert",
++        fake_insert,
++        raising=False,
++    )
++    monkeypatch.setattr(pcp_q_rope, "_packed_forward", fake_packed)
++    try:
++        during_capture = pcp_q_rope.initialize(_fake_cuda_cos_sin())
++        assert during_capture is not None
++        assert getattr(during_capture, "short_extend", None) is None
++
++        state["capturing"] = False
++        eager = pcp_q_rope.initialize(_fake_cuda_cos_sin())
++        assert eager is not None
++        assert getattr(eager, "short_extend", None) is fake_packed
++
++        pcp_q_rope._matches_packed_forward.cache_clear()
++        state["mode"] = "oom"
++        with pytest.raises(torch.OutOfMemoryError, match="out of memory"):
++            pcp_q_rope.initialize(_fake_cuda_cos_sin())
++    finally:
++        pcp_q_rope.initialize.cache_clear()
++        pcp_q_rope._matches_packed_forward.cache_clear()
+diff --git a/tests/vllm033/test_spf.py b/tests/vllm033/test_spf.py
+index 59da97d..940ad8d 100644
+--- a/tests/vllm033/test_spf.py
++++ b/tests/vllm033/test_spf.py
+@@ -131,3 +131,50 @@ def test_reserve_is_bounded():
+     assert output.num_scheduled_tokens["active"] == 4096
+     assert sum(output.num_scheduled_tokens.values()) == 8192
+     assert active.num_computed_tokens == 12288
++
++
++def test_finish_requests_cleans_waiting_arrivals_and_misses_all_forms(monkeypatch):
++    obj = scheduler_for(False, False, caching=True)
++    obj._spf = True
++    monkeypatch.setattr(obj.kv_cache_manager.coordinator, "find_longest_cache_hit",
++                        lambda *a: (None, 128, None))
++    for ident in ("a", "b", "c", "d"):
++        req = request(ident, 1024)
++        req.block_hashes = [ident]
++        obj.add_request(req)
++        obj._spf_aged_misses[ident] = 1
++    assert set(obj._spf_arrivals) == {"a", "b", "c", "d"}
++    obj.finish_requests("a", RequestStatus.FINISHED_ABORTED)
++    assert "a" not in obj._spf_arrivals and "a" not in obj._spf_aged_misses
++    obj.finish_requests((x for x in ("b",)), RequestStatus.FINISHED_ABORTED)
++    assert "b" not in obj._spf_arrivals and "b" not in obj._spf_aged_misses
++    assert {"c", "d"}.issubset(obj._spf_arrivals)
++    obj.finish_requests(None, RequestStatus.FINISHED_ABORTED)
++    assert not obj._spf_arrivals
++    assert not obj._spf_aged_misses
++
++
++def test_arrival_cap_prunes_stale_entries_before_active_waiting(monkeypatch):
++    obj = scheduler_for(False, False, caching=True)
++    obj._spf = True
++    monkeypatch.setattr(obj.kv_cache_manager.coordinator, "find_longest_cache_hit",
++                        lambda *a: (None, 0, None))
++    for idx in range(4096):
++        obj._spf_arrivals[f"stale-{idx}"] = (512, 0, idx)
++    old_wait = request("old-wait", 2048)
++    old_wait.block_hashes = ["old-wait"]
++    obj.add_request(old_wait)
++    assert len(obj._spf_arrivals) == 1
++    assert "old-wait" in obj._spf_arrivals
++    assert "stale-0" not in obj._spf_arrivals
++
++
++def test_reused_request_id_without_prefix_lookup_clears_stale_arrival(monkeypatch):
++    obj = scheduler_for(False, False, caching=False)
++    obj._spf = True
++    obj._spf_arrivals["dup"] = (8192, 0, -500)
++    obj._spf_aged_misses["dup"] = 2
++    req = request("dup", 1024)
++    obj.add_request(req)
++    assert "dup" not in obj._spf_arrivals
++    assert "dup" not in obj._spf_aged_misses
+diff --git a/tests/vllm033/test_wait_slots.py b/tests/vllm033/test_wait_slots.py
+index db0d5ab..edab636 100644
+--- a/tests/vllm033/test_wait_slots.py
++++ b/tests/vllm033/test_wait_slots.py
+@@ -80,3 +80,146 @@ def test_ready_message_behind_blocked_pulls(concurrency, slots):
+             await asyncio.gather(*tasks, return_exceptions=True)
+     with patch.object(connector.core, "_validate_asymmetric_region_lengths", return_value=None):
+         asyncio.run(exercise())
++
++
++@pytest.mark.parametrize("workers,configured,want_tasks,role", [
++    (10, None, 20, "kv_producer"),
++    (10, 1, 20, "kv_producer"),
++    (10, 20, 20, "kv_producer"),
++    (10, 160, 160, "kv_producer"),
++    (100, 160, 200, "kv_producer"),
++    (10, 512, 512, "kv_producer"),
++    (10, 160, 20, "kv_consumer"),
++])
++def test_owner_worker_init_and_sender_listener_slot_matrix(workers, configured, want_tasks, role):
++    import threading
++    from unittest.mock import MagicMock
++
++    extra = {} if configured is None else {"hcu_sender_wait_slots": configured}
++
++    class FakeTransferConfig:
++        def __init__(self, kv_role, extra_cfg):
++            self.kv_role = kv_role
++            self.kv_connector_extra_config = extra_cfg
++
++        def get_from_extra_config(self, key, default=None):
++            return self.kv_connector_extra_config.get(key, default)
++
++    vllm_config = SimpleNamespace(
++        parallel_config=SimpleNamespace(prefill_context_parallel_size=1),
++        kv_transfer_config=FakeTransferConfig(role, dict(extra)),
++    )
++    kv_cache_config = SimpleNamespace(transfer_groups=())
++
++    def fake_core_init(self, cfg, engine_id, cache_cfg):
++        assert cfg is not vllm_config
++        self.is_kv_producer = cfg.kv_transfer_config.kv_role == "kv_producer"
++        self.is_kv_consumer = cfg.kv_transfer_config.kv_role == "kv_consumer"
++        self.num_sender_workers = workers
++        self.num_sender_tasks = 2 * workers
++        self._physical_blocks_per_logical_kv_block = 1
++        self.hostname = "127.0.0.1"
++        self.sender_worker_queue = asyncio.Queue()
++        self._sender_executor = SimpleNamespace(shutdown=lambda wait=False: None)
++        self.sender_loop = SimpleNamespace(is_running=lambda: False)
++        self.async_zmq_ctx = SimpleNamespace(term=lambda: None)
++
++    with (
++        patch.object(connector, "validate_config", return_value=()),
++        patch.object(connector, "draft_context_enabled", return_value=False),
++        patch.object(connector, "draft_transfer_groups", return_value=()),
++        patch.object(connector, "layer_split_enabled", return_value=True),
++        patch.object(connector.core, "get_mooncake_bootstrap_addr", return_value=("127.0.0.1", 8999)),
++        patch.object(connector.core.MooncakeConnectorWorker, "__init__", fake_core_init),
++        patch.object(connector, "OwnerBootstrap", return_value=MagicMock()),
++    ):
++        worker = connector.OwnerWorker(vllm_config, "engine-0", kv_cache_config)
++
++    assert worker.num_sender_workers == workers
++    assert worker.num_sender_tasks == want_tasks
++    assert "bootstrap_server_address" not in vllm_config.kv_transfer_config.kv_connector_extra_config
++    if role == "kv_consumer":
++        return
++
++    class FakeSocket:
++        def bind_to_random_port(self, _):
++            return 12345
++
++        async def recv_multipart(self):
++            raise connector.core.zmq.ContextTerminated()
++
++        def close(self):
++            pass
++
++    spawned = []
++    real_create_task = asyncio.create_task
++
++    async def exercise():
++        worker.sender_worker_queue = asyncio.Queue()
++        worker.async_zmq_ctx = SimpleNamespace(
++            socket=lambda kind: FakeSocket(), term=lambda: None)
++        worker.register_worker_with_bootstrap = AsyncMock(return_value=None)
++        worker._sender_worker = lambda sock: asyncio.sleep(10)
++
++        def capture_task(coro):
++            task = real_create_task(coro)
++            spawned.append(task)
++            return task
++
++        ready = threading.Event()
++        with patch.object(asyncio, "create_task", side_effect=capture_task):
++            await worker._mooncake_sender_listener(ready)
++        assert ready.is_set()
++        assert len(spawned) == want_tasks
++
++    asyncio.run(exercise())
++
++
++def test_wait_slot_error_and_cancellation_lifecycle():
++    worker = bare_worker()
++    worker.num_sender_tasks = 4
++    worker._encoder = SimpleNamespace(encode=lambda response: response)
++    worker._xfer_meta_decoder = SimpleNamespace(decode=lambda payload: payload.decode())
++    sent = []
++
++    class RecordingSocket:
++        async def send_multipart(self, frame):
++            sent.append(frame)
++
++    sock = RecordingSocket()
++
++    async def exercise():
++        worker.sender_worker_queue = asyncio.Queue()
++        started = {}
++        events = {}
++        ok = []
++
++        async def fake_send_kv(identity, _sock, req_id):
++            if req_id == "slow":
++                started[req_id] = asyncio.Event()
++                started[req_id].set()
++                await events.setdefault(req_id, asyncio.Event()).wait()
++                return
++            if req_id == "boom":
++                raise TimeoutError("decode wait timed out")
++            ok.append(req_id)
++
++        worker.send_kv_to_decode = fake_send_kv
++        tasks = [asyncio.create_task(worker._sender_worker(sock)) for _ in range(worker.num_sender_tasks)]
++        try:
++            await worker.sender_worker_queue.put((b"peer-slow", b"slow"))
++            await worker.sender_worker_queue.put((b"peer-boom", b"boom"))
++            await worker.sender_worker_queue.put((b"peer-fast", b"fast"))
++            while "fast" not in ok or len(sent) < 1:
++                await asyncio.sleep(0)
++            assert any(ident == b"peer-boom" and resp.status == connector.core.MooncakeXferResponseStatus.ERROR
++                       for ident, resp in sent)
++            events.setdefault("slow", asyncio.Event()).set()
++            await asyncio.wait_for(worker.sender_worker_queue.join(), timeout=5)
++            assert ok == ["fast"]
++        finally:
++            for task in tasks:
++                task.cancel()
++            await asyncio.gather(*tasks, return_exceptions=True)
++
++    asyncio.run(exercise())

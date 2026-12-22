@@ -1,0 +1,27 @@
+
+================================= System Management Interface ==================================
+================================================================================================
+HCU     Temp     AvgPwr     Perf     PwrCap     VRAM%      HCU%      Dec%      Enc%      Mode     
+0       28.0C    154.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+1       29.0C    155.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+2       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+3       27.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+4       27.0C    151.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+5       44.0C    449.0W     manual   800.0W     95%        89.1%     0.0%      0.0%      Normal   
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       27.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+================================================================================================
+======================================== End of SMI Log ========================================
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-134/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+{"track": "B", "bs": 2, "width": 131072, "median_ms": 1.7085102081298829, "samples_ms": [1.7045421600341797, 1.7103342056274413, 1.7085102081298829, 1.7089582443237306, 1.7081262588500976], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+{"track": "B", "bs": 3, "width": 131072, "median_ms": 2.3273895263671873, "samples_ms": [2.3223976135253905, 2.327997589111328, 2.3274856567382813, 2.3270374298095704, 2.3273895263671873], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+USDT:2026-12-10 17:07:32 625410:625410 SyncActivityProfilerHandler.cpp:52] profiler_start
+USDT:2026-12-10 17:07:32 625410:625410 SyncActivityProfilerHandler.cpp:59] profiler_stop
+{"track": "B", "bs": 4, "width": 131072, "median_ms": 2.708700942993164, "samples_ms": [2.7030050277709963, 2.708925247192383, 2.707965278625488, 2.708700942993164, 2.7092771530151367], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {"void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#3}::operator()() const::{lambda(int)#1} const&)::{lambda(int, bool)#1})": 2, "_stage_fp4_word_pages": 1}}
+{"track": "B", "bs": 5, "width": 131072, "median_ms": 3.4333080291748046, "samples_ms": [3.4277408599853514, 3.432572937011719, 3.6085399627685546, 3.4341407775878907, 3.4333080291748046], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}
+{"track": "B", "bs": 8, "width": 131072, "median_ms": 4.71983528137207, "samples_ms": [4.710043334960938, 4.719003295898437, 4.721851348876953, 4.71983528137207, 4.858778762817383], "replay_alloc": {"allocation.all.allocated": 0, "segment.all.allocated": 0, "num_device_alloc": 0}, "kernels": {}}

@@ -1,0 +1,113 @@
+diff --git a/csrc/api/sparse_decode.h b/csrc/api/sparse_decode.h
+index e8158ee..a410465 100755
+--- a/csrc/api/sparse_decode.h
++++ b/csrc/api/sparse_decode.h
+@@ -681,7 +681,14 @@ sparse_attn_decode_interface(
+             ku::get_optional_tensor_ptr<float>(attn_sink),
+             at::cuda::getCurrentCUDAStream().stream()
+         };
+-        gfx9::decode::run_flash_mla_combine_kernel<bf16>(combine_params);
++        const char* wave_combine = std::getenv("FLASH_MLA_MODEL1_WAVE_COMBINE");
++        if (wave_combine && wave_combine[0] == '1' && wave_combine[1] == '\0' &&
++            arch.is_gfx938() && model_type == ModelType::MODEL1 && h_q == 64 && s_q == 1 &&
++            have_topk_length && params.num_sm_parts == 64) {
++            gfx9::decode::run_flash_mla_wave_local_combine_kernel(combine_params);
++        } else {
++            gfx9::decode::run_flash_mla_combine_kernel<bf16>(combine_params);
++        }
+     }
+ 
+     delete impl;
+diff --git a/csrc/gfx9/decode/combine/combine.cu b/csrc/gfx9/decode/combine/combine.cu
+index d137be2..c145ccf 100644
+--- a/csrc/gfx9/decode/combine/combine.cu
++++ b/csrc/gfx9/decode/combine/combine.cu
+@@ -16,12 +16,14 @@ using namespace cute;
+ 
+ namespace gfx9::decode {
+ 
+-template<typename ElementT, int HEAD_DIM_V, int BLOCK_SIZE_M, int MAX_SPLITS, int NUM_THREADS, bool USE_SPLIT_KV=false>
++template<typename ElementT, int HEAD_DIM_V, int BLOCK_SIZE_M, int MAX_SPLITS, int NUM_THREADS,
++         bool USE_SPLIT_KV=false, bool WAVE_LOCAL=false>
+ __global__ void __launch_bounds__(NUM_THREADS, 1)
+ flash_fwd_mla_combine_kernel(const CombineParams params) {
+     // grid_shape: [batch_size, s_q, h_q/BLOCK_SIZE_M]
+     // Each CTA gathers the activation of some heads from one batch, do scaling & accumulation, and save the result
+     static_assert(NUM_THREADS/64 == BLOCK_SIZE_M); // The number of warps == block_size_m
++    static_assert(!WAVE_LOCAL || (!USE_SPLIT_KV && MAX_SPLITS == 64));
+     const int batch_idx = blockIdx.x;
+     const int s_q_idx = blockIdx.y;
+     const int h_block_idx = blockIdx.z;
+@@ -82,6 +84,7 @@ flash_fwd_mla_combine_kernel(const CombineParams params) {
+     );
+     
+     __shared__ float smem_buf[BLOCK_SIZE_M][MAX_SPLITS];
++    float wave_scale = 0.0f;
+     // __syncthreads();
+     
+     // Warp #i gathers LseAccum for seq #i
+@@ -149,12 +152,19 @@ flash_fwd_mla_combine_kernel(const CombineParams params) {
+             const int split_idx = i*64 + lane_idx;
+             if (split_idx < my_num_splits) {
+                 // printf("local_lse %.2f  global_lse = %.2f \n", local_lse[i], global_lse);
+-                smem_buf[warp_idx][split_idx] = __builtin_amdgcn_exp2f((local_lse[i] - global_lse) * CUDART_L2E_F) * o_scale;
++                const float scale = __builtin_amdgcn_exp2f((local_lse[i] - global_lse) * CUDART_L2E_F) * o_scale;
++                if constexpr (WAVE_LOCAL) {
++                    wave_scale = scale;
++                } else {
++                    smem_buf[warp_idx][split_idx] = scale;
++                }
+             }
+         }
+     }
+ 
+-    __syncthreads();
++    if constexpr (!WAVE_LOCAL) {
++        __syncthreads();
++    }
+     static_assert(HEAD_DIM_V % (64*4) == 0);
+     constexpr int ELEMS_PER_THREAD = HEAD_DIM_V / (64*4);
+     static_assert(ELEMS_PER_THREAD == 2);
+@@ -173,7 +183,13 @@ flash_fwd_mla_combine_kernel(const CombineParams params) {
+ 
+         #pragma unroll 1
+         for (int split = 0; split < my_num_splits; ++split) {
+-            float lse_scale = smem_buf[warp_idx][split];
++            float lse_scale;
++            if constexpr (WAVE_LOCAL) {
++                // The loop index is wave-uniform. The selected lane owns this split's weight.
++                lse_scale = __int_as_float(__builtin_amdgcn_readlane(__float_as_int(wave_scale), split));
++            } else {
++                lse_scale = smem_buf[warp_idx][split];
++            }
+             // if (warp_idx == 2 && threadIdx.x == 128)
+             // {
+             //     printf("threadIdx.x = %d %.3f %.3f lse_scale = %.2f \n",threadIdx.x, datas[0].x, datas[1].x, lse_scale);
+@@ -284,6 +300,16 @@ flash_fwd_mla_combine_kernel(const CombineParams params) {
+     }()
+ 
+ 
++void run_flash_mla_wave_local_combine_kernel(CombineParams &params) {
++    constexpr int HEADS_PER_BLOCK = 4;
++    constexpr int THREADS = HEADS_PER_BLOCK * 64;
++    auto combine_kernel = &flash_fwd_mla_combine_kernel<
++        cutlass::bfloat16_t, 512, HEADS_PER_BLOCK, 64, THREADS, false, true>;
++    combine_kernel<<<dim3(params.b, params.s_q, params.h_q / HEADS_PER_BLOCK),
++        THREADS, 0, params.stream>>>(params);
++    CHECK_CUDA_KERNEL_LAUNCH();
++}
++
+ template<typename ElementT>
+ void run_flash_mla_combine_kernel(CombineParams &params) {
+     static constexpr int HEAD_DIM_V = 512;  // Since only this head dimension is supported by Flash MLA
+diff --git a/csrc/gfx9/decode/combine/combine.h b/csrc/gfx9/decode/combine/combine.h
+index 60ec3f6..eeb6aa5 100644
+--- a/csrc/gfx9/decode/combine/combine.h
++++ b/csrc/gfx9/decode/combine/combine.h
+@@ -7,4 +7,6 @@ namespace gfx9::decode {
+ template<typename ElementT>
+ void run_flash_mla_combine_kernel(CombineParams &params);
+ 
++void run_flash_mla_wave_local_combine_kernel(CombineParams &params);
++
+ }

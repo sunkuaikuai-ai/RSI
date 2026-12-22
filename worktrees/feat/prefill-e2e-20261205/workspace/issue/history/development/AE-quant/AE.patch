@@ -1,0 +1,118 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py b/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
+--- a/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
++++ b/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
+@@ -14,6 +14,45 @@
+ from ..adapter_api import adapter_module as _adapter_module
+ 
+ HcuDSV41DraftWeightAliasModel = _adapter_module('dsv41_draft_weight_alias').HcuDSV41DraftWeightAliasModel
++
++
++def _shared_draft_context_quant(layers, states, slots):
++    from hcu_adapter.features.dsv41.dsv41_int8_linear import HcuDSV41Int8LinearMethod
++    from hcu_adapter.rms_int8_scope import lookup
++    from vllm import _custom_ops as ops
++    from vllm.model_executor.layers.linear import MergedColumnParallelLinear
++
++    if (torch.version.hip is None or not states.is_cuda or states.dtype != torch.bfloat16
++            or states.ndim != 2 or states.shape[1] != 5120 or states.shape[0] < 1024
++            or not states.is_contiguous() or torch.cuda.is_current_stream_capturing()
++            or torch.compiler.is_compiling() or len(layers) != len(slots)
++            or len(layers) < 2 or lookup(states) is not None):
++        return None
++
++    for layer, mapping in zip(layers, slots, strict=True):
++        proj = layer.attn.fused_wqa_wkv
++        method = proj.quant_method
++        if (mapping is None or type(proj) is not MergedColumnParallelLinear
++                or type(method) is not HcuDSV41Int8LinearMethod
++                or proj._forward_pre_hooks or proj._forward_hooks):
++            return None
++        bias = None if proj.skip_bias_add else proj.bias
++        if not method._paired_input_supported(proj, states, bias):
++            return None
++    try:
++        payload, scales, zp = ops.scaled_int8_quant(states, None, None, symmetric=True)
++    except torch.OutOfMemoryError:
++        return None
++    if (zp is not None or payload.shape != states.shape or payload.dtype != torch.int8
++            or payload.device != states.device or not payload.is_contiguous()
++            or scales.shape != (states.shape[0], 1) or scales.dtype != torch.float32
++            or scales.device != states.device or not scales.is_contiguous()):
++        return None
++    return payload, scales
++
++
++def _draft_context_quant_used():
++    """RSI witness for a shared quantized draft context."""
+ 
+ 
+ class HcuDSparkDeepseekV41ForCausalLM(HcuDSV41DraftWeightAliasModel):
+@@ -118,32 +157,42 @@
+                 context_states, context_positions, context_slot_mappings,
+             )
+ 
+-        for index, layer in enumerate(self.model.layers):
+-            slots = context_slot_mappings[index]
+-            attn = layer.attn
+-            qr_kv, _ = attn.fused_wqa_wkv(context_states)
+-            kv = attn.kv_norm(qr_kv[..., attn.q_lora_rank :])
+-            if slots is None:
+-                continue
+-
+-            swa = attn.swa_cache_layer
+-            cache = swa.kv_cache
+-            fp8_scale = (
+-                attn._flashinfer_fp8_kv_scale
+-                if cache.dtype == torch.float8_e4m3fn else None
+-            )
+-            # The same KV RoPE, quantization and paged write as the fused Q/KV op.
+-            # Context tokens have no query, so schedule only the KV branch.
+-            insert(
+-                kv.contiguous(),
+-                cache,
+-                slots,
+-                context_positions,
+-                attn.rotary_emb.cos_sin_cache,
+-                swa.block_size,
+-                fp8_scale,
+-                attn.kv_mxfp8,
+-            )
++        from contextlib import ExitStack
++        from hcu_adapter.rms_int8_scope import attention_norm_scope, publish
++
++        with ExitStack() as scope:
++            operands = _shared_draft_context_quant(self.model.layers, context_states,
++                                                  context_slot_mappings)
++            if operands is not None:
++                scope.enter_context(attention_norm_scope())
++                publish(context_states, *operands)
++                _draft_context_quant_used()
++            for index, layer in enumerate(self.model.layers):
++                slots = context_slot_mappings[index]
++                attn = layer.attn
++                qr_kv, _ = attn.fused_wqa_wkv(context_states)
++                kv = attn.kv_norm(qr_kv[..., attn.q_lora_rank :])
++                if slots is None:
++                    continue
++
++                swa = attn.swa_cache_layer
++                cache = swa.kv_cache
++                fp8_scale = (
++                    attn._flashinfer_fp8_kv_scale
++                    if cache.dtype == torch.float8_e4m3fn else None
++                )
++                # The same KV RoPE, quantization and paged write as the fused Q/KV op.
++                # Context tokens have no query, so schedule only the KV branch.
++                insert(
++                    kv.contiguous(),
++                    cache,
++                    slots,
++                    context_positions,
++                    attn.rotary_emb.cos_sin_cache,
++                    swa.block_size,
++                    fp8_scale,
++                    attn.kv_mxfp8,
++                )
+ 
+     def sample_sequential(self, speculator, num_reqs, head_hidden):
+         from hcu_vllm_das.dspark_greedy_admission import sample_sequential

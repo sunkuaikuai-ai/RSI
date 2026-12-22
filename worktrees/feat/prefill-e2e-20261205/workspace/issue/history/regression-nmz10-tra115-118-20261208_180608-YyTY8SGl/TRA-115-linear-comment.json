@@ -1,0 +1,14 @@
+{
+  "id": "073a2c8c-fdb3-4156-9fe6-47b3cd290b7a",
+  "body": "## TRA-115 nmz10 PCP8 verification\n\nThe 64K RPS and P95 TTFT gates passed. The isolated 64K batch hit the padding branch on ranks 0–3 only (260/120/40/40/0/0/0/0). Both RSI trials were undone and all eight worker fingerprints matched A. HumanEval was gated off by the missing rank hits.\n\n| Workload | A RPS | B RPS | RPS change | A P95 TTFT | B P95 TTFT | TTFT gain |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| 4K | 12.5354 | 12.5226 | -0.10% | 1489.8 ms | 1488.2 ms | +0.11% |\n| 64K | 6.7933 | 6.9671 | +2.56% | 2846.9 ms | 2734.8 ms | +3.94% |\n\nEach formal batch completed 64/64 requests with zero failures.\n\n64K witness hits by rank\n\n- Rank 0: _rsi_small_q_padded=260, _rsi_worker_startup_flags=260\n- Rank 1: _rsi_small_q_padded=120, _rsi_worker_startup_flags=120\n- Rank 2: _rsi_small_q_padded=40, _rsi_worker_startup_flags=40\n- Rank 3: _rsi_small_q_padded=40, _rsi_worker_startup_flags=40\n- Rank 4: _rsi_small_q_padded=0, _rsi_worker_startup_flags=0\n- Rank 5: _rsi_small_q_padded=0, _rsi_worker_startup_flags=0\n- Rank 6: _rsi_small_q_padded=0, _rsi_worker_startup_flags=0\n- Rank 7: _rsi_small_q_padded=0, _rsi_worker_startup_flags=0\n\nEvidence `regression-nmz10-tra115-118-20261208_180608-YyTY8SGl/TRA-115-witness.json`.",
+  "createdAt": "2026-12-08T10:25:36.612Z",
+  "editedAt": null,
+  "parentId": null,
+  "resolvedAt": null,
+  "resolvingComment": null,
+  "resolvingUser": null,
+  "user": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "displayName": "a3305372007"
+  }
+}

@@ -1,0 +1,150 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
+index 9a9c02a..21d5f8a 100644
+--- a/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
++++ b/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py
+@@ -8,6 +8,8 @@ from types import FunctionType
+ import torch
+ from vllm.forward_context import get_forward_context
+ from vllm.models.deepseek_v41.amd import rocm
++from vllm.models.deepseek_v41.common.ops.cache_utils import combine_topk_swa_indices
++from vllm.triton_utils import tl, triton
+ 
+ from ..dsa_prefill_pages import active_prefill_pages
+ 
+@@ -101,7 +103,94 @@ def _native_reader():
+     return FunctionType(native.__code__, bindings, native.__name__, native.__defaults__, native.__closure__)
+ 
+ 
+-def try_prepared_prefill(layer, q, positions, compressed, swa, output, metadata, swa_metadata, mxfp8_out):
++@triton.jit(do_not_specialize=['num_tokens', 'M', 'N'])
++def _combine_topk_swa_full_width(
++    topk_ptr, starts_ptr, seq_ptr, gather_ptr, indices_ptr, lens_ptr,
++    num_tokens, M, N, TOP_K: tl.constexpr, COMPRESS_RATIO: tl.constexpr,
++    WIDTH: tl.constexpr, BLOCK: tl.constexpr,
++):
++    # Full-width write from SGLang ebe659200, via Plugin 99f01a8.
++    req = tl.program_id(0)
++    base = tl.load(starts_ptr)
++    start = tl.load(starts_ptr + req) - base
++    end = tl.load(starts_ptr + req + 1) - base
++    seq = tl.load(seq_ptr + req)
++    gather_start = seq - tl.load(gather_ptr + req)
++    columns = tl.arange(0, BLOCK)
++    req_base = M * req
++    for row in range(start + tl.program_id(1), end, tl.num_programs(1)):
++        if (row >= 0) & (row < num_tokens):
++            pos = seq - (end - row)
++            topk_len = 0
++            indices = tl.full((BLOCK,), -1, tl.int32)
++            if TOP_K > 0:
++                topk_len = tl.maximum(0, tl.minimum((pos + 1) // COMPRESS_RATIO, TOP_K))
++                candidates = tl.load(topk_ptr + row * 512 + columns,
++                                     mask=columns < topk_len, other=-1)
++                valid = (candidates >= 0) & (candidates < N)
++                indices = tl.where(valid, req_base + candidates, -1)
++            swa_start = tl.maximum(tl.maximum(pos - 127, 0), gather_start)
++            swa_len = tl.maximum(0, pos - swa_start + 1)
++            swa_column = columns - topk_len
++            swa_valid = (swa_column >= 0) & (swa_column < swa_len)
++            indices = tl.where(swa_valid, req_base + N + swa_start - gather_start + swa_column,
++                               indices)
++            tl.store(indices_ptr + row * WIDTH + columns, indices, mask=columns < WIDTH)
++            tl.store(lens_ptr + row, topk_len + swa_len)
++
++
++def _combine_full_width(topk_indices, query_start_loc, seq_lens, gather_lens,
++                        window_size, compress_ratio, topk, M, N, out=None):
++    rows, requests = topk_indices.shape[0], seq_lens.numel()
++    if (out is not None or not rows or not requests or window_size != 128
++            or (topk, compress_ratio) not in ((0, 0), (512, 1), (512, 2))
++            or topk_indices.shape != (rows, 512)
++            or query_start_loc.shape != (requests + 1,)
++            or seq_lens.shape != (requests,) or gather_lens.shape != (requests,)
++            or any(t.dtype != torch.int32 or t.device != topk_indices.device or not t.is_contiguous()
++                   for t in (topk_indices, query_start_loc, seq_lens, gather_lens))):
++        return combine_topk_swa_indices(topk_indices, query_start_loc, seq_lens, gather_lens,
++                                       window_size, compress_ratio, topk, M, N, out=out)
++    width = topk + window_size
++    indices = torch.empty((rows, width), dtype=torch.int32, device=topk_indices.device)
++    lengths = torch.empty(rows, dtype=torch.int32, device=topk_indices.device)
++    # The Core reader slices these offsets and the top-k rows from the same chunk.
++    _combine_topk_swa_full_width[(requests, 256)](
++        topk_indices, query_start_loc, seq_lens, gather_lens, indices, lengths,
++        rows, M, N, topk, compress_ratio, width, triton.next_power_of_2(width),
++    )
++    return indices, lengths
++
++
++@cache
++def _full_width_device(device):
++    return (device.type == 'cuda' and torch.version.hip is not None
++            and torch.cuda.get_device_properties(device).gcnArchName.split(':', 1)[0] == 'gfx938')
++
++
++def can_fuse_selectors(layer, stock, q, swa_metadata, mxfp8_out):
++    if (mxfp8_out is not None or layer._use_aiter_sparse_mla or not layer.use_pcp
++            or swa_metadata.num_decodes or not swa_metadata.num_prefill_tokens
++            or q.ndim != 3 or q.shape[1:] != (64, 512) or q.dtype != torch.bfloat16
++            or not _full_width_device(q.device) or torch.cuda.is_current_stream_capturing()):
++        return False
++    from hcu_adapter.bridges import vllm_flashmla
++
++    return (getattr(stock, '__func__', None) is rocm.DeepseekV41ROCMAiterMLAAttention._forward_prefill
++            and type(swa_metadata) is rocm.DeepseekV41ROCMAiterSparseSWAMetadata
++            and getattr(vllm_flashmla._publication, 'replacement', None) is rocm.rocm_sparse_attn_prefill)
++
++
++@cache
++def with_fused_selectors(reader):
++    if reader.__globals__.get('combine_topk_swa_indices') is not combine_topk_swa_indices:
++        return reader
++    bindings = dict(reader.__globals__, combine_topk_swa_indices=_combine_full_width)
++    return FunctionType(reader.__code__, bindings, reader.__name__, reader.__defaults__, reader.__closure__)
++
++
++def try_prepared_prefill(layer, q, positions, compressed, swa, output, metadata, swa_metadata, mxfp8_out,
++                         *, fuse_selectors=False):
+     pages = active_prefill_pages()
+     if (pages is None or not pages.complete_prompts or not pages.has_cached_prefix
+             or compressed is None or metadata is None or layer._use_aiter_sparse_mla
+@@ -110,6 +199,8 @@ def try_prepared_prefill(layer, q, positions, compressed, swa, output, metadata,
+     native = _native_reader()
+     if native is None:
+         return False
++    if fuse_selectors:
++        native = with_fused_selectors(native)
+     ctx = get_forward_context().attn_metadata
+     prefix = layer.compressed_cache_prefix
+     old = getattr(pages, 'prepared_kv_source', None)
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+index b58ebb3..7c286a5 100644
+--- a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
++++ b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+@@ -49,13 +49,23 @@ class LayerSplitAttentionMixin:
+ 
+     def _forward_prefill(self, q, positions, compressed_k_cache, swa_k_cache, output,
+                          attn_metadata, swa_metadata, mxfp8_out=None):
+-        from .dsv41.prefill_workspace import try_prepared_prefill
++        from .dsv41.prefill_workspace import (
++            can_fuse_selectors, try_prepared_prefill, with_fused_selectors,
++        )
+ 
++        stock = super()._forward_prefill
++        state = layer_split_state()
++        fuse = state is not None and state[0] == 8 and can_fuse_selectors(
++            self, stock, q, swa_metadata, mxfp8_out)
+         if try_prepared_prefill(self, q, positions, compressed_k_cache, swa_k_cache, output,
+-                                attn_metadata, swa_metadata, mxfp8_out):
++                                attn_metadata, swa_metadata, mxfp8_out, fuse_selectors=fuse):
+             return
+-        return super()._forward_prefill(q, positions, compressed_k_cache, swa_k_cache, output,
+-                                        attn_metadata, swa_metadata, mxfp8_out)
++        if fuse:
++            return with_fused_selectors(stock.__func__)(
++                self, q, positions, compressed_k_cache, swa_k_cache, output,
++                attn_metadata, swa_metadata, mxfp8_out)
++        return stock(q, positions, compressed_k_cache, swa_k_cache, output,
++                     attn_metadata, swa_metadata, mxfp8_out)
+ 
+     def _run_parallel_input_projections(self, hidden_states):
+         pages = active_prefill_pages()

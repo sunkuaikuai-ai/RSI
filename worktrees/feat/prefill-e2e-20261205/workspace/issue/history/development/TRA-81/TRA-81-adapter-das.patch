@@ -1,0 +1,45 @@
+diff --git a/hcu_adapter/kernels/pcp_dspark.py b/hcu_adapter/kernels/pcp_dspark.py
+index 0005baffc0097c6f136c3730aef26a1a02428aa0..e5036e69f5dc740dc575e8980917de46c39808fb 100644
+--- a/hcu_adapter/kernels/pcp_dspark.py
++++ b/hcu_adapter/kernels/pcp_dspark.py
+@@ -38,6 +38,19 @@
+ _BUILDER_HASH = 'ea5840880e19becfd81c87c37866b76a6e8595215c33ba9e4fd8a01ac65f2722'
+ if hashlib.sha256(inspect.getsource(_BUILDER_INIT).encode()).hexdigest() != _BUILDER_HASH:
+     raise RuntimeError('PCP DSpark compressor metadata constructor changed')
++
++
++def _local_pcp_ring_keys(packet, num_rows, capacity):
++    layout, block_table, block_counts = packet
++    ends, lengths, requests = layout.packed_ring_descriptors(num_rows).unbind(dim=1)
++    request_slots = layout.request_indices.index_select(0, requests)
++    blocks = block_table[:, 0].index_select(0, request_slots).long()
++    has_block = (blocks != 0) & (block_counts.index_select(0, request_slots) > 0)
++    offsets = torch.arange(-capacity, 0, device=ends.device)
++    global_indices = (ends[:, None] + offsets).clamp_min_(0)
++    positions = layout.positions[global_indices]
++    valid = (lengths[:, None] + offsets >= 0) & has_block[:, None]
++    return torch.where(valid, (blocks[:, None] << 32) | positions, -1).flatten()
+ 
+ 
+ class HcuPcpDSparkCompressorMetadataBuilder(compressor.CompressorMetadataBuilder):
+@@ -96,11 +109,15 @@
+         gather_tokens = torch.zeros(
+             (num_rows + 1, self.capacity), dtype=torch.long, device=self.device)
+         gather_tokens.scatter_(0, scatter_indices, torch.where(nonempty[:, None], tail, 0))
+-        local_keys = torch.full_like(gather_tokens, -1)
+-        slots = metadata.slot_mapping[tail]
+-        keys = ((slots // self.capacity) << 32) | positions[tail]
+-        local_keys.scatter_(0, scatter_indices, torch.where(valid & (slots >= 0), keys, -1))
+-        gathered = compressor.get_pcp_group().all_gather(local_keys[:num_rows].flatten(), dim=0)
++        packet = getattr(metadata, '_local_pcp_metadata', None)
++        if packet is None:
++            local_keys = torch.full_like(gather_tokens, -1)
++            slots = metadata.slot_mapping[tail]
++            keys = ((slots // self.capacity) << 32) | positions[tail]
++            local_keys.scatter_(0, scatter_indices, torch.where(valid & (slots >= 0), keys, -1))
++            gathered = compressor.get_pcp_group().all_gather(local_keys[:num_rows].flatten(), dim=0)
++        else:
++            gathered = _local_pcp_ring_keys(packet, num_rows, self.capacity)
+         sorted_keys, order = gathered.sort(stable=True)
+         blocks = sorted_keys >> 32
+         sorted_positions = sorted_keys & 0xFFFFFFFF

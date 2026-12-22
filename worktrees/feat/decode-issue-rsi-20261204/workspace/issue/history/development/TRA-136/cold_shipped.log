@@ -1,0 +1,55 @@
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/adapter-das/hcu_adapter/kernels/mhc_boundary_triton.py
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/adapter-das/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/vllm-hcu/adapter_extension/src/hcu_vllm_das/qkv_split.py
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:612: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:613: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:614: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+Stage2 /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/build_lightop/stationary/_mhc_stage2_dual.cpython-312-x86_64-linux-gnu.so
+device _CudaDeviceProperties(name='BW1100', major=9, minor=3, gcnArchName='gfx938:sramecc+:xnack-', total_memory=147440MB, multi_processor_count=64, uuid=30303034-3563-3735-3337-316132306337, pci_bus_id=158, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB) cache sweep bytes 268435456
+A 12 ms 1.438877 range 1.434557 1.442557
+A 18 ms 1.669117 range 1.664637 1.672957
+A 24 ms 1.708636 range 1.705917 1.712317
+A 30 ms 1.748317 range 1.745276 1.751037
+A 48 ms 2.272316 range 2.269596 2.279676
+B 5 ms 1.330078 range 1.323358 1.338717
+B 6 ms 1.334077 range 1.328318 1.341917
+B 12 ms 1.379678 range 1.373438 1.384477
+B 18 ms 1.451997 range 1.446878 1.456957
+B 24 ms 1.469757 range 1.463518 1.475197
+B 30 ms 1.492318 range 1.488318 1.498237
+B 48 ms 1.744477 range 1.733437 1.752156
+C1 5 ms 0.02048 range 0.02 0.02112
+C1 6 ms 0.02064 range 0.02016 0.02112
+C1 12 ms 0.02288 range 0.0224 0.02336
+C1 18 ms 0.02528 range 0.0248 0.026079
+C1 24 ms 0.02864 range 0.02816 0.02928
+C1 30 ms 0.02976 range 0.02896 0.030559
+C1 48 ms 0.04032 range 0.039998 0.041119
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/ext_cache/hcu_rms_int8_5120_v1/main.cpp -> /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/ext_cache/hcu_rms_int8_5120_v1/main.cpp [skipped, no changes]
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/ext_cache/hcu_rms_int8_5120_v1/cuda.cu -> /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/ext_cache/hcu_rms_int8_5120_v1/cuda.hip [skipped, already hipified]
+Total number of unsupported CUDA function calls: 0
+
+
+Total number of replaced kernel launches: 2
+[92mSuccessfully preprocessed all matching files.[0m
+ninja: no work to do.
+Norm 5 ms 0.0256 range 0.02496 0.0272
+Router 5 ms 0.04448 range 0.043519 0.05408
+Norm 6 ms 0.0256 range 0.02528 0.02784
+Router 6 ms 0.04432 range 0.04352 0.04624
+Norm 12 ms 0.02576 range 0.02544 0.02624
+Router 12 ms 0.04416 range 0.043679 0.04512
+Norm 18 ms 0.02592 range 0.0256 0.02624
+Router 18 ms 0.04576 range 0.045278 0.05216
+Norm 24 ms 0.02592 range 0.0256 0.02624
+Router 24 ms 0.04544 range 0.045118 0.04816
+Norm 30 ms 0.02608 range 0.0256 0.0264
+Router 30 ms 0.0464 range 0.04592 0.0496
+Norm 48 ms 0.02656 range 0.02624 0.02688
+Router 48 ms 0.04848 range 0.04816 0.04944
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-136/shipped_stage2.sh: line 11: unexpected EOF while looking for matching `"'

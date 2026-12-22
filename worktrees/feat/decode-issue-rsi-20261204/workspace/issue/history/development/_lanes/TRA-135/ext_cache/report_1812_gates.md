@@ -1,0 +1,10 @@
+## 数值门禁与未保留的实验
+
+- 正常入口逐层对照覆盖 M=12、18、24、30、48，各 5 组变化输入。GateUp / Down 对 phase2-base 的 BF16 最大误差均为 0 ULP；INT8、FP32 scale 逐位一致。Router 的 15 组 FP32 对拍相同；单 rank DeepEP 的普通路由、热点及负槽对照通过。正式 40L/160L 输出均核验各层 SHA-256，PyTorch replay 分配计数增量为 0。[L1 原始记录](l1_product.bZcPSo1R/) · [入口及异常恢复](product_contract.6lDmrUTV/check.log)
+- 新源码上的既有 adapter 测试为 37 passed / 34 skipped；Router、LightOp、vLLM overlap 合计 122 passed / 380 skipped；DeepEP 既有 parity、布局切换和变化输入 replay 通过。历史 TRA-121 实验入口的导入错误仍见上轮报告。adapter 严格 L0 基线和保留版本均退出 1，唯一 FAIL 为既有的 `int8_hip_gemm.py` 命名项，新增 0。[原始单测](units_product.nk4AS6dP/) · [基线 L0](l0_base.log) · [本轮 L0](l0_product.log)
+- 单卡 M=24 的正式 hipprof 中，Router 为 1.064159 → 0.545600 ms，Shared 逐层总窗为 2.212158 → 2.336958 ms，Combine 与 Shared 的真实交集从 0.002720 增至 0.940639 ms。严格的 Router ≤0.5 ms 和共享总窗零回退均未通过。八卡原图的 3.21 ms IPC 与 10.06 ms 工单参考值仍需在原拓扑对照。[两侧时间线](product_trace24.hK27gxu9/)
+- 在 M=48 的双卡完整代理链路上试减 dispatch / combine CTA。原生投影保持不变，dispatch 48 / combine 64 为 5.648156 ms，64 / 48 为 6.405068 ms，32 / 64 为 5.558235 ms，48 / 48 为 6.641753 ms。均慢于本轮原生 64 / 64 的 5.390875 ms；网格实验没有进入 DeepEP 交付补丁。[网格样本](grid.q1nPa8MI/)
+- 单 launch 的四组计数向量量化移入 40L 链路后，M=24 单卡为 3.181282 ms，对照为 3.095838 ms；M=48 链路的输出摘要不一致。对相同种子、相同 40 层 GateUp 权重逐层检查，层号 35 存在 1 个 INT8 编码差异。小样本融合 L1 通过不足以覆盖这个输入。未保留融合 kernel。[链路](fused_link.6lHk9fBj/) · [40 层定位](fusion_l1_40.PxCoedTI/l1.log)
+- 把 vendor GateUp 扩展到 M≤32，单卡 M=24 从 3.095838 增至 3.312797 ms；M=12 和 18 的链路 SHA-256 也发生改变。新策略仅在已验证的 M=48 分支生效。[小 M 样本](small_gate_link.0HAOtTVx/vendor.log)
+- 中途的 provider 原型在未预热 vendor 的 capture 上触发断言。该次退出及没有完整 trace 的 hipprof 尝试已保留，未参与最终性能表。正式实现增加了 plan 未命中时的原生回退。另有一次实验驱动 shell 中断，缺少真实退出码，也未进入统计。[原型失败记录](qualification_scoped.Ewz6lNXZ/pair.log) · [失败 trace](trace_scoped_new_new_new_after_router.lQzyam8o/trace.log) · [驱动中断说明](matrix.GHtETkxF/checkpoint_shell_interrupted.note)
+- M=24 另试了保持 Split-K=8 及累加顺序的两种 Router CTA 安排，FP32 逐位一致。单卡 40L 对照为 3.110716 ms，N tile 64 为 3.156477 ms，K 优先网格为 3.103838 ms。后者只有一次 0.006878 ms 差异，未计入保留收益。[调度试验](router24.JNA9gtsk/)

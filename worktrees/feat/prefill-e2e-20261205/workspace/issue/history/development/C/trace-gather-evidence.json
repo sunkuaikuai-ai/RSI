@@ -1,0 +1,1922 @@
+[
+  {
+    "file": "dp0_pp0_tp0_dcp0_ep0_rank0.1796403664215691532.pt.trace.json.gz",
+    "cpu": {
+      "execute_model": {
+        "calls": 5,
+        "sum_ms": 2462.785,
+        "max_ms": 518.294
+      },
+      "try_prepared_prefill": {
+        "calls": 200,
+        "sum_ms": 39.577,
+        "max_ms": 1.245
+      },
+      "_forward_prefill": {
+        "calls": 200,
+        "sum_ms": 230.341,
+        "max_ms": 1.339
+      },
+      "get_prefill_chunk_plan": {
+        "calls": 200,
+        "sum_ms": 28.905,
+        "max_ms": 0.197
+      },
+      "gather": {
+        "calls": 356,
+        "sum_ms": 59.736,
+        "max_ms": 0.219
+      },
+      "dequantize_and_gather_k_cache_triton": {
+        "calls": 314,
+        "sum_ms": 50.036,
+        "max_ms": 0.212
+      },
+      "_gather": {
+        "calls": 76,
+        "sum_ms": 8.105,
+        "max_ms": 0.232
+      },
+      "try_gather_compressed_prefill": {
+        "calls": 42,
+        "sum_ms": 8.082,
+        "max_ms": 0.215
+      }
+    },
+    "kernels": [
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          1,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.113,
+        "max_ms": 0.008
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.206,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.022,
+        "max_ms": 0.011
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          9,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.184,
+        "max_ms": 0.014
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          10,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.568,
+        "max_ms": 0.03
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 0.635,
+        "max_ms": 0.016
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          8192,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 140.855,
+        "max_ms": 2.352
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 1.817,
+        "max_ms": 0.031
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4096,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 54,
+        "sum_ms": 67.607,
+        "max_ms": 1.254
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          2048,
+          2,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.547,
+        "max_ms": 0.183
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          2048,
+          10,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.714,
+        "max_ms": 0.874
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          4096,
+          1,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 1,
+        "sum_ms": 0.183,
+        "max_ms": 0.183
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          4096,
+          9,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 20,
+        "sum_ms": 31.262,
+        "max_ms": 1.564
+      }
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.022,
+        "max_ms": 0.011
+      },
+      {
+        "step": 0,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 4,
+        "sum_ms": 0.731,
+        "max_ms": 0.183
+      },
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 0.319,
+        "max_ms": 0.012
+      },
+      {
+        "step": 1,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 40,
+        "sum_ms": 0.752,
+        "max_ms": 0.03
+      },
+      {
+        "step": 1,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 38,
+        "sum_ms": 46.976,
+        "max_ms": 1.564
+      },
+      {
+        "step": 2,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 78,
+        "sum_ms": 70.371,
+        "max_ms": 2.352
+      },
+      {
+        "step": 3,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 78,
+        "sum_ms": 70.321,
+        "max_ms": 2.351
+      },
+      {
+        "step": 4,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 78,
+        "sum_ms": 70.222,
+        "max_ms": 2.346
+      }
+    ],
+    "unmatched": {}
+  },
+  {
+    "file": "dp0_pp0_tp0_dcp0_ep1_rank1.1796403674588366156.pt.trace.json.gz",
+    "cpu": {
+      "execute_model": {
+        "calls": 5,
+        "sum_ms": 2247.765,
+        "max_ms": 476.777
+      },
+      "try_prepared_prefill": {
+        "calls": 160,
+        "sum_ms": 19.299,
+        "max_ms": 1.262
+      },
+      "_forward_prefill": {
+        "calls": 160,
+        "sum_ms": 190.048,
+        "max_ms": 5.875
+      },
+      "get_prefill_chunk_plan": {
+        "calls": 160,
+        "sum_ms": 25.194,
+        "max_ms": 0.201
+      },
+      "gather": {
+        "calls": 295,
+        "sum_ms": 53.46,
+        "max_ms": 4.975
+      },
+      "dequantize_and_gather_k_cache_triton": {
+        "calls": 274,
+        "sum_ms": 48.128,
+        "max_ms": 4.97
+      },
+      "_gather": {
+        "calls": 36,
+        "sum_ms": 4.003,
+        "max_ms": 0.229
+      },
+      "try_gather_compressed_prefill": {
+        "calls": 21,
+        "sum_ms": 3.993,
+        "max_ms": 0.203
+      }
+    },
+    "kernels": [
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.208,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          10,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.567,
+        "max_ms": 0.029
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 0.438,
+        "max_ms": 0.013
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          8180,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 44.798,
+        "max_ms": 2.242
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          8184,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 44.85,
+        "max_ms": 2.244
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          8188,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 45.167,
+        "max_ms": 2.26
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 1.833,
+        "max_ms": 0.032
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4090,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 22.322,
+        "max_ms": 1.242
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4092,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 22.656,
+        "max_ms": 1.26
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4094,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 22.358,
+        "max_ms": 1.244
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          2035,
+          2,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.546,
+        "max_ms": 0.182
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          2035,
+          10,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.623,
+        "max_ms": 0.868
+      }
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.012
+      },
+      {
+        "step": 0,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.546,
+        "max_ms": 0.182
+      },
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.208,
+        "max_ms": 0.012
+      },
+      {
+        "step": 1,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.567,
+        "max_ms": 0.029
+      },
+      {
+        "step": 1,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.623,
+        "max_ms": 0.868
+      },
+      {
+        "step": 2,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 78,
+        "sum_ms": 68.286,
+        "max_ms": 2.26
+      },
+      {
+        "step": 3,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 78,
+        "sum_ms": 68.27,
+        "max_ms": 2.244
+      },
+      {
+        "step": 4,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 78,
+        "sum_ms": 67.866,
+        "max_ms": 2.242
+      }
+    ],
+    "unmatched": {}
+  },
+  {
+    "file": "dp0_pp0_tp0_dcp0_ep2_rank2.1796403679776605498.pt.trace.json.gz",
+    "cpu": {
+      "execute_model": {
+        "calls": 5,
+        "sum_ms": 2217.341,
+        "max_ms": 486.436
+      },
+      "try_prepared_prefill": {
+        "calls": 120,
+        "sum_ms": 19.603,
+        "max_ms": 1.358
+      },
+      "_forward_prefill": {
+        "calls": 120,
+        "sum_ms": 139.822,
+        "max_ms": 1.49
+      },
+      "get_prefill_chunk_plan": {
+        "calls": 120,
+        "sum_ms": 18.469,
+        "max_ms": 0.217
+      },
+      "gather": {
+        "calls": 215,
+        "sum_ms": 36.243,
+        "max_ms": 0.24
+      },
+      "dequantize_and_gather_k_cache_triton": {
+        "calls": 194,
+        "sum_ms": 31.179,
+        "max_ms": 0.236
+      },
+      "_gather": {
+        "calls": 36,
+        "sum_ms": 4.158,
+        "max_ms": 0.251
+      },
+      "try_gather_compressed_prefill": {
+        "calls": 21,
+        "sum_ms": 4.057,
+        "max_ms": 0.226
+      }
+    },
+    "kernels": [
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.208,
+        "max_ms": 0.013
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.011
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          10,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.572,
+        "max_ms": 0.029
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.146,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          8184,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 44.832,
+        "max_ms": 2.243
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 1.839,
+        "max_ms": 0.032
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4084,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 22.151,
+        "max_ms": 1.232
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4088,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 22.171,
+        "max_ms": 1.233
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4092,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 22.557,
+        "max_ms": 1.255
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          2022,
+          2,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.546,
+        "max_ms": 0.182
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          2022,
+          10,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.534,
+        "max_ms": 0.863
+      }
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.011
+      },
+      {
+        "step": 0,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.546,
+        "max_ms": 0.182
+      },
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.208,
+        "max_ms": 0.013
+      },
+      {
+        "step": 1,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.572,
+        "max_ms": 0.029
+      },
+      {
+        "step": 1,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.534,
+        "max_ms": 0.863
+      },
+      {
+        "step": 2,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 78,
+        "sum_ms": 68.162,
+        "max_ms": 2.243
+      },
+      {
+        "step": 3,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.781,
+        "max_ms": 1.233
+      },
+      {
+        "step": 4,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.755,
+        "max_ms": 1.232
+      }
+    ],
+    "unmatched": {}
+  },
+  {
+    "file": "dp0_pp0_tp0_dcp0_ep3_rank3.1796403672888307824.pt.trace.json.gz",
+    "cpu": {
+      "execute_model": {
+        "calls": 5,
+        "sum_ms": 2171.8,
+        "max_ms": 476.66
+      },
+      "try_prepared_prefill": {
+        "calls": 120,
+        "sum_ms": 19.158,
+        "max_ms": 1.259
+      },
+      "_forward_prefill": {
+        "calls": 120,
+        "sum_ms": 141.9,
+        "max_ms": 5.766
+      },
+      "get_prefill_chunk_plan": {
+        "calls": 120,
+        "sum_ms": 18.443,
+        "max_ms": 0.196
+      },
+      "gather": {
+        "calls": 215,
+        "sum_ms": 35.814,
+        "max_ms": 0.256
+      },
+      "dequantize_and_gather_k_cache_triton": {
+        "calls": 194,
+        "sum_ms": 30.795,
+        "max_ms": 0.197
+      },
+      "_gather": {
+        "calls": 36,
+        "sum_ms": 4.054,
+        "max_ms": 0.228
+      },
+      "try_gather_compressed_prefill": {
+        "calls": 21,
+        "sum_ms": 4.06,
+        "max_ms": 0.253
+      }
+    },
+    "kernels": [
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.209,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          10,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.57,
+        "max_ms": 0.029
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.147,
+        "max_ms": 0.013
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          11,
+          8180,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 44.845,
+        "max_ms": 2.244
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 1.824,
+        "max_ms": 0.032
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4078,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.979,
+        "max_ms": 1.222
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4084,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 22.015,
+        "max_ms": 1.225
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4090,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 22.073,
+        "max_ms": 1.228
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          2009,
+          2,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.54,
+        "max_ms": 0.18
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          2009,
+          10,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.451,
+        "max_ms": 0.859
+      }
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.012
+      },
+      {
+        "step": 0,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.54,
+        "max_ms": 0.18
+      },
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.209,
+        "max_ms": 0.012
+      },
+      {
+        "step": 1,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.57,
+        "max_ms": 0.029
+      },
+      {
+        "step": 1,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.451,
+        "max_ms": 0.859
+      },
+      {
+        "step": 2,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 78,
+        "sum_ms": 67.682,
+        "max_ms": 2.244
+      },
+      {
+        "step": 3,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.622,
+        "max_ms": 1.225
+      },
+      {
+        "step": 4,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.578,
+        "max_ms": 1.222
+      }
+    ],
+    "unmatched": {}
+  },
+  {
+    "file": "dp0_pp0_tp0_dcp0_ep4_rank4.1796403673729653548.pt.trace.json.gz",
+    "cpu": {
+      "execute_model": {
+        "calls": 5,
+        "sum_ms": 2105.528,
+        "max_ms": 436.522
+      },
+      "try_prepared_prefill": {
+        "calls": 100,
+        "sum_ms": 18.93,
+        "max_ms": 1.221
+      },
+      "_forward_prefill": {
+        "calls": 100,
+        "sum_ms": 111.7,
+        "max_ms": 1.43
+      },
+      "get_prefill_chunk_plan": {
+        "calls": 100,
+        "sum_ms": 14.542,
+        "max_ms": 0.205
+      },
+      "gather": {
+        "calls": 175,
+        "sum_ms": 28.961,
+        "max_ms": 0.239
+      },
+      "dequantize_and_gather_k_cache_triton": {
+        "calls": 154,
+        "sum_ms": 24.304,
+        "max_ms": 0.233
+      },
+      "_gather": {
+        "calls": 36,
+        "sum_ms": 3.991,
+        "max_ms": 0.225
+      },
+      "try_gather_compressed_prefill": {
+        "calls": 21,
+        "sum_ms": 3.879,
+        "max_ms": 0.194
+      }
+    },
+    "kernels": [
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.207,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.024,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          10,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.57,
+        "max_ms": 0.029
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 1.823,
+        "max_ms": 0.032
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4072,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.792,
+        "max_ms": 1.212
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4080,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.832,
+        "max_ms": 1.214
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4088,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.894,
+        "max_ms": 1.217
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          1996,
+          2,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.538,
+        "max_ms": 0.18
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          1996,
+          10,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.365,
+        "max_ms": 0.854
+      }
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.024,
+        "max_ms": 0.012
+      },
+      {
+        "step": 0,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.538,
+        "max_ms": 0.18
+      },
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.207,
+        "max_ms": 0.012
+      },
+      {
+        "step": 1,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.57,
+        "max_ms": 0.029
+      },
+      {
+        "step": 1,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.365,
+        "max_ms": 0.854
+      },
+      {
+        "step": 2,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.511,
+        "max_ms": 1.217
+      },
+      {
+        "step": 3,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.437,
+        "max_ms": 1.214
+      },
+      {
+        "step": 4,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.391,
+        "max_ms": 1.212
+      }
+    ],
+    "unmatched": {}
+  },
+  {
+    "file": "dp0_pp0_tp0_dcp0_ep5_rank5.1796403679039022352.pt.trace.json.gz",
+    "cpu": {
+      "execute_model": {
+        "calls": 5,
+        "sum_ms": 2145.693,
+        "max_ms": 443.607
+      },
+      "try_prepared_prefill": {
+        "calls": 100,
+        "sum_ms": 19.092,
+        "max_ms": 1.259
+      },
+      "_forward_prefill": {
+        "calls": 100,
+        "sum_ms": 112.417,
+        "max_ms": 1.25
+      },
+      "get_prefill_chunk_plan": {
+        "calls": 100,
+        "sum_ms": 14.379,
+        "max_ms": 0.207
+      },
+      "gather": {
+        "calls": 175,
+        "sum_ms": 29.383,
+        "max_ms": 0.214
+      },
+      "dequantize_and_gather_k_cache_triton": {
+        "calls": 154,
+        "sum_ms": 24.629,
+        "max_ms": 0.194
+      },
+      "_gather": {
+        "calls": 36,
+        "sum_ms": 4.048,
+        "max_ms": 0.239
+      },
+      "try_gather_compressed_prefill": {
+        "calls": 21,
+        "sum_ms": 3.974,
+        "max_ms": 0.206
+      }
+    },
+    "kernels": [
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.21,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          10,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.57,
+        "max_ms": 0.029
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 1.827,
+        "max_ms": 0.032
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4066,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.702,
+        "max_ms": 1.207
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4076,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.746,
+        "max_ms": 1.209
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4086,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.773,
+        "max_ms": 1.212
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          1983,
+          2,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.533,
+        "max_ms": 0.178
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          1983,
+          10,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.278,
+        "max_ms": 0.849
+      }
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.012
+      },
+      {
+        "step": 0,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.533,
+        "max_ms": 0.178
+      },
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.21,
+        "max_ms": 0.012
+      },
+      {
+        "step": 1,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.57,
+        "max_ms": 0.029
+      },
+      {
+        "step": 1,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.278,
+        "max_ms": 0.849
+      },
+      {
+        "step": 2,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.39,
+        "max_ms": 1.212
+      },
+      {
+        "step": 3,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.356,
+        "max_ms": 1.209
+      },
+      {
+        "step": 4,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.302,
+        "max_ms": 1.207
+      }
+    ],
+    "unmatched": {}
+  },
+  {
+    "file": "dp0_pp0_tp0_dcp0_ep6_rank6.1796403676057351361.pt.trace.json.gz",
+    "cpu": {
+      "execute_model": {
+        "calls": 5,
+        "sum_ms": 2176.315,
+        "max_ms": 463.955
+      },
+      "try_prepared_prefill": {
+        "calls": 100,
+        "sum_ms": 19.171,
+        "max_ms": 1.275
+      },
+      "_forward_prefill": {
+        "calls": 100,
+        "sum_ms": 114.62,
+        "max_ms": 1.366
+      },
+      "get_prefill_chunk_plan": {
+        "calls": 100,
+        "sum_ms": 15.12,
+        "max_ms": 0.345
+      },
+      "gather": {
+        "calls": 175,
+        "sum_ms": 29.776,
+        "max_ms": 0.312
+      },
+      "dequantize_and_gather_k_cache_triton": {
+        "calls": 154,
+        "sum_ms": 24.876,
+        "max_ms": 0.276
+      },
+      "_gather": {
+        "calls": 36,
+        "sum_ms": 4.04,
+        "max_ms": 0.231
+      },
+      "try_gather_compressed_prefill": {
+        "calls": 21,
+        "sum_ms": 4.081,
+        "max_ms": 0.301
+      }
+    },
+    "kernels": [
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.207,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          10,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.566,
+        "max_ms": 0.029
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 1.825,
+        "max_ms": 0.031
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4060,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.707,
+        "max_ms": 1.207
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4072,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.6,
+        "max_ms": 1.201
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4084,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.645,
+        "max_ms": 1.204
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          1970,
+          2,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.532,
+        "max_ms": 0.178
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          1970,
+          10,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.194,
+        "max_ms": 0.845
+      }
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.023,
+        "max_ms": 0.012
+      },
+      {
+        "step": 0,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.532,
+        "max_ms": 0.178
+      },
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.207,
+        "max_ms": 0.012
+      },
+      {
+        "step": 1,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.566,
+        "max_ms": 0.029
+      },
+      {
+        "step": 1,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.194,
+        "max_ms": 0.845
+      },
+      {
+        "step": 2,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.261,
+        "max_ms": 1.204
+      },
+      {
+        "step": 3,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.206,
+        "max_ms": 1.201
+      },
+      {
+        "step": 4,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.31,
+        "max_ms": 1.207
+      }
+    ],
+    "unmatched": {}
+  },
+  {
+    "file": "dp0_pp0_tp0_dcp0_ep7_rank7.1796403673444790934.pt.trace.json.gz",
+    "cpu": {
+      "execute_model": {
+        "calls": 5,
+        "sum_ms": 2141.699,
+        "max_ms": 441.793
+      },
+      "try_prepared_prefill": {
+        "calls": 100,
+        "sum_ms": 19.856,
+        "max_ms": 1.378
+      },
+      "_forward_prefill": {
+        "calls": 100,
+        "sum_ms": 113.709,
+        "max_ms": 1.298
+      },
+      "get_prefill_chunk_plan": {
+        "calls": 100,
+        "sum_ms": 14.779,
+        "max_ms": 0.219
+      },
+      "gather": {
+        "calls": 175,
+        "sum_ms": 29.702,
+        "max_ms": 0.242
+      },
+      "dequantize_and_gather_k_cache_triton": {
+        "calls": 154,
+        "sum_ms": 24.844,
+        "max_ms": 0.208
+      },
+      "_gather": {
+        "calls": 36,
+        "sum_ms": 4.323,
+        "max_ms": 0.272
+      },
+      "try_gather_compressed_prefill": {
+        "calls": 21,
+        "sum_ms": 4.024,
+        "max_ms": 0.223
+      }
+    },
+    "kernels": [
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.201,
+        "max_ms": 0.012
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          2,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.022,
+        "max_ms": 0.011
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          10,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.565,
+        "max_ms": 0.029
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          128,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 60,
+        "sum_ms": 1.813,
+        "max_ms": 0.032
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4054,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.465,
+        "max_ms": 1.194
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4068,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.499,
+        "max_ms": 1.197
+      },
+      {
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "grid": [
+          12,
+          4082,
+          1
+        ],
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 21.501,
+        "max_ms": 1.197
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          1957,
+          2,
+          1
+        ],
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.531,
+        "max_ms": 0.177
+      },
+      {
+        "kernel": "_gather_fp8_rows",
+        "grid": [
+          1957,
+          10,
+          1
+        ],
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.108,
+        "max_ms": 0.84
+      }
+    ],
+    "steps": [
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 2,
+        "sum_ms": 0.022,
+        "max_ms": 0.011
+      },
+      {
+        "step": 0,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,_gather,gather,try_gather_compressed_prefill",
+        "calls": 3,
+        "sum_ms": 0.531,
+        "max_ms": 0.177
+      },
+      {
+        "step": 0,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,_gather,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 18,
+        "sum_ms": 0.201,
+        "max_ms": 0.012
+      },
+      {
+        "step": 1,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 20,
+        "sum_ms": 0.565,
+        "max_ms": 0.029
+      },
+      {
+        "step": 1,
+        "kernel": "_gather_fp8_rows",
+        "caller": "_forward_prefill,gather,try_gather_compressed_prefill",
+        "calls": 18,
+        "sum_ms": 15.108,
+        "max_ms": 0.84
+      },
+      {
+        "step": 2,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.114,
+        "max_ms": 1.197
+      },
+      {
+        "step": 3,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.103,
+        "max_ms": 1.197
+      },
+      {
+        "step": 4,
+        "kernel": "_dequantize_and_gather_k_one_pass_kernel",
+        "caller": "_forward_prefill,gather,dequantize_and_gather_k_cache_triton",
+        "calls": 38,
+        "sum_ms": 22.062,
+        "max_ms": 1.194
+      }
+    ],
+    "unmatched": {}
+  }
+]

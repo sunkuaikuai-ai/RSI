@@ -1,0 +1,215 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+index 21c7676..7cf2aa9 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+@@ -1,8 +1,11 @@
+ # SPDX-License-Identifier: Apache-2.0
+ """Owned public DeepEP prepare adapters; official classes remain unchanged."""
+ from __future__ import annotations
++
++import os
+ from contextlib import contextmanager
+ from contextvars import ContextVar
++
+ import torch
+ from vllm.forward_context import get_forward_context, is_forward_context_available
+ from vllm.model_executor.layers.fused_moe import modular_kernel as mk
+@@ -16,6 +19,27 @@ from vllm.model_executor.layers.fused_moe.utils import (
+ from vllm.v1.worker.ubatching import dbo_current_ubatch_id, dbo_enabled
+ 
+ 
++_ll_dispatch_schedule = ContextVar('hcu_ct_ll_dispatch_schedule', default=None)
++
++
++def ll_dispatch_mode():
++    """Read at forward/capture time so a worker code swap can change the policy."""
++    name = 'HCU_DSV41_LL_DISPATCH_MODE'
++    mode = os.environ.get(name, 'off').strip().lower()
++    if mode not in ('off', 'shared-during-dispatch', 'fused-dispatch', 'fused-combine'):
++        raise ValueError(f'{name} has an unsupported value: {mode!r}')
++    return mode
++
++
++@contextmanager
++def schedule_ll_dispatch(prepare, mode, run_shared):
++    token = _ll_dispatch_schedule.set((prepare, mode, run_shared))
++    try:
++        yield
++    finally:
++        _ll_dispatch_schedule.reset(token)
++
++
+ _fixed_ht_batch_capacity: ContextVar[int | None] = ContextVar(
+     "w4a8_fixed_ht_batch_capacity", default=None,
+ )
+@@ -196,10 +220,18 @@ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+     use_int8_dispatch = True
+ 
+     def __init__(self, *args, reset_before_dispatch=False,
+-                 preserve_agrs_quantization=False, **kwargs):
++                 preserve_agrs_quantization=False, model_entry_ipc_target=False,
++                 **kwargs):
+         super().__init__(*args, **kwargs)
+         self.reset_before_dispatch = reset_before_dispatch
+         self.preserve_agrs_quantization = preserve_agrs_quantization
++        self.model_entry_ipc_target = model_entry_ipc_target
++
++    def _dispatch_schedule(self):
++        schedule = _ll_dispatch_schedule.get()
++        if schedule is not None and schedule[0] is self:
++            return schedule[1], schedule[2]
++        return 'off', None
+ 
+     def prepare_async(self, a1, topk_weights, topk_ids, num_experts, expert_map,
+                       apply_router_weight_on_input, quant_config, defer_input_quant=False):
+@@ -235,13 +267,16 @@ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+             self.buffer.clean_low_latency_buffer(
+                 self.max_tokens_per_rank, a1.shape[1], num_experts,
+                 quant_group_size=0, num_topk=ids.shape[1])
++        mode, run_shared = self._dispatch_schedule()
++        return_recv_hook = mode != 'fused-dispatch'
+         received, counts, handle, _, hook = self.buffer.low_latency_dispatch(
+             a1, ids, weights, self.max_tokens_per_rank, num_experts,
+             quant_type=0 if self.preserve_agrs_quantization else 1,
+             quant_group_size=0, fp8_round_scale=False,
+-            async_finish=False, return_recv_hook=True)
+-        if not callable(hook) or handle is None:
+-            raise RuntimeError('HCU LL did not return a handle and recv hook')
++            async_finish=False, return_recv_hook=return_recv_hook)
++        hook_matches_mode = callable(hook) if return_recv_hook else hook is None
++        if handle is None or not hook_matches_mode:
++            raise RuntimeError('HCU LL returned an incompatible dispatch handle or recv hook')
+         expected_e = num_experts // self.num_dispatchers()
+         expected_t = self.max_tokens_per_rank * self.num_dispatchers()
+         if self.preserve_agrs_quantization:
+@@ -270,4 +305,24 @@ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+         if counts.dtype != torch.int32 or tuple(counts.shape) != (expected_e,) or counts.device != q.device:
+             raise RuntimeError('HCU LL expert counts have incompatible layout')
+         self.handles[dbo_current_ubatch_id()] = handle
++        if run_shared is not None:
++            recv_hook = hook
++
++            def shared_then_receive():
++                try:
++                    run_shared()
++                finally:
++                    recv_hook()
++
++            hook = shared_then_receive
+         return hook, lambda: (q, scale, mk.ExpertTokensMetadata(counts, None), None, None)
++
++    def _finalize(self, output, fused_expert_output, topk_weights, topk_ids,
++                  apply_router_weight_on_input, weight_and_reduce_impl, do_async):
++        mode, _ = self._dispatch_schedule()
++        # The shared MLP has already been queued in the dispatch gap in this mode.
++        return super()._finalize(
++            output, fused_expert_output, topk_weights, topk_ids,
++            apply_router_weight_on_input, weight_and_reduce_impl,
++            do_async=do_async and mode != 'fused-combine',
++        )
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+index 5686b38..eccd5ef 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+@@ -173,12 +173,16 @@ def make_prepare(moe,descriptor,routing_tables,config=None):
+             raise RuntimeError('DeepEP LL capacity/group disagrees with loaded MoE')
+         _require_abi(native.buffer.low_latency_dispatch,('topk_weight','quant_type','quant_group_size','return_recv_hook'))
+         _require_abi(native.buffer.low_latency_combine,('out','return_recv_hook'))
++        entry_reset = (
++            shared_ipc and factory_args['all2all_manager'].has_model_entry_reset(moe.num_experts)
++        )
+         return HcuCTLLPrepareAndFinalize(native.buffer,native.max_num_tokens_per_rank(),native.num_dispatchers(),
+             global_to_physical=native.global_to_physical,physical_to_global=native.physical_to_global,
+             local_expert_global_ids=native.local_expert_global_ids,
+-            reset_before_dispatch=(shared_ipc and not
+-                factory_args['all2all_manager'].has_model_entry_reset(moe.num_experts)),
+-            preserve_agrs_quantization=shared_ipc and moe.num_experts == 128)
++            reset_before_dispatch=shared_ipc and not entry_reset,
++            preserve_agrs_quantization=shared_ipc and moe.num_experts == 128,
++            model_entry_ipc_target=(entry_reset and moe.num_experts == 384
++                                    and native.num_dispatchers() == 8))
+     if isinstance(native,DeepEPHTPrepareAndFinalize):
+         if native.num_dispatchers()!=moe.moe_parallel_config.ep_size:
+             raise RuntimeError('DeepEP HT group disagrees with loaded MoE')
+diff --git a/adapter_extension/src/hcu_vllm_das/quantization/ct_w4a8_method.py b/adapter_extension/src/hcu_vllm_das/quantization/ct_w4a8_method.py
+index bbd6f9b..61727d2 100644
+--- a/adapter_extension/src/hcu_vllm_das/quantization/ct_w4a8_method.py
++++ b/adapter_extension/src/hcu_vllm_das/quantization/ct_w4a8_method.py
+@@ -1,10 +1,19 @@
+ # SPDX-License-Identifier: Apache-2.0
+ """Owned packed CT W4A8 method; native CPU CT/oracle construction is not used."""
+ from __future__ import annotations
++
++from contextlib import nullcontext
++
+ import torch
++from vllm.config import CUDAGraphMode
++from vllm.forward_context import get_forward_context, is_forward_context_available
+ from vllm.model_executor.layers.fused_moe import FusedMoEMethodBase
+ from vllm.model_executor.layers.fused_moe.config import FusedMoEQuantConfig
++from vllm.model_executor.layers.fused_moe.runner.shared_experts import SharedExpertsOrder
+ from vllm.model_executor.utils import set_weight_attrs
++from vllm.v1.worker.ubatching import dbo_enabled
++
++from ..moe.ct_w4a8_prepare import ll_dispatch_mode, schedule_ll_dispatch
+ from .ct_w4a8_weights import PackedCTWeights
+ 
+ 
+@@ -88,8 +97,52 @@ class HcuCTW4A8MoEMethod(FusedMoEMethodBase):
+         if self._failed or self.moe_kernel is None or self._packed.state!='ready':
+             raise RuntimeError('CT W4A8 weights/kernel are not ready')
+         if x.shape[0]>self._capacity: raise ValueError('CT W4A8 input exceeds checked token capacity')
+-        return self.moe_kernel.apply(hidden_states=x,w1=layer.w13_weight_packed,w2=layer.w2_weight_packed,
+-            topk_weights=topk_weights,topk_ids=topk_ids,activation=layer.activation,
+-            global_num_experts=layer.global_num_experts,expert_map=layer.expert_map,
+-            apply_router_weight_on_input=layer.apply_router_weight_on_input,
+-            shared_experts=shared_experts,shared_experts_input=shared_experts_input)
++        prepare = self.moe_kernel.prepare_finalize
++        mode = self._ll_dispatch_capture_mode(prepare, x.shape[0])
++        moved_shared = False
++        run_shared = None
++        if mode in ('shared-during-dispatch', 'fused-combine'):
++            order = SharedExpertsOrder.MK_INTERNAL_OVERLAPPED
++            if (shared_experts is not None and shared_experts_input is not None
++                    and shared_experts._determine_shared_experts_order(shared_experts_input) == order):
++                def run_shared():
++                    nonlocal moved_shared
++                    shared_experts(shared_experts_input, order)
++                    moved_shared = True
++            else:
++                mode = 'off'
++
++        schedule = (nullcontext() if mode == 'off'
++                    else schedule_ll_dispatch(prepare, mode, run_shared))
++        try:
++            with schedule:
++                return self.moe_kernel.apply(
++                    hidden_states=x, w1=layer.w13_weight_packed, w2=layer.w2_weight_packed,
++                    topk_weights=topk_weights, topk_ids=topk_ids, activation=layer.activation,
++                    global_num_experts=layer.global_num_experts, expert_map=layer.expert_map,
++                    apply_router_weight_on_input=layer.apply_router_weight_on_input,
++                    shared_experts=shared_experts if run_shared is None else None,
++                    shared_experts_input=shared_experts_input if run_shared is None else None,
++                )
++        except BaseException:
++            if moved_shared:
++                # A failed capture must leave the runner's single-use slot empty.
++                _ = shared_experts.output
++            raise
++
++    def _ll_dispatch_capture_mode(self, prepare, rows):
++        if not getattr(prepare, 'model_entry_ipc_target', False):
++            return 'off'
++        mode = ll_dispatch_mode()
++        if mode == 'off':
++            return mode
++        compilation = self._config.compilation_config
++        parallel = self._config.parallel_config
++        if (parallel.enable_dbo or getattr(parallel, 'use_ubatching', False)
++                or dbo_enabled() or rows not in (compilation.cudagraph_capture_sizes or ())
++                or not is_forward_context_available()
++                or get_forward_context().cudagraph_runtime_mode not in (CUDAGraphMode.NONE, CUDAGraphMode.FULL)
++                or not torch.cuda.is_current_stream_capturing()):
++            return 'off'
++        # V2 FULL capture deliberately executes its inner forward with mode NONE.
++        return mode

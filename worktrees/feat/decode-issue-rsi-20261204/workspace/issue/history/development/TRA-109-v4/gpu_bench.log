@@ -1,0 +1,115 @@
+
+=== GATE 1: Compiler Resource Usage, COV=6, CXX11_ABI=1 ===
+  _ZN12_GLOBAL__N_111v30_ck_2bufILi1ELi1ELi1ELi4ELb1ELb1EEEvPKaS2_PKfS4_PKviPtiii SGPR=36 VGPR= 39 Scratch=0 Occ=4 S_spill=0 V_spill=0 LDS=16384
+  _ZN12_GLOBAL__N_111v30_ck_2bufILi1ELi2ELi1ELi4ELb1ELb1EEEvPKaS2_PKfS4_PKviPtiii SGPR=39 VGPR= 58 Scratch=0 Occ=2 S_spill=0 V_spill=0 LDS=24576
+  _ZN12_GLOBAL__N_111v30_ck_2bufILi1ELi3ELi1ELi4ELb1ELb1EEEvPKaS2_PKfS4_PKviPtiii SGPR=41 VGPR= 74 Scratch=0 Occ=2 S_spill=0 V_spill=0 LDS=32768
+  _ZN12_GLOBAL__N_111v30_h4_occ3ILi1ELi1ELi1ELi4ELb1ELi1EEEvPKaS2_PKfS4_PKviPtiii SGPR=38 VGPR= 61 Scratch=0 Occ=4 S_spill=0 V_spill=0 LDS=16384
+  _ZN12_GLOBAL__N_111v30_h4_occ3ILi1ELi1ELi1ELi4ELb0ELi1EEEvPKaS2_PKfS4_PKviPtiii SGPR=38 VGPR= 61 Scratch=0 Occ=4 S_spill=0 V_spill=0 LDS=16384
+  _ZN12_GLOBAL__N_111v30_ck_2bufILi2ELi1ELi1ELi4ELb1ELb1EEEvPKaS2_PKfS4_PKviPtiii SGPR=39 VGPR= 60 Scratch=0 Occ=2 S_spill=0 V_spill=0 LDS=24576
+  _ZN12_GLOBAL__N_111v30_ck_2bufILi2ELi2ELi1ELi4ELb1ELb1EEEvPKaS2_PKfS4_PKviPtiii SGPR=39 VGPR= 87 Scratch=0 Occ=2 S_spill=0 V_spill=0 LDS=32768
+  _ZN12_GLOBAL__N_111v30_ck_2bufILi2ELi3ELi1ELi4ELb1ELb0EEEvPKaS2_PKfS4_PKviPtiii SGPR=40 VGPR=110 Scratch=0 Occ=2 S_spill=0 V_spill=0 LDS=32768
+  _ZN12_GLOBAL__N_111v30_h4_occ3ILi1ELi2ELi2ELi2ELb1ELi1EEEvPKaS2_PKfS4_PKviPtiii SGPR=39 VGPR= 77 Scratch=0 Occ=3 S_spill=0 V_spill=0 LDS=16384
+  _ZN12_GLOBAL__N_111v30_h4_occ3ILi1ELi2ELi2ELi2ELb0ELi1EEEvPKaS2_PKfS4_PKviPtiii SGPR=39 VGPR= 77 Scratch=0 Occ=3 S_spill=0 V_spill=0 LDS=16384
+  _ZN12_GLOBAL__N_111v30_ck_2bufILi3ELi1ELi1ELi4ELb1ELb0EEEvPKaS2_PKfS4_PKviPtiii SGPR=41 VGPR= 80 Scratch=0 Occ=3 S_spill=0 V_spill=0 LDS=20480
+  _ZN12_GLOBAL__N_111v30_ck_1bufILi3ELi2ELb1EEEvPKaS2_PKfS4_PKviPtiii      SGPR=38 VGPR= 63 Scratch=0 Occ=4 S_spill=0 V_spill=0 LDS=12288
+  _ZN12_GLOBAL__N_111v30_ck_1bufILi3ELi4ELb1EEEvPKaS2_PKfS4_PKviPtiii      SGPR=38 VGPR= 98 Scratch=0 Occ=2 S_spill=0 V_spill=0 LDS=16384
+  _ZN12_GLOBAL__N_111v30_h4_occ3ILi3ELi1ELi1ELi4ELb1ELi1EEEvPKaS2_PKfS4_PKviPtiii SGPR=38 VGPR=109 Scratch=0 Occ=2 S_spill=0 V_spill=0 LDS=16384
+PASS Gate 1: All 14 kernels compiled with 0 VGPR/SGPR spills, ScratchSize=0, CXX11_ABI=1, COV=6 requested via -mcode-object-version=6.
+
+=== GATE 2: Capture Safety, Kill Switch, Bridge & Exact Numerical Parity ===
+  Using hcu_adapter from: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v4/adapter-das/hcu_adapter/__init__.py
+  PASS 2a: Cold capture guard prevents compile/dlopen.
+  PASS 2b: HCU_INT8_HIP_GEMM=0 kill switch disables HIP GEMM.
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+  PASS 2c: Live vllm_scaled_mm bridge (with/without bias & kill-switch fallback) passed.
+PASS Gate 2: 280 shape x M x bias parity checks passed (max_diff_vs_fp32=0.000000, max_diff_vs_hipBLASLt=8.000000, <=1 BF16 ULP everywhere, 0 NaN/Inf).
+
+=== GATE 3: Cold-L2 HIP Graph Benchmark (M=12, 24, 30, 48) + 0-B Varying Replay ===
+
+  -- M=12 Cold-L2 HIP Graph (us/call) --
+  Shape               N     K  kid hipBLASLt TRA109v3.1  TRA109v4  vs v3.1  v4 GB/s  %1720
+  Q/KV-A_1792      1792  5120   k0     11.93      11.91     11.85    1.01x    774.2  45.0%
+  Q/KV-A_2112      2112  5120   k0     13.00      12.65     13.19    0.96x    819.6  47.7%
+  Indexer_128       128  5120   fb      7.74       8.05      8.04    1.00x     81.5   4.7%
+  IndexerWQB       4096  1280   k0      9.65       9.69      7.58    1.28x    691.7  40.2%
+  SharedDown       5120  2304   k2     14.01      14.43     12.73    1.13x    926.4  53.9%
+  SharedGateUp     4608  5120   k2     22.48      22.43     20.05    1.12x   1176.5  68.4%
+  WO-B             5120  8192   k2     33.72      33.72     31.28    1.08x   1340.9  78.0%
+  eh_proj          5120 10240   k2     39.24      39.36     37.44    1.05x   1400.3  81.4%
+  WQ-B_16k        16384  1536   k3     21.09      21.09     20.11    1.05x   1251.6  72.8%
+  EngramWKV       25600  6144   k3    119.24     107.16     97.76    1.10x   1608.9  93.5%
+  WQ-B            32768  1280   k3     41.12      31.72     32.40    0.98x   1294.5  75.3%
+  MarkovHead     129280   256   fb     48.00      32.32     32.38    1.00x   1022.0  59.4%
+  LMHead         129280  5120   k4   2722.08     389.28    387.76    1.00x   1707.0  99.2%
+  >> 210-call Target (nmz10 trace shapes: Q/KV-A_2112, WQ-B_16k, Indexer_128): hipBLASLt=4.473 ms | v3.1=4.451 ms | v4=4.155 ms (saved vs lt=+0.318 ms, saved vs v3.1=+0.297 ms | W=4.852 GB, roof@1720=2.821 ms, eff_BW=1168.0 GB/s [67.9%])
+  >> 210-call Target (TP-Decode shapes: Q/KV-A_1792, WQ-B_32k, IndexerWQB): hipBLASLt=5.246 ms | v3.1=4.860 ms | v4=4.589 ms (saved vs lt=+0.657 ms, saved vs v3.1=+0.271 ms | W=5.495 GB, roof@1720=3.194 ms, eff_BW=1197.4 GB/s [69.6%])
+
+  -- M=24 Cold-L2 HIP Graph (us/call) --
+  Shape               N     K  kid hipBLASLt TRA109v3.1  TRA109v4  vs v3.1  v4 GB/s  %1720
+  Q/KV-A_1792      1792  5120   k5     13.14      13.17     14.22    0.93x    645.3  37.5%
+  Q/KV-A_2112      2112  5120   k6     17.40      17.37     17.03    1.02x    634.8  36.9%
+  Indexer_128       128  5120   fb      8.03       8.04      8.04    1.00x     81.5   4.7%
+  IndexerWQB       4096  1280   k6     10.32      10.34      8.94    1.16x    586.5  34.1%
+  SharedDown       5120  2304   k7     16.07      16.13     14.88    1.08x    792.8  46.1%
+  SharedGateUp     4608  5120   k7     27.01      26.96     24.21    1.11x    974.4  56.6%
+  WO-B             5120  8192   k7     39.44      40.44     34.88    1.16x   1202.5  69.9%
+  eh_proj          5120 10240   k7     49.16      49.68     42.20    1.18x   1242.4  72.2%
+  WQ-B_16k        16384  1536   k8     29.47      29.01     22.53    1.29x   1116.8  64.9%
+  EngramWKV       25600  6144   k9    151.32     118.52    107.56    1.10x   1462.3  85.0%
+  WQ-B            32768  1280   k8     49.40      35.20     36.84    0.96x   1138.5  66.2%
+  MarkovHead     129280   256   fb     70.30      35.01     34.72    1.01x    953.2  55.4%
+  LMHead         129280  5120   k9    661.60     402.24    402.16    1.00x   1645.9  95.7%
+  >> 210-call Target (nmz10 trace shapes: Q/KV-A_2112, WQ-B_16k, Indexer_128): hipBLASLt=5.542 ms | v3.1=5.498 ms | v4=4.821 ms (saved vs lt=+0.721 ms, saved vs v3.1=+0.677 ms | W=4.852 GB, roof@1720=2.821 ms, eff_BW=1006.5 GB/s [58.5%])
+  >> 210-call Target (TP-Decode shapes: Q/KV-A_1792, WQ-B_32k, IndexerWQB): hipBLASLt=6.188 ms | v3.1=5.596 ms | v4=5.288 ms (saved vs lt=+0.900 ms, saved vs v3.1=+0.308 ms | W=5.495 GB, roof@1720=3.194 ms, eff_BW=1039.1 GB/s [60.4%])
+
+  -- M=30 Cold-L2 HIP Graph (us/call) --
+  Shape               N     K  kid hipBLASLt TRA109v3.1  TRA109v4  vs v3.1  v4 GB/s  %1720
+  Q/KV-A_1792      1792  5120   k5     13.35      13.34     14.38    0.93x    638.1  37.1%
+  Q/KV-A_2112      2112  5120   k6     17.48      17.56     17.19    1.02x    628.9  36.6%
+  Indexer_128       128  5120   fb      8.06       8.08      8.06    1.00x     81.3   4.7%
+  IndexerWQB       4096  1280   k6     10.28      10.26      9.12    1.13x    574.9  33.4%
+  SharedDown       5120  2304   k7     16.05      16.01     15.71    1.02x    751.0  43.7%
+  SharedGateUp     4608  5120   k7     27.04      27.25     24.59    1.11x    959.6  55.8%
+  WO-B             5120  8192   k7     40.16      40.56     35.12    1.15x   1194.3  69.4%
+  eh_proj          5120 10240   k7     49.60      50.48     42.68    1.18x   1228.4  71.4%
+  WQ-B_16k        16384  1536   k8     30.27      30.29     23.01    1.32x   1093.5  63.6%
+  EngramWKV       25600  6144   k9    132.68     118.84    107.44    1.11x   1463.9  85.1%
+  WQ-B            32768  1280   k8     48.84      35.48     37.52    0.95x   1117.9  65.0%
+  MarkovHead     129280   256   fb     70.72      35.49     35.68    0.99x    927.6  53.9%
+  LMHead         129280  5120   k9    664.08     404.88    404.96    1.00x   1634.5  95.0%
+  >> 210-call Target (nmz10 trace shapes: Q/KV-A_2112, WQ-B_16k, Indexer_128): hipBLASLt=5.570 ms | v3.1=5.570 ms | v4=4.904 ms (saved vs lt=+0.666 ms, saved vs v3.1=+0.665 ms | W=4.852 GB, roof@1720=2.821 ms, eff_BW=989.4 GB/s [57.5%])
+  >> 210-call Target (TP-Decode shapes: Q/KV-A_1792, WQ-B_32k, IndexerWQB): hipBLASLt=6.166 ms | v3.1=5.626 ms | v4=5.380 ms (saved vs lt=+0.785 ms, saved vs v3.1=+0.245 ms | W=5.495 GB, roof@1720=3.194 ms, eff_BW=1021.2 GB/s [59.4%])
+
+  -- M=48 Cold-L2 HIP Graph (us/call) --
+  Shape               N     K  kid hipBLASLt TRA109v3.1  TRA109v4  vs v3.1  v4 GB/s  %1720
+  Q/KV-A_1792      1792  5120   fb     15.42      15.43     15.42    1.00x    594.9  34.6%
+  Q/KV-A_2112      2112  5120   k7     23.30      23.31     21.72    1.07x    497.8  28.9%
+  Indexer_128       128  5120   fb      7.91       7.92      7.92    1.00x     82.7   4.8%
+  IndexerWQB       4096  1280   fb     12.43      11.55     11.48    1.01x    456.7  26.6%
+  SharedDown       5120  2304   fb     18.57      18.55     18.53    1.00x    636.5  37.0%
+  SharedGateUp     4608  5120   fb     30.27      30.32     30.32    1.00x    778.1  45.2%
+  WO-B             5120  8192   fb     42.64      42.52     42.60    1.00x    984.6  57.2%
+  eh_proj          5120 10240   fb     55.00      55.04     55.00    1.00x    953.3  55.4%
+  WQ-B_16k        16384  1536  k13     31.12      31.31     27.39    1.14x    918.9  53.4%
+  EngramWKV       25600  6144  k12    162.72     153.64    116.68    1.32x   1348.0  78.4%
+  WQ-B            32768  1280   fb     51.80      43.32     44.16    0.98x    949.8  55.2%
+  MarkovHead     129280   256   fb     72.26      41.06     41.12    1.00x    804.9  46.8%
+  LMHead         129280  5120  k12    667.12     497.44    437.92    1.14x   1511.5  87.9%
+  >> 210-call Target (nmz10 trace shapes: Q/KV-A_2112, WQ-B_16k, Indexer_128): hipBLASLt=6.225 ms | v3.1=6.211 ms | v4=5.919 ms (saved vs lt=+0.305 ms, saved vs v3.1=+0.292 ms | W=4.852 GB, roof@1720=2.821 ms, eff_BW=819.7 GB/s [47.7%])
+  >> 210-call Target (TP-Decode shapes: Q/KV-A_1792, WQ-B_32k, IndexerWQB): hipBLASLt=6.773 ms | v3.1=6.405 ms | v4=6.367 ms (saved vs lt=+0.406 ms, saved vs v3.1=+0.039 ms | W=5.495 GB, roof@1720=3.194 ms, eff_BW=863.0 GB/s [50.2%])
+
+  -- 5-Step Varying-Input HIP Graph Capture & Replay (M=30) --
+PASS Gate 3: 5-step varying-input replay across all 8 Decode shapes = 0 B alloc, 100% bit-exact vs eager!
+
+=== GATE 4: Synchronized Dual-Stream TRA-121 Router Non-Starvation (M=24, 30) ===
+  -- M=24: Router Solo (40L) = 0.355 ms --
+    v3.1 hipBLASLt AuxSolo=7.178 AuxConc=7.831 [1.86..9.69] | Router5xAvg=0.734 [1.88..5.58] (+0.379 ms) | DualGraph=7.838 ms
+    v3.1 Triton    AuxSolo=8.253 AuxConc=9.629 [2.10..11.73] | Router5xAvg=0.776 [2.12..6.03] (+0.421 ms) | DualGraph=9.551 ms
+    v4   HIP GEMM  AuxSolo=6.723 AuxConc=7.608 [1.75..9.36] | Router5xAvg=0.583 [1.76..4.71] (+0.229 ms, vs v3.1 lt=-0.150 ms) | DualGraph=7.590 ms
+  -- M=30: Router Solo (40L) = 0.359 ms --
+    v3.1 hipBLASLt AuxSolo=7.232 AuxConc=7.881 [1.88..9.76] | Router5xAvg=0.740 [1.90..5.63] (+0.381 ms) | DualGraph=7.885 ms
+    v3.1 Triton    AuxSolo=8.853 AuxConc=10.244 [2.30..12.54] | Router5xAvg=0.799 [2.32..6.35] (+0.441 ms) | DualGraph=10.128 ms
+    v4   HIP GEMM  AuxSolo=6.901 AuxConc=7.689 [1.81..9.50] | Router5xAvg=0.641 [1.82..5.06] (+0.282 ms, vs v3.1 lt=-0.099 ms) | DualGraph=7.704 ms
+PASS Gate 4: Dual-Stream TRA-121 Router Non-Starvation confirmed (zero starvation vs hipBLASLt)!
+
+ALL TRA-109-v4 GATES PASSED SUCCESSFULLY!

@@ -1,0 +1,78 @@
+{
+  "schema_version": 2,
+  "ticket": "TRA-176",
+  "lane": "TRA-176b",
+  "id": "tra176b-layer-split-triton-page-copy",
+  "title": "[AgentX BS64] Replace LayerSplit index_copy_/index_select scalar copy in dsa_cache_layer_split._broadcast_pages with unified vectorized int64 Triton _copy_pages_u64_kernel",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "zero_persistent_vram_increment": true,
+  "requires_process_restart": false,
+  "targets": [
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.dsa_cache_layer_split",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsa_cache_layer_split.py",
+      "base_commit": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "base_sha256": "2a3196ddaf8325a57073d8ef74ff538d4e914f6e001843df7aec1ebb25fc144e",
+      "new_sha256": "34b7acc7926e1cab473be32f90bf078bc25dce538a75c7196cda53c274de5554",
+      "targets": [
+        [
+          "_broadcast_pages",
+          547
+        ]
+      ],
+      "added": [
+        [
+          "_copy_pages_u64_kernel",
+          631
+        ]
+      ],
+      "removed": [],
+      "new_imports": [
+        ["triton"],
+        ["tl"]
+      ],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false
+    }
+  ],
+  "modules": {
+    "hcu_vllm_das.dsa_cache_layer_split": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "2a3196ddaf8325a5",
+      "base_sha256": "2a3196ddaf8325a57073d8ef74ff538d4e914f6e001843df7aec1ebb25fc144e",
+      "new_sha256": "34b7acc7926e1cab473be32f90bf078bc25dce538a75c7196cda53c274de5554",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsa_cache_layer_split.py",
+      "targets": [
+        [
+          "_broadcast_pages",
+          547
+        ]
+      ],
+      "added": [
+        [
+          "_copy_pages_u64_kernel",
+          631
+        ]
+      ],
+      "removed": [],
+      "new_imports": [
+        ["triton"],
+        ["tl"]
+      ]
+    }
+  }
+}

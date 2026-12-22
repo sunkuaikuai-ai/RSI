@@ -1,0 +1,68 @@
+{
+  "outcome": "pass",
+  "scope": "CPU, mock GPU allocator and workers, local RSI",
+  "stock_replay": "unchanged before, during and after install",
+  "supervisor_rollback": "verified with injected client failure",
+  "evidence": {
+    "passed": true,
+    "complete": {
+      "4k": [
+        {
+          "batch": "1b6b77286e0d91ac85d8584dfbb605d92d0edbcc8bc97e08f22c143da5063105",
+          "local_padded": 2,
+          "global_rows": 15,
+          "width": 5120,
+          "requests": 1,
+          "scheduled": [
+            15
+          ],
+          "computed": [
+            0
+          ],
+          "prompt_lengths": [
+            4096
+          ],
+          "logits_rows": 3,
+          "context_rows": 15,
+          "projection_skipped_ranks": []
+        }
+      ],
+      "64k": [
+        {
+          "batch": "36464de23698dd2fc52ede1ced61146f5473ad72e17a7bb58898894087b5fed1",
+          "local_padded": 2,
+          "global_rows": 15,
+          "width": 5120,
+          "requests": 1,
+          "scheduled": [
+            15
+          ],
+          "computed": [
+            58880
+          ],
+          "prompt_lengths": [
+            65536
+          ],
+          "logits_rows": 3,
+          "context_rows": 15,
+          "projection_skipped_ranks": []
+        }
+      ]
+    },
+    "logits_only": {
+      "4k": [],
+      "64k": []
+    },
+    "errors": [],
+    "comparison_records_by_rank": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ]
+  }
+}

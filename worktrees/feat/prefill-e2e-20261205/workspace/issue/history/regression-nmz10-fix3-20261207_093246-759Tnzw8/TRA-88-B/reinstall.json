@@ -1,0 +1,2517 @@
+{
+  "ok": true,
+  "outcome": "committed",
+  "txn": "txn-b7048c1d",
+  "receipt": {
+    "schema": "rsipod-receipt/proposed-v1",
+    "kind": "txn",
+    "id": "txn-b7048c1d",
+    "interface_version": "0",
+    "engine": {
+      "name": "vllm",
+      "version": "0.33.0",
+      "commit": null
+    },
+    "base_hash": "ef1d088610a5a241",
+    "patch_hash": "e5853544c543809c",
+    "plan": {
+      "targets": {
+        "hcu_vllm_das.v41_pcp_layer_split": "auto",
+        "hcu_adapter.kernels.mla_sparse_prefill_dtk": "auto",
+        "hcu_adapter.kernels.pcp_fork": "auto"
+      },
+      "predicted_resources": [],
+      "recipes": [],
+      "certainty": null,
+      "accept": [],
+      "undo_resets": []
+    },
+    "actual_recipes": [
+      "R0 swap"
+    ],
+    "participants": {
+      "workers": {
+        "prepare": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": {
+                  "changed": true,
+                  "base_hash": "32086c70346c17fc",
+                  "new_hash": "e11cb2592c8615a8",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": {
+                  "changed": true,
+                  "base_hash": "61f1a72e7b2288bb",
+                  "new_hash": "cea08692d6954042",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": {
+                  "changed": true,
+                  "base_hash": "a534206df5654055",
+                  "new_hash": "76414505f662f171",
+                  "functions": 1,
+                  "via": 2
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000201,
+                  "targets_s": 0.0001,
+                  "analyze_s": 0.011323,
+                  "parse_s": 0.002484,
+                  "compile_s": 0.00243,
+                  "parse_compile_s": 0.004914,
+                  "suspended": false,
+                  "live_frames_s": 0.000169,
+                  "compare_s": 0.004554,
+                  "stage_s": 0.014041
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+                  "scan": "namespace",
+                  "locate_s": 7.9e-05,
+                  "targets_s": 0.002397,
+                  "analyze_s": 0.012006,
+                  "parse_s": 0.001997,
+                  "compile_s": 0.002428,
+                  "parse_compile_s": 0.004425,
+                  "suspended": false,
+                  "live_frames_s": 0.000132,
+                  "compare_s": 0.003026,
+                  "stage_s": 0.015306
+                },
+                "hcu_adapter.kernels.pcp_fork": {
+                  "scan": "heap",
+                  "locate_s": 0.31522,
+                  "targets_s": 0.00446,
+                  "analyze_s": 0.342156,
+                  "parse_s": 0.00471,
+                  "compile_s": 0.006083,
+                  "parse_compile_s": 0.010793,
+                  "suspended": false,
+                  "live_frames_s": 0.000143,
+                  "compare_s": 0.00806,
+                  "stage_s": 0.344269
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [],
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+                  [
+                    "try_prefill",
+                    52
+                  ]
+                ],
+                "hcu_adapter.kernels.pcp_fork": [
+                  [
+                    "build_classes",
+                    366
+                  ],
+                  [
+                    "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                    518
+                  ]
+                ]
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "prepare_s": 0.374064,
+              "pid": 972,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": {
+                  "changed": true,
+                  "base_hash": "32086c70346c17fc",
+                  "new_hash": "e11cb2592c8615a8",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": {
+                  "changed": true,
+                  "base_hash": "61f1a72e7b2288bb",
+                  "new_hash": "cea08692d6954042",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": {
+                  "changed": true,
+                  "base_hash": "a534206df5654055",
+                  "new_hash": "76414505f662f171",
+                  "functions": 1,
+                  "via": 2
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000174,
+                  "targets_s": 9.3e-05,
+                  "analyze_s": 0.010969,
+                  "parse_s": 0.002246,
+                  "compile_s": 0.002422,
+                  "parse_compile_s": 0.004668,
+                  "suspended": false,
+                  "live_frames_s": 0.00015,
+                  "compare_s": 0.004545,
+                  "stage_s": 0.013472
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+                  "scan": "namespace",
+                  "locate_s": 7.3e-05,
+                  "targets_s": 0.002379,
+                  "analyze_s": 0.011843,
+                  "parse_s": 0.001928,
+                  "compile_s": 0.002352,
+                  "parse_compile_s": 0.00428,
+                  "suspended": false,
+                  "live_frames_s": 0.000111,
+                  "compare_s": 0.003036,
+                  "stage_s": 0.015127
+                },
+                "hcu_adapter.kernels.pcp_fork": {
+                  "scan": "heap",
+                  "locate_s": 0.270443,
+                  "targets_s": 0.004424,
+                  "analyze_s": 0.297073,
+                  "parse_s": 0.004646,
+                  "compile_s": 0.006075,
+                  "parse_compile_s": 0.010721,
+                  "suspended": false,
+                  "live_frames_s": 0.000111,
+                  "compare_s": 0.007989,
+                  "stage_s": 0.298916
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [],
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+                  [
+                    "try_prefill",
+                    52
+                  ]
+                ],
+                "hcu_adapter.kernels.pcp_fork": [
+                  [
+                    "build_classes",
+                    366
+                  ],
+                  [
+                    "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                    518
+                  ]
+                ]
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "prepare_s": 0.328005,
+              "pid": 975,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 2e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": {
+                  "changed": true,
+                  "base_hash": "32086c70346c17fc",
+                  "new_hash": "e11cb2592c8615a8",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": {
+                  "changed": true,
+                  "base_hash": "61f1a72e7b2288bb",
+                  "new_hash": "cea08692d6954042",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": {
+                  "changed": true,
+                  "base_hash": "a534206df5654055",
+                  "new_hash": "76414505f662f171",
+                  "functions": 1,
+                  "via": 2
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000202,
+                  "targets_s": 9.2e-05,
+                  "analyze_s": 0.010969,
+                  "parse_s": 0.002291,
+                  "compile_s": 0.00234,
+                  "parse_compile_s": 0.004631,
+                  "suspended": false,
+                  "live_frames_s": 0.000137,
+                  "compare_s": 0.004557,
+                  "stage_s": 0.013443
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+                  "scan": "namespace",
+                  "locate_s": 7.9e-05,
+                  "targets_s": 0.002448,
+                  "analyze_s": 0.012119,
+                  "parse_s": 0.001968,
+                  "compile_s": 0.002414,
+                  "parse_compile_s": 0.004382,
+                  "suspended": false,
+                  "live_frames_s": 0.000115,
+                  "compare_s": 0.003196,
+                  "stage_s": 0.015669
+                },
+                "hcu_adapter.kernels.pcp_fork": {
+                  "scan": "heap",
+                  "locate_s": 0.265513,
+                  "targets_s": 0.004486,
+                  "analyze_s": 0.292424,
+                  "parse_s": 0.004739,
+                  "compile_s": 0.006003,
+                  "parse_compile_s": 0.010742,
+                  "suspended": false,
+                  "live_frames_s": 0.00012,
+                  "compare_s": 0.008005,
+                  "stage_s": 0.294497
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [],
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+                  [
+                    "try_prefill",
+                    52
+                  ]
+                ],
+                "hcu_adapter.kernels.pcp_fork": [
+                  [
+                    "build_classes",
+                    366
+                  ],
+                  [
+                    "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                    518
+                  ]
+                ]
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "prepare_s": 0.324069,
+              "pid": 974,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 3e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": {
+                  "changed": true,
+                  "base_hash": "32086c70346c17fc",
+                  "new_hash": "e11cb2592c8615a8",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": {
+                  "changed": true,
+                  "base_hash": "61f1a72e7b2288bb",
+                  "new_hash": "cea08692d6954042",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": {
+                  "changed": true,
+                  "base_hash": "a534206df5654055",
+                  "new_hash": "76414505f662f171",
+                  "functions": 1,
+                  "via": 2
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000192,
+                  "targets_s": 9.6e-05,
+                  "analyze_s": 0.011086,
+                  "parse_s": 0.002348,
+                  "compile_s": 0.002345,
+                  "parse_compile_s": 0.004693,
+                  "suspended": false,
+                  "live_frames_s": 0.000135,
+                  "compare_s": 0.004592,
+                  "stage_s": 0.013956
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+                  "scan": "namespace",
+                  "locate_s": 7.7e-05,
+                  "targets_s": 0.002356,
+                  "analyze_s": 0.01194,
+                  "parse_s": 0.001986,
+                  "compile_s": 0.002382,
+                  "parse_compile_s": 0.004368,
+                  "suspended": false,
+                  "live_frames_s": 0.000109,
+                  "compare_s": 0.003063,
+                  "stage_s": 0.015183
+                },
+                "hcu_adapter.kernels.pcp_fork": {
+                  "scan": "heap",
+                  "locate_s": 0.256739,
+                  "targets_s": 0.004519,
+                  "analyze_s": 0.284121,
+                  "parse_s": 0.00481,
+                  "compile_s": 0.006219,
+                  "parse_compile_s": 0.011029,
+                  "suspended": false,
+                  "live_frames_s": 0.000114,
+                  "compare_s": 0.008191,
+                  "stage_s": 0.286102
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [],
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+                  [
+                    "try_prefill",
+                    52
+                  ]
+                ],
+                "hcu_adapter.kernels.pcp_fork": [
+                  [
+                    "build_classes",
+                    366
+                  ],
+                  [
+                    "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                    518
+                  ]
+                ]
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "prepare_s": 0.31569,
+              "pid": 973,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 3e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": {
+                  "changed": true,
+                  "base_hash": "32086c70346c17fc",
+                  "new_hash": "e11cb2592c8615a8",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": {
+                  "changed": true,
+                  "base_hash": "61f1a72e7b2288bb",
+                  "new_hash": "cea08692d6954042",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": {
+                  "changed": true,
+                  "base_hash": "a534206df5654055",
+                  "new_hash": "76414505f662f171",
+                  "functions": 1,
+                  "via": 2
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000208,
+                  "targets_s": 0.000101,
+                  "analyze_s": 0.011141,
+                  "parse_s": 0.002384,
+                  "compile_s": 0.002361,
+                  "parse_compile_s": 0.004745,
+                  "suspended": false,
+                  "live_frames_s": 0.000157,
+                  "compare_s": 0.004551,
+                  "stage_s": 0.014003
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+                  "scan": "namespace",
+                  "locate_s": 7.9e-05,
+                  "targets_s": 0.002408,
+                  "analyze_s": 0.011974,
+                  "parse_s": 0.001975,
+                  "compile_s": 0.002389,
+                  "parse_compile_s": 0.004364,
+                  "suspended": false,
+                  "live_frames_s": 0.000107,
+                  "compare_s": 0.003074,
+                  "stage_s": 0.014864
+                },
+                "hcu_adapter.kernels.pcp_fork": {
+                  "scan": "heap",
+                  "locate_s": 0.324542,
+                  "targets_s": 0.004528,
+                  "analyze_s": 0.352082,
+                  "parse_s": 0.004855,
+                  "compile_s": 0.00621,
+                  "parse_compile_s": 0.011065,
+                  "suspended": false,
+                  "live_frames_s": 0.000134,
+                  "compare_s": 0.00824,
+                  "stage_s": 0.354102
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [],
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+                  [
+                    "try_prefill",
+                    52
+                  ]
+                ],
+                "hcu_adapter.kernels.pcp_fork": [
+                  [
+                    "build_classes",
+                    366
+                  ],
+                  [
+                    "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                    518
+                  ]
+                ]
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "prepare_s": 0.383462,
+              "pid": 971,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": {
+                  "changed": true,
+                  "base_hash": "32086c70346c17fc",
+                  "new_hash": "e11cb2592c8615a8",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": {
+                  "changed": true,
+                  "base_hash": "61f1a72e7b2288bb",
+                  "new_hash": "cea08692d6954042",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": {
+                  "changed": true,
+                  "base_hash": "a534206df5654055",
+                  "new_hash": "76414505f662f171",
+                  "functions": 1,
+                  "via": 2
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000191,
+                  "targets_s": 9.5e-05,
+                  "analyze_s": 0.010959,
+                  "parse_s": 0.002245,
+                  "compile_s": 0.002356,
+                  "parse_compile_s": 0.004601,
+                  "suspended": false,
+                  "live_frames_s": 0.000159,
+                  "compare_s": 0.004576,
+                  "stage_s": 0.013744
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+                  "scan": "namespace",
+                  "locate_s": 8.1e-05,
+                  "targets_s": 0.002349,
+                  "analyze_s": 0.01192,
+                  "parse_s": 0.00197,
+                  "compile_s": 0.002399,
+                  "parse_compile_s": 0.004369,
+                  "suspended": false,
+                  "live_frames_s": 0.000125,
+                  "compare_s": 0.003077,
+                  "stage_s": 0.015374
+                },
+                "hcu_adapter.kernels.pcp_fork": {
+                  "scan": "heap",
+                  "locate_s": 0.311108,
+                  "targets_s": 0.004459,
+                  "analyze_s": 0.338081,
+                  "parse_s": 0.004722,
+                  "compile_s": 0.006159,
+                  "parse_compile_s": 0.010881,
+                  "suspended": false,
+                  "live_frames_s": 0.000155,
+                  "compare_s": 0.008189,
+                  "stage_s": 0.340056
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [],
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+                  [
+                    "try_prefill",
+                    52
+                  ]
+                ],
+                "hcu_adapter.kernels.pcp_fork": [
+                  [
+                    "build_classes",
+                    366
+                  ],
+                  [
+                    "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                    518
+                  ]
+                ]
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "prepare_s": 0.369615,
+              "pid": 978,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": {
+                  "changed": true,
+                  "base_hash": "32086c70346c17fc",
+                  "new_hash": "e11cb2592c8615a8",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": {
+                  "changed": true,
+                  "base_hash": "61f1a72e7b2288bb",
+                  "new_hash": "cea08692d6954042",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": {
+                  "changed": true,
+                  "base_hash": "a534206df5654055",
+                  "new_hash": "76414505f662f171",
+                  "functions": 1,
+                  "via": 2
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000176,
+                  "targets_s": 9.1e-05,
+                  "analyze_s": 0.010845,
+                  "parse_s": 0.002203,
+                  "compile_s": 0.002349,
+                  "parse_compile_s": 0.004552,
+                  "suspended": false,
+                  "live_frames_s": 0.000158,
+                  "compare_s": 0.004527,
+                  "stage_s": 0.013571
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+                  "scan": "namespace",
+                  "locate_s": 7.3e-05,
+                  "targets_s": 0.002363,
+                  "analyze_s": 0.011729,
+                  "parse_s": 0.001902,
+                  "compile_s": 0.002321,
+                  "parse_compile_s": 0.004223,
+                  "suspended": false,
+                  "live_frames_s": 0.000116,
+                  "compare_s": 0.003053,
+                  "stage_s": 0.014982
+                },
+                "hcu_adapter.kernels.pcp_fork": {
+                  "scan": "heap",
+                  "locate_s": 0.319735,
+                  "targets_s": 0.004415,
+                  "analyze_s": 0.346357,
+                  "parse_s": 0.004637,
+                  "compile_s": 0.006099,
+                  "parse_compile_s": 0.010736,
+                  "suspended": false,
+                  "live_frames_s": 0.000132,
+                  "compare_s": 0.00805,
+                  "stage_s": 0.348289
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [],
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+                  [
+                    "try_prefill",
+                    52
+                  ]
+                ],
+                "hcu_adapter.kernels.pcp_fork": [
+                  [
+                    "build_classes",
+                    366
+                  ],
+                  [
+                    "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                    518
+                  ]
+                ]
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "prepare_s": 0.377263,
+              "pid": 977,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": {
+                  "added": true
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": {
+                  "changed": true,
+                  "base_hash": "32086c70346c17fc",
+                  "new_hash": "e11cb2592c8615a8",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": {
+                  "changed": true,
+                  "base_hash": "61f1a72e7b2288bb",
+                  "new_hash": "cea08692d6954042",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": {
+                  "changed": true,
+                  "base_hash": "a534206df5654055",
+                  "new_hash": "76414505f662f171",
+                  "functions": 1,
+                  "via": 2
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.v41_pcp_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000194,
+                  "targets_s": 0.0001,
+                  "analyze_s": 0.011005,
+                  "parse_s": 0.0023,
+                  "compile_s": 0.002438,
+                  "parse_compile_s": 0.004738,
+                  "suspended": false,
+                  "live_frames_s": 0.000162,
+                  "compare_s": 0.004504,
+                  "stage_s": 0.013672
+                },
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": {
+                  "scan": "namespace",
+                  "locate_s": 8.1e-05,
+                  "targets_s": 0.002354,
+                  "analyze_s": 0.011913,
+                  "parse_s": 0.001997,
+                  "compile_s": 0.002421,
+                  "parse_compile_s": 0.004418,
+                  "suspended": false,
+                  "live_frames_s": 0.000125,
+                  "compare_s": 0.00303,
+                  "stage_s": 0.015284
+                },
+                "hcu_adapter.kernels.pcp_fork": {
+                  "scan": "heap",
+                  "locate_s": 0.3337,
+                  "targets_s": 0.004499,
+                  "analyze_s": 0.360849,
+                  "parse_s": 0.004808,
+                  "compile_s": 0.006146,
+                  "parse_compile_s": 0.010954,
+                  "suspended": false,
+                  "live_frames_s": 0.00014,
+                  "compare_s": 0.008157,
+                  "stage_s": 0.362901
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.v41_pcp_layer_split": [],
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk": [
+                  [
+                    "try_prefill",
+                    52
+                  ]
+                ],
+                "hcu_adapter.kernels.pcp_fork": [
+                  [
+                    "build_classes",
+                    366
+                  ],
+                  [
+                    "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                    518
+                  ]
+                ]
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "prepare_s": 0.392509,
+              "pid": 976,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 5e-06
+            }
+          ],
+          "findings": []
+        },
+        "validate": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 972,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000534
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 975,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000413
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 974,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.00039
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 973,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000407
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 971,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.00041
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 978,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000532
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 977,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.00042
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 976,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000406
+            }
+          ],
+          "findings": []
+        },
+        "commit": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 21,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148"
+                },
+                {
+                  "kind": "added",
+                  "target": "LayerSplitAttentionMixin",
+                  "name": "_hcu_flashmla_prefill_storage_swap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "contextmanager"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_ZERO_COPY_ROOT"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "os"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_prefill",
+                  "name": "try_prefill"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "can_swap_prefill_output"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "zero_copy_output_scope"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_zero_copy_executed"
+                },
+                {
+                  "kind": "closures",
+                  "target": "nested codes",
+                  "name": "15"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes:366"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes",
+                  "name": "build_classes"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                  "name": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.00112,
+                "cells_s": 4.9e-05,
+                "commit_s": 0.001169,
+                "committed_mono": 6988955.587873932
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 972,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.001302
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 21,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148"
+                },
+                {
+                  "kind": "added",
+                  "target": "LayerSplitAttentionMixin",
+                  "name": "_hcu_flashmla_prefill_storage_swap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "contextmanager"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_ZERO_COPY_ROOT"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "os"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_prefill",
+                  "name": "try_prefill"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "can_swap_prefill_output"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "zero_copy_output_scope"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_zero_copy_executed"
+                },
+                {
+                  "kind": "closures",
+                  "target": "nested codes",
+                  "name": "15"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes:366"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes",
+                  "name": "build_classes"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                  "name": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000929,
+                "cells_s": 4.5e-05,
+                "commit_s": 0.000974,
+                "committed_mono": 6988955.587660505
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 975,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.001076
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 21,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148"
+                },
+                {
+                  "kind": "added",
+                  "target": "LayerSplitAttentionMixin",
+                  "name": "_hcu_flashmla_prefill_storage_swap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "contextmanager"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_ZERO_COPY_ROOT"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "os"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_prefill",
+                  "name": "try_prefill"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "can_swap_prefill_output"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "zero_copy_output_scope"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_zero_copy_executed"
+                },
+                {
+                  "kind": "closures",
+                  "target": "nested codes",
+                  "name": "15"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes:366"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes",
+                  "name": "build_classes"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                  "name": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.001158,
+                "cells_s": 5.7e-05,
+                "commit_s": 0.001215,
+                "committed_mono": 6988955.58790682
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 974,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.001344
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 21,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148"
+                },
+                {
+                  "kind": "added",
+                  "target": "LayerSplitAttentionMixin",
+                  "name": "_hcu_flashmla_prefill_storage_swap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "contextmanager"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_ZERO_COPY_ROOT"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "os"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_prefill",
+                  "name": "try_prefill"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "can_swap_prefill_output"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "zero_copy_output_scope"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_zero_copy_executed"
+                },
+                {
+                  "kind": "closures",
+                  "target": "nested codes",
+                  "name": "15"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes:366"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes",
+                  "name": "build_classes"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                  "name": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000949,
+                "cells_s": 4.4e-05,
+                "commit_s": 0.000993,
+                "committed_mono": 6988955.5876835
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 973,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.001096
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 21,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148"
+                },
+                {
+                  "kind": "added",
+                  "target": "LayerSplitAttentionMixin",
+                  "name": "_hcu_flashmla_prefill_storage_swap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "contextmanager"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_ZERO_COPY_ROOT"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "os"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_prefill",
+                  "name": "try_prefill"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "can_swap_prefill_output"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "zero_copy_output_scope"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_zero_copy_executed"
+                },
+                {
+                  "kind": "closures",
+                  "target": "nested codes",
+                  "name": "15"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes:366"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes",
+                  "name": "build_classes"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                  "name": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.001016,
+                "cells_s": 4.8e-05,
+                "commit_s": 0.001065,
+                "committed_mono": 6988955.587761373
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 971,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.001178
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 21,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148"
+                },
+                {
+                  "kind": "added",
+                  "target": "LayerSplitAttentionMixin",
+                  "name": "_hcu_flashmla_prefill_storage_swap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "contextmanager"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_ZERO_COPY_ROOT"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "os"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_prefill",
+                  "name": "try_prefill"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "can_swap_prefill_output"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "zero_copy_output_scope"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_zero_copy_executed"
+                },
+                {
+                  "kind": "closures",
+                  "target": "nested codes",
+                  "name": "15"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes:366"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes",
+                  "name": "build_classes"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                  "name": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.001167,
+                "cells_s": 5.4e-05,
+                "commit_s": 0.001221,
+                "committed_mono": 6988955.587930822
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 978,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.00137
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 21,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148"
+                },
+                {
+                  "kind": "added",
+                  "target": "LayerSplitAttentionMixin",
+                  "name": "_hcu_flashmla_prefill_storage_swap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "contextmanager"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_ZERO_COPY_ROOT"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "os"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_prefill",
+                  "name": "try_prefill"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "can_swap_prefill_output"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "zero_copy_output_scope"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_zero_copy_executed"
+                },
+                {
+                  "kind": "closures",
+                  "target": "nested codes",
+                  "name": "15"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes:366"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes",
+                  "name": "build_classes"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                  "name": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000939,
+                "cells_s": 4.5e-05,
+                "commit_s": 0.000984,
+                "committed_mono": 6988955.587670491
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 977,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.001083
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 21,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148"
+                },
+                {
+                  "kind": "added",
+                  "target": "LayerSplitAttentionMixin",
+                  "name": "_hcu_flashmla_prefill_storage_swap"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "contextmanager"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_ZERO_COPY_ROOT"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "os"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_prefill",
+                  "name": "try_prefill"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "can_swap_prefill_output"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "zero_copy_output_scope"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_zero_copy_executed"
+                },
+                {
+                  "kind": "closures",
+                  "target": "nested codes",
+                  "name": "15"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes:366"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes",
+                  "name": "build_classes"
+                },
+                {
+                  "kind": "code",
+                  "target": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa",
+                  "name": "build_classes.<locals>.HcuV41PcpAttention.forward_mqa"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.00097,
+                "cells_s": 4.5e-05,
+                "commit_s": 0.001016,
+                "committed_mono": 6988955.587703246
+              },
+              "txn": "txn-b7048c1d",
+              "incarnation": 1,
+              "pid": 976,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.001118
+            }
+          ],
+          "findings": []
+        },
+        "proof": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+                  "e11cb2592c8615a8"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+                  "cea08692d6954042"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+                  "76414505f662f171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "pid": 972,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000387
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+                  "e11cb2592c8615a8"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+                  "cea08692d6954042"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+                  "76414505f662f171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "pid": 975,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000346
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+                  "e11cb2592c8615a8"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+                  "cea08692d6954042"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+                  "76414505f662f171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "pid": 974,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000349
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+                  "e11cb2592c8615a8"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+                  "cea08692d6954042"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+                  "76414505f662f171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "pid": 973,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000327
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+                  "e11cb2592c8615a8"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+                  "cea08692d6954042"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+                  "76414505f662f171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "pid": 971,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000347
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+                  "e11cb2592c8615a8"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+                  "cea08692d6954042"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+                  "76414505f662f171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "pid": 978,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.00038
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+                  "e11cb2592c8615a8"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+                  "cea08692d6954042"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+                  "76414505f662f171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "pid": 977,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000341
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+                  "e11cb2592c8615a8"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+                  "cea08692d6954042"
+                ],
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+                  "76414505f662f171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144": 0,
+                "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes:366": 0,
+                "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": 0
+              },
+              "pid": 976,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000342
+            }
+          ],
+          "findings": [],
+          "hashes": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          }
+        }
+      },
+      "core": {
+        "prepare": {
+          "ok": true,
+          "findings": [],
+          "staged": {},
+          "abstain": true,
+          "note": "no module or cell for role core",
+          "pid": 679,
+          "role": "core",
+          "side_s": 3.8e-05
+        },
+        "validate": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 679,
+          "role": "core",
+          "side_s": 6.9e-05
+        },
+        "commit": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 679,
+          "role": "core",
+          "side_s": 3.2e-05
+        },
+        "proof": {
+          "ok": true,
+          "findings": [],
+          "hashes": {},
+          "witness": {},
+          "abstain": true,
+          "pid": 679,
+          "role": "core",
+          "side_s": 1.1e-05
+        }
+      }
+    },
+    "commit_hashes": {
+      "participants": {
+        "workers": {
+          "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+            "e11cb2592c8615a8"
+          ],
+          "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+            "cea08692d6954042"
+          ],
+          "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+            "76414505f662f171"
+          ]
+        },
+        "core": {}
+      },
+      "ranks": {
+        "workers": {
+          "0": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          },
+          "1": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          },
+          "2": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          },
+          "3": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          },
+          "4": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          },
+          "5": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          },
+          "6": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          },
+          "7": {
+            "hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52": [
+              "e11cb2592c8615a8"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes:366": [
+              "cea08692d6954042"
+            ],
+            "hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518": [
+              "76414505f662f171"
+            ]
+          }
+        }
+      },
+      "ranks_agree": {
+        "workers": true
+      },
+      "agree": true
+    },
+    "findings": [],
+    "decisions": {
+      "accepted": [],
+      "blocking": []
+    },
+    "outcome": "committed",
+    "timeline": {
+      "edit": 1796607571.8613322,
+      "prepare_start": 1796607571.8613765,
+      "prepared": 1796607572.258564,
+      "gap_start": 1796607572.258609,
+      "vote": 1796607572.2594352,
+      "committed": 1796607572.261062,
+      "gap_end": 1796607572.2610643,
+      "txn_end": 1796607572.2610717
+    },
+    "timeline_mono": {
+      "edit": 0.0,
+      "prepare_start": 4.7e-05,
+      "prepared": 0.397234,
+      "gap_start": 0.39728,
+      "vote": 0.398104,
+      "committed": 0.399731,
+      "gap_end": 0.399733,
+      "txn_end": 0.39974
+    },
+    "edit_source": "run_start",
+    "edit_to_run_s": null,
+    "edit_to_commit_s": 0.399731,
+    "edit_to_rebuilt_s": null,
+    "rebuild": null,
+    "recapture_s": null,
+    "prepare_s": 0.397187,
+    "gap_s": 0.002454,
+    "baseline_restart_s": null,
+    "rollback": {
+      "status": "not_needed",
+      "participants": {},
+      "deadline_s": 30.0,
+      "missed_deadline": [],
+      "poisoned": false
+    }
+  },
+  "written": {
+    "ok": true,
+    "path": "/tmp/ifb-rsipod.qQ3PJCsB/ctl/receipts.jsonl",
+    "line": "{\"actual_recipes\": [\"R0 swap\"], \"base_hash\": \"ef1d088610a5a241\", \"baseline_restart_s\": null, \"commit_hashes\": {\"agree\": true, \"participants\": {\"core\": {}, \"workers\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}}, \"ranks\": {\"workers\": {\"0\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"1\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"2\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"3\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"4\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"5\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"6\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"7\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}}}, \"ranks_agree\": {\"workers\": true}}, \"decisions\": {\"accepted\": [], \"blocking\": []}, \"edit_source\": \"run_start\", \"edit_to_commit_s\": 0.399731, \"edit_to_rebuilt_s\": null, \"edit_to_run_s\": null, \"engine\": {\"commit\": null, \"name\": \"vllm\", \"version\": \"0.33.0\"}, \"findings\": [], \"gap_s\": 0.002454, \"id\": \"txn-b7048c1d\", \"interface_version\": \"0\", \"kind\": \"txn\", \"outcome\": \"committed\", \"participants\": {\"core\": {\"commit\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 679, \"role\": \"core\", \"side_s\": 3.2e-05}, \"prepare\": {\"abstain\": true, \"findings\": [], \"note\": \"no module or cell for role core\", \"ok\": true, \"pid\": 679, \"role\": \"core\", \"side_s\": 3.8e-05, \"staged\": {}}, \"proof\": {\"abstain\": true, \"findings\": [], \"hashes\": {}, \"ok\": true, \"pid\": 679, \"role\": \"core\", \"side_s\": 1.1e-05, \"witness\": {}}, \"validate\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 679, \"role\": \"core\", \"side_s\": 6.9e-05}}, \"workers\": {\"commit\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"changes\": 21, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_hcu_flashmla_prefill_storage_swap\", \"target\": \"LayerSplitAttentionMixin\"}, {\"kind\": \"added\", \"name\": \"contextmanager\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_ZERO_COPY_ROOT\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"os\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"try_prefill\", \"target\": \"try_prefill\"}, {\"kind\": \"added\", \"name\": \"can_swap_prefill_output\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"zero_copy_output_scope\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_zero_copy_executed\", \"target\": \"dict\"}, {\"kind\": \"closures\", \"name\": \"15\", \"target\": \"nested codes\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes:366\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"build_classes\", \"target\": \"build_classes\"}, {\"kind\": \"code\", \"name\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", \"target\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\"}], \"ok\": true, \"pid\": 972, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.001302, \"timings\": {\"apply_s\": 0.00112, \"cells_s\": 4.9e-05, \"commit_s\": 0.001169, \"committed_mono\": 6988955.587873932, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-b7048c1d\"}, {\"changes\": 21, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_hcu_flashmla_prefill_storage_swap\", \"target\": \"LayerSplitAttentionMixin\"}, {\"kind\": \"added\", \"name\": \"contextmanager\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_ZERO_COPY_ROOT\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"os\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"try_prefill\", \"target\": \"try_prefill\"}, {\"kind\": \"added\", \"name\": \"can_swap_prefill_output\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"zero_copy_output_scope\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_zero_copy_executed\", \"target\": \"dict\"}, {\"kind\": \"closures\", \"name\": \"15\", \"target\": \"nested codes\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes:366\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"build_classes\", \"target\": \"build_classes\"}, {\"kind\": \"code\", \"name\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", \"target\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\"}], \"ok\": true, \"pid\": 975, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.001076, \"timings\": {\"apply_s\": 0.000929, \"cells_s\": 4.5e-05, \"commit_s\": 0.000974, \"committed_mono\": 6988955.587660505, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-b7048c1d\"}, {\"changes\": 21, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_hcu_flashmla_prefill_storage_swap\", \"target\": \"LayerSplitAttentionMixin\"}, {\"kind\": \"added\", \"name\": \"contextmanager\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_ZERO_COPY_ROOT\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"os\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"try_prefill\", \"target\": \"try_prefill\"}, {\"kind\": \"added\", \"name\": \"can_swap_prefill_output\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"zero_copy_output_scope\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_zero_copy_executed\", \"target\": \"dict\"}, {\"kind\": \"closures\", \"name\": \"15\", \"target\": \"nested codes\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes:366\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"build_classes\", \"target\": \"build_classes\"}, {\"kind\": \"code\", \"name\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", \"target\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\"}], \"ok\": true, \"pid\": 974, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.001344, \"timings\": {\"apply_s\": 0.001158, \"cells_s\": 5.7e-05, \"commit_s\": 0.001215, \"committed_mono\": 6988955.58790682, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-b7048c1d\"}, {\"changes\": 21, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_hcu_flashmla_prefill_storage_swap\", \"target\": \"LayerSplitAttentionMixin\"}, {\"kind\": \"added\", \"name\": \"contextmanager\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_ZERO_COPY_ROOT\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"os\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"try_prefill\", \"target\": \"try_prefill\"}, {\"kind\": \"added\", \"name\": \"can_swap_prefill_output\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"zero_copy_output_scope\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_zero_copy_executed\", \"target\": \"dict\"}, {\"kind\": \"closures\", \"name\": \"15\", \"target\": \"nested codes\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes:366\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"build_classes\", \"target\": \"build_classes\"}, {\"kind\": \"code\", \"name\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", \"target\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\"}], \"ok\": true, \"pid\": 973, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.001096, \"timings\": {\"apply_s\": 0.000949, \"cells_s\": 4.4e-05, \"commit_s\": 0.000993, \"committed_mono\": 6988955.5876835, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-b7048c1d\"}, {\"changes\": 21, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_hcu_flashmla_prefill_storage_swap\", \"target\": \"LayerSplitAttentionMixin\"}, {\"kind\": \"added\", \"name\": \"contextmanager\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_ZERO_COPY_ROOT\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"os\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"try_prefill\", \"target\": \"try_prefill\"}, {\"kind\": \"added\", \"name\": \"can_swap_prefill_output\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"zero_copy_output_scope\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_zero_copy_executed\", \"target\": \"dict\"}, {\"kind\": \"closures\", \"name\": \"15\", \"target\": \"nested codes\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes:366\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"build_classes\", \"target\": \"build_classes\"}, {\"kind\": \"code\", \"name\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", \"target\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\"}], \"ok\": true, \"pid\": 971, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.001178, \"timings\": {\"apply_s\": 0.001016, \"cells_s\": 4.8e-05, \"commit_s\": 0.001065, \"committed_mono\": 6988955.587761373, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-b7048c1d\"}, {\"changes\": 21, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_hcu_flashmla_prefill_storage_swap\", \"target\": \"LayerSplitAttentionMixin\"}, {\"kind\": \"added\", \"name\": \"contextmanager\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_ZERO_COPY_ROOT\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"os\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"try_prefill\", \"target\": \"try_prefill\"}, {\"kind\": \"added\", \"name\": \"can_swap_prefill_output\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"zero_copy_output_scope\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_zero_copy_executed\", \"target\": \"dict\"}, {\"kind\": \"closures\", \"name\": \"15\", \"target\": \"nested codes\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes:366\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"build_classes\", \"target\": \"build_classes\"}, {\"kind\": \"code\", \"name\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", \"target\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\"}], \"ok\": true, \"pid\": 978, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.00137, \"timings\": {\"apply_s\": 0.001167, \"cells_s\": 5.4e-05, \"commit_s\": 0.001221, \"committed_mono\": 6988955.587930822, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-b7048c1d\"}, {\"changes\": 21, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_hcu_flashmla_prefill_storage_swap\", \"target\": \"LayerSplitAttentionMixin\"}, {\"kind\": \"added\", \"name\": \"contextmanager\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_ZERO_COPY_ROOT\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"os\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"try_prefill\", \"target\": \"try_prefill\"}, {\"kind\": \"added\", \"name\": \"can_swap_prefill_output\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"zero_copy_output_scope\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_zero_copy_executed\", \"target\": \"dict\"}, {\"kind\": \"closures\", \"name\": \"15\", \"target\": \"nested codes\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes:366\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"build_classes\", \"target\": \"build_classes\"}, {\"kind\": \"code\", \"name\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", \"target\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\"}], \"ok\": true, \"pid\": 977, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.001083, \"timings\": {\"apply_s\": 0.000939, \"cells_s\": 4.5e-05, \"commit_s\": 0.000984, \"committed_mono\": 6988955.587670491, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-b7048c1d\"}, {\"changes\": 21, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_hcu_flashmla_prefill_storage_swap\", \"target\": \"LayerSplitAttentionMixin\"}, {\"kind\": \"added\", \"name\": \"contextmanager\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_ZERO_COPY_ROOT\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"os\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"try_prefill\", \"target\": \"try_prefill\"}, {\"kind\": \"added\", \"name\": \"can_swap_prefill_output\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"zero_copy_output_scope\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_zero_copy_executed\", \"target\": \"dict\"}, {\"kind\": \"closures\", \"name\": \"15\", \"target\": \"nested codes\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes:366\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"build_classes\", \"target\": \"build_classes\"}, {\"kind\": \"code\", \"name\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", \"target\": \"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\"}], \"ok\": true, \"pid\": 976, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.001118, \"timings\": {\"apply_s\": 0.00097, \"cells_s\": 4.5e-05, \"commit_s\": 0.001016, \"committed_mono\": 6988955.587703246, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-b7048c1d\"}]}, \"prepare\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 972, \"prepare_s\": 0.374064, \"rank\": 0, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": {\"base_hash\": \"32086c70346c17fc\", \"changed\": true, \"functions\": 1, \"new_hash\": \"e11cb2592c8615a8\", \"via\": 1}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": {\"added\": true}, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": {\"base_hash\": \"a534206df5654055\", \"changed\": true, \"functions\": 1, \"new_hash\": \"76414505f662f171\", \"via\": 2}, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": {\"base_hash\": \"61f1a72e7b2288bb\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cea08692d6954042\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": {\"added\": true}}, \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": [[\"try_prefill\", 52]], \"hcu_adapter.kernels.pcp_fork\": [[\"build_classes\", 366], [\"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", 518]], \"hcu_vllm_das.v41_pcp_layer_split\": []}, \"timings\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": {\"analyze_s\": 0.012006, \"compare_s\": 0.003026, \"compile_s\": 0.002428, \"live_frames_s\": 0.000132, \"locate_s\": 7.9e-05, \"parse_compile_s\": 0.004425, \"parse_s\": 0.001997, \"scan\": \"namespace\", \"stage_s\": 0.015306, \"suspended\": false, \"targets_s\": 0.002397}, \"hcu_adapter.kernels.pcp_fork\": {\"analyze_s\": 0.342156, \"compare_s\": 0.00806, \"compile_s\": 0.006083, \"live_frames_s\": 0.000143, \"locate_s\": 0.31522, \"parse_compile_s\": 0.010793, \"parse_s\": 0.00471, \"scan\": \"heap\", \"stage_s\": 0.344269, \"suspended\": false, \"targets_s\": 0.00446}, \"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.011323, \"compare_s\": 0.004554, \"compile_s\": 0.00243, \"live_frames_s\": 0.000169, \"locate_s\": 0.000201, \"parse_compile_s\": 0.004914, \"parse_s\": 0.002484, \"scan\": \"namespace\", \"stage_s\": 0.014041, \"suspended\": false, \"targets_s\": 0.0001}}, \"txn\": \"txn-b7048c1d\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 975, \"prepare_s\": 0.328005, \"rank\": 1, \"role\": \"worker\", \"side_s\": 2e-06, \"staged\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": {\"base_hash\": \"32086c70346c17fc\", \"changed\": true, \"functions\": 1, \"new_hash\": \"e11cb2592c8615a8\", \"via\": 1}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": {\"added\": true}, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": {\"base_hash\": \"a534206df5654055\", \"changed\": true, \"functions\": 1, \"new_hash\": \"76414505f662f171\", \"via\": 2}, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": {\"base_hash\": \"61f1a72e7b2288bb\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cea08692d6954042\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": {\"added\": true}}, \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": [[\"try_prefill\", 52]], \"hcu_adapter.kernels.pcp_fork\": [[\"build_classes\", 366], [\"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", 518]], \"hcu_vllm_das.v41_pcp_layer_split\": []}, \"timings\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": {\"analyze_s\": 0.011843, \"compare_s\": 0.003036, \"compile_s\": 0.002352, \"live_frames_s\": 0.000111, \"locate_s\": 7.3e-05, \"parse_compile_s\": 0.00428, \"parse_s\": 0.001928, \"scan\": \"namespace\", \"stage_s\": 0.015127, \"suspended\": false, \"targets_s\": 0.002379}, \"hcu_adapter.kernels.pcp_fork\": {\"analyze_s\": 0.297073, \"compare_s\": 0.007989, \"compile_s\": 0.006075, \"live_frames_s\": 0.000111, \"locate_s\": 0.270443, \"parse_compile_s\": 0.010721, \"parse_s\": 0.004646, \"scan\": \"heap\", \"stage_s\": 0.298916, \"suspended\": false, \"targets_s\": 0.004424}, \"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.010969, \"compare_s\": 0.004545, \"compile_s\": 0.002422, \"live_frames_s\": 0.00015, \"locate_s\": 0.000174, \"parse_compile_s\": 0.004668, \"parse_s\": 0.002246, \"scan\": \"namespace\", \"stage_s\": 0.013472, \"suspended\": false, \"targets_s\": 9.3e-05}}, \"txn\": \"txn-b7048c1d\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 974, \"prepare_s\": 0.324069, \"rank\": 2, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": {\"base_hash\": \"32086c70346c17fc\", \"changed\": true, \"functions\": 1, \"new_hash\": \"e11cb2592c8615a8\", \"via\": 1}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": {\"added\": true}, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": {\"base_hash\": \"a534206df5654055\", \"changed\": true, \"functions\": 1, \"new_hash\": \"76414505f662f171\", \"via\": 2}, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": {\"base_hash\": \"61f1a72e7b2288bb\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cea08692d6954042\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": {\"added\": true}}, \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": [[\"try_prefill\", 52]], \"hcu_adapter.kernels.pcp_fork\": [[\"build_classes\", 366], [\"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", 518]], \"hcu_vllm_das.v41_pcp_layer_split\": []}, \"timings\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": {\"analyze_s\": 0.012119, \"compare_s\": 0.003196, \"compile_s\": 0.002414, \"live_frames_s\": 0.000115, \"locate_s\": 7.9e-05, \"parse_compile_s\": 0.004382, \"parse_s\": 0.001968, \"scan\": \"namespace\", \"stage_s\": 0.015669, \"suspended\": false, \"targets_s\": 0.002448}, \"hcu_adapter.kernels.pcp_fork\": {\"analyze_s\": 0.292424, \"compare_s\": 0.008005, \"compile_s\": 0.006003, \"live_frames_s\": 0.00012, \"locate_s\": 0.265513, \"parse_compile_s\": 0.010742, \"parse_s\": 0.004739, \"scan\": \"heap\", \"stage_s\": 0.294497, \"suspended\": false, \"targets_s\": 0.004486}, \"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.010969, \"compare_s\": 0.004557, \"compile_s\": 0.00234, \"live_frames_s\": 0.000137, \"locate_s\": 0.000202, \"parse_compile_s\": 0.004631, \"parse_s\": 0.002291, \"scan\": \"namespace\", \"stage_s\": 0.013443, \"suspended\": false, \"targets_s\": 9.2e-05}}, \"txn\": \"txn-b7048c1d\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 973, \"prepare_s\": 0.31569, \"rank\": 3, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": {\"base_hash\": \"32086c70346c17fc\", \"changed\": true, \"functions\": 1, \"new_hash\": \"e11cb2592c8615a8\", \"via\": 1}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": {\"added\": true}, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": {\"base_hash\": \"a534206df5654055\", \"changed\": true, \"functions\": 1, \"new_hash\": \"76414505f662f171\", \"via\": 2}, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": {\"base_hash\": \"61f1a72e7b2288bb\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cea08692d6954042\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": {\"added\": true}}, \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": [[\"try_prefill\", 52]], \"hcu_adapter.kernels.pcp_fork\": [[\"build_classes\", 366], [\"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", 518]], \"hcu_vllm_das.v41_pcp_layer_split\": []}, \"timings\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": {\"analyze_s\": 0.01194, \"compare_s\": 0.003063, \"compile_s\": 0.002382, \"live_frames_s\": 0.000109, \"locate_s\": 7.7e-05, \"parse_compile_s\": 0.004368, \"parse_s\": 0.001986, \"scan\": \"namespace\", \"stage_s\": 0.015183, \"suspended\": false, \"targets_s\": 0.002356}, \"hcu_adapter.kernels.pcp_fork\": {\"analyze_s\": 0.284121, \"compare_s\": 0.008191, \"compile_s\": 0.006219, \"live_frames_s\": 0.000114, \"locate_s\": 0.256739, \"parse_compile_s\": 0.011029, \"parse_s\": 0.00481, \"scan\": \"heap\", \"stage_s\": 0.286102, \"suspended\": false, \"targets_s\": 0.004519}, \"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.011086, \"compare_s\": 0.004592, \"compile_s\": 0.002345, \"live_frames_s\": 0.000135, \"locate_s\": 0.000192, \"parse_compile_s\": 0.004693, \"parse_s\": 0.002348, \"scan\": \"namespace\", \"stage_s\": 0.013956, \"suspended\": false, \"targets_s\": 9.6e-05}}, \"txn\": \"txn-b7048c1d\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 971, \"prepare_s\": 0.383462, \"rank\": 4, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": {\"base_hash\": \"32086c70346c17fc\", \"changed\": true, \"functions\": 1, \"new_hash\": \"e11cb2592c8615a8\", \"via\": 1}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": {\"added\": true}, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": {\"base_hash\": \"a534206df5654055\", \"changed\": true, \"functions\": 1, \"new_hash\": \"76414505f662f171\", \"via\": 2}, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": {\"base_hash\": \"61f1a72e7b2288bb\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cea08692d6954042\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": {\"added\": true}}, \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": [[\"try_prefill\", 52]], \"hcu_adapter.kernels.pcp_fork\": [[\"build_classes\", 366], [\"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", 518]], \"hcu_vllm_das.v41_pcp_layer_split\": []}, \"timings\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": {\"analyze_s\": 0.011974, \"compare_s\": 0.003074, \"compile_s\": 0.002389, \"live_frames_s\": 0.000107, \"locate_s\": 7.9e-05, \"parse_compile_s\": 0.004364, \"parse_s\": 0.001975, \"scan\": \"namespace\", \"stage_s\": 0.014864, \"suspended\": false, \"targets_s\": 0.002408}, \"hcu_adapter.kernels.pcp_fork\": {\"analyze_s\": 0.352082, \"compare_s\": 0.00824, \"compile_s\": 0.00621, \"live_frames_s\": 0.000134, \"locate_s\": 0.324542, \"parse_compile_s\": 0.011065, \"parse_s\": 0.004855, \"scan\": \"heap\", \"stage_s\": 0.354102, \"suspended\": false, \"targets_s\": 0.004528}, \"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.011141, \"compare_s\": 0.004551, \"compile_s\": 0.002361, \"live_frames_s\": 0.000157, \"locate_s\": 0.000208, \"parse_compile_s\": 0.004745, \"parse_s\": 0.002384, \"scan\": \"namespace\", \"stage_s\": 0.014003, \"suspended\": false, \"targets_s\": 0.000101}}, \"txn\": \"txn-b7048c1d\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 978, \"prepare_s\": 0.369615, \"rank\": 5, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": {\"base_hash\": \"32086c70346c17fc\", \"changed\": true, \"functions\": 1, \"new_hash\": \"e11cb2592c8615a8\", \"via\": 1}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": {\"added\": true}, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": {\"base_hash\": \"a534206df5654055\", \"changed\": true, \"functions\": 1, \"new_hash\": \"76414505f662f171\", \"via\": 2}, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": {\"base_hash\": \"61f1a72e7b2288bb\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cea08692d6954042\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": {\"added\": true}}, \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": [[\"try_prefill\", 52]], \"hcu_adapter.kernels.pcp_fork\": [[\"build_classes\", 366], [\"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", 518]], \"hcu_vllm_das.v41_pcp_layer_split\": []}, \"timings\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": {\"analyze_s\": 0.01192, \"compare_s\": 0.003077, \"compile_s\": 0.002399, \"live_frames_s\": 0.000125, \"locate_s\": 8.1e-05, \"parse_compile_s\": 0.004369, \"parse_s\": 0.00197, \"scan\": \"namespace\", \"stage_s\": 0.015374, \"suspended\": false, \"targets_s\": 0.002349}, \"hcu_adapter.kernels.pcp_fork\": {\"analyze_s\": 0.338081, \"compare_s\": 0.008189, \"compile_s\": 0.006159, \"live_frames_s\": 0.000155, \"locate_s\": 0.311108, \"parse_compile_s\": 0.010881, \"parse_s\": 0.004722, \"scan\": \"heap\", \"stage_s\": 0.340056, \"suspended\": false, \"targets_s\": 0.004459}, \"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.010959, \"compare_s\": 0.004576, \"compile_s\": 0.002356, \"live_frames_s\": 0.000159, \"locate_s\": 0.000191, \"parse_compile_s\": 0.004601, \"parse_s\": 0.002245, \"scan\": \"namespace\", \"stage_s\": 0.013744, \"suspended\": false, \"targets_s\": 9.5e-05}}, \"txn\": \"txn-b7048c1d\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 977, \"prepare_s\": 0.377263, \"rank\": 6, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": {\"base_hash\": \"32086c70346c17fc\", \"changed\": true, \"functions\": 1, \"new_hash\": \"e11cb2592c8615a8\", \"via\": 1}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": {\"added\": true}, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": {\"base_hash\": \"a534206df5654055\", \"changed\": true, \"functions\": 1, \"new_hash\": \"76414505f662f171\", \"via\": 2}, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": {\"base_hash\": \"61f1a72e7b2288bb\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cea08692d6954042\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": {\"added\": true}}, \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": [[\"try_prefill\", 52]], \"hcu_adapter.kernels.pcp_fork\": [[\"build_classes\", 366], [\"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", 518]], \"hcu_vllm_das.v41_pcp_layer_split\": []}, \"timings\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": {\"analyze_s\": 0.011729, \"compare_s\": 0.003053, \"compile_s\": 0.002321, \"live_frames_s\": 0.000116, \"locate_s\": 7.3e-05, \"parse_compile_s\": 0.004223, \"parse_s\": 0.001902, \"scan\": \"namespace\", \"stage_s\": 0.014982, \"suspended\": false, \"targets_s\": 0.002363}, \"hcu_adapter.kernels.pcp_fork\": {\"analyze_s\": 0.346357, \"compare_s\": 0.00805, \"compile_s\": 0.006099, \"live_frames_s\": 0.000132, \"locate_s\": 0.319735, \"parse_compile_s\": 0.010736, \"parse_s\": 0.004637, \"scan\": \"heap\", \"stage_s\": 0.348289, \"suspended\": false, \"targets_s\": 0.004415}, \"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.010845, \"compare_s\": 0.004527, \"compile_s\": 0.002349, \"live_frames_s\": 0.000158, \"locate_s\": 0.000176, \"parse_compile_s\": 0.004552, \"parse_s\": 0.002203, \"scan\": \"namespace\", \"stage_s\": 0.013571, \"suspended\": false, \"targets_s\": 9.1e-05}}, \"txn\": \"txn-b7048c1d\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 976, \"prepare_s\": 0.392509, \"rank\": 7, \"role\": \"worker\", \"side_s\": 5e-06, \"staged\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": {\"added\": true}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": {\"base_hash\": \"32086c70346c17fc\", \"changed\": true, \"functions\": 1, \"new_hash\": \"e11cb2592c8615a8\", \"via\": 1}, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": {\"added\": true}, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": {\"base_hash\": \"a534206df5654055\", \"changed\": true, \"functions\": 1, \"new_hash\": \"76414505f662f171\", \"via\": 2}, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": {\"base_hash\": \"61f1a72e7b2288bb\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cea08692d6954042\", \"via\": 1}, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": {\"added\": true}}, \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": [[\"try_prefill\", 52]], \"hcu_adapter.kernels.pcp_fork\": [[\"build_classes\", 366], [\"build_classes.<locals>.HcuV41PcpAttention.forward_mqa\", 518]], \"hcu_vllm_das.v41_pcp_layer_split\": []}, \"timings\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": {\"analyze_s\": 0.011913, \"compare_s\": 0.00303, \"compile_s\": 0.002421, \"live_frames_s\": 0.000125, \"locate_s\": 8.1e-05, \"parse_compile_s\": 0.004418, \"parse_s\": 0.001997, \"scan\": \"namespace\", \"stage_s\": 0.015284, \"suspended\": false, \"targets_s\": 0.002354}, \"hcu_adapter.kernels.pcp_fork\": {\"analyze_s\": 0.360849, \"compare_s\": 0.008157, \"compile_s\": 0.006146, \"live_frames_s\": 0.00014, \"locate_s\": 0.3337, \"parse_compile_s\": 0.010954, \"parse_s\": 0.004808, \"scan\": \"heap\", \"stage_s\": 0.362901, \"suspended\": false, \"targets_s\": 0.004499}, \"hcu_vllm_das.v41_pcp_layer_split\": {\"analyze_s\": 0.011005, \"compare_s\": 0.004504, \"compile_s\": 0.002438, \"live_frames_s\": 0.000162, \"locate_s\": 0.000194, \"parse_compile_s\": 0.004738, \"parse_s\": 0.0023, \"scan\": \"namespace\", \"stage_s\": 0.013672, \"suspended\": false, \"targets_s\": 0.0001}}, \"txn\": \"txn-b7048c1d\"}]}, \"proof\": {\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"ranks\": [{\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"pid\": 972, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000387, \"witness\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}, \"witness_capture\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"pid\": 975, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000346, \"witness\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}, \"witness_capture\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"pid\": 974, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000349, \"witness\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}, \"witness_capture\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"pid\": 973, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000327, \"witness\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}, \"witness_capture\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"pid\": 971, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000347, \"witness\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}, \"witness_capture\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"pid\": 978, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.00038, \"witness\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}, \"witness_capture\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"pid\": 977, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000341, \"witness\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}, \"witness_capture\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": [\"e11cb2592c8615a8\"], \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": [\"76414505f662f171\"], \"hcu_adapter.kernels.pcp_fork:build_classes:366\": [\"cea08692d6954042\"]}, \"ok\": true, \"pid\": 976, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000342, \"witness\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}, \"witness_capture\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk:_rsi_zero_copy_executed:144\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:can_swap_prefill_output:24\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:try_prefill:52\": 0, \"hcu_adapter.kernels.mla_sparse_prefill_dtk:zero_copy_output_scope:35\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes.<locals>.HcuV41PcpAttention.forward_mqa:518\": 0, \"hcu_adapter.kernels.pcp_fork:build_classes:366\": 0, \"hcu_vllm_das.v41_pcp_layer_split:LayerSplitAttentionMixin._hcu_flashmla_prefill_storage_swap:148\": 0}}]}, \"validate\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 972, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000534, \"txn\": \"txn-b7048c1d\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 975, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000413, \"txn\": \"txn-b7048c1d\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 974, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.00039, \"txn\": \"txn-b7048c1d\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 973, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000407, \"txn\": \"txn-b7048c1d\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 971, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.00041, \"txn\": \"txn-b7048c1d\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 978, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000532, \"txn\": \"txn-b7048c1d\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 977, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.00042, \"txn\": \"txn-b7048c1d\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 976, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000406, \"txn\": \"txn-b7048c1d\"}]}}}, \"patch_hash\": \"e5853544c543809c\", \"plan\": {\"accept\": [], \"certainty\": null, \"predicted_resources\": [], \"recipes\": [], \"targets\": {\"hcu_adapter.kernels.mla_sparse_prefill_dtk\": \"auto\", \"hcu_adapter.kernels.pcp_fork\": \"auto\", \"hcu_vllm_das.v41_pcp_layer_split\": \"auto\"}, \"undo_resets\": []}, \"prepare_s\": 0.397187, \"rebuild\": null, \"recapture_s\": null, \"rollback\": {\"deadline_s\": 30.0, \"missed_deadline\": [], \"participants\": {}, \"poisoned\": false, \"status\": \"not_needed\"}, \"schema\": \"rsipod-receipt/proposed-v1\", \"timeline\": {\"committed\": 1796607572.261062, \"edit\": 1796607571.8613322, \"gap_end\": 1796607572.2610643, \"gap_start\": 1796607572.258609, \"prepare_start\": 1796607571.8613765, \"prepared\": 1796607572.258564, \"txn_end\": 1796607572.2610717, \"vote\": 1796607572.2594352}, \"timeline_mono\": {\"committed\": 0.399731, \"edit\": 0.0, \"gap_end\": 0.399733, \"gap_start\": 0.39728, \"prepare_start\": 4.7e-05, \"prepared\": 0.397234, \"txn_end\": 0.39974, \"vote\": 0.398104}, \"writer\": {\"pid\": 679, \"written_at\": 1796607572.2619264}}"
+  },
+  "host": {
+    "op": "txn",
+    "seconds": 0.401618,
+    "held_steps": 0,
+    "steps_during": {
+      "steps": 0
+    },
+    "steps_before": {
+      "steps": 0
+    },
+    "steps_prepare": {
+      "steps": 0
+    },
+    "steps_started_in_gap": 0
+  },
+  "client_round_trip_s": 0.41565
+}

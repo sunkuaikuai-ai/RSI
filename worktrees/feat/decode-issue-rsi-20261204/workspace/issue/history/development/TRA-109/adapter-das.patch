@@ -1,0 +1,53 @@
+diff --git a/hcu_adapter/bridges/vllm_scaled_mm.py b/hcu_adapter/bridges/vllm_scaled_mm.py
+index b40b66a..0588012 100644
+--- a/hcu_adapter/bridges/vllm_scaled_mm.py
++++ b/hcu_adapter/bridges/vllm_scaled_mm.py
+@@ -17,6 +17,33 @@ _LOG = logging.getLogger('hcu.adapter')
+ _MARKER = '_hcu_lightop_scaled_mm'
+ 
+ 
++def _small_m_int8_tile(A, B, As, Bs, original):
++    m, k = A.shape
++    n = B.shape[1]
++    if m not in (24, 30, 36, 42) or (n, k) not in (
++        (1792, 5120), (4608, 5120), (5120, 8192),
++    ):
++        return None
++    if (As.numel() != m or Bs.numel() != n
++            or not As.is_contiguous() or not Bs.is_contiguous()):
++        return None
++
++    from vllm.compilation import monitor
++
++    # R1 enables this flag across both the dummy warmup and graph recording.
++    if not monitor.cudagraph_capturing_enabled:
++        return None
++    parameters = inspect.signature(original).parameters
++    if not all(name in parameters for name in (
++        'block_size_m', 'block_size_n', 'block_size_k', 'use_heuristic',
++    )):
++        return None
++
++    # One row tile avoids loading each weight tile twice at M=36/42.
++    # A narrower column tile doubles the grid on the 64-CU gfx938 target.
++    return (32 if m <= 32 else 64), 32, 256
++
++
+ def install() -> bool:
+     from hcu_adapter.infra import registry
+     from hcu_adapter.infra import hcu_config
+@@ -88,6 +115,14 @@ def install() -> bool:
+             with torch.cuda.device(A.device):
+                 if A.dtype == torch.int8 and architecture == 'gfx938':
+                     if out_dtype == torch.bfloat16 and bias is None:
++                        tile = _small_m_int8_tile(A, B, As, Bs, original)
++                        if tile is not None:
++                            block_m, block_n, block_k = tile
++                            return original(
++                                A, B, As, Bs, out_dtype, bias,
++                                block_size_m=block_m, block_size_n=block_n,
++                                block_size_k=block_k, use_heuristic=False,
++                            )
+                         sa = As.reshape(-1, 1).expand(A.shape[0], 1).contiguous()
+                         sb = Bs.reshape(-1, 1).expand(B.shape[1], 1).contiguous()
+                         optimized = try_int8_scaled_mm(A, B.t(), sa, sb)

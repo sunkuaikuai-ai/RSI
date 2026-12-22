@@ -1,0 +1,21 @@
+diff --git a/csrc/kernels/mhc_stage2_dual.cu b/csrc/kernels/mhc_stage2_dual.cu
+index 1b66c358..505a8631 100644
+--- a/csrc/kernels/mhc_stage2_dual.cu
++++ b/csrc/kernels/mhc_stage2_dual.cu
+@@ -223,12 +223,16 @@ __global__ __launch_bounds__(1024) void mhc_stage2_dual_kernel(
+     val = __shfl(tv, tlane, 64);
+ 
+     for (int it = 1; it < iters; ++it) {
++      const float previous = val;
+       const float rs = dpp_sum4(val);
+       val = val * fast_rcp_nr(rs + hc_eps);
+       float tv2 = __shfl(val, tlane, 64);
+       const float cs2 = dpp_sum4(tv2);
+       tv2 = tv2 * fast_rcp_nr(cs2 + hc_eps);
+       val = __shfl(tv2, tlane, 64);
++      // All 16 entries must be bitwise stationary for later iterations to
++      // produce the same matrix. Divergent waves keep iterating independently.
++      if (__all(__float_as_uint(previous) == __float_as_uint(val))) break;
+     }
+     comb_out[row * 16 + tid] = val;
+   }

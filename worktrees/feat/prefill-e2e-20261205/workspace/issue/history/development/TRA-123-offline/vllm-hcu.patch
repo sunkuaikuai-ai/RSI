@@ -1,0 +1,291 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/dsv41_megamoe.py b/adapter_extension/src/hcu_vllm_das/moe/dsv41_megamoe.py
+index 7e7e27098bef9b3dce594668beed8d243567e979..f4cfec0262f4ce6dbc169120696b88f0123fc157 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/dsv41_megamoe.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/dsv41_megamoe.py
+@@ -248,7 +248,7 @@ class MegaExperts(mk.FusedMoEExpertsModular):
+     def finalize_weight_and_reduce_impl(self):
+         return TopKWeightAndReduceNoOP()
+ 
+-    def run(self, output, x, ids, weights):
++    def validate_inputs(self, x, ids, weights):
+         if (x.ndim != 2 or x.dtype != torch.bfloat16
+                 or x.shape[1] != self.moe_config.hidden_dim
+                 or ids.shape != weights.shape
+@@ -258,6 +258,9 @@ class MegaExperts(mk.FusedMoEExpertsModular):
+             raise RuntimeError("V41 MegaMoE eager path cannot be captured")
+         if x.shape[0] > self.buffer.num_max_tokens_per_rank:
+             raise ValueError("MegaMoE per-rank token capacity exceeded")
++
++    def run(self, output, x, ids, weights):
++        self.validate_inputs(x, ids, weights)
+         # No early return on an empty rank: peers still need its IPC barriers.
+         if x.shape[0]:
+             self.stage(x, ids, weights)
+@@ -295,9 +298,12 @@ class MegaKernel(mk.FusedMoEKernel):
+             expert_map, apply_router_weight_on_input,
+             self.fused_experts.quant_config, True)
+         output = torch.empty_like(x)
+-        self.fused_experts.run(output, x, topk_ids, topk_weights)
++        self.run(output, x, topk_ids, topk_weights, shared_experts, shared_experts_input)
+         return output
+ 
++    def run(self, output, x, ids, weights, shared_experts, shared_input):
++        self.fused_experts.run(output, x, ids, weights)
++
+ 
+ class DSV41MegaMoEMethodMixin:
+     pcp_size = 8
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py b/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py
+index 363e40ab57da813d14d16a69f704da6d2914ad16..c83a8b6481893c55f01dac21ed85f0c46f92e47a 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_megamoe.py
+@@ -1,5 +1,6 @@
+ # SPDX-License-Identifier: Apache-2.0
+ """Packed CT INT4 weights and token-INT8 activations for DSV4.1 MegaMoE."""
++import os
+ from functools import cache, wraps
+ from inspect import signature
+ 
+@@ -78,18 +79,30 @@ def _stage_lightop(buf, x, ids, weights):
+ def _stage_native_w4a8_kernel(
+     x, ids, weights, quantized, scales, output_ids, output_weights,
+     hidden: tl.constexpr, topk: tl.constexpr, hidden_block: tl.constexpr,
+-    topk_block: tl.constexpr,
++    topk_block: tl.constexpr, ct_codes=None, ct_scales=None,
+ ):
+     row = tl.program_id(0)
+     col = tl.arange(0, hidden_block)
+     offsets = row * hidden + col
+     values = tl.load(x + offsets, col < hidden, other=0).to(tl.float32)
+     # Match LightOp's symmetric token quantizer, including zero-row handling.
+-    absmax = tl.maximum(tl.max(tl.abs(values), 0), 1e-10)
++    maximum = tl.max(tl.abs(values), 0)
++    absmax = tl.maximum(maximum, 1e-10)
+     q = libdevice.nearbyint(values * (127 / absmax)).to(tl.int8)
+     tl.store(quantized + offsets, q, col < hidden)
+     tl.store(scales + row, absmax / 127)
+ 
++    if ct_codes is not None:
++        # Native CT has no LightOp scale floor. Reuse the reduction and the
++        # rounded codes on ordinary rows, including in the two-output variant.
++        ct_q = q
++        if maximum < 1e-10:
++            inv = tl.where(maximum == 0., 0., 127. / maximum)
++            rounded = tl.where(values == 0., 0., libdevice.nearbyint(values * inv))
++            ct_q = tl.minimum(tl.maximum(rounded, -128.), 127.).to(tl.int8)
++        tl.store(ct_codes + offsets, ct_q, col < hidden)
++        tl.store(ct_scales + row, maximum / 127.)
++
+     slot = tl.arange(0, topk_block)
+     route = row * topk + slot
+     tl.store(output_ids + route, tl.load(ids + route, slot < topk, other=0), slot < topk)
+@@ -100,19 +113,36 @@ def _stage_native_w4a8_kernel(
+     )
+ 
+ 
+-def stage_ct_w4a8(buf, x, ids, weights):
++def stage_ct_w4a8(buf, x, ids, weights, *, ct_pair=None, return_quantized=False):
++    """Stage routes and LightOp activations; optionally fill native CT gate operands.
++
++    Returned LightOp views are borrowed until the next write to this IPC tile.
++    The optional CT destinations belong to the caller for the entire forward.
++    """
+     rows, hidden = x.shape
++    if ct_pair is not None:
++        q, sf = ct_pair
++        if (q.shape != x.shape or q.dtype != torch.int8
++                or sf.shape != (rows, 1) or sf.dtype != torch.float32
++                or q.device != x.device or sf.device != x.device
++                or not q.is_contiguous() or not sf.is_contiguous()):
++            raise ValueError("Invalid W4A8 CT staging destination")
+     topk = ids.shape[-1]
+     # The native provider exposes contiguous token, scale and route buffers.
+-    if not (x.is_cuda and x.is_contiguous() and ids.is_contiguous()
+-            and weights.is_contiguous()):
++    if rows and not (x.is_cuda and x.is_contiguous() and ids.is_contiguous()
++                     and weights.is_contiguous()):
++        if ct_pair is not None:
++            raise ValueError("CT dual-output staging requires contiguous GPU inputs")
+         _stage_lightop(buf, x, ids, weights)
+-        return
+-    _stage_native_w4a8_kernel[(rows,)](
+-        x, ids, weights, buf.x, buf.x_sf, buf.topk_idx, buf.topk_weights,
+-        hidden, topk, triton.next_power_of_2(hidden), triton.next_power_of_2(topk),
+-        num_warps=8, num_stages=1,
+-    )
++    elif rows:
++        _stage_native_w4a8_kernel[(rows,)](
++            x, ids, weights, buf.x, buf.x_sf, buf.topk_idx, buf.topk_weights,
++            hidden, topk, triton.next_power_of_2(hidden), triton.next_power_of_2(topk),
++            *(ct_pair or (None, None)),
++            num_warps=1 if hidden == 5120 and rows >= 4096 else 8, num_stages=1,
++        )
++    if return_quantized:
++        return buf.x[:rows], buf.x_sf[:rows].view(rows, 1)
+ 
+ 
+ class _W4A8MegaTile(MegaExperts):
+@@ -133,7 +163,7 @@ class _W4A8MegaTile(MegaExperts):
+ class W4A8MegaExperts(_W4A8MegaTile):
+     short_tile = None
+ 
+-    def run(self, output, x, ids, weights):
++    def tile_plan(self, x):
+         # Core pads PCP inputs to the largest rank. Profile/replay may carry a
+         # full scheduler batch, while ordinary prefills fit in one local tile.
+         # Use the common descriptor even on ranks with fewer (or zero) rows.
+@@ -147,15 +177,35 @@ class W4A8MegaExperts(_W4A8MegaTile):
+             raise ValueError("PCP batch descriptor is smaller than the W4A8 input")
+         if (desc is not None and self.short_tile is not None
+                 and extent <= self.short_tile.buffer.num_max_tokens_per_rank):
+-            return self.short_tile.run(output, x, ids, weights)
+-        cap = self.buffer.num_max_tokens_per_rank
+-        if extent <= cap:
+-            return super().run(output, x, ids, weights)
+-        if desc is None:
++            return self.short_tile, extent
++        if desc is None and extent > self.buffer.num_max_tokens_per_rank:
+             raise ValueError("Oversize PCP batches require a common batch descriptor")
++        return self, extent
++
++    def run(self, output, x, ids, weights):
++        expert, extent = self.tile_plan(x)
++        cap = expert.buffer.num_max_tokens_per_rank
++        if extent <= cap:
++            return MegaExperts.run(expert, output, x, ids, weights)
++        for start in range(0, extent, cap):
++            tile = slice(start, start + cap)
++            MegaExperts.run(expert, output[tile], x[tile], ids[tile], weights[tile])
++
++    def run_shared(self, output, x, ids, weights, ct_pair, shared_ready):
++        # Produce one full local CT operand even when the IPC buffer is tiled.
++        # The shared MLP keeps its original batch shape and GEMM selection.
++        expert, extent = self.tile_plan(x)
++        cap = expert.buffer.num_max_tokens_per_rank
+         for start in range(0, max(1, extent), cap):
+             tile = slice(start, start + cap)
+-            super().run(output[tile], x[tile], ids[tile], weights[tile])
++            xt, it, wt = x[tile], ids[tile], weights[tile]
++            expert.validate_inputs(xt, it, wt)
++            if xt.shape[0]:
++                stage_ct_w4a8(expert.buffer, xt, it, wt,
++                              ct_pair=(ct_pair[0][tile], ct_pair[1][tile]))
++            if start + cap >= extent:
++                shared_ready()
++            expert.launch(output[tile])
+ 
+ 
+ class _MegaMoEPackedParameters(PackedCTParameters):
+@@ -288,7 +338,13 @@ class HcuDSV41W4A8MegaMoEMethod(DSV41MegaMoEMethodMixin, CompressedTensorsW4A8In
+                         tile.launch(torch.empty((0, h), dtype=torch.bfloat16, device=w1.device))
+                         short._hcu_workspace_ready = True
+                     experts.short_tile = tile
+-            self.moe_kernel = MegaKernel(MegaPrepare(), experts)
++            reuse = os.getenv("HCU_DSV41_MEGA_SHARED_INT8", "0") == "1"
++            aux = os.getenv("HCU_DSV41_MEGA_SHARED_AUX", "0") == "1"
++            if reuse or aux:
++                from .dsv41_w4a8_shared import W4A8SharedKernel
++                self.moe_kernel = W4A8SharedKernel(MegaPrepare(), experts, reuse, aux)
++            else:
++                self.moe_kernel = MegaKernel(MegaPrepare(), experts)
+             self._packed.state = "ready"
+             self._processed = True
+         if ep.rank_in_group == 0:
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_shared.py b/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_shared.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..7378dd87486d92a94bb0f3bec51e88e977ff2c9a
+--- /dev/null
++++ b/adapter_extension/src/hcu_vllm_das/moe/dsv41_w4a8_shared.py
+@@ -0,0 +1,92 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Same-forward CT gate-up operand and optional shared MLP stream."""
++from contextlib import nullcontext
++
++import torch
++from hcu_adapter.rms_int8_scope import attention_norm_scope, publish
++from vllm.model_executor.layers.fused_moe.runner.shared_experts import SharedExpertsOrder
++from vllm.models.deepseek_v4.amd.model import DeepseekV4MLP
++
++from ..quantization.dsv41_int8_linear import HcuDSV41Int8LinearMethod
++from .dsv41_megamoe import MegaKernel
++
++
++def _same_rows(x, other):
++    return (x.device == other.device and x.dtype == other.dtype
++            and x.shape == other.shape and x.stride() == other.stride()
++            and not x.is_neg() and not other.is_neg()
++            and x.data_ptr() == other.data_ptr())
++
++
++class W4A8SharedKernel(MegaKernel):
++    def __init__(self, prepare, experts, reuse, aux):
++        super().__init__(prepare, experts)
++        self.reuse = reuse
++        self.aux = aux
++
++    @property
++    def can_overlap_shared_experts(self):
++        # Core consults this before early aux launch and before NO_OVERLAP.
++        return True
++
++    def run(self, output, x, ids, weights, shared, shared_input):
++        order = SharedExpertsOrder.MK_INTERNAL_OVERLAPPED
++        if shared is None or shared._determine_shared_experts_order(shared_input) != order:
++            return self.fused_experts.run(output, x, ids, weights)
++
++        layer = shared._layer
++        local_mlp = (type(layer) is DeepseekV4MLP and not shared.enable_dbo
++                     and not layer.down_proj.reduce_results
++                     and layer.gate_up_proj.tp_size == layer.down_proj.tp_size == 1
++                     and not getattr(layer, "shard_sequence_parallel", False))
++        ct_pair = None
++        if self.reuse and local_mlp and x.numel() and _same_rows(x, shared_input):
++            gate = layer.gate_up_proj
++            method = gate.quant_method
++            if (type(method) is HcuDSV41Int8LinearMethod and layer._gateup_scale is None
++                    and ids.is_contiguous() and weights.is_contiguous()
++                    and method._paired_input_supported(gate, x, gate.bias)):
++                # Replaces the same [M,H] and [M,1] allocations made inside CT.
++                # Keep them independent of IPC lifetime and the LightOp floor.
++                ct_pair = (torch.empty_like(x, dtype=torch.int8),
++                           x.new_empty((x.shape[0], 1), dtype=torch.float32))
++
++        aux = shared._stream if self.aux and local_mlp else None
++        main = torch.cuda.current_stream(x.device) if aux is not None else None
++        done = None
++        slot = shared._output_idx
++        if shared._output[slot] is not None:
++            raise RuntimeError("W4A8 shared expert output slot is occupied")
++
++        def launch_shared():
++            nonlocal done
++            if aux is not None:
++                aux.wait_event(main.record_event())
++                shared_input.record_stream(aux)
++                if ct_pair is not None:
++                    for operand in ct_pair:
++                        operand.record_stream(aux)
++            with torch.cuda.stream(aux) if aux is not None else nullcontext():
++                try:
++                    with attention_norm_scope() if ct_pair is not None else nullcontext():
++                        if ct_pair is not None:
++                            publish(shared_input, *ct_pair)
++                        shared(shared_input, order)
++                    if aux is not None:
++                        shared._output[slot].record_stream(main)
++                finally:
++                    if aux is not None:
++                        done = aux.record_event()
++
++        try:
++            if ct_pair is None:
++                launch_shared()
++                self.fused_experts.run(output, x, ids, weights)
++            else:
++                self.fused_experts.run_shared(output, x, ids, weights, ct_pair, launch_shared)
++        except BaseException:
++            shared._output[slot] = None
++            raise
++        finally:
++            if done is not None:
++                main.wait_event(done)

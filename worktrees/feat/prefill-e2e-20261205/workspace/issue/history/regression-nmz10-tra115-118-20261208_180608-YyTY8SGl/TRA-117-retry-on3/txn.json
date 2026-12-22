@@ -1,0 +1,1763 @@
+{
+  "ok": true,
+  "outcome": "committed",
+  "txn": "txn-ee8e12f6",
+  "receipt": {
+    "schema": "rsipod-receipt/proposed-v1",
+    "kind": "txn",
+    "id": "txn-ee8e12f6",
+    "interface_version": "0",
+    "engine": {
+      "name": "vllm",
+      "version": "0.33.0",
+      "commit": null
+    },
+    "base_hash": "8aab445b3dbff6f5",
+    "patch_hash": "6581d6636fae6d73",
+    "plan": {
+      "targets": {
+        "hcu_vllm_das.pcp_async_comm": "auto"
+      },
+      "predicted_resources": [],
+      "recipes": [],
+      "certainty": null,
+      "accept": [],
+      "undo_resets": []
+    },
+    "actual_recipes": [
+      "R0 swap"
+    ],
+    "participants": {
+      "workers": {
+        "prepare": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": {
+                  "changed": true,
+                  "base_hash": "e9db07f50bb65dc1",
+                  "new_hash": "1cff510d24866bd5",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": {
+                  "changed": true,
+                  "base_hash": "c55bbb87000f7107",
+                  "new_hash": "de2248f492158cf0",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": {
+                  "changed": true,
+                  "base_hash": "f09dc37dd0b59c43",
+                  "new_hash": "2767d7bdc6a34bff",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000256,
+                  "targets_s": 0.001561,
+                  "analyze_s": 0.013124,
+                  "parse_s": 0.002827,
+                  "compile_s": 0.002675,
+                  "parse_compile_s": 0.005502,
+                  "suspended": false,
+                  "live_frames_s": 0.000174,
+                  "compare_s": 0.003971,
+                  "stage_s": 0.013915
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "AsyncKvGatherHandle.wait",
+                    55
+                  ],
+                  [
+                    "pcp_async_kv_gather_enabled",
+                    68
+                  ],
+                  [
+                    "launch_async_kv_all_gather",
+                    180
+                  ]
+                ]
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "prepare_s": 0.01419,
+              "pid": 20054,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 5e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": {
+                  "changed": true,
+                  "base_hash": "e9db07f50bb65dc1",
+                  "new_hash": "1cff510d24866bd5",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": {
+                  "changed": true,
+                  "base_hash": "c55bbb87000f7107",
+                  "new_hash": "de2248f492158cf0",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": {
+                  "changed": true,
+                  "base_hash": "f09dc37dd0b59c43",
+                  "new_hash": "2767d7bdc6a34bff",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000236,
+                  "targets_s": 0.001391,
+                  "analyze_s": 0.012592,
+                  "parse_s": 0.002503,
+                  "compile_s": 0.002645,
+                  "parse_compile_s": 0.005148,
+                  "suspended": false,
+                  "live_frames_s": 0.000166,
+                  "compare_s": 0.003991,
+                  "stage_s": 0.013358
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "AsyncKvGatherHandle.wait",
+                    55
+                  ],
+                  [
+                    "pcp_async_kv_gather_enabled",
+                    68
+                  ],
+                  [
+                    "launch_async_kv_all_gather",
+                    180
+                  ]
+                ]
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "prepare_s": 0.013635,
+              "pid": 20052,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": {
+                  "changed": true,
+                  "base_hash": "e9db07f50bb65dc1",
+                  "new_hash": "1cff510d24866bd5",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": {
+                  "changed": true,
+                  "base_hash": "c55bbb87000f7107",
+                  "new_hash": "de2248f492158cf0",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": {
+                  "changed": true,
+                  "base_hash": "f09dc37dd0b59c43",
+                  "new_hash": "2767d7bdc6a34bff",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000216,
+                  "targets_s": 0.001179,
+                  "analyze_s": 0.011895,
+                  "parse_s": 0.00221,
+                  "compile_s": 0.0027,
+                  "parse_compile_s": 0.00491,
+                  "suspended": false,
+                  "live_frames_s": 0.000123,
+                  "compare_s": 0.003858,
+                  "stage_s": 0.012564
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "AsyncKvGatherHandle.wait",
+                    55
+                  ],
+                  [
+                    "pcp_async_kv_gather_enabled",
+                    68
+                  ],
+                  [
+                    "launch_async_kv_all_gather",
+                    180
+                  ]
+                ]
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "prepare_s": 0.012808,
+              "pid": 20051,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": {
+                  "changed": true,
+                  "base_hash": "e9db07f50bb65dc1",
+                  "new_hash": "1cff510d24866bd5",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": {
+                  "changed": true,
+                  "base_hash": "c55bbb87000f7107",
+                  "new_hash": "de2248f492158cf0",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": {
+                  "changed": true,
+                  "base_hash": "f09dc37dd0b59c43",
+                  "new_hash": "2767d7bdc6a34bff",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000233,
+                  "targets_s": 0.001284,
+                  "analyze_s": 0.012508,
+                  "parse_s": 0.002651,
+                  "compile_s": 0.002659,
+                  "parse_compile_s": 0.00531,
+                  "suspended": false,
+                  "live_frames_s": 0.000143,
+                  "compare_s": 0.003935,
+                  "stage_s": 0.01324
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "AsyncKvGatherHandle.wait",
+                    55
+                  ],
+                  [
+                    "pcp_async_kv_gather_enabled",
+                    68
+                  ],
+                  [
+                    "launch_async_kv_all_gather",
+                    180
+                  ]
+                ]
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "prepare_s": 0.013512,
+              "pid": 20050,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": {
+                  "changed": true,
+                  "base_hash": "e9db07f50bb65dc1",
+                  "new_hash": "1cff510d24866bd5",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": {
+                  "changed": true,
+                  "base_hash": "c55bbb87000f7107",
+                  "new_hash": "de2248f492158cf0",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": {
+                  "changed": true,
+                  "base_hash": "f09dc37dd0b59c43",
+                  "new_hash": "2767d7bdc6a34bff",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000234,
+                  "targets_s": 0.001352,
+                  "analyze_s": 0.012542,
+                  "parse_s": 0.002645,
+                  "compile_s": 0.00262,
+                  "parse_compile_s": 0.005265,
+                  "suspended": false,
+                  "live_frames_s": 0.000166,
+                  "compare_s": 0.003918,
+                  "stage_s": 0.013309
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "AsyncKvGatherHandle.wait",
+                    55
+                  ],
+                  [
+                    "pcp_async_kv_gather_enabled",
+                    68
+                  ],
+                  [
+                    "launch_async_kv_all_gather",
+                    180
+                  ]
+                ]
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "prepare_s": 0.013565,
+              "pid": 20053,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 7e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": {
+                  "changed": true,
+                  "base_hash": "e9db07f50bb65dc1",
+                  "new_hash": "1cff510d24866bd5",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": {
+                  "changed": true,
+                  "base_hash": "c55bbb87000f7107",
+                  "new_hash": "de2248f492158cf0",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": {
+                  "changed": true,
+                  "base_hash": "f09dc37dd0b59c43",
+                  "new_hash": "2767d7bdc6a34bff",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.00023,
+                  "targets_s": 0.001248,
+                  "analyze_s": 0.012209,
+                  "parse_s": 0.002502,
+                  "compile_s": 0.002609,
+                  "parse_compile_s": 0.005111,
+                  "suspended": false,
+                  "live_frames_s": 0.000138,
+                  "compare_s": 0.003887,
+                  "stage_s": 0.012934
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "AsyncKvGatherHandle.wait",
+                    55
+                  ],
+                  [
+                    "pcp_async_kv_gather_enabled",
+                    68
+                  ],
+                  [
+                    "launch_async_kv_all_gather",
+                    180
+                  ]
+                ]
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "prepare_s": 0.013192,
+              "pid": 20055,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": {
+                  "changed": true,
+                  "base_hash": "e9db07f50bb65dc1",
+                  "new_hash": "1cff510d24866bd5",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": {
+                  "changed": true,
+                  "base_hash": "c55bbb87000f7107",
+                  "new_hash": "de2248f492158cf0",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": {
+                  "changed": true,
+                  "base_hash": "f09dc37dd0b59c43",
+                  "new_hash": "2767d7bdc6a34bff",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000238,
+                  "targets_s": 0.001309,
+                  "analyze_s": 0.012701,
+                  "parse_s": 0.002547,
+                  "compile_s": 0.002686,
+                  "parse_compile_s": 0.005233,
+                  "suspended": false,
+                  "live_frames_s": 0.000165,
+                  "compare_s": 0.004069,
+                  "stage_s": 0.013466
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "AsyncKvGatherHandle.wait",
+                    55
+                  ],
+                  [
+                    "pcp_async_kv_gather_enabled",
+                    68
+                  ],
+                  [
+                    "launch_async_kv_all_gather",
+                    180
+                  ]
+                ]
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "prepare_s": 0.013747,
+              "pid": 20057,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": {
+                  "added": true
+                },
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": {
+                  "changed": true,
+                  "base_hash": "e9db07f50bb65dc1",
+                  "new_hash": "1cff510d24866bd5",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": {
+                  "changed": true,
+                  "base_hash": "c55bbb87000f7107",
+                  "new_hash": "de2248f492158cf0",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": {
+                  "changed": true,
+                  "base_hash": "f09dc37dd0b59c43",
+                  "new_hash": "2767d7bdc6a34bff",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000264,
+                  "targets_s": 0.001322,
+                  "analyze_s": 0.012835,
+                  "parse_s": 0.00271,
+                  "compile_s": 0.002722,
+                  "parse_compile_s": 0.005432,
+                  "suspended": false,
+                  "live_frames_s": 0.000161,
+                  "compare_s": 0.003983,
+                  "stage_s": 0.013629
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "AsyncKvGatherHandle.wait",
+                    55
+                  ],
+                  [
+                    "pcp_async_kv_gather_enabled",
+                    68
+                  ],
+                  [
+                    "launch_async_kv_all_gather",
+                    180
+                  ]
+                ]
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "prepare_s": 0.013915,
+              "pid": 20056,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 7e-06
+            }
+          ],
+          "findings": []
+        },
+        "validate": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20054,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000326
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20052,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000281
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20051,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000237
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20050,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000369
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20053,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000277
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20055,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000243
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20057,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000277
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20056,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000284
+            }
+          ],
+          "findings": []
+        },
+        "commit": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 10,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180"
+                },
+                {
+                  "kind": "code",
+                  "target": "AsyncKvGatherHandle.wait",
+                  "name": "AsyncKvGatherHandle.wait"
+                },
+                {
+                  "kind": "code",
+                  "target": "pcp_async_kv_gather_enabled",
+                  "name": "pcp_async_kv_gather_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "launch_async_kv_all_gather",
+                  "name": "launch_async_kv_all_gather"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000232,
+                "cells_s": 3.9e-05,
+                "commit_s": 0.00027,
+                "committed_mono": 7109025.827559151
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20054,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000392
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 10,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180"
+                },
+                {
+                  "kind": "code",
+                  "target": "AsyncKvGatherHandle.wait",
+                  "name": "AsyncKvGatherHandle.wait"
+                },
+                {
+                  "kind": "code",
+                  "target": "pcp_async_kv_gather_enabled",
+                  "name": "pcp_async_kv_gather_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "launch_async_kv_all_gather",
+                  "name": "launch_async_kv_all_gather"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000198,
+                "cells_s": 2.8e-05,
+                "commit_s": 0.000226,
+                "committed_mono": 7109025.827501937
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20052,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000313
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 10,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180"
+                },
+                {
+                  "kind": "code",
+                  "target": "AsyncKvGatherHandle.wait",
+                  "name": "AsyncKvGatherHandle.wait"
+                },
+                {
+                  "kind": "code",
+                  "target": "pcp_async_kv_gather_enabled",
+                  "name": "pcp_async_kv_gather_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "launch_async_kv_all_gather",
+                  "name": "launch_async_kv_all_gather"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000176,
+                "cells_s": 2.4e-05,
+                "commit_s": 0.000199,
+                "committed_mono": 7109025.827469716
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20051,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000279
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 10,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180"
+                },
+                {
+                  "kind": "code",
+                  "target": "AsyncKvGatherHandle.wait",
+                  "name": "AsyncKvGatherHandle.wait"
+                },
+                {
+                  "kind": "code",
+                  "target": "pcp_async_kv_gather_enabled",
+                  "name": "pcp_async_kv_gather_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "launch_async_kv_all_gather",
+                  "name": "launch_async_kv_all_gather"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000261,
+                "cells_s": 3.1e-05,
+                "commit_s": 0.000292,
+                "committed_mono": 7109025.827592705
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20050,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000418
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 10,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180"
+                },
+                {
+                  "kind": "code",
+                  "target": "AsyncKvGatherHandle.wait",
+                  "name": "AsyncKvGatherHandle.wait"
+                },
+                {
+                  "kind": "code",
+                  "target": "pcp_async_kv_gather_enabled",
+                  "name": "pcp_async_kv_gather_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "launch_async_kv_all_gather",
+                  "name": "launch_async_kv_all_gather"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000198,
+                "cells_s": 2.7e-05,
+                "commit_s": 0.000224,
+                "committed_mono": 7109025.82749593
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20053,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000307
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 10,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180"
+                },
+                {
+                  "kind": "code",
+                  "target": "AsyncKvGatherHandle.wait",
+                  "name": "AsyncKvGatherHandle.wait"
+                },
+                {
+                  "kind": "code",
+                  "target": "pcp_async_kv_gather_enabled",
+                  "name": "pcp_async_kv_gather_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "launch_async_kv_all_gather",
+                  "name": "launch_async_kv_all_gather"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000179,
+                "cells_s": 2.5e-05,
+                "commit_s": 0.000205,
+                "committed_mono": 7109025.827478319
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20055,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000291
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 10,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180"
+                },
+                {
+                  "kind": "code",
+                  "target": "AsyncKvGatherHandle.wait",
+                  "name": "AsyncKvGatherHandle.wait"
+                },
+                {
+                  "kind": "code",
+                  "target": "pcp_async_kv_gather_enabled",
+                  "name": "pcp_async_kv_gather_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "launch_async_kv_all_gather",
+                  "name": "launch_async_kv_all_gather"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000191,
+                "cells_s": 2.5e-05,
+                "commit_s": 0.000216,
+                "committed_mono": 7109025.827488562
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20057,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000299
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 10,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180"
+                },
+                {
+                  "kind": "code",
+                  "target": "AsyncKvGatherHandle.wait",
+                  "name": "AsyncKvGatherHandle.wait"
+                },
+                {
+                  "kind": "code",
+                  "target": "pcp_async_kv_gather_enabled",
+                  "name": "pcp_async_kv_gather_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "launch_async_kv_all_gather",
+                  "name": "launch_async_kv_all_gather"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_kv_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000204,
+                "cells_s": 2.7e-05,
+                "commit_s": 0.000231,
+                "committed_mono": 7109025.827511047
+              },
+              "txn": "txn-ee8e12f6",
+              "incarnation": 1,
+              "pid": 20056,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.00032
+            }
+          ],
+          "findings": []
+        },
+        "proof": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+                  "1cff510d24866bd5"
+                ],
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+                  "de2248f492158cf0"
+                ],
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+                  "2767d7bdc6a34bff"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "pid": 20054,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 8.8e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+                  "1cff510d24866bd5"
+                ],
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+                  "de2248f492158cf0"
+                ],
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+                  "2767d7bdc6a34bff"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "pid": 20052,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 9.4e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+                  "1cff510d24866bd5"
+                ],
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+                  "de2248f492158cf0"
+                ],
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+                  "2767d7bdc6a34bff"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "pid": 20051,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 8.4e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+                  "1cff510d24866bd5"
+                ],
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+                  "de2248f492158cf0"
+                ],
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+                  "2767d7bdc6a34bff"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "pid": 20050,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000101
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+                  "1cff510d24866bd5"
+                ],
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+                  "de2248f492158cf0"
+                ],
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+                  "2767d7bdc6a34bff"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "pid": 20053,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.0001
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+                  "1cff510d24866bd5"
+                ],
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+                  "de2248f492158cf0"
+                ],
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+                  "2767d7bdc6a34bff"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "pid": 20055,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 9e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+                  "1cff510d24866bd5"
+                ],
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+                  "de2248f492158cf0"
+                ],
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+                  "2767d7bdc6a34bff"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "pid": 20057,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 8.8e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+                  "1cff510d24866bd5"
+                ],
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+                  "de2248f492158cf0"
+                ],
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+                  "2767d7bdc6a34bff"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226": 0,
+                "hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230": 0,
+                "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": 0,
+                "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": 0,
+                "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": 0
+              },
+              "pid": 20056,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000104
+            }
+          ],
+          "findings": [],
+          "hashes": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          }
+        }
+      },
+      "core": {
+        "prepare": {
+          "ok": true,
+          "findings": [],
+          "staged": {},
+          "abstain": true,
+          "note": "no module or cell for role core",
+          "pid": 19758,
+          "role": "core",
+          "side_s": 2.7e-05
+        },
+        "validate": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 19758,
+          "role": "core",
+          "side_s": 0.00012
+        },
+        "commit": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 19758,
+          "role": "core",
+          "side_s": 4.3e-05
+        },
+        "proof": {
+          "ok": true,
+          "findings": [],
+          "hashes": {},
+          "witness": {},
+          "abstain": true,
+          "pid": 19758,
+          "role": "core",
+          "side_s": 1.3e-05
+        }
+      }
+    },
+    "commit_hashes": {
+      "participants": {
+        "workers": {
+          "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+            "1cff510d24866bd5"
+          ],
+          "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+            "de2248f492158cf0"
+          ],
+          "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+            "2767d7bdc6a34bff"
+          ]
+        },
+        "core": {}
+      },
+      "ranks": {
+        "workers": {
+          "0": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          },
+          "1": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          },
+          "2": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          },
+          "3": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          },
+          "4": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          },
+          "5": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          },
+          "6": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          },
+          "7": {
+            "hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55": [
+              "1cff510d24866bd5"
+            ],
+            "hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68": [
+              "de2248f492158cf0"
+            ],
+            "hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180": [
+              "2767d7bdc6a34bff"
+            ]
+          }
+        }
+      },
+      "ranks_agree": {
+        "workers": true
+      },
+      "agree": true
+    },
+    "findings": [],
+    "decisions": {
+      "accepted": [],
+      "blocking": []
+    },
+    "outcome": "committed",
+    "timeline": {
+      "edit": 1796727642.4724069,
+      "prepare_start": 1796727642.4724405,
+      "prepared": 1796727642.4992766,
+      "gap_start": 1796727642.4993286,
+      "vote": 1796727642.5000148,
+      "committed": 1796727642.500695,
+      "gap_end": 1796727642.500697,
+      "txn_end": 1796727642.5007014
+    },
+    "timeline_mono": {
+      "edit": 0.0,
+      "prepare_start": 3.5e-05,
+      "prepared": 0.026873,
+      "gap_start": 0.026924,
+      "vote": 0.027609,
+      "committed": 0.02829,
+      "gap_end": 0.028291,
+      "txn_end": 0.028296
+    },
+    "edit_source": "run_start",
+    "edit_to_run_s": null,
+    "edit_to_commit_s": 0.02829,
+    "edit_to_rebuilt_s": null,
+    "rebuild": null,
+    "recapture_s": null,
+    "prepare_s": 0.026837,
+    "gap_s": 0.001367,
+    "baseline_restart_s": null,
+    "rollback": {
+      "status": "not_needed",
+      "participants": {},
+      "deadline_s": 30.0,
+      "missed_deadline": [],
+      "poisoned": false
+    }
+  },
+  "written": {
+    "ok": true,
+    "path": "/tmp/ifb-rsipod.U3GjVvf6/ctl/receipts.jsonl",
+    "line": "{\"actual_recipes\": [\"R0 swap\"], \"base_hash\": \"8aab445b3dbff6f5\", \"baseline_restart_s\": null, \"commit_hashes\": {\"agree\": true, \"participants\": {\"core\": {}, \"workers\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}}, \"ranks\": {\"workers\": {\"0\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"1\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"2\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"3\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"4\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"5\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"6\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"7\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}}}, \"ranks_agree\": {\"workers\": true}}, \"decisions\": {\"accepted\": [], \"blocking\": []}, \"edit_source\": \"run_start\", \"edit_to_commit_s\": 0.02829, \"edit_to_rebuilt_s\": null, \"edit_to_run_s\": null, \"engine\": {\"commit\": null, \"name\": \"vllm\", \"version\": \"0.33.0\"}, \"findings\": [], \"gap_s\": 0.001367, \"id\": \"txn-ee8e12f6\", \"interface_version\": \"0\", \"kind\": \"txn\", \"outcome\": \"committed\", \"participants\": {\"core\": {\"commit\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 19758, \"role\": \"core\", \"side_s\": 4.3e-05}, \"prepare\": {\"abstain\": true, \"findings\": [], \"note\": \"no module or cell for role core\", \"ok\": true, \"pid\": 19758, \"role\": \"core\", \"side_s\": 2.7e-05, \"staged\": {}}, \"proof\": {\"abstain\": true, \"findings\": [], \"hashes\": {}, \"ok\": true, \"pid\": 19758, \"role\": \"core\", \"side_s\": 1.3e-05, \"witness\": {}}, \"validate\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 19758, \"role\": \"core\", \"side_s\": 0.00012}}, \"workers\": {\"commit\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"changes\": 10, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"AsyncKvGatherHandle.wait\", \"target\": \"AsyncKvGatherHandle.wait\"}, {\"kind\": \"code\", \"name\": \"pcp_async_kv_gather_enabled\", \"target\": \"pcp_async_kv_gather_enabled\"}, {\"kind\": \"code\", \"name\": \"launch_async_kv_all_gather\", \"target\": \"launch_async_kv_all_gather\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20054, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000392, \"timings\": {\"apply_s\": 0.000232, \"cells_s\": 3.9e-05, \"commit_s\": 0.00027, \"committed_mono\": 7109025.827559151, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-ee8e12f6\"}, {\"changes\": 10, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"AsyncKvGatherHandle.wait\", \"target\": \"AsyncKvGatherHandle.wait\"}, {\"kind\": \"code\", \"name\": \"pcp_async_kv_gather_enabled\", \"target\": \"pcp_async_kv_gather_enabled\"}, {\"kind\": \"code\", \"name\": \"launch_async_kv_all_gather\", \"target\": \"launch_async_kv_all_gather\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20052, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000313, \"timings\": {\"apply_s\": 0.000198, \"cells_s\": 2.8e-05, \"commit_s\": 0.000226, \"committed_mono\": 7109025.827501937, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-ee8e12f6\"}, {\"changes\": 10, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"AsyncKvGatherHandle.wait\", \"target\": \"AsyncKvGatherHandle.wait\"}, {\"kind\": \"code\", \"name\": \"pcp_async_kv_gather_enabled\", \"target\": \"pcp_async_kv_gather_enabled\"}, {\"kind\": \"code\", \"name\": \"launch_async_kv_all_gather\", \"target\": \"launch_async_kv_all_gather\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20051, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000279, \"timings\": {\"apply_s\": 0.000176, \"cells_s\": 2.4e-05, \"commit_s\": 0.000199, \"committed_mono\": 7109025.827469716, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-ee8e12f6\"}, {\"changes\": 10, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"AsyncKvGatherHandle.wait\", \"target\": \"AsyncKvGatherHandle.wait\"}, {\"kind\": \"code\", \"name\": \"pcp_async_kv_gather_enabled\", \"target\": \"pcp_async_kv_gather_enabled\"}, {\"kind\": \"code\", \"name\": \"launch_async_kv_all_gather\", \"target\": \"launch_async_kv_all_gather\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20050, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000418, \"timings\": {\"apply_s\": 0.000261, \"cells_s\": 3.1e-05, \"commit_s\": 0.000292, \"committed_mono\": 7109025.827592705, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-ee8e12f6\"}, {\"changes\": 10, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"AsyncKvGatherHandle.wait\", \"target\": \"AsyncKvGatherHandle.wait\"}, {\"kind\": \"code\", \"name\": \"pcp_async_kv_gather_enabled\", \"target\": \"pcp_async_kv_gather_enabled\"}, {\"kind\": \"code\", \"name\": \"launch_async_kv_all_gather\", \"target\": \"launch_async_kv_all_gather\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20053, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000307, \"timings\": {\"apply_s\": 0.000198, \"cells_s\": 2.7e-05, \"commit_s\": 0.000224, \"committed_mono\": 7109025.82749593, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-ee8e12f6\"}, {\"changes\": 10, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"AsyncKvGatherHandle.wait\", \"target\": \"AsyncKvGatherHandle.wait\"}, {\"kind\": \"code\", \"name\": \"pcp_async_kv_gather_enabled\", \"target\": \"pcp_async_kv_gather_enabled\"}, {\"kind\": \"code\", \"name\": \"launch_async_kv_all_gather\", \"target\": \"launch_async_kv_all_gather\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20055, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000291, \"timings\": {\"apply_s\": 0.000179, \"cells_s\": 2.5e-05, \"commit_s\": 0.000205, \"committed_mono\": 7109025.827478319, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-ee8e12f6\"}, {\"changes\": 10, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"AsyncKvGatherHandle.wait\", \"target\": \"AsyncKvGatherHandle.wait\"}, {\"kind\": \"code\", \"name\": \"pcp_async_kv_gather_enabled\", \"target\": \"pcp_async_kv_gather_enabled\"}, {\"kind\": \"code\", \"name\": \"launch_async_kv_all_gather\", \"target\": \"launch_async_kv_all_gather\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20057, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000299, \"timings\": {\"apply_s\": 0.000191, \"cells_s\": 2.5e-05, \"commit_s\": 0.000216, \"committed_mono\": 7109025.827488562, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-ee8e12f6\"}, {\"changes\": 10, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\", \"target\": \"dict\"}, {\"kind\": \"object\", \"name\": \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"AsyncKvGatherHandle.wait\", \"target\": \"AsyncKvGatherHandle.wait\"}, {\"kind\": \"code\", \"name\": \"pcp_async_kv_gather_enabled\", \"target\": \"pcp_async_kv_gather_enabled\"}, {\"kind\": \"code\", \"name\": \"launch_async_kv_all_gather\", \"target\": \"launch_async_kv_all_gather\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_kv_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20056, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.00032, \"timings\": {\"apply_s\": 0.000204, \"cells_s\": 2.7e-05, \"commit_s\": 0.000231, \"committed_mono\": 7109025.827511047, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-ee8e12f6\"}]}, \"prepare\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20054, \"prepare_s\": 0.01419, \"rank\": 0, \"role\": \"worker\", \"side_s\": 5e-06, \"staged\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": {\"base_hash\": \"e9db07f50bb65dc1\", \"changed\": true, \"functions\": 1, \"new_hash\": \"1cff510d24866bd5\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": {\"base_hash\": \"f09dc37dd0b59c43\", \"changed\": true, \"functions\": 1, \"new_hash\": \"2767d7bdc6a34bff\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": {\"base_hash\": \"c55bbb87000f7107\", \"changed\": true, \"functions\": 1, \"new_hash\": \"de2248f492158cf0\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.pcp_async_comm\": [[\"AsyncKvGatherHandle.wait\", 55], [\"pcp_async_kv_gather_enabled\", 68], [\"launch_async_kv_all_gather\", 180]]}, \"timings\": {\"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.013124, \"compare_s\": 0.003971, \"compile_s\": 0.002675, \"live_frames_s\": 0.000174, \"locate_s\": 0.000256, \"parse_compile_s\": 0.005502, \"parse_s\": 0.002827, \"scan\": \"namespace\", \"stage_s\": 0.013915, \"suspended\": false, \"targets_s\": 0.001561}}, \"txn\": \"txn-ee8e12f6\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20052, \"prepare_s\": 0.013635, \"rank\": 1, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": {\"base_hash\": \"e9db07f50bb65dc1\", \"changed\": true, \"functions\": 1, \"new_hash\": \"1cff510d24866bd5\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": {\"base_hash\": \"f09dc37dd0b59c43\", \"changed\": true, \"functions\": 1, \"new_hash\": \"2767d7bdc6a34bff\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": {\"base_hash\": \"c55bbb87000f7107\", \"changed\": true, \"functions\": 1, \"new_hash\": \"de2248f492158cf0\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.pcp_async_comm\": [[\"AsyncKvGatherHandle.wait\", 55], [\"pcp_async_kv_gather_enabled\", 68], [\"launch_async_kv_all_gather\", 180]]}, \"timings\": {\"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012592, \"compare_s\": 0.003991, \"compile_s\": 0.002645, \"live_frames_s\": 0.000166, \"locate_s\": 0.000236, \"parse_compile_s\": 0.005148, \"parse_s\": 0.002503, \"scan\": \"namespace\", \"stage_s\": 0.013358, \"suspended\": false, \"targets_s\": 0.001391}}, \"txn\": \"txn-ee8e12f6\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20051, \"prepare_s\": 0.012808, \"rank\": 2, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": {\"base_hash\": \"e9db07f50bb65dc1\", \"changed\": true, \"functions\": 1, \"new_hash\": \"1cff510d24866bd5\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": {\"base_hash\": \"f09dc37dd0b59c43\", \"changed\": true, \"functions\": 1, \"new_hash\": \"2767d7bdc6a34bff\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": {\"base_hash\": \"c55bbb87000f7107\", \"changed\": true, \"functions\": 1, \"new_hash\": \"de2248f492158cf0\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.pcp_async_comm\": [[\"AsyncKvGatherHandle.wait\", 55], [\"pcp_async_kv_gather_enabled\", 68], [\"launch_async_kv_all_gather\", 180]]}, \"timings\": {\"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.011895, \"compare_s\": 0.003858, \"compile_s\": 0.0027, \"live_frames_s\": 0.000123, \"locate_s\": 0.000216, \"parse_compile_s\": 0.00491, \"parse_s\": 0.00221, \"scan\": \"namespace\", \"stage_s\": 0.012564, \"suspended\": false, \"targets_s\": 0.001179}}, \"txn\": \"txn-ee8e12f6\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20050, \"prepare_s\": 0.013512, \"rank\": 3, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": {\"base_hash\": \"e9db07f50bb65dc1\", \"changed\": true, \"functions\": 1, \"new_hash\": \"1cff510d24866bd5\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": {\"base_hash\": \"f09dc37dd0b59c43\", \"changed\": true, \"functions\": 1, \"new_hash\": \"2767d7bdc6a34bff\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": {\"base_hash\": \"c55bbb87000f7107\", \"changed\": true, \"functions\": 1, \"new_hash\": \"de2248f492158cf0\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.pcp_async_comm\": [[\"AsyncKvGatherHandle.wait\", 55], [\"pcp_async_kv_gather_enabled\", 68], [\"launch_async_kv_all_gather\", 180]]}, \"timings\": {\"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012508, \"compare_s\": 0.003935, \"compile_s\": 0.002659, \"live_frames_s\": 0.000143, \"locate_s\": 0.000233, \"parse_compile_s\": 0.00531, \"parse_s\": 0.002651, \"scan\": \"namespace\", \"stage_s\": 0.01324, \"suspended\": false, \"targets_s\": 0.001284}}, \"txn\": \"txn-ee8e12f6\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20053, \"prepare_s\": 0.013565, \"rank\": 4, \"role\": \"worker\", \"side_s\": 7e-06, \"staged\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": {\"base_hash\": \"e9db07f50bb65dc1\", \"changed\": true, \"functions\": 1, \"new_hash\": \"1cff510d24866bd5\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": {\"base_hash\": \"f09dc37dd0b59c43\", \"changed\": true, \"functions\": 1, \"new_hash\": \"2767d7bdc6a34bff\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": {\"base_hash\": \"c55bbb87000f7107\", \"changed\": true, \"functions\": 1, \"new_hash\": \"de2248f492158cf0\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.pcp_async_comm\": [[\"AsyncKvGatherHandle.wait\", 55], [\"pcp_async_kv_gather_enabled\", 68], [\"launch_async_kv_all_gather\", 180]]}, \"timings\": {\"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012542, \"compare_s\": 0.003918, \"compile_s\": 0.00262, \"live_frames_s\": 0.000166, \"locate_s\": 0.000234, \"parse_compile_s\": 0.005265, \"parse_s\": 0.002645, \"scan\": \"namespace\", \"stage_s\": 0.013309, \"suspended\": false, \"targets_s\": 0.001352}}, \"txn\": \"txn-ee8e12f6\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20055, \"prepare_s\": 0.013192, \"rank\": 5, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": {\"base_hash\": \"e9db07f50bb65dc1\", \"changed\": true, \"functions\": 1, \"new_hash\": \"1cff510d24866bd5\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": {\"base_hash\": \"f09dc37dd0b59c43\", \"changed\": true, \"functions\": 1, \"new_hash\": \"2767d7bdc6a34bff\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": {\"base_hash\": \"c55bbb87000f7107\", \"changed\": true, \"functions\": 1, \"new_hash\": \"de2248f492158cf0\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.pcp_async_comm\": [[\"AsyncKvGatherHandle.wait\", 55], [\"pcp_async_kv_gather_enabled\", 68], [\"launch_async_kv_all_gather\", 180]]}, \"timings\": {\"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012209, \"compare_s\": 0.003887, \"compile_s\": 0.002609, \"live_frames_s\": 0.000138, \"locate_s\": 0.00023, \"parse_compile_s\": 0.005111, \"parse_s\": 0.002502, \"scan\": \"namespace\", \"stage_s\": 0.012934, \"suspended\": false, \"targets_s\": 0.001248}}, \"txn\": \"txn-ee8e12f6\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20057, \"prepare_s\": 0.013747, \"rank\": 6, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": {\"base_hash\": \"e9db07f50bb65dc1\", \"changed\": true, \"functions\": 1, \"new_hash\": \"1cff510d24866bd5\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": {\"base_hash\": \"f09dc37dd0b59c43\", \"changed\": true, \"functions\": 1, \"new_hash\": \"2767d7bdc6a34bff\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": {\"base_hash\": \"c55bbb87000f7107\", \"changed\": true, \"functions\": 1, \"new_hash\": \"de2248f492158cf0\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.pcp_async_comm\": [[\"AsyncKvGatherHandle.wait\", 55], [\"pcp_async_kv_gather_enabled\", 68], [\"launch_async_kv_all_gather\", 180]]}, \"timings\": {\"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012701, \"compare_s\": 0.004069, \"compile_s\": 0.002686, \"live_frames_s\": 0.000165, \"locate_s\": 0.000238, \"parse_compile_s\": 0.005233, \"parse_s\": 0.002547, \"scan\": \"namespace\", \"stage_s\": 0.013466, \"suspended\": false, \"targets_s\": 0.001309}}, \"txn\": \"txn-ee8e12f6\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20056, \"prepare_s\": 0.013915, \"rank\": 7, \"role\": \"worker\", \"side_s\": 7e-06, \"staged\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": {\"base_hash\": \"e9db07f50bb65dc1\", \"changed\": true, \"functions\": 1, \"new_hash\": \"1cff510d24866bd5\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": {\"added\": true}, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": {\"base_hash\": \"f09dc37dd0b59c43\", \"changed\": true, \"functions\": 1, \"new_hash\": \"2767d7bdc6a34bff\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": {\"base_hash\": \"c55bbb87000f7107\", \"changed\": true, \"functions\": 1, \"new_hash\": \"de2248f492158cf0\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.pcp_async_comm\": [[\"AsyncKvGatherHandle.wait\", 55], [\"pcp_async_kv_gather_enabled\", 68], [\"launch_async_kv_all_gather\", 180]]}, \"timings\": {\"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012835, \"compare_s\": 0.003983, \"compile_s\": 0.002722, \"live_frames_s\": 0.000161, \"locate_s\": 0.000264, \"parse_compile_s\": 0.005432, \"parse_s\": 0.00271, \"scan\": \"namespace\", \"stage_s\": 0.013629, \"suspended\": false, \"targets_s\": 0.001322}}, \"txn\": \"txn-ee8e12f6\"}]}, \"proof\": {\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"ranks\": [{\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"pid\": 20054, \"rank\": 0, \"role\": \"worker\", \"side_s\": 8.8e-05, \"witness\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}, \"witness_capture\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"pid\": 20052, \"rank\": 1, \"role\": \"worker\", \"side_s\": 9.4e-05, \"witness\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}, \"witness_capture\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"pid\": 20051, \"rank\": 2, \"role\": \"worker\", \"side_s\": 8.4e-05, \"witness\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}, \"witness_capture\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"pid\": 20050, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000101, \"witness\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}, \"witness_capture\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"pid\": 20053, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.0001, \"witness\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}, \"witness_capture\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"pid\": 20055, \"rank\": 5, \"role\": \"worker\", \"side_s\": 9e-05, \"witness\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}, \"witness_capture\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"pid\": 20057, \"rank\": 6, \"role\": \"worker\", \"side_s\": 8.8e-05, \"witness\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}, \"witness_capture\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": [\"1cff510d24866bd5\"], \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": [\"2767d7bdc6a34bff\"], \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": [\"de2248f492158cf0\"]}, \"ok\": true, \"pid\": 20056, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000104, \"witness\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}, \"witness_capture\": {\"hcu_vllm_das.pcp_async_comm:AsyncKvGatherHandle.wait:55\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_enqueued:226\": 0, \"hcu_vllm_das.pcp_async_comm:_rsi_async_kv_waited:230\": 0, \"hcu_vllm_das.pcp_async_comm:launch_async_kv_all_gather:180\": 0, \"hcu_vllm_das.pcp_async_comm:pcp_async_kv_gather_enabled:68\": 0}}]}, \"validate\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20054, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000326, \"txn\": \"txn-ee8e12f6\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20052, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000281, \"txn\": \"txn-ee8e12f6\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20051, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000237, \"txn\": \"txn-ee8e12f6\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20050, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000369, \"txn\": \"txn-ee8e12f6\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20053, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000277, \"txn\": \"txn-ee8e12f6\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20055, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000243, \"txn\": \"txn-ee8e12f6\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20057, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000277, \"txn\": \"txn-ee8e12f6\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20056, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000284, \"txn\": \"txn-ee8e12f6\"}]}}}, \"patch_hash\": \"6581d6636fae6d73\", \"plan\": {\"accept\": [], \"certainty\": null, \"predicted_resources\": [], \"recipes\": [], \"targets\": {\"hcu_vllm_das.pcp_async_comm\": \"auto\"}, \"undo_resets\": []}, \"prepare_s\": 0.026837, \"rebuild\": null, \"recapture_s\": null, \"rollback\": {\"deadline_s\": 30.0, \"missed_deadline\": [], \"participants\": {}, \"poisoned\": false, \"status\": \"not_needed\"}, \"schema\": \"rsipod-receipt/proposed-v1\", \"timeline\": {\"committed\": 1796727642.500695, \"edit\": 1796727642.4724069, \"gap_end\": 1796727642.500697, \"gap_start\": 1796727642.4993286, \"prepare_start\": 1796727642.4724405, \"prepared\": 1796727642.4992766, \"txn_end\": 1796727642.5007014, \"vote\": 1796727642.5000148}, \"timeline_mono\": {\"committed\": 0.02829, \"edit\": 0.0, \"gap_end\": 0.028291, \"gap_start\": 0.026924, \"prepare_start\": 3.5e-05, \"prepared\": 0.026873, \"txn_end\": 0.028296, \"vote\": 0.027609}, \"writer\": {\"pid\": 19758, \"written_at\": 1796727642.5012324}}"
+  },
+  "host": {
+    "op": "txn",
+    "seconds": 0.029768,
+    "held_steps": 0,
+    "steps_during": {
+      "steps": 0
+    },
+    "steps_before": {
+      "steps": 0
+    },
+    "steps_prepare": {
+      "steps": 0
+    },
+    "steps_started_in_gap": 0
+  },
+  "client_round_trip_s": 0.036029
+}

@@ -1,0 +1,122 @@
+diff --git a/hcu_adapter/features/dsv41/dsv41_int8_linear.py b/hcu_adapter/features/dsv41/dsv41_int8_linear.py
+index e44cd1f..4e5414f 100644
+--- a/hcu_adapter/features/dsv41/dsv41_int8_linear.py
++++ b/hcu_adapter/features/dsv41/dsv41_int8_linear.py
+@@ -253,8 +253,10 @@ class HcuDSV41Int8LinearMethod(CompressedTensorsLinearMethod):
+                 or weight.dtype != torch.int8 or weight.device != witness.device
+                 or x.device != weight.device or x.dtype != torch.bfloat16
+                 or x.device.type != 'cuda'
+-                or x.ndim != 2 or x.shape[1] != 5120 or not x.is_contiguous()
+-                or weight.ndim != 2 or weight.shape[0] != 5120
++                or x.ndim != 2 or x.shape[1] not in (5120, 1280, 1536)
++                or (x.shape[1] == 5120 and not x.is_contiguous())
++                or (x.shape[1] != 5120 and x.stride(1) != 1)
++                or weight.ndim != 2 or weight.shape[0] != x.shape[1]
+                 or not is_weak_contiguous(weight)
+                 or getattr(layer, 'input_scale', None) is not None
+                 or getattr(layer, 'input_zero_point', None) is not None
+diff --git a/hcu_adapter/kernels/mla_sparse_prefill_dtk.py b/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
+index 771595d..d2601d5 100644
+--- a/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
++++ b/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
+@@ -8,6 +8,9 @@ metadata returns False before touching output; vendor launch errors propagate.
+ """
+ from __future__ import annotations
+ 
++from contextlib import contextmanager
++from contextvars import ContextVar
++import os
+ import sys
+ 
+ import torch
+@@ -16,6 +19,30 @@ import triton.language as tl
+ 
+ SUPPORTED_ARCHES = frozenset({'gfx936', 'gfx938'})
+ SUPPORTED_HEADS = frozenset({4, 8, 16, 64, 128})
++_ZERO_COPY_ROOT: ContextVar[torch.Tensor | None] = ContextVar(
++    'hcu_mla_prefill_zero_copy_root', default=None)
++
++
++def _zero_copy_enabled() -> bool:
++    return os.environ.get('HCU_MLA_PREFILL_ZERO_COPY', '1').strip().lower() not in (
++        '0', 'false', 'off', 'no')
++
++
++@contextmanager
++def zero_copy_output_scope(root: torch.Tensor | None):
++    """Authorize zero-copy storage swap onto an owned standalone root buffer."""
++    if (root is None or not _zero_copy_enabled()
++            or not isinstance(root, torch.Tensor)
++            or root._base is not None or not root.is_contiguous()
++            or root.storage_offset() != 0
++            or torch.cuda.is_current_stream_capturing()):
++        yield
++        return
++    token = _ZERO_COPY_ROOT.set(root)
++    try:
++        yield
++    finally:
++        _ZERO_COPY_ROOT.reset(token)
+ 
+ 
+ def _supported_device(q):
+@@ -103,5 +130,16 @@ def try_prefill(q, kv, indices, topk_length, scale, head_dim, nope_head_dim,
+     sink = None if attn_sink is None else attn_sink[:q.shape[1]].contiguous()
+     result, _, _ = provider(q, kv, dense, scale, 512, sink,
+                            None if topk_length is None else topk_length.contiguous())
++    root = _ZERO_COPY_ROOT.get()
++    if (root is not None and not torch.cuda.is_current_stream_capturing()
++            and root._base is None and root.is_contiguous()
++            and root.storage_offset() == 0
++            and result.is_contiguous() and result.storage_offset() == 0
++            and result.shape == root.shape and result.dtype == root.dtype
++            and result.device == root.device
++            and output.data_ptr() == root.data_ptr()
++            and output.numel() == root.numel()):
++        root.set_(result)
++        return True
+     output.copy_(result)
+     return True
+diff --git a/hcu_adapter/rms_int8_scope.py b/hcu_adapter/rms_int8_scope.py
+index 652a5ac..ff5f2da 100644
+--- a/hcu_adapter/rms_int8_scope.py
++++ b/hcu_adapter/rms_int8_scope.py
+@@ -19,6 +19,9 @@ class _Call:
+     value: object = None
+     codes: object = None
+     scales: object = None
++    qr_value: object = None
++    qr_codes: object = None
++    qr_scales: object = None
+ 
+ 
+ _CURRENT = ContextVar('hcu_v41_rms_int8_call', default=None)
+@@ -50,10 +53,26 @@ def publish(value, codes, scales):
+     call.value, call.codes, call.scales = value, codes, scales
+ 
+ 
++def publish_qr(value, codes, scales):
++    call = _CURRENT.get()
++    if call is None:
++        raise RuntimeError('RMS/INT8 handoff requires an owned decoder call')
++    if (value.ndim != 2 or value.dtype != torch.bfloat16
++            or codes.shape != value.shape or codes.dtype != torch.int8
++            or scales.shape != (value.shape[0], 1) or scales.dtype != torch.float32
++            or codes.device != value.device or scales.device != value.device
++            or not codes.is_contiguous() or not scales.is_contiguous()):
++        raise ValueError('RMS/INT8 qr handoff metadata mismatch')
++    call.qr_value, call.qr_codes, call.qr_scales = value, codes, scales
++
++
+ def lookup(value):
+     call = _CURRENT.get()
+-    if call is not None and call.value is value:
+-        return call.codes, call.scales
++    if call is not None:
++        if call.value is value:
++            return call.codes, call.scales
++        if call.qr_value is value:
++            return call.qr_codes, call.qr_scales
+     return None
+ 
+ 

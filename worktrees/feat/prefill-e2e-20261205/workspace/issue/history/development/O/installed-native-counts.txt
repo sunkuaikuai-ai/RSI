@@ -1,0 +1,65 @@
+        else:
+            assert (
+                num_tokens_per_rank is not None
+                and is_token_in_rank is not None
+                and num_tokens_per_expert is not None
+            )
+            (
+                recv_x,
+                recv_x_scales,
+                recv_topk_idx,
+                recv_topk_weights,
+                num_recv_tokens_per_expert_list,
+                num_recv_tokens_per_expert_cuda,
+                rank_prefix_matrix,
+                channel_prefix_matrix,
+                recv_channel_prefix_matrix,
+                recv_src_idx,
+                send_head,
+                event,
+            ) = self.runtime.intranode_dispatch(
+                x,
+                x_scales,
+                topk_idx,
+                topk_weights,
+                num_tokens_per_rank,
+                is_token_in_rank,
+                num_tokens_per_expert,
+                0,
+                None,
+                None,
+                expert_alignment,
+                num_worst_tokens,
+                config,
+                getattr(previous_event, "event", None),
+                async_finish,
+                allocate_on_comm_stream,
+                scatter_x,
+                scatter_x_scales,
+                scatter_output_index,
+                scatter_m_indices,
+                scatter_topk_weights,
+                drop_on_overflow,
+                scatter_stats,
+            )
+            handle = (
+                rank_prefix_matrix,
+                channel_prefix_matrix,
+                recv_channel_prefix_matrix,
+                recv_src_idx,
+                is_token_in_rank,
+                send_head,
+            )
+            return (
+                (recv_x, recv_x_scales) if x_scales is not None else recv_x,
+                recv_topk_idx,
+                recv_topk_weights,
+                (
+                    num_recv_tokens_per_expert_cuda
+                    if num_recv_tokens_per_expert_as_cuda
+                    else num_recv_tokens_per_expert_list
+                ),
+                handle,
+                EventOverlap(event),
+            )
+

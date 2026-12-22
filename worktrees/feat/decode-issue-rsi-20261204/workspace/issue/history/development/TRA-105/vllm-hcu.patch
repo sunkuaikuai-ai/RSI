@@ -1,0 +1,91 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+index 5686b38615f4d89940c1e2e019f2db533a0124b9..bde1d85c34a3baaf24006b864ae42cc9e6004524 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+@@ -288,6 +288,39 @@ def _aligned_expert_row_count(counts, alignment):
+     return padded.sum(dtype=torch.int32).view(1)
+ 
+ 
++def decode_lightop_max_m():
++    import os
++
++    try:
++        return min(252, int(os.getenv("HCU_DSV41_TRA105_MOE_MAX_M", "0")))
++    except ValueError:
++        return 0
++
++
++def decode_lightop_activation_hint(rows, topk, experts, capacity):
++    # Mean routes per local expert, plus one block of headroom. The
++    # LightOp kernel grid-strides over the actual device-side expert counts.
++    return min(capacity, 1 + rows * topk // experts)
++
++
++def _decode_lightop_hint(topk_ids, experts, capacity):
++    rows, topk = topk_ids.shape
++    if not 6 <= rows <= decode_lightop_max_m():
++        return None
++    from vllm.forward_context import get_forward_context, is_forward_context_available
++
++    if not is_forward_context_available():
++        return None
++    meta = get_forward_context().attn_metadata
++    if isinstance(meta, dict) and any(
++            getattr(swa, "num_decode_tokens", None) == rows
++            and getattr(swa, "num_prefills", None) == 0
++            and getattr(swa, "num_prefill_tokens", None) == 0
++            for swa in meta.values()):
++        return decode_lightop_activation_hint(rows, topk, experts, capacity)
++    return None
++
++
+ class HcuCTContiguousExperts(_Experts):
+     ALIGNMENT=256
+     def __init__(self,moe,quant,weights,ops):
+@@ -416,7 +449,14 @@ class HcuCTMaskedExperts(_Experts):
+                           gateup, counts, hint, use_hint)
+         limit=self.quant_config.gemm1_clamp_limit
+         activation_hint=hint if use_hint else t
+-        if (self._live_row_activation
++        native_hint = None
++        if (self._qualify_live_activation is not None
++                and (e * self.num_dispatchers, topk_ids.shape[1]) in ((384, 6), (128, 3))):
++            native_hint = _decode_lightop_hint(topk_ids, e, t)
++        if native_hint is not None:
++            mid, ms = self.ops.clamp_quant_ep(
++                gateup, limit=limit, mask_m=counts, expect_m=native_hint)
++        elif (self._live_row_activation
+                 and self._qualify_live_activation(t, activation_hint)):
+             from .clamped_int8_triton import clamped_int8_2304
+             mid,ms=clamped_int8_2304(gateup,counts,masked=True,expected_m=activation_hint)
+diff --git a/adapter_extension/src/hcu_vllm_das/qkv_split.py b/adapter_extension/src/hcu_vllm_das/qkv_split.py
+index 609baf91e826d782bf92418c737203aab41adfcf..82664a133dcf5738b2600d1f20627524207934e6 100644
+--- a/adapter_extension/src/hcu_vllm_das/qkv_split.py
++++ b/adapter_extension/src/hcu_vllm_das/qkv_split.py
+@@ -172,6 +172,13 @@ def _split_qkv(q, kv, cache, slots, positions, cos_sin):
+     return out
+ 
+ 
++def decode_native_qkv_max_m():
++    try:
++        return min(252, int(os.getenv("HCU_DSV41_TRA105_QKV_MAX_M", "0")))
++    except ValueError:
++        return 0
++
++
+ def try_attention_split(attention, q, kv, positions, attn_metadata):
+     """Share the verified target schedule with eligible native draft layers."""
+     if (isinstance(attn_metadata, dict) and not attention.use_pcp
+@@ -182,6 +189,12 @@ def try_attention_split(attention, q, kv, positions, attn_metadata):
+         if (swa is not None and swa.block_size in (32, 64)
+                 and cache.dtype == torch.uint8 and cache.ndim > 0 and cache.shape[0] > 0
+                 and cache.numel() == cache.shape[0] * swa.block_size * 584):
++            if (6 <= q.shape[0] <= decode_native_qkv_max_m()
++                    and getattr(swa, "num_decode_tokens", None) == q.shape[0]
++                    and getattr(swa, "num_prefills", None) == 0
++                    and getattr(swa, "num_prefill_tokens", None) == 0):
++                # The caller already owns the Core fused Q RoPE + KV insert fallback.
++                return None
+             cache = cache.view(cache.shape[0], swa.block_size, 584)
+             cos_sin = attention.rotary_emb.cos_sin_cache
+             if supported(q, kv, cache, swa.slot_mapping, positions, cos_sin):

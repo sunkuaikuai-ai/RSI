@@ -1,0 +1,106 @@
+PREFLIGHT nmz30 HCU Index 1 clear
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/kernels/topk/adaptive_topk.h -> /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/kernels/topk/adaptive_topk.h [skipped, no changes]
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.cu -> /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip [ok]
+Total number of unsupported CUDA function calls: 0
+
+
+Total number of replaced kernel launches: 1
+[92mSuccessfully preprocessed all matching files.[0m
+[1/2] /opt/dtk/bin/hipcc  -DWITH_HIP -DTORCH_EXTENSION_NAME=_fp4_prefill_topk -DTORCH_API_INCLUDE_EXTENSION_H -isystem /usr/local/lib/python3.12/site-packages/torch/include -isystem /usr/local/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/lib/python3.12/site-packages/torch/include/THH -isystem /opt/dtk/include -isystem /usr/local/include/python3.12 -D__HIP_PLATFORM_AMD__=1 -DUSE_ROCM=1 -DHIPBLAS_V2 -DPYTORCH_DTK_VERSION=261000 -fPIC -DCUDA_HAS_FP16=1 -D__HIP_NO_HALF_OPERATORS__=1 -D__HIP_NO_HALF_CONVERSIONS__=1 -DHIP_ENABLE_WARP_SYNC_BUILTINS=1 -std=c++20 --offload-arch=gfx938 -fno-gpu-rdc -O3 -c /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip -o prefill_topk.cuda.o 
+FAILED: prefill_topk.cuda.o 
+/opt/dtk/bin/hipcc  -DWITH_HIP -DTORCH_EXTENSION_NAME=_fp4_prefill_topk -DTORCH_API_INCLUDE_EXTENSION_H -isystem /usr/local/lib/python3.12/site-packages/torch/include -isystem /usr/local/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/lib/python3.12/site-packages/torch/include/THH -isystem /opt/dtk/include -isystem /usr/local/include/python3.12 -D__HIP_PLATFORM_AMD__=1 -DUSE_ROCM=1 -DHIPBLAS_V2 -DPYTORCH_DTK_VERSION=261000 -fPIC -DCUDA_HAS_FP16=1 -D__HIP_NO_HALF_OPERATORS__=1 -D__HIP_NO_HALF_CONVERSIONS__=1 -DHIP_ENABLE_WARP_SYNC_BUILTINS=1 -std=c++20 --offload-arch=gfx938 -fno-gpu-rdc -O3 -c /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip -o prefill_topk.cuda.o 
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:87:45: error: type 'Window' does not provide a subscript operator
+      const int valid = i < length && window[i] != 0;
+                                      ~~~~~~^~
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:100:42: error: type 'Window' does not provide a subscript operator
+      candidates[i] = i < length ? window[i] : 0;
+                                   ~~~~~~^~
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:107:25: error: type 'Window' does not provide a subscript operator
+      sample[j] = window[(int64_t(t + j * Threads) * length) / Samples];
+                  ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:116:41: error: type 'Window' does not provide a subscript operator
+      uint64_t key = i < length ? window[i] : 0;
+                                  ~~~~~~^~
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:136:46: error: type 'Window' does not provide a subscript operator
+          uint32_t high = i < length ? window[i] >> 32 : 0;
+                                       ~~~~~~^~
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:157:43: error: type 'Window' does not provide a subscript operator
+        uint64_t key = i < length ? window[i] : 0;
+                                    ~~~~~~^~
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:87:17: error: default initialization of an object of const type 'const int'
+      const int valid = i < length && window[i] != 0;
+                ^
+                      = 0
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:208:25: note: in instantiation of function template specialization '(anonymous namespace)::prefill_topk_kernel<512, true>' requested here
+   hipLaunchKernelGGL(( prefill_topk_kernel<k.value, masked.value>), dim3(rows), dim3(Threads), 0, stream, 
+                        ^
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:87:17: error: default initialization of an object of const type 'const int'
+      const int valid = i < length && window[i] != 0;
+                ^
+                      = 0
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:208:25: note: in instantiation of function template specialization '(anonymous namespace)::prefill_topk_kernel<512, false>' requested here
+   hipLaunchKernelGGL(( prefill_topk_kernel<k.value, masked.value>), dim3(rows), dim3(Threads), 0, stream, 
+                        ^
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:87:17: error: default initialization of an object of const type 'const int'
+      const int valid = i < length && window[i] != 0;
+                ^
+                      = 0
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:208:25: note: in instantiation of function template specialization '(anonymous namespace)::prefill_topk_kernel<1024, true>' requested here
+   hipLaunchKernelGGL(( prefill_topk_kernel<k.value, masked.value>), dim3(rows), dim3(Threads), 0, stream, 
+                        ^
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:87:17: error: default initialization of an object of const type 'const int'
+      const int valid = i < length && window[i] != 0;
+                ^
+                      = 0
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:208:25: note: in instantiation of function template specialization '(anonymous namespace)::prefill_topk_kernel<1024, false>' requested here
+   hipLaunchKernelGGL(( prefill_topk_kernel<k.value, masked.value>), dim3(rows), dim3(Threads), 0, stream, 
+                        ^
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:87:17: error: default initialization of an object of const type 'const int'
+      const int valid = i < length && window[i] != 0;
+                ^
+                      = 0
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:208:25: note: in instantiation of function template specialization '(anonymous namespace)::prefill_topk_kernel<2048, true>' requested here
+   hipLaunchKernelGGL(( prefill_topk_kernel<k.value, masked.value>), dim3(rows), dim3(Threads), 0, stream, 
+                        ^
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:87:17: error: default initialization of an object of const type 'const int'
+      const int valid = i < length && window[i] != 0;
+                ^
+                      = 0
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:208:25: note: in instantiation of function template specialization '(anonymous namespace)::prefill_topk_kernel<2048, false>' requested here
+   hipLaunchKernelGGL(( prefill_topk_kernel<k.value, masked.value>), dim3(rows), dim3(Threads), 0, stream, 
+                        ^
+12 errors generated when compiling for gfx938.
+ninja: build stopped: subcommand failed.
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 2977, in _run_ninja_build
+    subprocess.run(
+  File "/usr/local/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ninja', '-v', '-j', '2']' returned non-zero exit status 1.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/test_tra119.py", line 87, in <module>
+    build()
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/test_tra119.py", line 75, in build
+    ext = load(name=MODULE, sources=[str(BUILD / "csrc/fp4_indexer/prefill_topk.cu")],
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 2011, in load
+    return _jit_compile(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 2466, in _jit_compile
+    _write_ninja_file_and_build_library(
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 2627, in _write_ninja_file_and_build_library
+    _run_ninja_build(
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 2994, in _run_ninja_build
+    raise RuntimeError(message) from e
+RuntimeError: Error building extension '_fp4_prefill_topk'
+Traceback (most recent call last):
+  File "../../TRA-119/test_tra119.py", line 85, in <module>
+    remote()
+  File "../../TRA-119/test_tra119.py", line 47, in remote
+    subprocess.run(["ssh", "nmz30", shlex.join(args)], check=True)
+  File "/usr/lib64/python3.8/subprocess.py", line 516, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', 'nmz30', 'docker exec -w /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build -e HIP_VISIBLE_DEVICES=1 -e TORCH_EXTENSIONS_DIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/torch_ext -e PYTHONDONTWRITEBYTECODE=1 -e TRITON_CACHE_DIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/triton -e PYTHONPYCACHEPREFIX=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/pycache -e PYTORCH_ROCM_ARCH=gfx938 -e TMPDIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/tmp -e MAX_JOBS=2 vllm_033_1126_laibao bash -c \'export PYTHONPATH="$1:$2:${PYTHONPATH:-}"; shift 2; exec "$@"\' tra119 /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/_lanes_20261210/TRA-119/vllm-hcu/adapter_extension/src python3 -u /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/test_tra119.py --worker --build-only']' returned non-zero exit status 1.

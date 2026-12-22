@@ -1,0 +1,50 @@
+{
+  "target_version": "1.1.1+dtk2610.torch2130.2611211621.g70d2b2",
+  "native_execution": false,
+  "ep8_parity": false,
+  "archive_replay": {
+    "scope": "CPU replay of archived Python methods with a native stub, CPU vectors",
+    "target_version": "1.1.1+dtk2610.torch2130.2611211621.g70d2b2",
+    "archived_native_sha256": "693f08640ee9c09c4e80bebe7849f753ea1ac0f4fa41638388d14b2acef7608a",
+    "wrapper": "17 arguments, five-option order, event forwarding, stock reset and rejection",
+    "numeric_probe_bf16_hex": {
+      "local_bf16_vs_late_round": [
+        "0000",
+        "3b80"
+      ],
+      "fp32_fma_vs_split": [
+        "3440",
+        "3480"
+      ]
+    },
+    "protocol_model": {
+      "reference_slots_per_rank": 26214,
+      "ranks_in_preflight_model": 8
+    },
+    "native_execution": false,
+    "live_queue_ready": false
+  }
+}
+test_all_rank_decision (__main__.AdmissionChecks.test_all_rank_decision) ... ok
+test_bf16_mismatch_reports_original_token_and_column (__main__.AdmissionChecks.test_bf16_mismatch_reports_original_token_and_column) ... ok
+test_file_hashes_require_exact_wheel (__main__.AdmissionChecks.test_file_hashes_require_exact_wheel) ... ok
+test_fixture_geometry (__main__.AdmissionChecks.test_fixture_geometry) ... R=4096 T_max=512 receive_rows=[2010, 1993, 1990, 1984, 1967, 1959, 1974, 0]
+R=32768 T_max=4352 receive_rows=[18459, 18428, 18427, 18439, 18441, 18440, 18443, 0]
+ok
+test_frozen_wrapper (__main__.AdmissionChecks.test_frozen_wrapper) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.197s
+
+OK
+issue/history/development/AA/ab-prof-audit.json: OK
+issue/history/development/AA/ab-qualification.md: OK
+issue/history/development/AA/audit_prof.py: OK
+issue/history/development/AA/check_boundary.py: OK
+issue/history/development/AA/check_g70d2b2.py: OK
+issue/history/development/AA/evidence.md: OK
+issue/history/development/AA/g70d2b2-cpu.json: OK
+issue/history/development/AA/installed-abi.log: OK
+issue/history/development/AA/local-rsi.json: OK
+issue/history/development/AA/prof-audit.json: OK
+Exact slot capacity 26214, fixture max sender rows 4352

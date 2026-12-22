@@ -1,0 +1,208 @@
+diff --git a/csrc/deep_ep.cu b/csrc/deep_ep.cu
+index c9b967f..57d316a 100644
+--- a/csrc/deep_ep.cu
++++ b/csrc/deep_ep.cu
+@@ -2097,7 +2097,9 @@ Buffer::low_latency_dispatch(const torch::Tensor& x, const torch::Tensor& topk_i
+         auto launcher = [=](int phases) {
+             internode_ll::dispatch(
+                 packed_recv_x.data_ptr(), packed_recv_x_scales_ptr,
+-                packed_recv_src_info.data_ptr<int>(), packed_recv_layout_range.data_ptr<int64_t>(),
++                enable_combine_overlap ? nullptr : packed_recv_src_info.data_ptr<int>(),
++                enable_combine_overlap ? packed_recv_src_info.data_ptr<int64_t>() : nullptr,
++                packed_recv_layout_range.data_ptr<int64_t>(),
+                 packed_recv_count.data_ptr<int>(),
+                 global_atomic_counter.data_ptr<int>(),
+                 buffer.dispatch_rdma_recv_data_buffer, buffer.dispatch_rdma_recv_count_buffer,
+@@ -2148,12 +2150,19 @@ Buffer::low_latency_combine(const torch::Tensor& x, const torch::Tensor& topk_id
+     EP_HOST_ASSERT(is_valid_low_latency_route_mode(low_latency_route_mode));
+     // combine overlap checks
+     auto num_combined_tokens = static_cast<int>(topk_weights.size(0));
+-    EP_HOST_ASSERT((!enable_combine_overlap || return_recv_hook) and "Overlap mode requires return_recv_hook=True");  // 启用 overlap 时， 必须 hook = True
+-    EP_HOST_ASSERT((!enable_combine_overlap || packed_recv_count.has_value()) && "Overlap mode requires packed_recv_count has value");
+-    EP_HOST_ASSERT((!enable_combine_overlap || comp_signal.has_value()) && "Overlap mode requires comp_signal has value");
+-    EP_HOST_ASSERT((!enable_combine_overlap || block_m != -1) && "Overlap mode requires block_m != -1");
+-    EP_HOST_ASSERT((!enable_combine_overlap || threshold != -1) && "Overlap mode requires threshold != -1");
+-    EP_HOST_ASSERT((!enable_combine_overlap || num_sms != -1) && "Overlap mode requires num_sms != -1");
++    const auto num_local_experts = num_experts / num_ranks;
++    if (enable_combine_overlap) {
++        EP_HOST_ASSERT(return_recv_hook and "Overlap mode requires return_recv_hook=True");
++        EP_HOST_ASSERT(packed_recv_count.has_value() and comp_signal.has_value());
++        EP_HOST_ASSERT(block_m > 0 and threshold > 0 and num_sms > 0);
++        EP_HOST_ASSERT(packed_recv_count->dim() == 1 and packed_recv_count->is_contiguous());
++        EP_HOST_ASSERT(packed_recv_count->scalar_type() == torch::kInt32 and packed_recv_count->device() == x.device());
++        EP_HOST_ASSERT(packed_recv_count->size(0) == num_local_experts);
++        EP_HOST_ASSERT(comp_signal->dim() == 1 and comp_signal->is_contiguous());
++        EP_HOST_ASSERT(comp_signal->scalar_type() == torch::kInt32 and comp_signal->device() == x.device());
++        const auto signals_per_expert = (int64_t{num_ranks} * num_max_dispatch_tokens_per_rank + block_m - 1) / block_m;
++        EP_HOST_ASSERT(comp_signal->size(0) == num_local_experts * signals_per_expert);
++    }
+     EP_HOST_ASSERT((!enable_ll_layered_opt || weight_info.has_value()) && "enable_ll_layered_opt mode requires weight_info");
+     EP_HOST_ASSERT((!enable_ll_layered_opt || token_unique_counter.has_value()) && "enable_ll_layered_opt mode requires token_unique_counter");
+     EP_HOST_ASSERT((!enable_ll_layered_opt || token_meta.has_value()) && "enable_ll_layered_opt mode requires token_meta");
+@@ -2162,12 +2171,6 @@ Buffer::low_latency_combine(const torch::Tensor& x, const torch::Tensor& topk_id
+     EP_HOST_ASSERT((!(enable_ll_layered_opt && num_combined_tokens >= ll_layered_opt_token_nums_threshold) || token_meta.has_value()) && "enable_ll_layered_opt mode requires token_meta");
+     EP_HOST_ASSERT((!(enable_ll_layered_opt && num_combined_tokens >= ll_layered_opt_token_nums_threshold) || node_topk_froward_rank_mask.has_value()) && "enable_ll_layered_opt mode requires node_topk_froward_rank_mask");
+     EP_HOST_ASSERT((!(enable_ll_layered_opt && num_combined_tokens >= ll_layered_opt_token_nums_threshold) || node_tokens.has_value()) && "enable_ll_layered_opt mode requires node_tokens");
+-    if (comp_signal.has_value()) {
+-        EP_HOST_ASSERT(comp_signal->dim() == 1 and comp_signal->is_contiguous());
+-        EP_HOST_ASSERT(comp_signal->scalar_type() == torch::kInt32);
+-        EP_HOST_ASSERT(comp_signal->size(0) == num_experts / num_ranks * ((num_ranks * num_max_dispatch_tokens_per_rank + 63) / 64));
+-    }
+-
+     // Tensor checks
+     EP_HOST_ASSERT(x.dim() == 3 and x.is_contiguous() and x.scalar_type() == torch::kBFloat16);
+     EP_HOST_ASSERT(x.size(0) == num_experts / num_ranks);
+@@ -2199,7 +2202,7 @@ Buffer::low_latency_combine(const torch::Tensor& x, const torch::Tensor& topk_id
+     }
+ 
+     auto hidden = static_cast<int>(x.size(2));
+-    auto num_local_experts = num_experts / num_ranks, num_topk = static_cast<int>(topk_weights.size(1));
++    auto num_topk = static_cast<int>(topk_weights.size(1));
+     auto global_atomic_counter = torch::zeros({1}, torch::dtype(torch::kInt32).device(torch::kCUDA));
+     auto atomic_counter_per_node = std::optional<torch::Tensor>();
+     int* atomic_counter_per_node_ptr = nullptr;
+diff --git a/csrc/kernels/api.cuh b/csrc/kernels/api.cuh
+index 52f981f..31b65ac 100644
+--- a/csrc/kernels/api.cuh
++++ b/csrc/kernels/api.cuh
+@@ -214,7 +214,8 @@ void clean_low_latency_buffer(int64_t* clean_0, int num_clean_int_0,
+                                 int64_t* clean_node_1 = nullptr, int num_clean_node_int_1 = 0);
+ 
+ void dispatch(void* packed_recv_x, void* packed_recv_x_scales,
+-                int* packed_recv_src_info, int64_t* packed_recv_layout_range,
++                int* packed_recv_src_info, int64_t* packed_recv_src_info_with_rank,
++                int64_t* packed_recv_layout_range,
+                 int* packed_recv_count,
+                 int* global_atomic_counter,
+                 void* rdma_recv_x, int64_t* rdma_recv_count, void* rdma_x,
+diff --git a/csrc/kernels/internode_ll.cu b/csrc/kernels/internode_ll.cu
+index 3d55cc3..a6272bb 100644
+--- a/csrc/kernels/internode_ll.cu
++++ b/csrc/kernels/internode_ll.cu
+@@ -314,7 +314,8 @@ __forceinline__ __device__ void pack_quantized_values(
+ template <int kHidden, int kQuantType=0, int kQuantGroupSize=0, int kMaxNumWarps=16>
+ __global__ __launch_bounds__(16 * kWarpSize, 1) void
+     dispatch(void* packed_recv_x, void* packed_recv_x_scales,
+-             int* packed_recv_src_info, int64_t* packed_recv_layout_range,
++             int* packed_recv_src_info, int64_t* packed_recv_src_info_with_rank,
++             int64_t* packed_recv_layout_range,
+              int* packed_recv_count,
+              int* global_atomic_counter,
+              void* rdma_recv_x, int64_t* rdma_recv_count, void* rdma_x,
+@@ -607,7 +608,7 @@ LOW_LATENCY_DISPATCH_RECV:
+                                        src_rank * num_max_dispatch_tokens_per_rank * num_bytes_per_msg;
+         const auto recv_x_int4 = reinterpret_cast<int4*>(packed_recv_x) +
+                                  local_expert_idx * num_ranks * num_max_dispatch_tokens_per_rank * hidden_int4;
+-        const auto recv_src_info = packed_recv_src_info + local_expert_idx * num_ranks * num_max_dispatch_tokens_per_rank;
++        const auto recv_src_info_offset = local_expert_idx * num_ranks * num_max_dispatch_tokens_per_rank;
+         const auto recv_range = packed_recv_layout_range + local_expert_idx * num_ranks;
+         const auto num_aligned_scales = ALIGN<int>(kNumScales, sizeof(float) / sizeof(scale_t));
+         const auto recv_x_scales = static_cast<scale_t*>(packed_recv_x_scales) +
+@@ -647,8 +648,15 @@ LOW_LATENCY_DISPATCH_RECV:
+         for (int i = sub_warp_id; i < num_recv_tokens; i += num_warps_per_group) {
+             // Copy source info
+             const auto src_src_idx = reinterpret_cast<int*>(rdma_recv_x_uint8 + i * num_bytes_per_msg);
+-            if (lane_id == 0)
+-                recv_src_info[recv_token_begin_idx + i] = ld_nc_global(src_src_idx);
++            if (lane_id == 0) {
++                const auto src_idx = ld_nc_global(src_src_idx);
++                const auto slot = recv_src_info_offset + recv_token_begin_idx + i;
++                // SBO combine reads the source rank from the upper 32 bits.
++                if (packed_recv_src_info_with_rank != nullptr)
++                    packed_recv_src_info_with_rank[slot] = pack2<int, int64_t>(src_idx, src_rank);
++                else
++                    packed_recv_src_info[slot] = src_idx;
++            }
+             syncwarp();
+ 
+             // Copy data
+@@ -689,7 +697,8 @@ LOW_LATENCY_DISPATCH_RECV:
+ }
+ 
+ void dispatch(void* packed_recv_x, void* packed_recv_x_scales,
+-              int* packed_recv_src_info, int64_t* packed_recv_layout_range,
++              int* packed_recv_src_info, int64_t* packed_recv_src_info_with_rank,
++              int64_t* packed_recv_layout_range,
+               int* packed_recv_count,
+               int* global_atomic_counter,
+               void* rdma_recv_x, int64_t* rdma_recv_count, void* rdma_x,
+@@ -756,7 +765,8 @@ void dispatch(void* packed_recv_x, void* packed_recv_x_scales,
+     }                                                                               \
+     LAUNCH_KERNEL_NON_COOPERATIVE(&cfg, dispatch_func,                              \
+         packed_recv_x, packed_recv_x_scales,                                        \
+-        packed_recv_src_info, packed_recv_layout_range, packed_recv_count,          \
++        packed_recv_src_info, packed_recv_src_info_with_rank,                       \
++        packed_recv_layout_range, packed_recv_count,                               \
+         global_atomic_counter,                                                      \
+         rdma_recv_x, rdma_recv_count, rdma_x, x, topk_idx,                          \
+         atomic_counter_per_expert, atomic_finish_counter_per_expert,                \
+@@ -1265,6 +1275,8 @@ void combine(void* combined_x,
+ #undef COMBINE_LAUNCH_CASE
+ }
+ 
++constexpr int kMaxSboLocalExperts = 64;
++
+ /*
+     combine 启用 overlop 后的实现
+ */ 
+@@ -1292,7 +1304,7 @@ combine_sbo(bool disable_ll_layered,
+     const auto thread_id = static_cast<int>(threadIdx.x);
+     const auto num_threads = static_cast<int>(blockDim.x);
+     const auto warp_id = thread_id / kWarpSize, lane_id = get_lane_id();
+-    const auto num_local_experts = num_experts / num_ranks;    // 16
++    const auto num_local_experts = num_experts / num_ranks;
+     const auto warp_group_id = warp_id / num_warps_per_group;  // 0 0 0 ...  0
+     const auto sub_warp_id = warp_id % num_warps_per_group;    // 0 1 2 ...  15
+     const auto responsible_expert_idx = sm_id * num_warp_groups + warp_group_id;  // 这意味着 一次 并行处理 3个专家  0 1 2
+@@ -1311,7 +1323,7 @@ combine_sbo(bool disable_ll_layered,
+     EP_STATIC_ASSERT(num_bytes_per_slot % sizeof(int4) == 0, "Invalid vectorization");
+ 
+     // Shared between warps in sms for overlap mode, where each sm only has one warp group
+-    __shared__ volatile int shared_vaild_signal_prefix_sum[40];  // 用于统计 本地专家 有效信号 的 前缀和
++    __shared__ volatile int shared_vaild_signal_prefix_sum[kMaxSboLocalExperts];
+ 
+     // Sending phase
+     if ((phases & LOW_LATENCY_SEND_PHASE) == 0)
+@@ -1503,7 +1515,7 @@ LOW_LATENCY_COMBINE_RECV:
+         return;
+ 
+     // Wait all ranks to arrive and notify PCIe usage
+-    if (responsible_expert_idx < num_experts) {
++    if (warp_group_id < num_warp_groups and responsible_expert_idx < num_experts) {
+         // EP_DEVICE_ASSERT(num_warps_per_group > 1);
+         if (sub_warp_id == 0 and lane_id == 0) {
+             const auto src_rank = responsible_expert_idx / num_local_experts;
+@@ -1587,6 +1599,9 @@ void combine_sbo(void* combined_x,
+                  int phases, bool zero_copy) {
+     constexpr int kMaxNumWarps = 16;
+     constexpr int kNumMaxTopk = 16;
++    constexpr int kNumElemsPerInt4 = sizeof(int4) / sizeof(hip_bfloat16);
++    const auto num_local_experts = num_experts / num_ranks;
++    EP_HOST_ASSERT(num_local_experts > 0 and num_local_experts <= kMaxSboLocalExperts);
+ 
+     int num_warp_groups, num_warps_per_group, num_recv_per_sm, num_warps;
+ 
+@@ -1599,18 +1614,20 @@ void combine_sbo(void* combined_x,
+         num_warps = num_warp_groups * num_warps_per_group;
+     } else {
+         num_warp_groups = ceil_div(num_experts, num_device_sms);
++        EP_HOST_ASSERT(num_warp_groups > 0 and num_warp_groups <= kMaxNumWarps);
+         num_warps_per_group = kMaxNumWarps / num_warp_groups;
+         num_recv_per_sm = ceil_div(num_combined_tokens, num_device_sms);
+-        EP_HOST_ASSERT(num_warp_groups > 0 and num_warps_per_group > 0 and num_recv_per_sm >= 0);
++        EP_HOST_ASSERT(num_recv_per_sm >= 0);
+ 
+-        num_warps = num_warp_groups * num_warps_per_group;
++        // Reduction uses one thread per int4, even if the wait groups use fewer warps.
++        num_warps = max(num_warp_groups * num_warps_per_group, ceil_div(hidden, kWarpSize * kNumElemsPerInt4));
+         num_sms = max(ceil_div(num_experts, num_warp_groups), num_recv_per_sm == 0 ? 1 : ceil_div(num_combined_tokens, num_recv_per_sm));
+     }
+ 
+     // Check workspace
+     auto atomic_clean_flag = reinterpret_cast<int*>(workspace);
+     auto atomic_finish_counter_per_expert = atomic_clean_flag + 1;  // overlop 新增使用
+-    EP_HOST_ASSERT(sizeof(int) <= NUM_WORKSPACE_BYTES);
++    EP_HOST_ASSERT((1 + num_local_experts) * sizeof(int) <= NUM_WORKSPACE_BYTES);
+     EP_HOST_ASSERT(num_topk <= kNumMaxTopk);
+ 
+ #define COMBINE_OVERLOP_LAUNCH_CASE(hidden)                                                     \

@@ -1,0 +1,5321 @@
+[
+  {
+    "path": "ifb/p/test_prof_p/20261205_082152_fMa4FR/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796430623358507395.pt.trace.json.gz",
+    "rank": 0,
+    "base_ns": 1790857026000000000,
+    "steps": [
+      {
+        "step": "execute_context_1(6656)_generation_0(0)",
+        "step_start_us": 5573586127670.883,
+        "host_thread": 400600,
+        "device_idle_ms": 24.054088,
+        "kernels_only_idle_ms": 24.35207,
+        "idle_outside_named_cpu_ms": 4.374471,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 0.578339,
+            "device_idle_overlap_ms": 0.578339
+          },
+          "swa_pages": {
+            "wall_ms": 0.175272,
+            "device_idle_overlap_ms": 0.175272
+          },
+          "page_upload": {
+            "wall_ms": 0.954359,
+            "device_idle_overlap_ms": 0.917521
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 2.728736,
+            "device_idle_overlap_ms": 2.527959
+          },
+          "core_inputs": {
+            "wall_ms": 2.711135,
+            "device_idle_overlap_ms": 2.510357
+          },
+          "pcp_partition": {
+            "wall_ms": 1.507374,
+            "device_idle_overlap_ms": 1.391469
+          },
+          "block_table_writes": {
+            "wall_ms": 0.917707,
+            "device_idle_overlap_ms": 0.879109
+          },
+          "request_add": {
+            "wall_ms": 1.636602,
+            "device_idle_overlap_ms": 1.553489
+          },
+          "request_update": {
+            "wall_ms": 0.011558,
+            "device_idle_overlap_ms": 0.011558
+          },
+          "request_state": {
+            "wall_ms": 0.08183,
+            "device_idle_overlap_ms": 0.08183
+          },
+          "pcp_attention": {
+            "wall_ms": 0.559371,
+            "device_idle_overlap_ms": 0.524329
+          },
+          "attention_metadata": {
+            "wall_ms": 13.557175,
+            "device_idle_overlap_ms": 12.43021
+          },
+          "h2d_host": {
+            "wall_ms": 1.194602,
+            "device_idle_overlap_ms": 1.067694
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 1.356903,
+              "duration_ms": 0.578339
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 2.867239,
+              "duration_ms": 0.175272
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 1.945416,
+              "duration_ms": 0.833212
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.061826,
+              "duration_ms": 0.121147
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 6.182549,
+              "duration_ms": 2.728736
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 6.192629,
+              "duration_ms": 2.711135
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 7.390308,
+              "duration_ms": 1.507374
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 4.975017,
+              "duration_ms": 0.917707
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 3.31936,
+              "duration_ms": 1.636602
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 4.960162,
+              "duration_ms": 0.011558
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 5.905887,
+              "duration_ms": 0.08183
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 8.919889,
+              "duration_ms": 0.559371
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 9.552985,
+              "duration_ms": 13.557175
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 3.775328,
+              "duration_ms": 0.084452
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 4.482672,
+              "duration_ms": 0.068959
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 5.072636,
+              "duration_ms": 0.521036
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.262414,
+              "duration_ms": 0.115848
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.571949,
+              "duration_ms": 0.077125
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.868292,
+              "duration_ms": 0.105146
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.997652,
+              "duration_ms": 0.053751
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 8.066236,
+              "duration_ms": 0.05407
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 8.386772,
+              "duration_ms": 0.064608
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 8.473848,
+              "duration_ms": 0.049605
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 1.507374,
+        "plugin_prepare_excluding_core_inputs_ms": 0.017602,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 5.935804,
+          "device_idle_overlap_ms": 5.578274
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.281825,
+        "h2d_bytes": 145192,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 2.705184,
+            "duration_ms": 0.032359,
+            "correlation": 151,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586130318.313,
+            "start_us": 5573586130376.066
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.145861,
+            "duration_ms": 0.004479,
+            "correlation": 170,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586130796.74,
+            "start_us": 5573586130816.744
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.840541,
+            "duration_ms": 0.026598,
+            "correlation": 211,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586131492.716,
+            "start_us": 5573586131511.424
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.53638,
+            "duration_ms": 0.022119,
+            "correlation": 258,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586132192.463,
+            "start_us": 5573586132207.263
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.572859,
+            "duration_ms": 0.028679,
+            "correlation": 322,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586133226.28,
+            "start_us": 5573586133243.742
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.361019,
+            "duration_ms": 0.024199,
+            "correlation": 373,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586134015.766,
+            "start_us": 5573586134031.901
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.629818,
+            "duration_ms": 0.027399,
+            "correlation": 424,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586134283.62,
+            "start_us": 5573586134300.701
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 7.953018,
+            "duration_ms": 0.030119,
+            "correlation": 489,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586135607.233,
+            "start_us": 5573586135623.9
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.051937,
+            "duration_ms": 0.006239,
+            "correlation": 513,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586135709.609,
+            "start_us": 5573586135722.82
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.120897,
+            "duration_ms": 0.003839,
+            "correlation": 537,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586135776.584,
+            "start_us": 5573586135791.78
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.436696,
+            "duration_ms": 0.022119,
+            "correlation": 587,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586136092.114,
+            "start_us": 5573586136107.579
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.523937,
+            "duration_ms": 0.003839,
+            "correlation": 614,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586136181.025,
+            "start_us": 5573586136194.819
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.621976,
+            "duration_ms": 0.024999,
+            "correlation": 804,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5573586137277.521,
+            "start_us": 5573586137292.858
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 18.708367,
+            "duration_ms": 0.024839,
+            "correlation": 2492,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5573586146362.407,
+            "start_us": 5573586146379.25
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.05487,
+          "device_idle_overlap_ms": 0.051364
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.361235,
+            "duration_ms": 0.546402
+          },
+          {
+            "frame": "dsa_prefill_runner.py(59): _upload",
+            "start_ms": 1.955723,
+            "duration_ms": 0.791288
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 3.696369,
+            "duration_ms": 1.019857
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 4.979477,
+            "duration_ms": 0.879675
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 7.418676,
+            "duration_ms": 0.714741
+          },
+          {
+            "frame": "model_runner.py(1595): prepare_attn",
+            "start_ms": 8.917979,
+            "duration_ms": 0.561533
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 9.649463,
+            "duration_ms": 8.692247
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 9.815168,
+            "duration_ms": 1.33721
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 11.256883,
+            "duration_ms": 1.078877
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 12.392117,
+            "duration_ms": 0.702954
+          },
+          {
+            "frame": "pcp_dspark.py(63): _link_pcp_chunks",
+            "start_ms": 16.354732,
+            "duration_ms": 1.945652
+          },
+          {
+            "frame": "pcp_replay.py(29): _prepare_replay_batch",
+            "start_ms": 18.348338,
+            "duration_ms": 4.761187
+          },
+          {
+            "frame": "model_state.py(485): _prepare_replay_batch",
+            "start_ms": 18.35946,
+            "duration_ms": 4.738059
+          },
+          {
+            "frame": "model_state.py(659): _kept_input_batch",
+            "start_ms": 18.760168,
+            "duration_ms": 0.835545
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 19.708242,
+            "duration_ms": 1.133058
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 21.830915,
+            "duration_ms": 1.122007
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 2.705184,
+            "duration_ms": 0.032359,
+            "correlation": 151,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586130318.313,
+            "start_us": 5573586130376.066
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.145861,
+            "duration_ms": 0.004479,
+            "correlation": 170,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586130796.74,
+            "start_us": 5573586130816.744
+          },
+          {
+            "frame": "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<long>, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+            "start_ms": 3.525981,
+            "duration_ms": 0.002239,
+            "correlation": 185,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573586131173.783,
+            "start_us": 5573586131196.864
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.840541,
+            "duration_ms": 0.026598,
+            "correlation": 211,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586131492.716,
+            "start_us": 5573586131511.424
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 11.049015,
+            "duration_ms": 0.039999,
+            "correlation": 882,
+            "sequence": 2606,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573586138698.743,
+            "start_us": 5573586138719.897
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 12.258133,
+            "duration_ms": 0.039999,
+            "correlation": 972,
+            "sequence": 2607,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573586139909.218,
+            "start_us": 5573586139929.016
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 13.017012,
+            "duration_ms": 0.039679,
+            "correlation": 1040,
+            "sequence": 2608,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5573586140669.866,
+            "start_us": 5573586140687.895
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 13.498132,
+            "duration_ms": 0.039038,
+            "correlation": 1092,
+            "sequence": 2609,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5573586141147.867,
+            "start_us": 5573586141169.015
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 17.229168,
+            "duration_ms": 0.036959,
+            "correlation": 1870,
+            "sequence": 2610,
+            "host_frame": "pcp_dspark.py(63): _link_pcp_chunks",
+            "host_submit_us": 5573586144878.362,
+            "start_us": 5573586144900.051
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 19.392687,
+            "duration_ms": 0.035839,
+            "correlation": 2586,
+            "sequence": 2611,
+            "host_frame": "model_state.py(659): _kept_input_batch",
+            "host_submit_us": 5573586147045.191,
+            "start_us": 5573586147063.569
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 20.764045,
+            "duration_ms": 0.036479,
+            "correlation": 2699,
+            "sequence": 2612,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573586148417.368,
+            "start_us": 5573586148434.928
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 22.852203,
+            "duration_ms": 0.034719,
+            "correlation": 2879,
+            "sequence": 2613,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573586150502.978,
+            "start_us": 5573586150523.086
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 24.505161,
+            "duration_ms": 0.044959,
+            "correlation": 3025,
+            "sequence": 2614,
+            "host_frame": "model_runner.py(1763): execute_model",
+            "host_submit_us": 5573586152156.325,
+            "start_us": 5573586152176.044
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 25.122921,
+            "duration_ms": 0.044319,
+            "correlation": 3082,
+            "sequence": 2615,
+            "host_frame": "model_runner.py(1763): execute_model",
+            "host_submit_us": 5573586152774.773,
+            "start_us": 5573586152793.804
+          }
+        ]
+      },
+      {
+        "step": "execute_context_5(32768)_generation_0(0)",
+        "step_start_us": 5573586601230.301,
+        "host_thread": 400600,
+        "device_idle_ms": 20.804705,
+        "kernels_only_idle_ms": 21.080611,
+        "idle_outside_named_cpu_ms": 0.709523,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 2.849754,
+            "device_idle_overlap_ms": 2.849754
+          },
+          "swa_pages": {
+            "wall_ms": 0.660522,
+            "device_idle_overlap_ms": 0.660522
+          },
+          "page_upload": {
+            "wall_ms": 0.448991,
+            "device_idle_overlap_ms": 0.414873
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 4.07783,
+            "device_idle_overlap_ms": 3.846293
+          },
+          "core_inputs": {
+            "wall_ms": 3.474104,
+            "device_idle_overlap_ms": 3.264205
+          },
+          "pcp_partition": {
+            "wall_ms": 2.546383,
+            "device_idle_overlap_ms": 2.412557
+          },
+          "block_table_writes": {
+            "wall_ms": 2.524481,
+            "device_idle_overlap_ms": 2.479164
+          },
+          "request_add": {
+            "wall_ms": 2.363133,
+            "device_idle_overlap_ms": 2.236022
+          },
+          "request_update": {
+            "wall_ms": 0.010751,
+            "device_idle_overlap_ms": 0.010751
+          },
+          "request_state": {
+            "wall_ms": 0.060303,
+            "device_idle_overlap_ms": 0.060303
+          },
+          "pcp_attention": {
+            "wall_ms": 0.507844,
+            "device_idle_overlap_ms": 0.472527
+          },
+          "attention_metadata": {
+            "wall_ms": 12.777068,
+            "device_idle_overlap_ms": 7.064972
+          },
+          "h2d_host": {
+            "wall_ms": 2.765547,
+            "device_idle_overlap_ms": 2.639431
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 0.088643,
+              "duration_ms": 2.849754
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 3.302288,
+              "duration_ms": 0.660522
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 2.948559,
+              "duration_ms": 0.284395
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.994303,
+              "duration_ms": 0.164597
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 9.583761,
+              "duration_ms": 4.07783
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 9.586237,
+              "duration_ms": 3.474104
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 10.494386,
+              "duration_ms": 2.546383
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 6.725431,
+              "duration_ms": 2.524481
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 4.3473,
+              "duration_ms": 2.363133
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 6.71313,
+              "duration_ms": 0.010751
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 9.257524,
+              "duration_ms": 0.060303
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 13.668031,
+              "duration_ms": 0.507844
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 14.222932,
+              "duration_ms": 21.182807
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 5.484871,
+              "duration_ms": 0.085625
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.280176,
+              "duration_ms": 0.075562
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.858372,
+              "duration_ms": 2.091736
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.639788,
+              "duration_ms": 0.089334
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.834138,
+              "duration_ms": 0.060104
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.035367,
+              "duration_ms": 0.138649
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.203671,
+              "duration_ms": 0.065607
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.290503,
+              "duration_ms": 0.048763
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.572838,
+              "duration_ms": 0.06389
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.65888,
+              "duration_ms": 0.046277
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 2.546383,
+        "plugin_prepare_excluding_core_inputs_ms": 0.603727,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 9.544342,
+          "device_idle_overlap_ms": 9.105061
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.275906,
+        "h2d_bytes": 681440,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.173367,
+            "duration_ms": 0.030119,
+            "correlation": 58625,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586604383.026,
+            "start_us": 5573586604403.668
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.128125,
+            "duration_ms": 0.003999,
+            "correlation": 58644,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586605345.601,
+            "start_us": 5573586605358.426
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.553203,
+            "duration_ms": 0.024199,
+            "correlation": 58733,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586606766.83,
+            "start_us": 5573586606783.504
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.339923,
+            "duration_ms": 0.022759,
+            "correlation": 58780,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586607555.089,
+            "start_us": 5573586607570.224
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.93336,
+            "duration_ms": 0.028519,
+            "correlation": 58844,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586610147.843,
+            "start_us": 5573586610163.661
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.71352,
+            "duration_ms": 0.023079,
+            "correlation": 58895,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586610927.099,
+            "start_us": 5573586610943.82
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.880079,
+            "duration_ms": 0.020999,
+            "correlation": 58946,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586611096.241,
+            "start_us": 5573586611110.38
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.154957,
+            "duration_ms": 0.036359,
+            "correlation": 59011,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586613368.151,
+            "start_us": 5573586613385.258
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.269877,
+            "duration_ms": 0.014079,
+            "correlation": 59035,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586613487.989,
+            "start_us": 5573586613500.178
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.339638,
+            "duration_ms": 0.005279,
+            "correlation": 59059,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586613557.038,
+            "start_us": 5573586613569.938
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.624397,
+            "duration_ms": 0.020359,
+            "correlation": 59109,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586613840.0,
+            "start_us": 5573586613854.698
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.705237,
+            "duration_ms": 0.004479,
+            "correlation": 59136,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573586613921.75,
+            "start_us": 5573586613935.538
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.630477,
+            "duration_ms": 0.021639,
+            "correlation": 59280,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586614846.255,
+            "start_us": 5573586614860.777
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.283115,
+            "duration_ms": 0.020039,
+            "correlation": 59345,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5573586615500.061,
+            "start_us": 5573586615513.416
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.113647,
+          "device_idle_overlap_ms": 0.056393
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 0.091877,
+            "duration_ms": 0.546821
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 0.656531,
+            "duration_ms": 0.536688
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.212727,
+            "duration_ms": 0.554834
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.801329,
+            "duration_ms": 0.534972
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 2.352798,
+            "duration_ms": 0.544031
+          },
+          {
+            "frame": "dsa_prefill_runner.py(89): _add_swa_pages",
+            "start_ms": 3.287415,
+            "duration_ms": 0.977427
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 5.418469,
+            "duration_ms": 1.099741
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 6.727104,
+            "duration_ms": 2.476728
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 10.511502,
+            "duration_ms": 1.842989
+          },
+          {
+            "frame": "model_runner.py(1595): prepare_attn",
+            "start_ms": 13.666775,
+            "duration_ms": 0.509364
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 14.303029,
+            "duration_ms": 14.876897
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 14.418638,
+            "duration_ms": 1.094968
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 15.589494,
+            "duration_ms": 1.003287
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 16.649859,
+            "duration_ms": 0.610943
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.173367,
+            "duration_ms": 0.030119,
+            "correlation": 58625,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586604383.026,
+            "start_us": 5573586604403.668
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.128125,
+            "duration_ms": 0.003999,
+            "correlation": 58644,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573586605345.601,
+            "start_us": 5573586605358.426
+          },
+          {
+            "frame": "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<long>, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+            "start_ms": 4.491604,
+            "duration_ms": 0.002399,
+            "correlation": 58659,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573586605701.644,
+            "start_us": 5573586605721.905
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 4.740884,
+            "duration_ms": 0.002559,
+            "correlation": 58671,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573586605956.213,
+            "start_us": 5573586605971.185
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 15.431435,
+            "duration_ms": 3.055036,
+            "correlation": 59423,
+            "sequence": 2704,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573586616640.599,
+            "start_us": 5573586616661.735
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 18.551911,
+            "duration_ms": 1.041598,
+            "correlation": 59513,
+            "sequence": 2705,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573586617735.673,
+            "start_us": 5573586619782.212
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 19.631271,
+            "duration_ms": 0.649279,
+            "correlation": 59581,
+            "sequence": 2706,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5573586618401.888,
+            "start_us": 5573586620861.571
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 20.306311,
+            "duration_ms": 0.413918,
+            "correlation": 59633,
+            "sequence": 2707,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5573586618848.57,
+            "start_us": 5573586621536.611
+          }
+        ]
+      },
+      {
+        "step": "execute_context_6(32768)_generation_0(0)",
+        "step_start_us": 5573587405966.542,
+        "host_thread": 400600,
+        "device_idle_ms": 18.662765,
+        "kernels_only_idle_ms": 18.962191,
+        "idle_outside_named_cpu_ms": 0.805064,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 3.396878,
+            "device_idle_overlap_ms": 3.396878
+          },
+          "swa_pages": {
+            "wall_ms": 0.687747,
+            "device_idle_overlap_ms": 0.687747
+          },
+          "page_upload": {
+            "wall_ms": 0.787326,
+            "device_idle_overlap_ms": 0.748408
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 4.788648,
+            "device_idle_overlap_ms": 4.545592
+          },
+          "core_inputs": {
+            "wall_ms": 3.877241,
+            "device_idle_overlap_ms": 3.655344
+          },
+          "pcp_partition": {
+            "wall_ms": 2.87527,
+            "device_idle_overlap_ms": 2.735845
+          },
+          "block_table_writes": {
+            "wall_ms": 2.474547,
+            "device_idle_overlap_ms": 2.426028
+          },
+          "request_add": {
+            "wall_ms": 2.605765,
+            "device_idle_overlap_ms": 2.472734
+          },
+          "request_update": {
+            "wall_ms": 0.074938,
+            "device_idle_overlap_ms": 0.074938
+          },
+          "request_state": {
+            "wall_ms": 0.068718,
+            "device_idle_overlap_ms": 0.068718
+          },
+          "pcp_attention": {
+            "wall_ms": 0.56245,
+            "device_idle_overlap_ms": 0.525762
+          },
+          "attention_metadata": {
+            "wall_ms": 10.738852,
+            "device_idle_overlap_ms": 2.910895
+          },
+          "h2d_host": {
+            "wall_ms": 2.741277,
+            "device_idle_overlap_ms": 2.604106
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 0.100421,
+              "duration_ms": 3.396878
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 4.186006,
+              "duration_ms": 0.687747
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.510742,
+              "duration_ms": 0.618486
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 4.910145,
+              "duration_ms": 0.16884
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 10.84681,
+              "duration_ms": 4.788648
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 10.850307,
+              "duration_ms": 3.877241
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 11.826955,
+              "duration_ms": 2.87527
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 7.981887,
+              "duration_ms": 2.474547
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 5.296696,
+              "duration_ms": 2.605765
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 7.904959,
+              "duration_ms": 0.074938
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 10.464306,
+              "duration_ms": 0.068718
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 15.64232,
+              "duration_ms": 0.56245
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 16.261148,
+              "duration_ms": 22.859744
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.582604,
+              "duration_ms": 0.0971
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.436492,
+              "duration_ms": 0.083066
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 8.105124,
+              "duration_ms": 2.034374
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 10.915399,
+              "duration_ms": 0.10126
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 11.138484,
+              "duration_ms": 0.060939
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.61404,
+              "duration_ms": 0.142731
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.789438,
+              "duration_ms": 0.063397
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.880834,
+              "duration_ms": 0.055304
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 14.209029,
+              "duration_ms": 0.059116
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 14.288196,
+              "duration_ms": 0.043989
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 2.875269,
+        "plugin_prepare_excluding_core_inputs_ms": 0.911407,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 10.575066,
+          "device_idle_overlap_ms": 10.113772
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.299426,
+        "h2d_bytes": 683392,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.057689,
+            "duration_ms": 0.034759,
+            "correlation": 146856,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573587410001.633,
+            "start_us": 5573587410024.231
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.047489,
+            "duration_ms": 0.004159,
+            "correlation": 146875,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573587411002.153,
+            "start_us": 5573587411014.031
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.658807,
+            "duration_ms": 0.027079,
+            "correlation": 146964,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587412607.485,
+            "start_us": 5573587412625.349
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 7.501206,
+            "duration_ms": 0.025959,
+            "correlation": 147011,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587413452.422,
+            "start_us": 5573587413467.748
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.119124,
+            "duration_ms": 0.031399,
+            "correlation": 147075,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587416067.137,
+            "start_us": 5573587416085.666
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.997683,
+            "duration_ms": 0.026439,
+            "correlation": 147126,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587416948.087,
+            "start_us": 5573587416964.225
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 11.185363,
+            "duration_ms": 0.022279,
+            "correlation": 147177,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587417137.959,
+            "start_us": 5573587417151.905
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.738,
+            "duration_ms": 0.038599,
+            "correlation": 147242,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587419686.779,
+            "start_us": 5573587419704.542
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.855,
+            "duration_ms": 0.014559,
+            "correlation": 147266,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587419809.15,
+            "start_us": 5573587419821.542
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.93676,
+            "duration_ms": 0.005279,
+            "correlation": 147290,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587419886.33,
+            "start_us": 5573587419903.302
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.254,
+            "duration_ms": 0.021959,
+            "correlation": 147340,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587420205.853,
+            "start_us": 5573587420220.542
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.33324,
+            "duration_ms": 0.003839,
+            "correlation": 147367,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573587420286.442,
+            "start_us": 5573587420299.782
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 15.603599,
+            "duration_ms": 0.021159,
+            "correlation": 147511,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573587421556.474,
+            "start_us": 5573587421570.141
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 16.330798,
+            "duration_ms": 0.021959,
+            "correlation": 147576,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5573587422282.343,
+            "start_us": 5573587422297.34
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.106232,
+          "device_idle_overlap_ms": 0.027164
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 0.104098,
+            "duration_ms": 0.548552
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 0.669123,
+            "duration_ms": 0.541079
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.230755,
+            "duration_ms": 0.53501
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.805089,
+            "duration_ms": 0.538495
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 2.361003,
+            "duration_ms": 0.538759
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 2.917126,
+            "duration_ms": 0.527904
+          },
+          {
+            "frame": "dsa_prefill_runner.py(59): _upload",
+            "start_ms": 3.52277,
+            "duration_ms": 0.582302
+          },
+          {
+            "frame": "dsa_prefill_runner.py(89): _add_swa_pages",
+            "start_ms": 4.168313,
+            "duration_ms": 1.019079
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 6.508164,
+            "duration_ms": 1.173786
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 7.983736,
+            "duration_ms": 2.422542
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 11.848345,
+            "duration_ms": 2.101916
+          },
+          {
+            "frame": "dsa_prefill_pages.py(173): page_ids",
+            "start_ms": 14.784486,
+            "duration_ms": 0.748314
+          },
+          {
+            "frame": "model_runner.py(1595): prepare_attn",
+            "start_ms": 15.641185,
+            "duration_ms": 0.563806
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 16.355007,
+            "duration_ms": 16.131201
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 16.503666,
+            "duration_ms": 1.23158
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 17.8215,
+            "duration_ms": 1.063201
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 18.939862,
+            "duration_ms": 0.631439
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.057689,
+            "duration_ms": 0.034759,
+            "correlation": 146856,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573587410001.633,
+            "start_us": 5573587410024.231
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.047489,
+            "duration_ms": 0.004159,
+            "correlation": 146875,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573587411002.153,
+            "start_us": 5573587411014.031
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.453528,
+            "duration_ms": 0.002719,
+            "correlation": 146890,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573587411399.469,
+            "start_us": 5573587411420.07
+          },
+          {
+            "frame": "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<long>, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+            "start_ms": 5.722648,
+            "duration_ms": 0.002399,
+            "correlation": 146902,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573587411673.274,
+            "start_us": 5573587411689.19
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 17.642797,
+            "duration_ms": 4.999674,
+            "correlation": 147654,
+            "sequence": 2821,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573587423589.57,
+            "start_us": 5573587423609.339
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 22.707272,
+            "duration_ms": 1.114238,
+            "correlation": 147744,
+            "sequence": 2822,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573587424752.24,
+            "start_us": 5573587428673.814
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 23.859271,
+            "duration_ms": 0.730398,
+            "correlation": 147812,
+            "sequence": 2823,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5573587425447.101,
+            "start_us": 5573587429825.813
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 24.61527,
+            "duration_ms": 0.503039,
+            "correlation": 147864,
+            "sequence": 2824,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5573587425891.377,
+            "start_us": 5573587430581.812
+          }
+        ]
+      },
+      {
+        "step": "execute_context_6(32768)_generation_0(0)",
+        "step_start_us": 5573588207513.688,
+        "host_thread": 400600,
+        "device_idle_ms": 21.059709,
+        "kernels_only_idle_ms": 21.362496,
+        "idle_outside_named_cpu_ms": 0.879703,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 3.547061,
+            "device_idle_overlap_ms": 3.547061
+          },
+          "swa_pages": {
+            "wall_ms": 0.690356,
+            "device_idle_overlap_ms": 0.690356
+          },
+          "page_upload": {
+            "wall_ms": 0.752278,
+            "device_idle_overlap_ms": 0.71624
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 4.982103,
+            "device_idle_overlap_ms": 4.736167
+          },
+          "core_inputs": {
+            "wall_ms": 4.104041,
+            "device_idle_overlap_ms": 3.883425
+          },
+          "pcp_partition": {
+            "wall_ms": 3.023135,
+            "device_idle_overlap_ms": 2.882108
+          },
+          "block_table_writes": {
+            "wall_ms": 2.777205,
+            "device_idle_overlap_ms": 2.729487
+          },
+          "request_add": {
+            "wall_ms": 2.822774,
+            "device_idle_overlap_ms": 2.691503
+          },
+          "request_update": {
+            "wall_ms": 0.090462,
+            "device_idle_overlap_ms": 0.090462
+          },
+          "request_state": {
+            "wall_ms": 0.076286,
+            "device_idle_overlap_ms": 0.076286
+          },
+          "pcp_attention": {
+            "wall_ms": 0.545349,
+            "device_idle_overlap_ms": 0.508393
+          },
+          "attention_metadata": {
+            "wall_ms": 9.827464,
+            "device_idle_overlap_ms": 4.394051
+          },
+          "h2d_host": {
+            "wall_ms": 3.030569,
+            "device_idle_overlap_ms": 2.889978
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 0.102542,
+              "duration_ms": 3.547061
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 4.287827,
+              "duration_ms": 0.690356
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.662552,
+              "duration_ms": 0.552231
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 5.015805,
+              "duration_ms": 0.200047
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 11.582002,
+              "duration_ms": 4.982103
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 11.585469,
+              "duration_ms": 4.104041
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 12.639972,
+              "duration_ms": 3.023135
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 8.360192,
+              "duration_ms": 2.777205
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 5.441589,
+              "duration_ms": 2.822774
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 8.267587,
+              "duration_ms": 0.090462
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 11.146147,
+              "duration_ms": 0.076286
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 16.570768,
+              "duration_ms": 0.545349
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 17.172536,
+              "duration_ms": 23.900042
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.781385,
+              "duration_ms": 0.102104
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.747864,
+              "duration_ms": 0.087642
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 8.503682,
+              "duration_ms": 2.256298
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 11.643414,
+              "duration_ms": 0.102952
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 11.856383,
+              "duration_ms": 0.062449
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 14.455497,
+              "duration_ms": 0.1675
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 14.656007,
+              "duration_ms": 0.083891
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 14.763824,
+              "duration_ms": 0.055433
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 15.127283,
+              "duration_ms": 0.064959
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 15.214004,
+              "duration_ms": 0.047343
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 3.023135,
+        "plugin_prepare_excluding_core_inputs_ms": 0.878062,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 11.294179,
+          "device_idle_overlap_ms": 10.832298
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.302786,
+        "h2d_bytes": 682688,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.148288,
+            "duration_ms": 0.032039,
+            "correlation": 238167,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573588211640.284,
+            "start_us": 5573588211661.977
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.166088,
+            "duration_ms": 0.003999,
+            "correlation": 238186,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573588212664.399,
+            "start_us": 5573588212679.776
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.860927,
+            "duration_ms": 0.027399,
+            "correlation": 238275,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588214356.736,
+            "start_us": 5573588214374.615
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 7.817405,
+            "duration_ms": 0.024839,
+            "correlation": 238322,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588215316.076,
+            "start_us": 5573588215331.094
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.735482,
+            "duration_ms": 0.033639,
+            "correlation": 238386,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588218230.87,
+            "start_us": 5573588218249.171
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 11.727962,
+            "duration_ms": 0.025319,
+            "correlation": 238437,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588219225.083,
+            "start_us": 5573588219241.65
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 11.904441,
+            "duration_ms": 0.021799,
+            "correlation": 238488,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588219403.451,
+            "start_us": 5573588219418.13
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.596439,
+            "duration_ms": 0.040679,
+            "correlation": 238553,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588222091.967,
+            "start_us": 5573588222110.128
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.738879,
+            "duration_ms": 0.014399,
+            "correlation": 238577,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588222237.322,
+            "start_us": 5573588222252.567
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.818719,
+            "duration_ms": 0.005119,
+            "correlation": 238601,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588222317.09,
+            "start_us": 5573588222332.407
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 15.177719,
+            "duration_ms": 0.021959,
+            "correlation": 238651,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588222676.648,
+            "start_us": 5573588222691.407
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 15.261599,
+            "duration_ms": 0.003999,
+            "correlation": 238678,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573588222761.146,
+            "start_us": 5573588222775.287
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 16.525237,
+            "duration_ms": 0.025319,
+            "correlation": 238822,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573588224020.964,
+            "start_us": 5573588224038.926
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 17.250677,
+            "duration_ms": 0.022279,
+            "correlation": 238887,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5573588224748.88,
+            "start_us": 5573588224764.365
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.075917,
+          "device_idle_overlap_ms": 0.025528
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 0.106475,
+            "duration_ms": 0.62206
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 0.746463,
+            "duration_ms": 0.543722
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.308199,
+            "duration_ms": 0.613035
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.961626,
+            "duration_ms": 0.542604
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 2.522092,
+            "duration_ms": 0.536585
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 3.076095,
+            "duration_ms": 0.529389
+          },
+          {
+            "frame": "dsa_prefill_runner.py(59): _upload",
+            "start_ms": 3.674426,
+            "duration_ms": 0.517388
+          },
+          {
+            "frame": "dsa_prefill_runner.py(89): _add_swa_pages",
+            "start_ms": 4.272096,
+            "duration_ms": 1.052794
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 6.709857,
+            "duration_ms": 1.324547
+          },
+          {
+            "frame": "buffer_utils.py(204): apply_write",
+            "start_ms": 7.15513,
+            "duration_ms": 0.541786
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 8.362975,
+            "duration_ms": 2.711951
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 12.660154,
+            "duration_ms": 2.173287
+          },
+          {
+            "frame": "dsa_prefill_pages.py(173): page_ids",
+            "start_ms": 15.755422,
+            "duration_ms": 0.678596
+          },
+          {
+            "frame": "model_runner.py(1595): prepare_attn",
+            "start_ms": 16.569619,
+            "duration_ms": 0.546742
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 17.277857,
+            "duration_ms": 17.154757
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 17.453212,
+            "duration_ms": 1.328071
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 18.865091,
+            "duration_ms": 1.186254
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 20.108569,
+            "duration_ms": 0.762659
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.148288,
+            "duration_ms": 0.032039,
+            "correlation": 238167,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573588211640.284,
+            "start_us": 5573588211661.977
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.166088,
+            "duration_ms": 0.003999,
+            "correlation": 238186,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573588212664.399,
+            "start_us": 5573588212679.776
+          },
+          {
+            "frame": "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<long>, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+            "start_ms": 5.622048,
+            "duration_ms": 0.002399,
+            "correlation": 238201,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573588213113.852,
+            "start_us": 5573588213135.736
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.903008,
+            "duration_ms": 0.002879,
+            "correlation": 238213,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573588213399.536,
+            "start_us": 5573588213416.696
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 18.692115,
+            "duration_ms": 2.726876,
+            "correlation": 238965,
+            "sequence": 2919,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573588226183.986,
+            "start_us": 5573588226205.804
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 21.484433,
+            "duration_ms": 1.155198,
+            "correlation": 239055,
+            "sequence": 2920,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573588227468.927,
+            "start_us": 5573588228998.121
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 22.677712,
+            "duration_ms": 0.673118,
+            "correlation": 239123,
+            "sequence": 2921,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5573588228269.186,
+            "start_us": 5573588230191.4
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 23.376591,
+            "duration_ms": 0.499679,
+            "correlation": 239175,
+            "sequence": 2922,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5573588228815.712,
+            "start_us": 5573588230890.279
+          }
+        ]
+      },
+      {
+        "step": "execute_context_6(32768)_generation_0(0)",
+        "step_start_us": 5573588999772.682,
+        "host_thread": 400600,
+        "device_idle_ms": 17.670138,
+        "kernels_only_idle_ms": 17.948124,
+        "idle_outside_named_cpu_ms": 0.784545,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 3.363873,
+            "device_idle_overlap_ms": 3.363873
+          },
+          "swa_pages": {
+            "wall_ms": 0.671117,
+            "device_idle_overlap_ms": 0.671117
+          },
+          "page_upload": {
+            "wall_ms": 0.718417,
+            "device_idle_overlap_ms": 0.685899
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 4.509174,
+            "device_idle_overlap_ms": 4.27316
+          },
+          "core_inputs": {
+            "wall_ms": 3.772533,
+            "device_idle_overlap_ms": 3.557839
+          },
+          "pcp_partition": {
+            "wall_ms": 2.812413,
+            "device_idle_overlap_ms": 2.674109
+          },
+          "block_table_writes": {
+            "wall_ms": 2.582156,
+            "device_idle_overlap_ms": 2.532998
+          },
+          "request_add": {
+            "wall_ms": 2.391445,
+            "device_idle_overlap_ms": 2.255373
+          },
+          "request_update": {
+            "wall_ms": 0.071641,
+            "device_idle_overlap_ms": 0.071641
+          },
+          "request_state": {
+            "wall_ms": 0.066845,
+            "device_idle_overlap_ms": 0.066845
+          },
+          "pcp_attention": {
+            "wall_ms": 0.514799,
+            "device_idle_overlap_ms": 0.47902
+          },
+          "attention_metadata": {
+            "wall_ms": 11.316172,
+            "device_idle_overlap_ms": 2.485667
+          },
+          "h2d_host": {
+            "wall_ms": 2.815848,
+            "device_idle_overlap_ms": 2.690889
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 0.096898,
+              "duration_ms": 3.363873
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 4.079772,
+              "duration_ms": 0.671117
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.472178,
+              "duration_ms": 0.547261
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 4.78723,
+              "duration_ms": 0.171156
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 10.602652,
+              "duration_ms": 4.509174
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 10.605604,
+              "duration_ms": 3.772533
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 11.541896,
+              "duration_ms": 2.812413
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 7.641919,
+              "duration_ms": 2.582156
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 5.173812,
+              "duration_ms": 2.391445
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 7.568467,
+              "duration_ms": 0.071641
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 10.232304,
+              "duration_ms": 0.066845
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 15.118946,
+              "duration_ms": 0.514799
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 15.683828,
+              "duration_ms": 23.511723
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.29407,
+              "duration_ms": 0.083263
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.118284,
+              "duration_ms": 0.085902
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.763669,
+              "duration_ms": 2.141466
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 10.656774,
+              "duration_ms": 0.089735
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 10.854623,
+              "duration_ms": 0.059372
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.321433,
+              "duration_ms": 0.144017
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.497778,
+              "duration_ms": 0.060993
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.579613,
+              "duration_ms": 0.047713
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.876596,
+              "duration_ms": 0.059597
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.95813,
+              "duration_ms": 0.04379
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 2.812413,
+        "plugin_prepare_excluding_core_inputs_ms": 0.736641,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 10.13606,
+          "device_idle_overlap_ms": 9.679036
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.277986,
+        "h2d_bytes": 682624,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.957653,
+            "duration_ms": 0.028679,
+            "correlation": 329366,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573589003708.951,
+            "start_us": 5573589003730.335
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.926332,
+            "duration_ms": 0.003839,
+            "correlation": 329385,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573589004684.124,
+            "start_us": 5573589004699.014
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.361011,
+            "duration_ms": 0.023079,
+            "correlation": 329474,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589006118.237,
+            "start_us": 5573589006133.692
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 7.18933,
+            "duration_ms": 0.022279,
+            "correlation": 329521,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589006947.792,
+            "start_us": 5573589006962.012
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.884367,
+            "duration_ms": 0.032199,
+            "correlation": 329585,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589009641.697,
+            "start_us": 5573589009657.049
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.732046,
+            "duration_ms": 0.022119,
+            "correlation": 329636,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589010490.533,
+            "start_us": 5573589010504.728
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.900206,
+            "duration_ms": 0.021639,
+            "correlation": 329687,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589010658.616,
+            "start_us": 5573589010672.888
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.445164,
+            "duration_ms": 0.036519,
+            "correlation": 329752,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589013200.827,
+            "start_us": 5573589013217.846
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.559444,
+            "duration_ms": 0.014079,
+            "correlation": 329776,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589013320.155,
+            "start_us": 5573589013332.126
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.628084,
+            "duration_ms": 0.005279,
+            "correlation": 329800,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589013387.6,
+            "start_us": 5573589013400.766
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.921804,
+            "duration_ms": 0.022759,
+            "correlation": 329850,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589013680.402,
+            "start_us": 5573589013694.485
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.002163,
+            "duration_ms": 0.003999,
+            "correlation": 329877,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5573589013761.314,
+            "start_us": 5573589013774.845
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 15.080362,
+            "duration_ms": 0.021319,
+            "correlation": 330021,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573589014838.597,
+            "start_us": 5573589014853.044
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 15.747883,
+            "duration_ms": 0.020199,
+            "correlation": 330086,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5573589015506.33,
+            "start_us": 5573589015520.564
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.121775,
+          "device_idle_overlap_ms": 0.010911
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 0.100292,
+            "duration_ms": 0.542348
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 0.656907,
+            "duration_ms": 0.53849
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.211937,
+            "duration_ms": 0.53889
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 1.775178,
+            "duration_ms": 0.539899
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 2.331736,
+            "duration_ms": 0.539346
+          },
+          {
+            "frame": "dsa_prefill_pages.py(81): _request_pages",
+            "start_ms": 2.887764,
+            "duration_ms": 0.531458
+          },
+          {
+            "frame": "dsa_prefill_runner.py(59): _upload",
+            "start_ms": 3.484013,
+            "duration_ms": 0.512949
+          },
+          {
+            "frame": "dsa_prefill_runner.py(89): _add_swa_pages",
+            "start_ms": 4.057776,
+            "duration_ms": 1.010375
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 6.222513,
+            "duration_ms": 1.143778
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 7.643999,
+            "duration_ms": 2.531327
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 11.56021,
+            "duration_ms": 2.080026
+          },
+          {
+            "frame": "dsa_prefill_pages.py(173): page_ids",
+            "start_ms": 14.431526,
+            "duration_ms": 0.5792
+          },
+          {
+            "frame": "model_runner.py(1595): prepare_attn",
+            "start_ms": 15.117999,
+            "duration_ms": 0.515952
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 15.769063,
+            "duration_ms": 16.535737
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 15.898859,
+            "duration_ms": 1.134766
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 17.119653,
+            "duration_ms": 1.01462
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 18.184847,
+            "duration_ms": 0.613203
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.957653,
+            "duration_ms": 0.028679,
+            "correlation": 329366,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573589003708.951,
+            "start_us": 5573589003730.335
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.926332,
+            "duration_ms": 0.003839,
+            "correlation": 329385,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5573589004684.124,
+            "start_us": 5573589004699.014
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.326611,
+            "duration_ms": 0.002719,
+            "correlation": 329400,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573589005079.68,
+            "start_us": 5573589005099.293
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.561331,
+            "duration_ms": 0.002399,
+            "correlation": 329412,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5573589005320.646,
+            "start_us": 5573589005334.013
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 16.947401,
+            "duration_ms": 5.954393,
+            "correlation": 330164,
+            "sequence": 3017,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573589016698.48,
+            "start_us": 5573589016720.083
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 22.967716,
+            "duration_ms": 1.147518,
+            "correlation": 330254,
+            "sequence": 3018,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5573589017808.66,
+            "start_us": 5573589022740.397
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 24.152354,
+            "duration_ms": 0.691198,
+            "correlation": 330322,
+            "sequence": 3019,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5573589018485.938,
+            "start_us": 5573589023925.036
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 24.869313,
+            "duration_ms": 0.506879,
+            "correlation": 330374,
+            "sequence": 3020,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5573589018936.145,
+            "start_us": 5573589024641.995
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "path": "ifb/p/test_prof_p/20261206_134918_9FHgbQ/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796536678590773636.pt.trace.json.gz",
+    "rank": 0,
+    "base_ns": 1790857026000000000,
+    "steps": [
+      {
+        "step": "execute_context_1(6656)_generation_0(0)",
+        "step_start_us": 5679641886108.085,
+        "host_thread": 27034,
+        "device_idle_ms": 23.842119,
+        "kernels_only_idle_ms": 24.12866,
+        "idle_outside_named_cpu_ms": 4.345116,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 0.50458,
+            "device_idle_overlap_ms": 0.50458
+          },
+          "swa_pages": {
+            "wall_ms": 0.146867,
+            "device_idle_overlap_ms": 0.146867
+          },
+          "page_upload": {
+            "wall_ms": 1.874283,
+            "device_idle_overlap_ms": 1.826126
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 2.680089,
+            "device_idle_overlap_ms": 2.496912
+          },
+          "core_inputs": {
+            "wall_ms": 2.665909,
+            "device_idle_overlap_ms": 2.482732
+          },
+          "pcp_partition": {
+            "wall_ms": 1.674698,
+            "device_idle_overlap_ms": 1.566873
+          },
+          "block_table_writes": {
+            "wall_ms": 0.717246,
+            "device_idle_overlap_ms": 0.683488
+          },
+          "request_add": {
+            "wall_ms": 2.365255,
+            "device_idle_overlap_ms": 2.292781
+          },
+          "request_update": {
+            "wall_ms": 0.018279,
+            "device_idle_overlap_ms": 0.018279
+          },
+          "request_state": {
+            "wall_ms": 0.076829,
+            "device_idle_overlap_ms": 0.076829
+          },
+          "pcp_attention": {
+            "wall_ms": 0.666628,
+            "device_idle_overlap_ms": 0.633512
+          },
+          "attention_metadata": {
+            "wall_ms": 12.873964,
+            "device_idle_overlap_ms": 10.817628
+          },
+          "h2d_host": {
+            "wall_ms": 1.01004,
+            "device_idle_overlap_ms": 0.909372
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 1.797976,
+              "duration_ms": 0.50458
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 4.150101,
+              "duration_ms": 0.146867
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 2.311616,
+              "duration_ms": 1.755996
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 4.312308,
+              "duration_ms": 0.118287
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 7.913609,
+              "duration_ms": 2.680089
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 7.921749,
+              "duration_ms": 2.665909
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 8.90786,
+              "duration_ms": 1.674698
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 6.951817,
+              "duration_ms": 0.717246
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 4.562823,
+              "duration_ms": 2.365255
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 6.930988,
+              "duration_ms": 0.018279
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 7.680193,
+              "duration_ms": 0.076829
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 10.599567,
+              "duration_ms": 0.666628
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 11.339433,
+              "duration_ms": 12.873964
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 5.866068,
+              "duration_ms": 0.077848
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.523455,
+              "duration_ms": 0.057979
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.029886,
+              "duration_ms": 0.404482
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.978438,
+              "duration_ms": 0.098528
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 8.220393,
+              "duration_ms": 0.063819
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.337472,
+              "duration_ms": 0.089488
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.448659,
+              "duration_ms": 0.060849
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.525558,
+              "duration_ms": 0.043009
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 10.084657,
+              "duration_ms": 0.066049
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 10.173106,
+              "duration_ms": 0.047989
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 1.674698,
+        "plugin_prepare_excluding_core_inputs_ms": 0.01418,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 6.524326,
+          "device_idle_overlap_ms": 6.201802
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.267666,
+        "h2d_bytes": 145192,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.632234,
+            "duration_ms": 0.043679,
+            "correlation": 140,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679641889650.707,
+            "start_us": 5679641889740.319
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.401352,
+            "duration_ms": 0.004479,
+            "correlation": 159,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679641890483.641,
+            "start_us": 5679641890509.437
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.927751,
+            "duration_ms": 0.024159,
+            "correlation": 200,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641892017.092,
+            "start_us": 5679641892035.836
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.56935,
+            "duration_ms": 0.020479,
+            "correlation": 247,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641892663.73,
+            "start_us": 5679641892677.435
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 7.41751,
+            "duration_ms": 0.025759,
+            "correlation": 311,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641893510.014,
+            "start_us": 5679641893525.595
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.064869,
+            "duration_ms": 0.020639,
+            "correlation": 362,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641894159.021,
+            "start_us": 5679641894172.954
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.270149,
+            "duration_ms": 0.023039,
+            "correlation": 413,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641894361.907,
+            "start_us": 5679641894378.234
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.410468,
+            "duration_ms": 0.025919,
+            "correlation": 478,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641895501.805,
+            "start_us": 5679641895518.553
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.510788,
+            "duration_ms": 0.005599,
+            "correlation": 502,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641895600.584,
+            "start_us": 5679641895618.873
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.569508,
+            "duration_ms": 0.003839,
+            "correlation": 526,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641895665.882,
+            "start_us": 5679641895677.593
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.138947,
+            "duration_ms": 0.020159,
+            "correlation": 576,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641896233.341,
+            "start_us": 5679641896247.032
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.222307,
+            "duration_ms": 0.003679,
+            "correlation": 603,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641896318.48,
+            "start_us": 5679641896330.392
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 11.407106,
+            "duration_ms": 0.023839,
+            "correlation": 793,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5679641897499.427,
+            "start_us": 5679641897515.191
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 20.552059,
+            "duration_ms": 0.022399,
+            "correlation": 2481,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5679641906643.732,
+            "start_us": 5679641906660.144
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.049956,
+          "device_idle_overlap_ms": 0.040267
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_runner.py(59): _upload",
+            "start_ms": 2.321176,
+            "duration_ms": 1.369214
+          },
+          {
+            "frame": "states.py(91): add_request",
+            "start_ms": 4.579623,
+            "duration_ms": 1.02225
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 5.789289,
+            "duration_ms": 0.945372
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 6.956077,
+            "duration_ms": 0.683747
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 8.934689,
+            "duration_ms": 0.649328
+          },
+          {
+            "frame": "model_runner.py(1595): prepare_attn",
+            "start_ms": 10.597807,
+            "duration_ms": 0.668658
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 11.432551,
+            "duration_ms": 8.782712
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 11.605408,
+            "duration_ms": 2.247237
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 13.936454,
+            "duration_ms": 0.927362
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 14.911815,
+            "duration_ms": 0.642458
+          },
+          {
+            "frame": "pcp_dspark.py(63): _link_pcp_chunks",
+            "start_ms": 18.474667,
+            "duration_ms": 1.704357
+          },
+          {
+            "frame": "pcp_replay.py(29): _prepare_replay_batch",
+            "start_ms": 20.221473,
+            "duration_ms": 3.991534
+          },
+          {
+            "frame": "model_state.py(485): _prepare_replay_batch",
+            "start_ms": 20.230543,
+            "duration_ms": 3.975074
+          },
+          {
+            "frame": "model_state.py(659): _kept_input_batch",
+            "start_ms": 20.597156,
+            "duration_ms": 0.679357
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 21.363981,
+            "duration_ms": 1.006171
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 23.199736,
+            "duration_ms": 0.900673
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.632234,
+            "duration_ms": 0.043679,
+            "correlation": 140,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679641889650.707,
+            "start_us": 5679641889740.319
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.401352,
+            "duration_ms": 0.004479,
+            "correlation": 159,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679641890483.641,
+            "start_us": 5679641890509.437
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.600551,
+            "duration_ms": 0.002559,
+            "correlation": 174,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679641891675.029,
+            "start_us": 5679641891708.636
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.927751,
+            "duration_ms": 0.024159,
+            "correlation": 200,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679641892017.092,
+            "start_us": 5679641892035.836
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 13.738144,
+            "duration_ms": 0.077119,
+            "correlation": 871,
+            "sequence": 2606,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679641899821.943,
+            "start_us": 5679641899846.229
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 14.793344,
+            "duration_ms": 0.118399,
+            "correlation": 961,
+            "sequence": 2607,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679641900879.913,
+            "start_us": 5679641900901.429
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 15.471104,
+            "duration_ms": 0.136799,
+            "correlation": 1029,
+            "sequence": 2608,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5679641901559.77,
+            "start_us": 5679641901579.188
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 15.920543,
+            "duration_ms": 0.130879,
+            "correlation": 1081,
+            "sequence": 2609,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5679641902006.551,
+            "start_us": 5679641902028.628
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 19.21942,
+            "duration_ms": 0.302719,
+            "correlation": 1859,
+            "sequence": 2610,
+            "host_frame": "pcp_dspark.py(63): _link_pcp_chunks",
+            "host_submit_us": 5679641905306.768,
+            "start_us": 5679641905327.505
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 21.125498,
+            "duration_ms": 0.387359,
+            "correlation": 2575,
+            "sequence": 2611,
+            "host_frame": "model_state.py(659): _kept_input_batch",
+            "host_submit_us": 5679641907215.501,
+            "start_us": 5679641907233.583
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 22.300858,
+            "duration_ms": 0.036159,
+            "correlation": 2688,
+            "sequence": 2612,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679641908388.869,
+            "start_us": 5679641908408.943
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 24.029016,
+            "duration_ms": 0.035359,
+            "correlation": 2868,
+            "sequence": 2613,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679641910116.456,
+            "start_us": 5679641910137.101
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 25.391735,
+            "duration_ms": 0.044639,
+            "correlation": 3014,
+            "sequence": 2614,
+            "host_frame": "model_runner.py(1763): execute_model",
+            "host_submit_us": 5679641911479.2,
+            "start_us": 5679641911499.82
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 25.934775,
+            "duration_ms": 0.043999,
+            "correlation": 3071,
+            "sequence": 2615,
+            "host_frame": "model_runner.py(1763): execute_model",
+            "host_submit_us": 5679641912023.469,
+            "start_us": 5679641912042.86
+          }
+        ]
+      },
+      {
+        "step": "execute_context_5(32768)_generation_0(0)",
+        "step_start_us": 5679642305733.478,
+        "host_thread": 27034,
+        "device_idle_ms": 21.960161,
+        "kernels_only_idle_ms": 22.240785,
+        "idle_outside_named_cpu_ms": 0.756736,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 2.478222,
+            "device_idle_overlap_ms": 2.478222
+          },
+          "swa_pages": {
+            "wall_ms": 0.581879,
+            "device_idle_overlap_ms": 0.581879
+          },
+          "page_upload": {
+            "wall_ms": 0.52255,
+            "device_idle_overlap_ms": 0.480632
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 3.897816,
+            "device_idle_overlap_ms": 3.671281
+          },
+          "core_inputs": {
+            "wall_ms": 3.355846,
+            "device_idle_overlap_ms": 3.15139
+          },
+          "pcp_partition": {
+            "wall_ms": 2.426993,
+            "device_idle_overlap_ms": 2.296769
+          },
+          "block_table_writes": {
+            "wall_ms": 2.200658,
+            "device_idle_overlap_ms": 2.164501
+          },
+          "request_add": {
+            "wall_ms": 1.911683,
+            "device_idle_overlap_ms": 1.793613
+          },
+          "request_update": {
+            "wall_ms": 0.01708,
+            "device_idle_overlap_ms": 0.01708
+          },
+          "request_state": {
+            "wall_ms": 0.071399,
+            "device_idle_overlap_ms": 0.071399
+          },
+          "pcp_attention": {
+            "wall_ms": 0.48321,
+            "device_idle_overlap_ms": 0.448173
+          },
+          "attention_metadata": {
+            "wall_ms": 14.069008,
+            "device_idle_overlap_ms": 9.496645
+          },
+          "h2d_host": {
+            "wall_ms": 2.419924,
+            "device_idle_overlap_ms": 2.285576
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 0.100988,
+              "duration_ms": 2.478222
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 3.019763,
+              "duration_ms": 0.581879
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 2.587931,
+              "duration_ms": 0.354993
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.627101,
+              "duration_ms": 0.167557
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 8.489197,
+              "duration_ms": 3.897816
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 8.492298,
+              "duration_ms": 3.355846
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 9.40704,
+              "duration_ms": 2.426993
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 5.964866,
+              "duration_ms": 2.200658
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 4.032323,
+              "duration_ms": 1.911683
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 5.946177,
+              "duration_ms": 0.01708
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 8.173083,
+              "duration_ms": 0.071399
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 12.392693,
+              "duration_ms": 0.48321
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 12.930992,
+              "duration_ms": 20.057227
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 4.919467,
+              "duration_ms": 0.083748
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 5.544774,
+              "duration_ms": 0.058289
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.076644,
+              "duration_ms": 1.791126
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 8.544166,
+              "duration_ms": 0.095848
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 8.760063,
+              "duration_ms": 0.065249
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 10.859103,
+              "duration_ms": 0.116358
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 11.003529,
+              "duration_ms": 0.056039
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 11.082948,
+              "duration_ms": 0.048589
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 11.371933,
+              "duration_ms": 0.062599
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 11.458201,
+              "duration_ms": 0.042079
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 2.426993,
+        "plugin_prepare_excluding_core_inputs_ms": 0.541971,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 8.581847,
+          "device_idle_overlap_ms": 8.166048
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.280626,
+        "h2d_bytes": 681440,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 2.865126,
+            "duration_ms": 0.037919,
+            "correlation": 60066,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679642308563.604,
+            "start_us": 5679642308598.604
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.762084,
+            "duration_ms": 0.003999,
+            "correlation": 60085,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679642309478.586,
+            "start_us": 5679642309495.562
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.984964,
+            "duration_ms": 0.025759,
+            "correlation": 60174,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642310698.773,
+            "start_us": 5679642310718.441
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 5.591683,
+            "duration_ms": 0.019039,
+            "correlation": 60221,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642311311.141,
+            "start_us": 5679642311325.16
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 7.846562,
+            "duration_ms": 0.027679,
+            "correlation": 60285,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642313564.748,
+            "start_us": 5679642313580.039
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.6264,
+            "duration_ms": 0.021279,
+            "correlation": 60336,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642314344.423,
+            "start_us": 5679642314359.878
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.81008,
+            "duration_ms": 0.022559,
+            "correlation": 60387,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642314526.979,
+            "start_us": 5679642314543.558
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.956318,
+            "duration_ms": 0.035519,
+            "correlation": 60452,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642316670.448,
+            "start_us": 5679642316689.796
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 11.059998,
+            "duration_ms": 0.012639,
+            "correlation": 60476,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642316781.246,
+            "start_us": 5679642316793.476
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 11.131998,
+            "duration_ms": 0.004959,
+            "correlation": 60500,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642316849.345,
+            "start_us": 5679642316865.476
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 11.421438,
+            "duration_ms": 0.020479,
+            "correlation": 60550,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642317140.39,
+            "start_us": 5679642317154.916
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 11.500639,
+            "duration_ms": 0.003999,
+            "correlation": 60577,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679642317223.828,
+            "start_us": 5679642317234.116
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.354718,
+            "duration_ms": 0.022079,
+            "correlation": 60721,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679642318071.162,
+            "start_us": 5679642318088.195
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.994236,
+            "duration_ms": 0.022719,
+            "correlation": 60786,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5679642318712.409,
+            "start_us": 5679642318727.714
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.105967,
+          "device_idle_overlap_ms": 0.059607
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_runner.py(89): _add_swa_pages",
+            "start_ms": 3.001622,
+            "duration_ms": 0.941162
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 4.843968,
+            "duration_ms": 0.906733
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 5.967927,
+            "duration_ms": 2.154708
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 9.43152,
+            "duration_ms": 1.717757
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 13.018802,
+            "duration_ms": 14.335605
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 13.158349,
+            "duration_ms": 1.201407
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 14.430425,
+            "duration_ms": 0.897882
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 15.373996,
+            "duration_ms": 0.602138
+          },
+          {
+            "frame": "pcp_dspark.py(63): _link_pcp_chunks",
+            "start_ms": 25.728849,
+            "duration_ms": 1.597169
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 2.865126,
+            "duration_ms": 0.037919,
+            "correlation": 60066,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679642308563.604,
+            "start_us": 5679642308598.604
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.762084,
+            "duration_ms": 0.003999,
+            "correlation": 60085,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679642309478.586,
+            "start_us": 5679642309495.562
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 4.181124,
+            "duration_ms": 0.003039,
+            "correlation": 60100,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679642309886.628,
+            "start_us": 5679642309914.602
+          },
+          {
+            "frame": "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<long>, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+            "start_ms": 4.409123,
+            "duration_ms": 0.002399,
+            "correlation": 60112,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679642310124.874,
+            "start_us": 5679642310142.601
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 14.260636,
+            "duration_ms": 1.308798,
+            "correlation": 60864,
+            "sequence": 2704,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679642319969.635,
+            "start_us": 5679642319994.113
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 15.634555,
+            "duration_ms": 1.009599,
+            "correlation": 60954,
+            "sequence": 2705,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679642320970.806,
+            "start_us": 5679642321368.032
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 16.681594,
+            "duration_ms": 0.631999,
+            "correlation": 61022,
+            "sequence": 2706,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5679642321612.554,
+            "start_us": 5679642322415.071
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 17.339514,
+            "duration_ms": 0.417919,
+            "correlation": 61074,
+            "sequence": 2707,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5679642322045.506,
+            "start_us": 5679642323072.991
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 26.461587,
+            "duration_ms": 1.740637,
+            "correlation": 63240,
+            "sequence": 2708,
+            "host_frame": "pcp_dspark.py(63): _link_pcp_chunks",
+            "host_submit_us": 5679642332175.022,
+            "start_us": 5679642332195.064
+          }
+        ]
+      },
+      {
+        "step": "execute_context_6(32768)_generation_0(0)",
+        "step_start_us": 5679643094799.663,
+        "host_thread": 27034,
+        "device_idle_ms": 20.130387,
+        "kernels_only_idle_ms": 20.420931,
+        "idle_outside_named_cpu_ms": 0.831556,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 2.944533,
+            "device_idle_overlap_ms": 2.944533
+          },
+          "swa_pages": {
+            "wall_ms": 0.596198,
+            "device_idle_overlap_ms": 0.596198
+          },
+          "page_upload": {
+            "wall_ms": 0.965401,
+            "device_idle_overlap_ms": 0.919483
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 4.480494,
+            "device_idle_overlap_ms": 4.250121
+          },
+          "core_inputs": {
+            "wall_ms": 3.667959,
+            "device_idle_overlap_ms": 3.458225
+          },
+          "pcp_partition": {
+            "wall_ms": 2.714558,
+            "device_idle_overlap_ms": 2.582253
+          },
+          "block_table_writes": {
+            "wall_ms": 2.209848,
+            "device_idle_overlap_ms": 2.17305
+          },
+          "request_add": {
+            "wall_ms": 2.057041,
+            "device_idle_overlap_ms": 1.937852
+          },
+          "request_update": {
+            "wall_ms": 0.057909,
+            "device_idle_overlap_ms": 0.057909
+          },
+          "request_state": {
+            "wall_ms": 0.074778,
+            "device_idle_overlap_ms": 0.074778
+          },
+          "pcp_attention": {
+            "wall_ms": 0.50048,
+            "device_idle_overlap_ms": 0.466723
+          },
+          "attention_metadata": {
+            "wall_ms": 12.272162,
+            "device_idle_overlap_ms": 5.878184
+          },
+          "h2d_host": {
+            "wall_ms": 2.432073,
+            "device_idle_overlap_ms": 2.297871
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 0.107598,
+              "duration_ms": 2.944533
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 3.920975,
+              "duration_ms": 0.596198
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.062751,
+              "duration_ms": 0.790315
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 4.548613,
+              "duration_ms": 0.175086
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 9.682375,
+              "duration_ms": 4.480494
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 9.684745,
+              "duration_ms": 3.667959
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 10.620987,
+              "duration_ms": 2.714558
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 7.104414,
+              "duration_ms": 2.209848
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 4.985984,
+              "duration_ms": 2.057041
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 7.045055,
+              "duration_ms": 0.057909
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 9.321672,
+              "duration_ms": 0.074778
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 14.170239,
+              "duration_ms": 0.50048
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 14.727838,
+              "duration_ms": 21.365881
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 5.942396,
+              "duration_ms": 0.082819
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.634153,
+              "duration_ms": 0.057839
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.215222,
+              "duration_ms": 1.798025
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.737684,
+              "duration_ms": 0.108117
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.977479,
+              "duration_ms": 0.065379
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.314974,
+              "duration_ms": 0.107038
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.451702,
+              "duration_ms": 0.055039
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.53099,
+              "duration_ms": 0.046389
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.850664,
+              "duration_ms": 0.066869
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.944012,
+              "duration_ms": 0.044559
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 2.714558,
+        "plugin_prepare_excluding_core_inputs_ms": 0.812535,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 9.380551,
+          "device_idle_overlap_ms": 8.960433
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.290546,
+        "h2d_bytes": 683392,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.756123,
+            "duration_ms": 0.042079,
+            "correlation": 148177,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643098516.112,
+            "start_us": 5679643098555.786
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.691641,
+            "duration_ms": 0.003839,
+            "correlation": 148196,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643099472.843,
+            "start_us": 5679643099491.304
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.0054,
+            "duration_ms": 0.027039,
+            "correlation": 148285,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643100787.098,
+            "start_us": 5679643100805.063
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.679319,
+            "duration_ms": 0.020479,
+            "correlation": 148332,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643101467.105,
+            "start_us": 5679643101478.982
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 8.995957,
+            "duration_ms": 0.027839,
+            "correlation": 148396,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643103777.451,
+            "start_us": 5679643103795.62
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.830197,
+            "duration_ms": 0.022559,
+            "correlation": 148447,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643104615.055,
+            "start_us": 5679643104629.86
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.026997,
+            "duration_ms": 0.023679,
+            "correlation": 148498,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643104811.131,
+            "start_us": 5679643104826.66
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.403635,
+            "duration_ms": 0.034239,
+            "correlation": 148563,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643107185.406,
+            "start_us": 5679643107203.298
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.507475,
+            "duration_ms": 0.012799,
+            "correlation": 148587,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643107293.654,
+            "start_us": 5679643107307.138
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.577714,
+            "duration_ms": 0.004959,
+            "correlation": 148611,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643107363.412,
+            "start_us": 5679643107377.377
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.902674,
+            "duration_ms": 0.022559,
+            "correlation": 148661,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643107686.996,
+            "start_us": 5679643107702.337
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.988914,
+            "duration_ms": 0.003839,
+            "correlation": 148688,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643107777.745,
+            "start_us": 5679643107788.577
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.132913,
+            "duration_ms": 0.020639,
+            "correlation": 148832,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643108918.633,
+            "start_us": 5679643108932.576
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.792753,
+            "duration_ms": 0.023999,
+            "correlation": 148897,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5679643109578.72,
+            "start_us": 5679643109592.416
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.116166,
+          "device_idle_overlap_ms": 0.054281
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_runner.py(59): _upload",
+            "start_ms": 3.075011,
+            "duration_ms": 0.747056
+          },
+          {
+            "frame": "dsa_prefill_runner.py(89): _add_swa_pages",
+            "start_ms": 3.899905,
+            "duration_ms": 0.968842
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 5.870908,
+            "duration_ms": 0.979051
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 7.106813,
+            "duration_ms": 2.163788
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 10.647206,
+            "duration_ms": 1.944633
+          },
+          {
+            "frame": "dsa_prefill_pages.py(173): page_ids",
+            "start_ms": 13.407213,
+            "duration_ms": 0.653218
+          },
+          {
+            "frame": "model_runner.py(1595): prepare_attn",
+            "start_ms": 14.168509,
+            "duration_ms": 0.50245
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 14.822076,
+            "duration_ms": 15.20007
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 14.975873,
+            "duration_ms": 1.265156
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 16.311348,
+            "duration_ms": 0.903903
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 17.26031,
+            "duration_ms": 0.610778
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.756123,
+            "duration_ms": 0.042079,
+            "correlation": 148177,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643098516.112,
+            "start_us": 5679643098555.786
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.691641,
+            "duration_ms": 0.003839,
+            "correlation": 148196,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643099472.843,
+            "start_us": 5679643099491.304
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.155479,
+            "duration_ms": 0.002559,
+            "correlation": 148211,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679643099923.095,
+            "start_us": 5679643099955.143
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.42892,
+            "duration_ms": 0.002559,
+            "correlation": 148223,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679643100212.559,
+            "start_us": 5679643100228.583
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 16.132752,
+            "duration_ms": 3.784636,
+            "correlation": 148975,
+            "sequence": 2821,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679643110907.245,
+            "start_us": 5679643110932.415
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 19.982029,
+            "duration_ms": 1.007518,
+            "correlation": 149065,
+            "sequence": 2822,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679643111925.285,
+            "start_us": 5679643114781.692
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 21.026988,
+            "duration_ms": 0.606558,
+            "correlation": 149133,
+            "sequence": 2823,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5679643112567.703,
+            "start_us": 5679643115826.651
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 21.659307,
+            "duration_ms": 0.434719,
+            "correlation": 149185,
+            "sequence": 2824,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5679643113006.145,
+            "start_us": 5679643116458.97
+          }
+        ]
+      },
+      {
+        "step": "execute_context_6(32768)_generation_0(0)",
+        "step_start_us": 5679643873047.985,
+        "host_thread": 27034,
+        "device_idle_ms": 20.582701,
+        "kernels_only_idle_ms": 20.864765,
+        "idle_outside_named_cpu_ms": 0.828818,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 2.960653,
+            "device_idle_overlap_ms": 2.960653
+          },
+          "swa_pages": {
+            "wall_ms": 0.615408,
+            "device_idle_overlap_ms": 0.615408
+          },
+          "page_upload": {
+            "wall_ms": 0.98601,
+            "device_idle_overlap_ms": 0.943771
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 4.337787,
+            "device_idle_overlap_ms": 4.108213
+          },
+          "core_inputs": {
+            "wall_ms": 3.66337,
+            "device_idle_overlap_ms": 3.454434
+          },
+          "pcp_partition": {
+            "wall_ms": 2.718058,
+            "device_idle_overlap_ms": 2.587353
+          },
+          "block_table_writes": {
+            "wall_ms": 2.238527,
+            "device_idle_overlap_ms": 2.197729
+          },
+          "request_add": {
+            "wall_ms": 2.032271,
+            "device_idle_overlap_ms": 1.916122
+          },
+          "request_update": {
+            "wall_ms": 0.069178,
+            "device_idle_overlap_ms": 0.069178
+          },
+          "request_state": {
+            "wall_ms": 0.074969,
+            "device_idle_overlap_ms": 0.074969
+          },
+          "pcp_attention": {
+            "wall_ms": 0.502041,
+            "device_idle_overlap_ms": 0.468041
+          },
+          "attention_metadata": {
+            "wall_ms": 12.344021,
+            "device_idle_overlap_ms": 6.399798
+          },
+          "h2d_host": {
+            "wall_ms": 2.451453,
+            "device_idle_overlap_ms": 2.32069
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 0.110098,
+              "duration_ms": 2.960653
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 3.968764,
+              "duration_ms": 0.615408
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.08219,
+              "duration_ms": 0.820744
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 4.614231,
+              "duration_ms": 0.165266
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 9.754022,
+              "duration_ms": 4.337787
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 9.756893,
+              "duration_ms": 3.66337
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 10.685574,
+              "duration_ms": 2.718058
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 7.141942,
+              "duration_ms": 2.238527
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 5.036304,
+              "duration_ms": 2.032271
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 7.071015,
+              "duration_ms": 0.069178
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 9.38738,
+              "duration_ms": 0.074969
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 14.09821,
+              "duration_ms": 0.502041
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 14.655979,
+              "duration_ms": 21.856241
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 5.991234,
+              "duration_ms": 0.077469
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.672912,
+              "duration_ms": 0.057149
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.251171,
+              "duration_ms": 1.828205
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.811812,
+              "duration_ms": 0.096978
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 10.036067,
+              "duration_ms": 0.064399
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.392953,
+              "duration_ms": 0.108658
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.53062,
+              "duration_ms": 0.062599
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.617429,
+              "duration_ms": 0.049599
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.931303,
+              "duration_ms": 0.063318
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.016461,
+              "duration_ms": 0.043079
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 2.718058,
+        "plugin_prepare_excluding_core_inputs_ms": 0.674417,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 9.254773,
+          "device_idle_overlap_ms": 8.834252
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.282065,
+        "h2d_bytes": 682688,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.809501,
+            "duration_ms": 0.038399,
+            "correlation": 239198,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643876817.433,
+            "start_us": 5679643876857.486
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.74806,
+            "duration_ms": 0.003839,
+            "correlation": 239217,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643877777.974,
+            "start_us": 5679643877796.045
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.051738,
+            "duration_ms": 0.024639,
+            "correlation": 239306,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643879081.379,
+            "start_us": 5679643879099.724
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.718299,
+            "duration_ms": 0.019679,
+            "correlation": 239353,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643879753.697,
+            "start_us": 5679643879766.284
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.058733,
+            "duration_ms": 0.031519,
+            "correlation": 239417,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643882090.532,
+            "start_us": 5679643882106.719
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.892491,
+            "duration_ms": 0.023839,
+            "correlation": 239468,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643882926.546,
+            "start_us": 5679643882940.477
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.084812,
+            "duration_ms": 0.023039,
+            "correlation": 239519,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643883118.022,
+            "start_us": 5679643883132.797
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.483529,
+            "duration_ms": 0.034079,
+            "correlation": 239584,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643885512.336,
+            "start_us": 5679643885531.515
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.593449,
+            "duration_ms": 0.012959,
+            "correlation": 239608,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643885626.894,
+            "start_us": 5679643885641.435
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.667689,
+            "duration_ms": 0.004799,
+            "correlation": 239632,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643885698.663,
+            "start_us": 5679643885715.675
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.980969,
+            "duration_ms": 0.020799,
+            "correlation": 239682,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643886015.397,
+            "start_us": 5679643886028.954
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.060169,
+            "duration_ms": 0.003679,
+            "correlation": 239709,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679643886096.635,
+            "start_us": 5679643886108.154
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.059688,
+            "duration_ms": 0.020638,
+            "correlation": 239853,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643887092.666,
+            "start_us": 5679643887107.674
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.719367,
+            "duration_ms": 0.020159,
+            "correlation": 239918,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5679643887752.184,
+            "start_us": 5679643887767.353
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.126319,
+          "device_idle_overlap_ms": 0.062421
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_runner.py(59): _upload",
+            "start_ms": 3.09565,
+            "duration_ms": 0.776725
+          },
+          {
+            "frame": "dsa_prefill_runner.py(89): _add_swa_pages",
+            "start_ms": 3.947544,
+            "duration_ms": 0.972042
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 5.919137,
+            "duration_ms": 0.961591
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 7.145013,
+            "duration_ms": 2.190808
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 10.708755,
+            "duration_ms": 1.974192
+          },
+          {
+            "frame": "dsa_prefill_pages.py(173): page_ids",
+            "start_ms": 13.471932,
+            "duration_ms": 0.51981
+          },
+          {
+            "frame": "model_runner.py(1595): prepare_attn",
+            "start_ms": 14.09663,
+            "duration_ms": 0.503831
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 14.740478,
+            "duration_ms": 15.67143
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 14.893625,
+            "duration_ms": 1.251556
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 16.21552,
+            "duration_ms": 0.905132
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 17.166431,
+            "duration_ms": 0.610389
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.809501,
+            "duration_ms": 0.038399,
+            "correlation": 239198,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643876817.433,
+            "start_us": 5679643876857.486
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.74806,
+            "duration_ms": 0.003839,
+            "correlation": 239217,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679643877777.974,
+            "start_us": 5679643877796.045
+          },
+          {
+            "frame": "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<long>, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+            "start_ms": 5.20662,
+            "duration_ms": 0.002399,
+            "correlation": 239232,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679643878220.536,
+            "start_us": 5679643878254.605
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.477659,
+            "duration_ms": 0.002559,
+            "correlation": 239244,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679643878508.3,
+            "start_us": 5679643878525.645
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 16.040646,
+            "duration_ms": 3.402236,
+            "correlation": 239996,
+            "sequence": 2919,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679643889063.989,
+            "start_us": 5679643889088.632
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 19.508804,
+            "duration_ms": 0.969118,
+            "correlation": 240086,
+            "sequence": 2920,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679643890079.069,
+            "start_us": 5679643892556.789
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 20.515843,
+            "duration_ms": 0.613439,
+            "correlation": 240154,
+            "sequence": 2921,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5679643890730.047,
+            "start_us": 5679643893563.828
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 21.155683,
+            "duration_ms": 0.408638,
+            "correlation": 240206,
+            "sequence": 2922,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5679643891163.548,
+            "start_us": 5679643894203.668
+          }
+        ]
+      },
+      {
+        "step": "execute_context_6(32768)_generation_0(0)",
+        "step_start_us": 5679644651503.823,
+        "host_thread": 27034,
+        "device_idle_ms": 20.629899,
+        "kernels_only_idle_ms": 20.913886,
+        "idle_outside_named_cpu_ms": 0.825018,
+        "frames": {
+          "main_pages": {
+            "wall_ms": 2.955673,
+            "device_idle_overlap_ms": 2.955673
+          },
+          "swa_pages": {
+            "wall_ms": 0.610458,
+            "device_idle_overlap_ms": 0.610458
+          },
+          "page_upload": {
+            "wall_ms": 0.999311,
+            "device_idle_overlap_ms": 0.957713
+          },
+          "plugin_replay_plan": {
+            "wall_ms": 4.368616,
+            "device_idle_overlap_ms": 4.13728
+          },
+          "core_inputs": {
+            "wall_ms": 3.69743,
+            "device_idle_overlap_ms": 3.486893
+          },
+          "pcp_partition": {
+            "wall_ms": 2.740257,
+            "device_idle_overlap_ms": 2.607791
+          },
+          "block_table_writes": {
+            "wall_ms": 2.240427,
+            "device_idle_overlap_ms": 2.202188
+          },
+          "request_add": {
+            "wall_ms": 2.08333,
+            "device_idle_overlap_ms": 1.96782
+          },
+          "request_update": {
+            "wall_ms": 0.065058,
+            "device_idle_overlap_ms": 0.065058
+          },
+          "request_state": {
+            "wall_ms": 0.075299,
+            "device_idle_overlap_ms": 0.075299
+          },
+          "pcp_attention": {
+            "wall_ms": 0.49448,
+            "device_idle_overlap_ms": 0.460843
+          },
+          "attention_metadata": {
+            "wall_ms": 12.272612,
+            "device_idle_overlap_ms": 6.37255
+          },
+          "h2d_host": {
+            "wall_ms": 2.477791,
+            "device_idle_overlap_ms": 2.347089
+          }
+        },
+        "frame_names": {
+          "main_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(93): fresh_prefill_page_ids",
+              "start_ms": 0.115527,
+              "duration_ms": 2.955673
+            }
+          ],
+          "swa_pages": [
+            {
+              "frame": "dsa_prefill_pages.py(112): fresh_swa_prefill_page_ids",
+              "start_ms": 3.974214,
+              "duration_ms": 0.610458
+            }
+          ],
+          "page_upload": [
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 3.081161,
+              "duration_ms": 0.830574
+            },
+            {
+              "frame": "dsa_prefill_runner.py(64): _upload_page_lists",
+              "start_ms": 4.615142,
+              "duration_ms": 0.168736
+            }
+          ],
+          "plugin_replay_plan": [
+            {
+              "frame": "dsa_prefill_runner.py(155): prepare_inputs",
+              "start_ms": 9.798353,
+              "duration_ms": 4.368616
+            }
+          ],
+          "core_inputs": [
+            {
+              "frame": "model_runner.py(1388): prepare_inputs",
+              "start_ms": 9.801332,
+              "duration_ms": 3.69743
+            }
+          ],
+          "pcp_partition": [
+            {
+              "frame": "pcp_manager.py(468): partition_batch",
+              "start_ms": 10.737725,
+              "duration_ms": 2.740257
+            }
+          ],
+          "block_table_writes": [
+            {
+              "frame": "block_table.py(146): apply_staged_writes",
+              "start_ms": 7.195941,
+              "duration_ms": 2.240427
+            }
+          ],
+          "request_add": [
+            {
+              "frame": "model_runner.py(1215): add_requests",
+              "start_ms": 5.042764,
+              "duration_ms": 2.08333
+            }
+          ],
+          "request_update": [
+            {
+              "frame": "model_runner.py(1270): update_requests",
+              "start_ms": 7.129354,
+              "duration_ms": 0.065058
+            }
+          ],
+          "request_state": [
+            {
+              "frame": "model_runner.py(1306): gather_batch_req_state",
+              "start_ms": 9.443438,
+              "duration_ms": 0.075299
+            }
+          ],
+          "pcp_attention": [
+            {
+              "frame": "pcp_manager.py(771): prepare_attn",
+              "start_ms": 14.174309,
+              "duration_ms": 0.49448
+            }
+          ],
+          "attention_metadata": [
+            {
+              "frame": "model_state.py(325): prepare_attn",
+              "start_ms": 14.727388,
+              "duration_ms": 22.638337
+            }
+          ],
+          "h2d_host": [
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 5.996495,
+              "duration_ms": 0.080199
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 6.713412,
+              "duration_ms": 0.059058
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 7.3018,
+              "duration_ms": 1.825745
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 9.85669,
+              "duration_ms": 0.100418
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 10.085547,
+              "duration_ms": 0.074389
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.445262,
+              "duration_ms": 0.110718
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.585699,
+              "duration_ms": 0.056509
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.666308,
+              "duration_ms": 0.049749
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 12.977651,
+              "duration_ms": 0.063808
+            },
+            {
+              "frame": "torch_utils.py(702): async_tensor_h2d",
+              "start_ms": 13.064279,
+              "duration_ms": 0.057199
+            }
+          ]
+        },
+        "partition_subset_of_core_inputs_ms": 2.740257,
+        "plugin_prepare_excluding_core_inputs_ms": 0.671187,
+        "non_page_no_metadata_budget": {
+          "wall_ms": 9.32721,
+          "device_idle_overlap_ms": 8.908488
+        },
+        "h2d_count": 14,
+        "h2d_sum_ms": 0.283986,
+        "h2d_bytes": 682624,
+        "h2d_events": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.814679,
+            "duration_ms": 0.037599,
+            "correlation": 330345,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679644655277.181,
+            "start_us": 5679644655318.502
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.750357,
+            "duration_ms": 0.003999,
+            "correlation": 330364,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679644656239.422,
+            "start_us": 5679644656254.181
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.060276,
+            "duration_ms": 0.023359,
+            "correlation": 330453,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644657546.507,
+            "start_us": 5679644657564.1
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 6.759637,
+            "duration_ms": 0.020639,
+            "correlation": 330500,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644658250.444,
+            "start_us": 5679644658263.46
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.108595,
+            "duration_ms": 0.029439,
+            "correlation": 330564,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644660586.979,
+            "start_us": 5679644660612.418
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 9.941393,
+            "duration_ms": 0.023359,
+            "correlation": 330615,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644661430.163,
+            "start_us": 5679644661445.216
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 10.144272,
+            "duration_ms": 0.023839,
+            "correlation": 330666,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644661632.319,
+            "start_us": 5679644661648.096
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.537871,
+            "duration_ms": 0.035199,
+            "correlation": 330731,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644664022.124,
+            "start_us": 5679644664041.694
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.642511,
+            "duration_ms": 0.012959,
+            "correlation": 330755,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644664128.761,
+            "start_us": 5679644664146.334
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 12.716911,
+            "duration_ms": 0.004799,
+            "correlation": 330779,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644664202.75,
+            "start_us": 5679644664220.734
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.027149,
+            "duration_ms": 0.022079,
+            "correlation": 330829,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644664517.594,
+            "start_us": 5679644664530.973
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 13.122189,
+            "duration_ms": 0.003839,
+            "correlation": 330856,
+            "sequence": null,
+            "host_frame": "torch_utils.py(702): async_tensor_h2d",
+            "host_submit_us": 5679644664613.342,
+            "start_us": 5679644664626.013
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.135949,
+            "duration_ms": 0.020799,
+            "correlation": 331000,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679644665624.663,
+            "start_us": 5679644665639.772
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 14.795629,
+            "duration_ms": 0.022079,
+            "correlation": 331065,
+            "sequence": null,
+            "host_frame": "buffer_utils.py(102): copy_to_gpu",
+            "host_submit_us": 5679644666283.18,
+            "start_us": 5679644666299.452
+          }
+        ],
+        "d2h": [],
+        "host_sync": [],
+        "aten_item": {
+          "wall_ms": 0.12017,
+          "device_idle_overlap_ms": 0.059241
+        },
+        "other_long_frames": [
+          {
+            "frame": "dsa_prefill_runner.py(59): _upload",
+            "start_ms": 3.097181,
+            "duration_ms": 0.781575
+          },
+          {
+            "frame": "dsa_prefill_runner.py(89): _add_swa_pages",
+            "start_ms": 3.953724,
+            "duration_ms": 0.969252
+          },
+          {
+            "frame": "states.py(120): apply_staged_writes",
+            "start_ms": 5.923236,
+            "duration_ms": 1.001441
+          },
+          {
+            "frame": "buffer_utils.py(260): apply",
+            "start_ms": 7.198372,
+            "duration_ms": 2.189768
+          },
+          {
+            "frame": "pcp_manager.py(342): _build_batch_layout",
+            "start_ms": 10.760693,
+            "duration_ms": 1.970912
+          },
+          {
+            "frame": "dsa_prefill_pages.py(173): page_ids",
+            "start_ms": 13.554171,
+            "duration_ms": 0.50678
+          },
+          {
+            "frame": "model_state.py(436): _build_attn_metadata",
+            "start_ms": 14.819355,
+            "duration_ms": 16.351388
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 14.971424,
+            "duration_ms": 1.317044
+          },
+          {
+            "frame": "sparse_mla.py(78): build",
+            "start_ms": 16.362707,
+            "duration_ms": 0.932312
+          },
+          {
+            "frame": "sparse_mla.py(213): build",
+            "start_ms": 17.344218,
+            "duration_ms": 0.694067
+          }
+        ],
+        "first_device": [
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 3.814679,
+            "duration_ms": 0.037599,
+            "correlation": 330345,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679644655277.181,
+            "start_us": 5679644655318.502
+          },
+          {
+            "frame": "Memcpy HtoD (Host -> Device)",
+            "start_ms": 4.750357,
+            "duration_ms": 0.003999,
+            "correlation": 330364,
+            "sequence": null,
+            "host_frame": "dsa_prefill_runner.py(59): _upload",
+            "host_submit_us": 5679644656239.422,
+            "start_us": 5679644656254.181
+          },
+          {
+            "frame": "void at::native::vectorized_elementwise_kernel<2, at::native::FillFunctor<long>, std::array<char*, 1ul> >(int, at::native::FillFunctor<long>, std::array<char*, 1ul>)",
+            "start_ms": 5.212277,
+            "duration_ms": 0.002559,
+            "correlation": 330379,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679644656683.234,
+            "start_us": 5679644656716.101
+          },
+          {
+            "frame": "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<char*, 1ul>, 4, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast>(int, at::native::FillFunctor<long>, std::array<char*, 1ul>, TrivialOffsetCalculator<0, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithoutCast, at::native::memory::StoreWithoutCast)",
+            "start_ms": 5.458357,
+            "duration_ms": 0.002399,
+            "correlation": 330391,
+            "sequence": null,
+            "host_frame": "states.py(91): add_request",
+            "host_submit_us": 5679644656944.739,
+            "start_us": 5679644656962.181
+          }
+        ],
+        "early_nccl": [
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 16.180588,
+            "duration_ms": 3.376156,
+            "correlation": 331143,
+            "sequence": 3017,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679644667659.354,
+            "start_us": 5679644667684.411
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 19.621865,
+            "duration_ms": 0.971998,
+            "correlation": 331233,
+            "sequence": 3018,
+            "host_frame": "sparse_mla.py(78): build",
+            "host_submit_us": 5679644668709.014,
+            "start_us": 5679644671125.688
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 20.631464,
+            "duration_ms": 0.611999,
+            "correlation": 331301,
+            "sequence": 3019,
+            "host_frame": "sparse_mla.py(213): build",
+            "host_submit_us": 5679644669443.29,
+            "start_us": 5679644672135.287
+          },
+          {
+            "frame": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+            "start_ms": 21.269224,
+            "duration_ms": 0.415838,
+            "correlation": 331353,
+            "sequence": 3020,
+            "host_frame": "model_state.py(436): _build_attn_metadata",
+            "host_submit_us": 5679644669892.431,
+            "start_us": 5679644672773.047
+          }
+        ]
+      }
+    ]
+  }
+]

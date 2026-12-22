@@ -1,0 +1,143 @@
+Rank0 device unions and all named host frames match both parser passes exactly.
+
+20261205_082152_fMa4FR min/median/max in ms, all ranks
+6656 observations 8
+device_idle_ms 10.615/12.201/24.054
+kernels_only_idle_ms 10.872/12.472/24.352
+idle_outside_named_cpu_ms 1.687/1.785/4.374
+h2d_sum_ms 0.239/0.258/0.282
+plugin_prepare_excluding_core_inputs_ms 0.016/0.017/0.020
+non_page_no_metadata_budget wall_ms 5.100/5.353/5.936
+non_page_no_metadata_budget device_idle_overlap_ms 4.770/5.008/5.578
+aten_item wall_ms 0.037/0.044/0.055
+aten_item device_idle_overlap_ms 0.007/0.016/0.051
+main_pages wall / exposed 0.578/0.581/0.604 0.578/0.581/0.604
+swa_pages wall / exposed 0.161/0.170/0.188 0.161/0.170/0.188
+page_upload wall / exposed 0.751/0.883/1.007 0.717/0.848/0.968
+plugin_replay_plan wall / exposed 2.344/2.475/2.729 2.159/2.282/2.528
+core_inputs wall / exposed 2.328/2.458/2.711 2.142/2.266/2.510
+pcp_partition wall / exposed 1.335/1.418/1.512 1.226/1.305/1.396
+block_table_writes wall / exposed 0.766/0.782/0.918 0.736/0.750/0.879
+request_add wall / exposed 1.419/1.491/1.637 1.339/1.406/1.553
+request_update wall / exposed 0.009/0.010/0.012 0.009/0.010/0.012
+request_state wall / exposed 0.061/0.065/0.082 0.061/0.065/0.082
+pcp_attention wall / exposed 0.499/0.533/0.559 0.464/0.499/0.524
+attention_metadata wall / exposed 10.382/10.873/13.557 2.689/3.775/12.430
+h2d_host wall / exposed 1.005/1.062/1.195 0.907/0.951/1.068
+host sync / D2H counts: 0 0
+largest prep exposure rank, ordinal, ms 0 0 5.578274
+largest prep exposure rank, ordinal, ms 7 0 5.302876
+largest prep exposure rank, ordinal, ms 2 0 5.243966
+32768 observations 32
+device_idle_ms 17.670/19.659/26.009
+kernels_only_idle_ms 17.948/19.956/26.308
+idle_outside_named_cpu_ms 0.668/0.762/0.880
+h2d_sum_ms 0.266/0.287/0.322
+plugin_prepare_excluding_core_inputs_ms 0.579/0.738/1.193
+non_page_no_metadata_budget wall_ms 9.119/10.305/12.453
+non_page_no_metadata_budget device_idle_overlap_ms 8.685/9.866/12.003
+aten_item wall_ms 0.056/0.107/0.128
+aten_item device_idle_overlap_ms 0.011/0.044/0.098
+main_pages wall / exposed 2.799/3.378/3.951 2.799/3.378/3.951
+swa_pages wall / exposed 0.647/0.681/0.813 0.647/0.681/0.813
+page_upload wall / exposed 0.429/0.738/0.870 0.397/0.702/0.838
+plugin_replay_plan wall / exposed 3.860/4.533/5.967 3.635/4.293/5.720
+core_inputs wall / exposed 3.275/3.785/4.809 3.071/3.568/4.587
+pcp_partition wall / exposed 2.400/2.828/3.521 2.269/2.687/3.381
+block_table_writes wall / exposed 2.390/2.544/2.869 2.355/2.501/2.824
+request_add wall / exposed 2.202/2.516/3.160 2.074/2.378/3.026
+request_update wall / exposed 0.010/0.064/0.090 0.010/0.064/0.090
+request_state wall / exposed 0.054/0.062/0.080 0.054/0.062/0.080
+pcp_attention wall / exposed 0.494/0.528/0.729 0.459/0.492/0.693
+attention_metadata wall / exposed 8.101/11.124/13.328 2.355/4.249/11.589
+h2d_host wall / exposed 2.602/2.764/3.164 2.481/2.636/3.020
+host sync / D2H counts: 0 0
+largest prep exposure rank, ordinal, ms 3 2 12.003044
+largest prep exposure rank, ordinal, ms 4 2 11.353812
+largest prep exposure rank, ordinal, ms 0 3 10.832298
+step 0 host start spread ms 0.241 common early NCCL seqs [2606, 2607, 2608, 2609, 2610, 2611, 2612, 2613, 2614, 2615]
+ seq 2606 first/last start spread ms 1.689 after last start ms 0.04
+ seq 2607 first/last start spread ms 1.131 after last start ms 0.04
+step 1 host start spread ms 2.908 common early NCCL seqs [2704, 2705, 2706, 2707]
+ seq 2704 first/last start spread ms 3.956 after last start ms 0.04
+ seq 2705 first/last start spread ms 1.008 after last start ms 0.039
+step 2 host start spread ms 3.91 common early NCCL seqs [2821, 2822, 2823, 2824]
+ seq 2821 first/last start spread ms 5.435 after last start ms 0.04
+ seq 2822 first/last start spread ms 1.086 after last start ms 0.039
+step 3 host start spread ms 3.362 common early NCCL seqs [2919, 2920, 2921, 2922]
+ seq 2919 first/last start spread ms 4.909 after last start ms 0.04
+ seq 2920 first/last start spread ms 1.128 after last start ms 0.039
+step 4 host start spread ms 4.333 common early NCCL seqs [3017, 3018, 3019, 3020]
+ seq 3017 first/last start spread ms 5.919 after last start ms 0.04
+ seq 3018 first/last start spread ms 1.12 after last start ms 0.038
+
+20261206_134918_9FHgbQ min/median/max in ms, all ranks
+6656 observations 8
+device_idle_ms 20.136/20.512/23.842
+kernels_only_idle_ms 20.426/20.806/24.129
+idle_outside_named_cpu_ms 2.281/2.356/4.345
+h2d_sum_ms 0.268/0.273/0.292
+plugin_prepare_excluding_core_inputs_ms 0.013/0.014/0.016
+non_page_no_metadata_budget wall_ms 6.524/6.548/6.570
+non_page_no_metadata_budget device_idle_overlap_ms 6.197/6.204/6.246
+aten_item wall_ms 0.035/0.039/0.050
+aten_item device_idle_overlap_ms 0.028/0.034/0.043
+main_pages wall / exposed 0.498/0.503/0.509 0.498/0.503/0.509
+swa_pages wall / exposed 0.147/0.150/0.163 0.147/0.150/0.163
+page_upload wall / exposed 1.771/1.838/1.880 1.723/1.792/1.832
+plugin_replay_plan wall / exposed 2.665/2.704/2.780 2.473/2.508/2.591
+core_inputs wall / exposed 2.649/2.690/2.767 2.457/2.493/2.578
+pcp_partition wall / exposed 1.613/1.670/1.746 1.495/1.560/1.636
+block_table_writes wall / exposed 0.717/0.733/0.759 0.683/0.698/0.718
+request_add wall / exposed 2.350/2.371/2.416 2.278/2.299/2.342
+request_update wall / exposed 0.012/0.018/0.019 0.012/0.018/0.019
+request_state wall / exposed 0.064/0.076/0.079 0.064/0.076/0.079
+pcp_attention wall / exposed 0.597/0.627/0.667 0.561/0.593/0.634
+attention_metadata wall / exposed 11.273/11.393/12.874 9.135/9.535/10.818
+h2d_host wall / exposed 1.010/1.037/1.079 0.909/0.928/0.955
+host sync / D2H counts: 0 0
+largest prep exposure rank, ordinal, ms 3 0 6.246072
+largest prep exposure rank, ordinal, ms 4 0 6.229339
+largest prep exposure rank, ordinal, ms 1 0 6.223038
+32768 observations 32
+device_idle_ms 20.130/21.392/25.945
+kernels_only_idle_ms 20.421/21.676/26.236
+idle_outside_named_cpu_ms 0.715/0.780/0.835
+h2d_sum_ms 0.280/0.290/0.310
+plugin_prepare_excluding_core_inputs_ms 0.538/0.666/0.892
+non_page_no_metadata_budget wall_ms 8.582/9.378/10.304
+non_page_no_metadata_budget device_idle_overlap_ms 8.166/8.959/9.879
+aten_item wall_ms 0.106/0.121/0.142
+aten_item device_idle_overlap_ms 0.054/0.067/0.109
+main_pages wall / exposed 2.447/2.966/3.176 2.447/2.966/3.176
+swa_pages wall / exposed 0.580/0.606/0.641 0.580/0.606/0.641
+page_upload wall / exposed 0.523/1.082/1.162 0.481/1.034/1.112
+plugin_replay_plan wall / exposed 3.898/4.418/4.872 3.671/4.183/4.636
+core_inputs wall / exposed 3.356/3.738/4.027 3.151/3.527/3.811
+pcp_partition wall / exposed 2.427/2.762/2.995 2.297/2.628/2.857
+block_table_writes wall / exposed 2.168/2.216/2.255 2.125/2.175/2.218
+request_add wall / exposed 1.912/2.075/2.912 1.794/1.959/2.798
+request_update wall / exposed 0.014/0.060/0.069 0.014/0.060/0.069
+request_state wall / exposed 0.059/0.074/0.088 0.059/0.074/0.088
+pcp_attention wall / exposed 0.483/0.506/0.532 0.448/0.471/0.497
+attention_metadata wall / exposed 11.091/12.174/14.069 5.878/6.904/12.914
+h2d_host wall / exposed 2.417/2.464/2.543 2.284/2.337/2.417
+host sync / D2H counts: 0 0
+largest prep exposure rank, ordinal, ms 5 2 9.87911
+largest prep exposure rank, ordinal, ms 5 4 9.654646
+largest prep exposure rank, ordinal, ms 5 3 9.637187
+step 0 host start spread ms 0.026 common early NCCL seqs [2606, 2607, 2608, 2609, 2610, 2611, 2612, 2613, 2614, 2615]
+ seq 2606 first/last start spread ms 0.036 after last start ms 0.043
+ seq 2607 first/last start spread ms 0.079 after last start ms 0.041
+step 1 host start spread ms 0.929 common early NCCL seqs [2704, 2705, 2706, 2707]
+ seq 2704 first/last start spread ms 1.274 after last start ms 0.04
+ seq 2705 first/last start spread ms 0.977 after last start ms 0.04
+step 2 host start spread ms 2.603 common early NCCL seqs [2821, 2822, 2823, 2824]
+ seq 2821 first/last start spread ms 3.748 after last start ms 0.04
+ seq 2822 first/last start spread ms 0.978 after last start ms 0.04
+step 3 host start spread ms 2.588 common early NCCL seqs [2919, 2920, 2921, 2922]
+ seq 2919 first/last start spread ms 3.366 after last start ms 0.04
+ seq 2920 first/last start spread ms 0.941 after last start ms 0.038
+step 4 host start spread ms 2.516 common early NCCL seqs [3017, 3018, 3019, 3020]
+ seq 3017 first/last start spread ms 3.338 after last start ms 0.044
+ seq 3018 first/last start spread ms 0.945 after last start ms 0.042

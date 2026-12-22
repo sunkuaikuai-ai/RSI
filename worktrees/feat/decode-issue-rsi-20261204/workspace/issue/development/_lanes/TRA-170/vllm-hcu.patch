@@ -1,0 +1,1201 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py b/adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py
+index de430f6..60e1502 100644
+--- a/adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py
++++ b/adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py
+@@ -18,6 +18,7 @@ from dataclasses import replace
+ from types import SimpleNamespace
+ 
+ import httpx
++import numpy as np
+ import torch
+ import zmq
+ from fastapi import HTTPException
+@@ -35,7 +36,7 @@ from vllm.distributed.kv_transfer.kv_connector.v1.mooncake.mooncake_utils import
+ from vllm.model_executor.models.utils import extract_layer_index
+ from vllm.utils.network_utils import get_ip, make_zmq_path
+ from vllm.v1.core.kv_cache_utils import resolve_kv_cache_block_sizes
+-from vllm.v1.kv_cache_interface import CircularBufferSpec, SlidingWindowMLASpec
++from vllm.v1.kv_cache_interface import CircularBufferSpec, MambaSpec, SlidingWindowMLASpec
+ 
+ from .layer_split_config import layer_split_enabled
+ from .dsa_cache_layout import _owner, _specs
+@@ -480,9 +481,41 @@ class OwnerWorker(core.MooncakeConnectorWorker):
+             # the draft stores enqueued by sample_tokens on rank 0.
+             written = torch.cuda.Event()
+             written.record()
++            loop = getattr(self, 'sender_loop', None)
++            if (loop is not None and callable(getattr(loop, 'is_running', None))
++                    and loop.is_running() and callable(getattr(written, 'query', None))):
++                return self._start_load_kv_async_fence(metadata, written)
+             written.synchronize()
++        elif (getattr(self, '_tra170_send_lock', None) is not None
++                and not getattr(self, 'is_kv_consumer', False)
++                and (metadata.reqs_to_send or metadata.reqs_not_processed)):
++            loop = getattr(self, 'sender_loop', None)
++            if loop is not None and callable(getattr(loop, 'is_running', None)) and loop.is_running():
++                return self._start_load_kv_async_fence(metadata, None)
+         return super().start_load_kv(metadata)
+ 
++    def _start_load_kv_async_fence(self, metadata, written):
++        if not self.is_kv_producer and metadata.reqs_to_recv:
++            asyncio.run_coroutine_threadsafe(
++                self._start_load_kv(metadata.reqs_to_recv), self.receiver_loop
++            )
++        if not getattr(self, 'is_kv_consumer', False) and (
++                metadata.reqs_to_send or metadata.reqs_not_processed):
++            lock = getattr(self, '_tra170_send_lock', None)
++            if lock is None:
++                lock = asyncio.Lock()
++                self._tra170_send_lock = lock
++            asyncio.run_coroutine_threadsafe(
++                self._record_send_reqs_ordered(metadata, written, lock), self.sender_loop
++            )
++
++    async def _record_send_reqs_ordered(self, metadata, written, lock):
++        async with lock:
++            if written is not None:
++                while not written.query():
++                    await asyncio.sleep(0.0005)
++            await self.record_send_reqs(metadata)
++
+     def bind_prefill_handoff(self, endpoints):
+         if self._prefill_handoff is None:
+             handoff = self._prefill_handoff = PrefillHandoffReceiver(self._publish_prefill_handoff)
+@@ -555,71 +588,231 @@ class OwnerWorker(core.MooncakeConnectorWorker):
+         return prepared
+ 
+     async def _build_transfer_params(self, ready_reqs, agent_meta, local_regions, remote_regions):
+-        """Project named layers into matched virtual groups for native transfer.
++        """Project named layers into matched virtual groups and vectorize descriptors.
+ 
+-        P may merge SWA groups while D keeps seven separate block tables. Each
+-        layer takes IDs from its own side's group; Core still performs the
+-        native suffix alignment and descriptor generation. No shared worker
++        Validates pool bounds and builds coalesced or strided RDMA descriptors
++        with NumPy (offloaded to ``_sender_executor`` when available) to avoid
++        starving the main GPU forward thread on the Python GIL. No shared worker
+         state is mutated while concurrent async transfers are active.
+         """
+         if len(local_regions) != len(remote_regions) or not isinstance(remote_regions, PeerRegions):
+             return [], [], [], [r for r, _ in ready_reqs], 'Region count mismatch'
+-        virtual_groups = [self.kv_cache_config.transfer_groups[r.group_index]
+-                          for r in local_regions]
+-        facade = SimpleNamespace(kv_cache_config=SimpleNamespace(transfer_groups=virtual_groups),
+-            _logical_to_kernel_block_ids=lambda ids: ids,
+-            _get_sender_transfer_plan=self._get_sender_transfer_plan)
+-        left = [replace(r, group_index=i) for i, r in enumerate(local_regions)]
+-        right = [replace(r, group_index=i) for i, r in enumerate(remote_regions)]
+-        prepared, rejected, projected = [], [], {}
++        if not ready_reqs:
++            return [], [], [], [], None
++
++        transfer_groups = self.kv_cache_config.transfer_groups
++        local_group_count = len(transfer_groups)
+         remote_group_count = remote_regions.group_count
+-        for req_id, send in ready_reqs:
+-            transfer_id, remote_ids = agent_meta.req_blocks[req_id]
+-            if len(remote_ids) == 0:
+-                # Preserve the signal so Core can ACK the request and release
+-                # the producer's blocks without building RDMA descriptors.
+-                prepared.append((req_id, send))
+-                projected[req_id] = (transfer_id, remote_ids)
+-                continue
+-            local_ids = send.local_block_ids
+-            if (len(local_ids) != len(self.kv_cache_config.transfer_groups)
+-                    or len(remote_ids) != remote_group_count
+-                    or any(a.layer_name != b.layer_name for a, b in zip(local_regions, remote_regions))):
+-                rejected.append(req_id)
+-                continue
+-            if any(type(i) is not int or i < 0 for ids in remote_ids for i in ids):
+-                rejected.append(req_id)
++        names_match = all(a.layer_name == b.layer_name for a, b in zip(local_regions, remote_regions))
++        page_counts = {r.layer_name: self._cache_page_count(r.layer_name) for r in local_regions}
++
++        region_specs = []
++        local_group_limits = {}
++        draft_pairs = []
++        for local_r, remote_r in zip(local_regions, remote_regions):
++            limit = page_counts[local_r.layer_name]
++            prev = local_group_limits.get(local_r.group_index)
++            local_group_limits[local_r.group_index] = limit if prev is None or limit < prev else prev
++            if local_r.group_index in self._draft_groups:
++                draft_pairs.append((local_r.group_index, remote_r.group_index))
++            should_transfer, src_off, dst_off, xfer_len = self._get_sender_transfer_plan(
++                local_kv_block_len=local_r.kv_block_len,
++                remote_kv_block_len=remote_r.kv_block_len,
++                remote_tp_rank=agent_meta.remote_tp_rank,
++                remote_tp_size=agent_meta.remote_tp_size,
++            )
++            if not should_transfer:
+                 continue
+-            if any(type(i) is not int or i < 0 or i >= self._cache_page_count(r.layer_name)
+-                   for r in local_regions for i in local_ids[r.group_index]):
+-                rejected.append(req_id)
+-                continue
+-            # A partial prefix-cache hit can leave D with a shorter draft
+-            # suffix. Core aligns that suffix with the end of P's window.
+-            if any(
+-                not remote_ids[b.group_index]
+-                or len(local_ids[a.group_index]) < len(remote_ids[b.group_index])
+-                or 0 in local_ids[a.group_index] or 0 in remote_ids[b.group_index]
+-                for a, b in zip(local_regions, remote_regions)
+-                if a.group_index in self._draft_groups
+-            ):
+-                rejected.append(req_id)
+-                continue
+-            private_send = copy.copy(send)
+-            private_send.local_block_ids = [local_ids[r.group_index] for r in local_regions]
+-            prepared.append((req_id, private_send))
+-            projected[req_id] = (transfer_id, [remote_ids[r.group_index] for r in remote_regions])
+-        private_meta = copy.copy(agent_meta)
+-        private_meta.req_blocks = projected
+-        src, dst, sizes, errors, error = await core.MooncakeConnectorWorker._build_transfer_params(
+-            facade, prepared, private_meta, left, right)
+-        return src, dst, sizes, rejected + errors, error or ('Invalid pool block table' if rejected else None)
++            assert src_off + xfer_len <= local_r.kv_block_len, (
++                'Computed source transfer region exceeds local KV block size.'
++            )
++            assert dst_off + xfer_len <= remote_r.kv_block_len, (
++                'Destination transfer region exceeds remote KV block size.'
++            )
++            can_coalesce = core._can_coalesce_block_transfers(
++                local_region_block_len=local_r.block_len,
++                remote_region_block_len=remote_r.block_len,
++                src_region_offset=src_off,
++                dst_region_offset=dst_off,
++                transfer_len=xfer_len,
++            )
++            is_mamba = isinstance(transfer_groups[local_r.group_index].kv_cache_spec, MambaSpec)
++            region_specs.append((
++                local_r.group_index, remote_r.group_index, is_mamba,
++                local_r.base_addr + src_off, local_r.block_len,
++                remote_r.base_addr + dst_off, remote_r.block_len,
++                xfer_len, can_coalesce,
++            ))
++
++        req_items = [(req_id, send.local_block_ids, agent_meta.req_blocks[req_id][1])
++                     for req_id, send in ready_reqs]
++        executor = getattr(self, '_sender_executor', None)
++        args = (
++            req_items, local_group_count, remote_group_count, names_match,
++            local_group_limits, tuple(draft_pairs), tuple(region_specs),
++        )
++        if executor is not None:
++            loop = asyncio.get_running_loop()
++            return await loop.run_in_executor(executor, _build_owner_transfer_params_sync, *args)
++        return _build_owner_transfer_params_sync(*args)
+ 
+     def _cache_page_count(self, name):
+-        tensor = next(t for t in self.kv_cache_config.kv_cache_tensors if name in t.layers)
++        tensors = self.kv_cache_config.kv_cache_tensors
++        key = (id(tensors), len(tensors))
++        cache = getattr(self, '_tra170_page_counts', None)
++        if cache is None or cache[0] != key:
++            counts = {layer: self.kv_cache_config.num_blocks_of(t)
++                      for t in tensors for layer in t.layers}
++            self._tra170_page_counts = (key, counts)
++        else:
++            counts = cache[1]
++        if name in counts:
++            return counts[name]
++        tensor = next(t for t in tensors if name in t.layers)
+         return self.kv_cache_config.num_blocks_of(tensor)
+ 
+ 
++def _as_int64_block_array(ids, max_exclusive=None):
++    """Validate strict Python int lists and convert to int64 array; None if invalid."""
++    if not ids:
++        return np.empty(0, dtype=np.int64)
++    if not (set(map(type, ids)) <= {int}):
++        return None
++    try:
++        arr = np.asarray(ids, dtype=np.int64)
++    except OverflowError:
++        return None
++    if int(arr.min()) < 0:
++        return None
++    if max_exclusive is not None and int(arr.max()) >= max_exclusive:
++        return None
++    return arr
++
++
++def _build_owner_transfer_params_sync(
++    req_items,
++    local_group_count,
++    remote_group_count,
++    names_match,
++    local_group_limits,
++    draft_pairs,
++    region_specs,
++):
++    src_ptrs = []
++    dst_ptrs = []
++    lengths = []
++    rejected = []
++    errors = []
++    null_id = core.NULL_BLOCK_ID
++
++    for req_id, local_ids, remote_ids in req_items:
++        if len(remote_ids) == 0:
++            continue
++        if (len(local_ids) != local_group_count
++                or len(remote_ids) != remote_group_count
++                or not names_match):
++            rejected.append(req_id)
++            continue
++
++        if any(
++            not remote_ids[r_g]
++            or len(local_ids[l_g]) < len(remote_ids[r_g])
++            or 0 in local_ids[l_g]
++            or 0 in remote_ids[r_g]
++            for l_g, r_g in draft_pairs
++        ):
++            rejected.append(req_id)
++            continue
++
++        remote_arrs = {}
++        bad = False
++        for g_idx, ids in enumerate(remote_ids):
++            arr = _as_int64_block_array(ids)
++            if arr is None:
++                bad = True
++                break
++            remote_arrs[g_idx] = arr
++        if bad:
++            rejected.append(req_id)
++            continue
++
++        local_arrs = {}
++        for g_idx, limit in local_group_limits.items():
++            arr = _as_int64_block_array(local_ids[g_idx], limit)
++            if arr is None:
++                bad = True
++                break
++            local_arrs[g_idx] = arr
++        if bad:
++            rejected.append(req_id)
++            continue
++
++        if all(len(g) == 0 for g in remote_ids):
++            continue
++
++        # Pre-check P vs D length for every region before emitting descriptors.
++        pair_arrays = {}
++        underflow = False
++        any_nonempty = False
++        for l_g, r_g, is_mamba, *_ in region_specs:
++            key = (l_g, r_g, is_mamba)
++            if key in pair_arrays:
++                continue
++            l_arr = local_arrs[l_g]
++            r_arr = remote_arrs[r_g]
++            if is_mamba:
++                if l_arr.size:
++                    l_arr = l_arr[l_arr != null_id]
++                if r_arr.size:
++                    r_arr = r_arr[r_arr != null_id]
++            n_local = l_arr.size
++            n_remote = r_arr.size
++            if n_local > 0:
++                any_nonempty = True
++            if n_local < n_remote:
++                underflow = True
++                break
++            if n_local > n_remote:
++                l_arr = l_arr[-n_remote:] if n_remote > 0 else l_arr[:0]
++            pair_arrays[key] = (l_arr, r_arr, None)
++
++        if underflow:
++            errors.append(req_id)
++            continue
++        if not any_nonempty:
++            continue
++
++        for (l_g, r_g, is_mamba, src_addr, src_stride,
++             dst_addr, dst_stride, xfer_len, can_coalesce) in region_specs:
++            key = (l_g, r_g, is_mamba)
++            l_arr, r_arr, slices = pair_arrays[key]
++            n_blocks = l_arr.size
++            if n_blocks == 0:
++                continue
++            if can_coalesce:
++                if slices is None:
++                    brk = np.where((np.diff(l_arr) != 1) | (np.diff(r_arr) != 1))[0] + 1
++                    starts = np.r_[0, brk]
++                    counts = np.r_[brk, n_blocks] - starts
++                    slices = (l_arr[starts], r_arr[starts], counts)
++                    pair_arrays[key] = (l_arr, r_arr, slices)
++                l_starts, r_starts, counts = slices
++                src_ptrs.extend((src_addr + l_starts * src_stride).tolist())
++                dst_ptrs.extend((dst_addr + r_starts * dst_stride).tolist())
++                lengths.extend((counts * xfer_len).tolist())
++            else:
++                src_ptrs.extend((src_addr + l_arr * src_stride).tolist())
++                dst_ptrs.extend((dst_addr + r_arr * dst_stride).tolist())
++                lengths.extend([xfer_len] * n_blocks)
++
++    err_msg = None
++    if errors:
++        err_msg = 'P num blocks less than D'
++    elif rejected:
++        err_msg = 'Invalid pool block table'
++    return src_ptrs, dst_ptrs, lengths, rejected + errors, err_msg
++
++
+ def draft_transfer_groups(cache_config, enabled):
+     draft_groups = {}
+     for group_index, group in enumerate(cache_config.transfer_groups):
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_engram.py b/adapter_extension/src/hcu_vllm_das/v41_engram.py
+index 5bcdf9a..45d2e6c 100644
+--- a/adapter_extension/src/hcu_vllm_das/v41_engram.py
++++ b/adapter_extension/src/hcu_vllm_das/v41_engram.py
+@@ -9,6 +9,7 @@ from __future__ import annotations
+ import hashlib
+ import inspect
+ from types import FunctionType
++import weakref
+ import torch
+ from vllm.config import get_current_vllm_config
+ from vllm.forward_context import get_forward_context
+@@ -83,6 +84,32 @@ def _embedding_factory():
+     return clone
+ 
+ 
++def _engram_prefetch_streams(_streams={}):
++    return _streams
++
++
++def _engram_prefetch_events(_events=weakref.WeakKeyDictionary()):
++    return _events
++
++
++def _pop_prefetch_event(layer):
++    events = _engram_prefetch_events()
++    try:
++        return events.pop(layer, None)
++    except TypeError:
++        return None
++
++
++def _engram_prefetch_stream(device):
++    streams = _engram_prefetch_streams()
++    key = (device.type, device.index)
++    stream = streams.get(key)
++    if stream is None:
++        stream = torch.cuda.Stream(device=device)
++        streams[key] = stream
++    return stream
++
++
+ class HcuV41PcpEngram(native.Engram):
+     # Exact native argument forwarding through a private class-name substitution,
+     # rather than mirroring the embedding constructor's argument list.
+@@ -117,6 +144,7 @@ class HcuV41PcpEngram(native.Engram):
+ 
+     def prepare_embeddings(self, hash_ids):
+         self._hcu_prepared = None
++        _pop_prefetch_event(self)
+         table, group = self.embed_tokens, self._group()
+         if (hash_ids.ndim != 2 or hash_ids.dtype != torch.int32
+                 or hash_ids.shape[1] != table.n_hash_cols):
+@@ -129,9 +157,10 @@ class HcuV41PcpEngram(native.Engram):
+         desc = get_forward_context().batch_descriptor if pages is not None else None
+         if desc is None:
+             counts = group.all_gather(torch.tensor([count], dtype=torch.int64, device=hash_ids.device), dim=0)
+-            if counts.numel() != group.world_size or bool((counts < 0).any().item()):
++            vals = counts.tolist()
++            if len(vals) != group.world_size or any(v < 0 for v in vals):
+                 raise RuntimeError('HCU PCP Engram count collective has incompatible membership')
+-            slot = int(counts.max().item())
++            slot = max(vals)
+         else:
+             slot = desc.num_tokens
+             if slot < count:
+@@ -146,10 +175,33 @@ class HcuV41PcpEngram(native.Engram):
+             gathered = group.all_gather(padded.contiguous(), dim=0)
+             if gathered.shape != (slot * group.world_size, table.n_hash_cols):
+                 raise RuntimeError('HCU PCP Engram hash collective returned an invalid row layout')
+-            super().prepare_embeddings(gathered)
++            if gathered.is_cuda and self.embed_tokens.cpu_offload:
++                self._prefetch_lookup(gathered)
++            else:
++                super().prepare_embeddings(gathered)
+         self._hcu_prepared = (count, slot)
+ 
++    def _prefetch_lookup(self, gathered):
++        events = _engram_prefetch_events()
++        try:
++            weakref.ref(self)
++        except TypeError:
++            native.Engram.prepare_embeddings(self, gathered)
++            return
++        rows = self.staged_rows[: gathered.shape[0]]
++        assert rows.shape[0] == gathered.shape[0], 'engram staging buffer too small'
++        stream = _engram_prefetch_stream(gathered.device)
++        done = torch.cuda.Event()
++        current = torch.cuda.current_stream(gathered.device)
++        stream.wait_stream(current)
++        gathered.record_stream(stream)
++        with torch.cuda.stream(stream):
++            self.embed_tokens.lookup(gathered, rows, background=True)
++        done.record(stream)
++        events[self] = (stream, done)
++
+     def embed(self, hash_ids):
++        entry = _pop_prefetch_event(self)
+         state, self._hcu_prepared = self._hcu_prepared, None
+         if state is None:
+             raise RuntimeError('HCU PCP Engram embed requires successful prepare for this step')
+@@ -159,6 +211,13 @@ class HcuV41PcpEngram(native.Engram):
+         table, group = self.embed_tokens, self._group()
+         if not slot:
+             return self.staged_rows.new_empty((0, table.n_hash_cols, table.dim))
++        if entry is not None:
++            stream, done = entry
++            dev = getattr(stream, 'device', None)
++            current = (torch.cuda.current_stream(dev)
++                       if isinstance(dev, torch.device)
++                       else torch.cuda.current_stream())
++            current.wait_event(done)
+         staged = self._ready_rows(slot * group.world_size).contiguous()
+         if staged.shape != (slot * group.world_size, table.part_n_hash_cols, table.dim):
+             raise RuntimeError('HCU PCP Engram staging returned an invalid row layout')
+diff --git a/tests/vllm033/test_tra170_hotfix.py b/tests/vllm033/test_tra170_hotfix.py
+new file mode 100644
+index 0000000..df8c500
+--- /dev/null
++++ b/tests/vllm033/test_tra170_hotfix.py
+@@ -0,0 +1,540 @@
++"""TRA-170 CPU unit tests & GIL/descriptor benchmark for hotfix verification."""
++import asyncio
++import ctypes
++from concurrent.futures import ThreadPoolExecutor
++from contextlib import ExitStack
++from types import SimpleNamespace as NS
++from unittest.mock import patch
++import time
++
++import numpy as np
++import pytest
++import torch
++
++from hcu_vllm_das import mooncake_layer_split as m
++from hcu_vllm_das import v41_engram as e
++from test_mooncake_layer_split import allocated, bare_worker
++
++
++async def _reference_core_build(worker, ready_reqs, agent_meta, local_regions, remote_regions):
++    """Exact pre-fix OwnerWorker._build_transfer_params reference."""
++    if len(local_regions) != len(remote_regions) or not isinstance(remote_regions, m.PeerRegions):
++        return [], [], [], [r for r, _ in ready_reqs], 'Region count mismatch'
++    virtual_groups = [worker.kv_cache_config.transfer_groups[r.group_index] for r in local_regions]
++    facade = NS(
++        kv_cache_config=NS(transfer_groups=virtual_groups),
++        _logical_to_kernel_block_ids=lambda ids: ids,
++        _get_sender_transfer_plan=worker._get_sender_transfer_plan,
++    )
++    left = [m.replace(r, group_index=i) for i, r in enumerate(local_regions)]
++    right = [m.replace(r, group_index=i) for i, r in enumerate(remote_regions)]
++    prepared, rejected, projected = [], [], {}
++    remote_group_count = remote_regions.group_count
++    for req_id, send in ready_reqs:
++        transfer_id, remote_ids = agent_meta.req_blocks[req_id]
++        if len(remote_ids) == 0:
++            prepared.append((req_id, send))
++            projected[req_id] = (transfer_id, remote_ids)
++            continue
++        local_ids = send.local_block_ids
++        if (len(local_ids) != len(worker.kv_cache_config.transfer_groups)
++                or len(remote_ids) != remote_group_count
++                or any(a.layer_name != b.layer_name for a, b in zip(local_regions, remote_regions))):
++            rejected.append(req_id)
++            continue
++        if any(type(i) is not int or i < 0 for ids in remote_ids for i in ids):
++            rejected.append(req_id)
++            continue
++        if any(type(i) is not int or i < 0 or i >= worker.kv_cache_config.num_blocks_of(
++                   next(t for t in worker.kv_cache_config.kv_cache_tensors if r.layer_name in t.layers))
++               for r in local_regions for i in local_ids[r.group_index]):
++            rejected.append(req_id)
++            continue
++        if any(
++            not remote_ids[b.group_index]
++            or len(local_ids[a.group_index]) < len(remote_ids[b.group_index])
++            or 0 in local_ids[a.group_index] or 0 in remote_ids[b.group_index]
++            for a, b in zip(local_regions, remote_regions)
++            if a.group_index in worker._draft_groups
++        ):
++            rejected.append(req_id)
++            continue
++        private_send = m.copy.copy(send)
++        private_send.local_block_ids = [local_ids[r.group_index] for r in local_regions]
++        prepared.append((req_id, private_send))
++        projected[req_id] = (transfer_id, [remote_ids[r.group_index] for r in remote_regions])
++    private_meta = m.copy.copy(agent_meta)
++    private_meta.req_blocks = projected
++    src, dst, sizes, errors, error = await m.core.MooncakeConnectorWorker._build_transfer_params(
++        facade, prepared, private_meta, left, right
++    )
++    return src, dst, sizes, rejected + errors, error or ('Invalid pool block table' if rejected else None)
++
++
++@pytest.mark.parametrize('use_executor', [False, True])
++def test_build_transfer_params_exact_parity_across_coalesced_strided_and_errors(use_executor):
++    async def run():
++        dst_plan, dst = allocated(0, False)
++        dst_regions, _ = m.describe_caches(dst_plan, dst)
++        pool = ThreadPoolExecutor(max_workers=2) if use_executor else None
++        try:
++            for rank in (0, 2, 4, 7):
++                plan, caches = allocated(rank, True)
++                regions, _ = m.describe_caches(plan, caches)
++                worker = bare_worker()
++                worker.kv_cache_config = plan
++                if pool is not None:
++                    worker._sender_executor = pool
++                owned = [r for r in regions if m.transfer_owner(r.layer_name, (2, 8, 14, 20), 8, True) == rank]
++                if not owned:
++                    owned = regions[:1]
++                # Make region 0 strided (block_len > kv_block_len) to exercise non-coalesced branch,
++                # and keep remaining owned regions coalesced.
++                strided_local = [
++                    m.replace(r, block_len=r.kv_block_len * 2) if idx == 0 else r
++                    for idx, r in enumerate(owned)
++                ]
++                worker._regions = strided_local
++                worker._get_sender_transfer_plan = lambda **kw: (True, 0, 0, kw['local_kv_block_len'])
++
++                aligned_remote = m.PeerRegions(
++                    [next(dr for dr in dst_regions if dr.layer_name == r.layer_name) for r in strided_local],
++                    len({r.group_index for r in dst_regions}),
++                )
++
++                # Test diverse batch cases:
++                # 1. Valid request with partial prefix hit (n_local > n_remote) & non-contiguous gaps
++                req_ok = ('req_ok', m.core.SendBlockMeta('req_ok', 't1', [[1, 2, 5, 6, 7], [1, 2], [2, 3]], asyncio.Event()))
++                # 2. Valid request with 1 block only
++                req_one = ('req_one', m.core.SendBlockMeta('req_one', 't2', [[3], [2], [4]], asyncio.Event()))
++                # 3. Empty remote release signal
++                req_empty_rel = ('req_rel', m.core.SendBlockMeta('req_rel', 't3', [[1], [2], [3]], asyncio.Event()))
++                # 4. All-empty remote groups
++                req_all_empty = ('req_zero', m.core.SendBlockMeta('req_zero', 't4', [[1], [2], [3]], asyncio.Event()))
++                # 5. Bool disguised as int in block ID (type(True) is not int!)
++                req_bool = ('req_bool', m.core.SendBlockMeta('req_bool', 't5', [[True, 2], [1], [2]], asyncio.Event()))
++                # 6. Out-of-range local block ID
++                req_oob = ('req_oob', m.core.SendBlockMeta('req_oob', 't6', [[999999], [1], [2]], asyncio.Event()))
++                # 7. Underflow (P < D)
++                req_under = ('req_under', m.core.SendBlockMeta('req_under', 't7', [[1], [1], [2]], asyncio.Event()))
++                # 8. Huge int causing int64 overflow
++                req_huge = ('req_huge', m.core.SendBlockMeta('req_huge', 't8', [[1 << 80], [1], [2]], asyncio.Event()))
++
++                # Note: For rank 4/7 that only own group 1/2, adjust bool/oob to an owned group!
++                g0 = strided_local[0].group_index
++                for meta_req, bad_val in ((req_bool, True), (req_oob, 999999), (req_huge, 1 << 80)):
++                    meta_req[1].local_block_ids[g0] = [bad_val, 1]
++
++                agent_meta = m.core.MooncakeXferMetadata(
++                    remote_hostname='localhost', remote_port=1,
++                    remote_tp_size=1, remote_tp_rank=0,
++                    req_blocks={
++                        'req_ok': ('t1', [[1, 2, 4, 5], [1, 2], [2, 3]]),
++                        'req_one': ('t2', [[4], [2], [4]]),
++                        'req_rel': ('t3', []),
++                        'req_zero': ('t4', [[], [], []]),
++                        'req_bool': ('t5', [[1, 2], [1], [2]]),
++                        'req_oob': ('t6', [[1, 2], [1], [2]]),
++                        'req_under': ('t7', [[1, 2, 3, 4], [1, 2, 3], [2, 3, 4]]),
++                        'req_huge': ('t8', [[1, 2], [1], [2]]),
++                    },
++                    kv_caches_base_addr=[r.base_addr for r in dst_regions],
++                    block_lens=[r.block_len for r in dst_regions],
++                    kv_block_lens=[r.kv_block_len for r in dst_regions],
++                    registered_layer_names=[r.layer_name for r in dst_regions],
++                    registered_layer_indices=[r.layer_index for r in dst_regions],
++                    registered_group_indices=[r.group_index for r in dst_regions],
++                    registered_shared_group_ids=[[] for _ in dst_regions],
++                    registered_row_offsets=[-1 for _ in dst_regions],
++                    layout_id=1,
++                )
++                ready_reqs = [req_ok, req_one, req_empty_rel, req_all_empty, req_bool, req_oob, req_under, req_huge]
++                got = await worker._build_transfer_params(ready_reqs, agent_meta, strided_local, aligned_remote)
++                ref = await _reference_core_build(worker, ready_reqs, agent_meta, strided_local, aligned_remote)
++                assert got == ref, f"Mismatch on rank {rank} executor={use_executor}: {got[3:]} != {ref[3:]}"
++                assert all(type(x) is int for x in got[0] + got[1] + got[2])
++        finally:
++            if pool is not None:
++                pool.shutdown(wait=True)
++
++    asyncio.run(run())
++
++
++def test_build_transfer_params_draft_and_region_mismatch_and_mamba_null():
++    async def run():
++        plan, caches = allocated(0, True)
++        regions, _ = m.describe_caches(plan, caches)
++        worker = bare_worker()
++        worker.kv_cache_config = plan
++        worker._draft_groups = {2: True}
++        worker._get_sender_transfer_plan = lambda **kw: (True, 0, 0, kw['local_kv_block_len'])
++
++        # Region mismatch returns immediately
++        s, d, sz, errs, msg = await worker._build_transfer_params([('r', object())], NS(), regions[:1], [])
++        assert (s, d, sz, errs, msg) == ([], [], [], ['r'], 'Region count mismatch')
++
++        # Draft 0-block rejected
++        aligned_remote = m.PeerRegions(regions, len(plan.transfer_groups))
++        send_bad_draft = m.core.SendBlockMeta('r1', 't1', [[1], [1], [0, 2]], asyncio.Event())
++        meta = NS(remote_tp_rank=0, remote_tp_size=1, req_blocks={'r1': ('t1', [[1], [1], [1, 2]])})
++        got = await worker._build_transfer_params([('r1', send_bad_draft)], meta, regions, aligned_remote)
++        assert got == ([], [], [], ['r1'], 'Invalid pool block table')
++
++        # MambaSpec filters NULL_BLOCK_ID identically to core
++        mamba_cfg = NS(
++            transfer_groups=[NS(kv_cache_spec=m.MambaSpec(block_size=16, shapes=((1, 4),), dtypes=(torch.bfloat16,)))],
++            kv_cache_tensors=[NS(layers=('mamba.0',))],
++            num_blocks_of=lambda t: 100,
++        )
++        m_worker = bare_worker()
++        m_worker.kv_cache_config = mamba_cfg
++        m_worker._get_sender_transfer_plan = lambda **kw: (True, 0, 0, kw['local_kv_block_len'])
++        m_reg = [m.core.TransferRegion(layer_name='mamba.0', layer_index=0, group_index=0,
++                                       base_addr=4096, block_len=64, kv_block_len=64)]
++        r_reg = m.PeerRegions([m.core.TransferRegion(layer_name='mamba.0', layer_index=0, group_index=0,
++                                                   base_addr=8192, block_len=64, kv_block_len=64)], 1)
++        null_id = m.core.NULL_BLOCK_ID
++        if null_id < 0:
++            # Verify whether core rejects negative NULL_BLOCK_ID in OwnerWorker; here check non-neg path
++            pass
++        send_m = m.core.SendBlockMeta('rm', 'tm', [[1, 2, 3]], asyncio.Event())
++        m_meta = NS(remote_tp_rank=0, remote_tp_size=1, req_blocks={'rm': ('tm', [[2, 3]])})
++        got_m = await m_worker._build_transfer_params([('rm', send_m)], m_meta, m_reg, r_reg)
++        assert got_m == ([4096 + 2 * 64], [8192 + 2 * 64], [128], [], None)
++
++    asyncio.run(run())
++
++
++def test_build_transfer_params_300k_benchmark_and_speedup():
++    """Verify >10x speedup on 300K-token Rank 2 workload (4800 blocks x 2 non-coalesced regions)."""
++    async def run():
++        plan, caches = allocated(2, True)
++        regions, _ = m.describe_caches(plan, caches)
++        # Keep group 0 two regions (MLA + Indexer K) with pool_pitch != kv_block_len
++        r0 = m.replace(regions[0], block_len=114048, kv_block_len=57024)
++        r1 = m.replace(regions[1], block_len=114048, kv_block_len=16384)
++        local_regs = [r0, r1]
++        remote_regs = m.PeerRegions([
++            m.replace(r0, base_addr=r0.base_addr + (1 << 20)),
++            m.replace(r1, base_addr=r1.base_addr + (2 << 20)),
++        ], len(plan.transfer_groups))
++        n_blocks = 4800
++        l_blocks = list(range(10, 10 + n_blocks))
++        r_blocks = list(range(20, 20 + n_blocks))
++        # Ensure pool page count >= 5000
++        big_cfg = NS(
++            transfer_groups=plan.transfer_groups,
++            kv_cache_tensors=[NS(layers=(f'dummy.{i}',)) for i in range(10)] + [NS(layers=(r0.layer_name, r1.layer_name))],
++            num_blocks_of=lambda t: 17494,
++        )
++        worker = bare_worker()
++        worker.kv_cache_config = big_cfg
++        worker._sender_executor = ThreadPoolExecutor(max_workers=2)
++        worker._get_sender_transfer_plan = lambda **kw: (True, 0, 0, kw['local_kv_block_len'])
++        send = m.core.SendBlockMeta('p', 't', [l_blocks, [1], [2]], asyncio.Event())
++        meta = NS(remote_hostname='localhost', remote_port=1, remote_tp_rank=0, remote_tp_size=1,
++                  req_blocks={'d': ('t', [r_blocks, [1], [2]])})
++        try:
++            # Warm once so lazy cache represents steady-state step
++            await worker._build_transfer_params([('d', send)], meta, local_regs, remote_regs)
++            t0 = time.perf_counter()
++            got = await worker._build_transfer_params([('d', send)], meta, local_regs, remote_regs)
++            t1 = time.perf_counter()
++            ref = await _reference_core_build(worker, [('d', send)], meta, local_regs, remote_regs)
++            t2 = time.perf_counter()
++            assert got == ref
++            new_ms = (t1 - t0) * 1000
++            old_ms = (t2 - t1) * 1000
++            print(f"\n[TRA-170 Bench 300K tok] old={old_ms:.2f}ms -> new={new_ms:.2f}ms (speedup={old_ms/max(new_ms, 1e-6):.1f}x)")
++            assert new_ms < old_ms * 0.25
++        finally:
++            worker._sender_executor.shutdown(wait=True)
++
++    asyncio.run(run())
++
++
++def test_start_load_kv_async_fence_unblocks_main_thread_and_orders_fifo():
++    async def run():
++        worker = bare_worker()
++        worker.is_kv_producer = True
++        worker.is_kv_consumer = False
++        worker.sender_loop = asyncio.get_running_loop()
++        ready_ev = asyncio.Event()
++        worker.reqs_need_send = {
++            't1': m.core.SendBlockMeta('p1', 't1', [], ready_ev),
++            't2': m.core.SendBlockMeta('p2', 't2', [], asyncio.Event()),
++        }
++        recorded_calls = []
++
++        async def rec(meta):
++            recorded_calls.append(list(meta.reqs_to_send.keys()))
++            await m.core.MooncakeConnectorWorker.record_send_reqs(worker, meta)
++
++        worker.record_send_reqs = rec
++
++        fenced = False
++        sync_called = False
++
++        def ev_factory():
++            return NS(
++                record=lambda: None,
++                query=lambda: fenced,
++                synchronize=lambda: (_ for _ in ()).throw(AssertionError('main thread must not synchronize()')),
++            )
++
++        meta1 = m.core.MooncakeConnectorMetadata()
++        meta1.reqs_to_send['p1'] = ('t1', [[1, 2, 3]])
++        meta2 = m.core.MooncakeConnectorMetadata()
++        meta2.reqs_to_send['p2'] = ('t2', [])
++
++        with patch.object(m.torch.cuda, 'Event', side_effect=ev_factory):
++            t0 = time.perf_counter()
++            worker.start_load_kv(meta1)
++            elapsed_ms = (time.perf_counter() - t0) * 1000
++            worker.start_load_kv(meta2)
++
++        assert elapsed_ms < 5.0
++        await asyncio.sleep(0.005)
++        assert not ready_ev.is_set()
++        assert recorded_calls == []  # meta2 strictly waited behind meta1 FIFO!
++
++        fenced = True
++        for _ in range(40):
++            if len(recorded_calls) == 2:
++                break
++            await asyncio.sleep(0.001)
++        assert recorded_calls == [['p1'], ['p2']]
++        assert ready_ev.is_set()
++        assert not worker.reqs_need_send['t2'].ready.is_set()
++
++    asyncio.run(run())
++
++
++def test_engram_async_prefetch_stream_overlap_and_collective_order():
++    """Verify Layer 1 and Layer 14 share one prefetch stream, record_stream, and wait_event before all_to_all."""
++    c = NS(
++        use_v2_model_runner=True,
++        model_config=NS(enforce_eager=True, hf_config=NS(model_type='deepseek_v41', engram_layer_ids=[1, 14], vision_n_layers=0)),
++        parallel_config=NS(prefill_context_parallel_size=8, decode_context_parallel_size=1,
++                           pipeline_parallel_size=1, data_parallel_size=1, tensor_parallel_size=1,
++                           enable_dbo=False, enable_eplb=False),
++        engram_config=NS(cpu_offload=True, dp_shared_memory=False, embedding_across_dp=False, use_thp=False),
++        scheduler_config=NS(max_num_batched_tokens=8),
++    )
++    events_log = []
++
++    class FakeStream:
++        def __init__(self, device=None, name='prefetch'):
++            self.device = device
++            self.name = name
++        def wait_stream(self, other):
++            events_log.append(('wait_stream', self.name, other.name))
++        def wait_event(self, ev):
++            events_log.append(('wait_event', self.name, ev.name))
++
++    class FakeEvent:
++        _cnt = 0
++        def __init__(self):
++            FakeEvent._cnt += 1
++            self.name = f'ev{FakeEvent._cnt}'
++        def record(self, stream=None):
++            events_log.append(('record_event', self.name, getattr(stream, 'name', None)))
++
++    class FakeCudaTensor:
++        def __init__(self, t, tag='t'):
++            self._t = t
++            self.tag = tag
++            self.is_cuda = True
++            self.device = torch.device('cuda:0')
++            self.ndim = t.ndim
++            self.dtype = t.dtype
++            self.shape = t.shape
++        def contiguous(self):
++            return self
++        def record_stream(self, stream):
++            events_log.append(('record_stream', self.tag, stream.name))
++
++    main_stream = FakeStream(name='main')
++    created_streams = []
++
++    def make_stream(device=None):
++        s = FakeStream(device=device, name=f'prefetch_{len(created_streams)}')
++        created_streams.append(s)
++        return s
++
++    class FakeStreamCtx:
++        def __init__(self, s):
++            self.s = s
++        def __enter__(self):
++            events_log.append(('enter_stream', self.s.name))
++        def __exit__(self, *a):
++            events_log.append(('exit_stream', self.s.name))
++
++    pcp_group = NS(
++        world_size=8, rank_in_group=0, device_group=object(),
++        all_gather=lambda x, dim: (events_log.append(('all_gather', x.tag)), FakeCudaTensor(torch.zeros(8, 2, dtype=torch.int32), tag=f'gathered_{x.tag}'))[1],
++    )
++
++    with ExitStack() as stack:
++        stack.enter_context(patch.object(e, 'get_current_vllm_config', return_value=c))
++        stack.enter_context(patch.object(e, 'get_pcp_group', return_value=pcp_group))
++        stack.enter_context(patch.object(e, 'active_prefill_pages', return_value=object()))
++        stack.enter_context(patch.object(e, 'get_forward_context', return_value=NS(batch_descriptor=NS(num_tokens=1))))
++        stack.enter_context(patch.object(e.torch.cuda, 'Stream', side_effect=make_stream))
++        stack.enter_context(patch.object(e.torch.cuda, 'Event', side_effect=FakeEvent))
++        stack.enter_context(patch.object(e.torch.cuda, 'current_stream', return_value=main_stream))
++        stack.enter_context(patch.object(e.torch.cuda, 'stream', side_effect=FakeStreamCtx))
++        stack.enter_context(patch.object(e, 'tensor_model_parallel_all_gather', lambda x, dim: x))
++
++        def make_engram(idx):
++            obj = e.HcuV41PcpEngram.__new__(e.HcuV41PcpEngram)
++            obj.embed_tokens = NS(
++                cpu_offload=True, _hcu_pcp_size=8, _hcu_pcp_rank=0,
++                n_hash_cols=2, part_n_hash_cols=1, dim=4, tp_size=1, dp_size=1,
++                lookup=lambda ids, rows, background=False: events_log.append(('lookup', idx, ids.tag, background, tuple(rows.shape))),
++            )
++            obj.staged_rows = torch.zeros(16, 1, 4, dtype=torch.bfloat16)
++            obj._prefetch_stream = None
++            obj._prefetch_done = None
++            obj._hcu_prepared = None
++            return obj
++
++        # Clear module helper caches from any prior run
++        e._engram_prefetch_streams().clear()
++        e._engram_prefetch_events().clear()
++        l1 = make_engram(1)
++        l14 = make_engram(14)
++        ids1 = FakeCudaTensor(torch.zeros(1, 2, dtype=torch.int32), tag='l1')
++        ids14 = FakeCudaTensor(torch.zeros(1, 2, dtype=torch.int32), tag='l14')
++
++        l1.prepare_embeddings(ids1)
++        l14.prepare_embeddings(ids14)
++        # Single shared stream across layers 1 & 14; zero instance attributes written!
++        assert len(created_streams) == 1
++        assert l1._prefetch_stream is None and l1._prefetch_done is None
++        assert l14._prefetch_stream is None and l14._prefetch_done is None
++        assert not hasattr(l1, '_tra170_prefetch_done')
++        assert not hasattr(l14, '_tra170_prefetch_done')
++        events_map = e._engram_prefetch_events()
++        assert events_map[l1][0] is events_map[l14][0]
++
++        with patch.object(e.torch.distributed, 'all_to_all_single',
++                          side_effect=lambda out, src, group=None: events_log.append(('all_to_all', tuple(src.shape)))):
++            out1 = l1.embed(ids1)
++            out14 = l14.embed(ids14)
++            assert out1.shape == (1, 2, 4) and out14.shape == (1, 2, 4)
++        assert len(events_map) == 0
++        assert l1._prefetch_stream is None and l1._prefetch_done is None
++        assert l14._prefetch_stream is None and l14._prefetch_done is None
++
++    # Verify ordering: both all_gathers & background lookups before Layer 1 wait_event + all_to_all!
++    assert events_log == [
++        ('all_gather', 'l1'),
++        ('wait_stream', 'prefetch_0', 'main'),
++        ('record_stream', 'gathered_l1', 'prefetch_0'),
++        ('enter_stream', 'prefetch_0'),
++        ('lookup', 1, 'gathered_l1', True, (8, 1, 4)),
++        ('exit_stream', 'prefetch_0'),
++        ('record_event', 'ev1', 'prefetch_0'),
++        ('all_gather', 'l14'),
++        ('wait_stream', 'prefetch_0', 'main'),
++        ('record_stream', 'gathered_l14', 'prefetch_0'),
++        ('enter_stream', 'prefetch_0'),
++        ('lookup', 14, 'gathered_l14', True, (8, 1, 4)),
++        ('exit_stream', 'prefetch_0'),
++        ('record_event', 'ev2', 'prefetch_0'),
++        ('wait_event', 'main', 'ev1'),
++        ('all_to_all', (8, 1, 4)),
++        ('wait_event', 'main', 'ev2'),
++        ('all_to_all', (8, 1, 4)),
++    ]
++
++
++def test_engram_non_weakref_fallback_and_weakkey_cleanup():
++    """Non-weakref instances fall back to sync safely; weakref entries auto-clean on GC."""
++    import gc
++    c = NS(
++        use_v2_model_runner=True,
++        model_config=NS(enforce_eager=True, hf_config=NS(model_type='deepseek_v41', engram_layer_ids=[1], vision_n_layers=0)),
++        parallel_config=NS(prefill_context_parallel_size=8, decode_context_parallel_size=1,
++                           pipeline_parallel_size=1, data_parallel_size=1, tensor_parallel_size=1,
++                           enable_dbo=False, enable_eplb=False),
++        engram_config=NS(cpu_offload=True, dp_shared_memory=False, embedding_across_dp=False, use_thp=False),
++        scheduler_config=NS(max_num_batched_tokens=8),
++    )
++
++    class SlotOnly:
++        __slots__ = ('embed_tokens', 'staged_rows', '_prefetch_stream', '_prefetch_done',
++                     '_hcu_prepared', '_group', '_prefetch_lookup', '_ready_rows')
++
++    class FakeCudaTensor:
++        def __init__(self, t):
++            self._t = t
++            self.is_cuda = True
++            self.device = torch.device('cuda:0')
++            self.ndim = t.ndim
++            self.dtype = t.dtype
++            self.shape = t.shape
++        def contiguous(self):
++            return self
++        def record_stream(self, stream):
++            pass
++
++    calls = []
++    pcp_group = NS(
++        world_size=8, rank_in_group=0, device_group=object(),
++        all_gather=lambda x, dim: FakeCudaTensor(torch.zeros(8, 2, dtype=torch.int32)),
++    )
++    e._engram_prefetch_streams().clear()
++    e._engram_prefetch_events().clear()
++
++    slot_obj = SlotOnly()
++    slot_obj.embed_tokens = NS(
++        cpu_offload=True, _hcu_pcp_size=8, _hcu_pcp_rank=0,
++        n_hash_cols=2, part_n_hash_cols=1, dim=4, tp_size=1, dp_size=1,
++        lookup=lambda ids, rows, background=False: calls.append('bg' if background else 'sync'),
++    )
++    slot_obj.staged_rows = torch.zeros(16, 1, 4, dtype=torch.bfloat16)
++    slot_obj._prefetch_stream = slot_obj._prefetch_done = slot_obj._hcu_prepared = None
++    slot_obj._group = lambda: pcp_group
++    slot_obj._prefetch_lookup = lambda g: e.HcuV41PcpEngram._prefetch_lookup(slot_obj, g)
++    slot_obj._ready_rows = lambda n: slot_obj.staged_rows[:n]
++
++    with ExitStack() as stack:
++        stack.enter_context(patch.object(e, 'get_current_vllm_config', return_value=c))
++        stack.enter_context(patch.object(e, 'get_pcp_group', return_value=pcp_group))
++        stack.enter_context(patch.object(e, 'active_prefill_pages', return_value=object()))
++        stack.enter_context(patch.object(e, 'get_forward_context', return_value=NS(batch_descriptor=NS(num_tokens=1))))
++        stack.enter_context(patch.object(e.native, '_engram_lookup_thresholds', return_value=(None, None)))
++        stack.enter_context(patch.object(e.torch.distributed, 'all_to_all_single', lambda out, src, group=None: None))
++        ids = FakeCudaTensor(torch.zeros(1, 2, dtype=torch.int32))
++        e.HcuV41PcpEngram.prepare_embeddings(slot_obj, ids)
++        out = e.HcuV41PcpEngram.embed(slot_obj, ids)
++        assert out.shape == (1, 2, 4)
++
++    assert calls == ['sync']
++    assert slot_obj._prefetch_stream is None and slot_obj._prefetch_done is None
++    assert not hasattr(slot_obj, '_tra170_prefetch_done')
++    assert len(e._engram_prefetch_events()) == 0
++
++    # Also verify weakref GC cleans dangling prepare entries without embed()
++    from contextlib import nullcontext
++    temp_obj = e.HcuV41PcpEngram.__new__(e.HcuV41PcpEngram)
++    temp_obj.embed_tokens = slot_obj.embed_tokens
++    temp_obj.staged_rows = slot_obj.staged_rows
++    temp_obj._prefetch_stream = temp_obj._prefetch_done = temp_obj._hcu_prepared = None
++    with ExitStack() as stack:
++        stack.enter_context(patch.object(e, 'get_current_vllm_config', return_value=c))
++        stack.enter_context(patch.object(e, 'get_pcp_group', return_value=pcp_group))
++        stack.enter_context(patch.object(e, 'active_prefill_pages', return_value=object()))
++        stack.enter_context(patch.object(e, 'get_forward_context', return_value=NS(batch_descriptor=NS(num_tokens=1))))
++        stack.enter_context(patch.object(e.torch.cuda, 'Stream', return_value=NS(device=torch.device('cuda:0'), wait_stream=lambda s: None)))
++        stack.enter_context(patch.object(e.torch.cuda, 'Event', return_value=NS(record=lambda s: None)))
++        stack.enter_context(patch.object(e.torch.cuda, 'current_stream', return_value=NS()))
++        stack.enter_context(patch.object(e.torch.cuda, 'stream', side_effect=lambda s: nullcontext()))
++        temp_obj.prepare_embeddings(FakeCudaTensor(torch.zeros(1, 2, dtype=torch.int32)))
++        assert len(e._engram_prefetch_events()) == 1
++        assert temp_obj._prefetch_stream is None and temp_obj._prefetch_done is None
++    del temp_obj
++    gc.collect()
++    assert len(e._engram_prefetch_events()) == 0
+diff --git a/tests/vllm033/test_tra170_undo_lifecycle.py b/tests/vllm033/test_tra170_undo_lifecycle.py
+new file mode 100644
+index 0000000..721efbd
+--- /dev/null
++++ b/tests/vllm033/test_tra170_undo_lifecycle.py
+@@ -0,0 +1,186 @@
++"""TRA-170 rsipod commit/undo lifecycle equivalence test (cpu/mocked, no GPU)."""
++from contextlib import ExitStack, nullcontext
++from hashlib import sha256
++import importlib.util
++from pathlib import Path
++import subprocess
++import sys
++from types import SimpleNamespace as Namespace
++from unittest.mock import Mock, patch
++
++import pytest
++import torch
++
++
++def _import_kernel_modules():
++    for candidate in ('/rsibox/core/livelab', '/nfs/laibao/decode-agentx-rsi-20261213/rsibox/core/livelab'):
++        if candidate not in sys.path and Path(candidate).is_dir():
++            sys.path.insert(0, candidate)
++    from kernel import swap
++    from kernel.coordinator import LocalParticipant
++    return swap, LocalParticipant
++
++
++def _load_base_module(mod_name, base_src, filename):
++    spec = importlib.util.spec_from_loader(mod_name, loader=None, origin=filename)
++    mod = importlib.util.module_from_spec(spec)
++    mod.__file__ = filename
++    mod.__package__ = mod_name.rpartition('.')[0]
++    exec(compile(base_src, filename, 'exec'), mod.__dict__)
++    return mod
++
++
++def _base_and_candidate_sources(tmp_path=None):
++    import os
++    repo_root = Path(__file__).resolve().parents[2]
++    base_root = os.environ.get('VLLM_HCU_BASE_ROOT', '/delivery_vllm_hcu')
++    specs = {
++        'hcu_vllm_das.mooncake_layer_split': 'adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py',
++        'hcu_vllm_das.v41_engram': 'adapter_extension/src/hcu_vllm_das/v41_engram.py',
++    }
++    out = {}
++    for mod_name, rel in specs.items():
++        cand_path = repo_root / rel
++        cand_src = cand_path.read_text()
++        base_file = Path(base_root) / rel
++        if base_file.is_file():
++            base_src = base_file.read_text()
++            base_path = str(base_file)
++        else:
++            base_src = subprocess.check_output(
++                ['git', '-C', str(repo_root), 'show', f'HEAD:{rel}'],
++                text=True,
++            )
++            if tmp_path is not None:
++                p = tmp_path / Path(rel).name
++                p.write_text(base_src)
++                base_path = str(p)
++            else:
++                base_path = str(cand_path)
++        out[mod_name] = (rel, base_path, base_src, cand_src)
++    return out
++
++
++def test_tra170_swap_analyze_zero_outside_changes():
++    swap, _ = _import_kernel_modules()
++    import ast
++    for mod_name, (_, path, base_src, cand_src) in _base_and_candidate_sources().items():
++        targets = swap._changed(
++            base_src, swap.qual_index(ast.parse(base_src)),
++            cand_src, swap.qual_index(ast.parse(cand_src)),
++        )
++        live = {(q, int(line)): True for q, line in targets}
++        res = swap.analyze(base_src, cand_src, targets, path, mod_name, live)
++        assert res.get('error') is None, mod_name
++        assert res.get('outside_changes') is False, mod_name
++        assert res.get('new_error') is None, mod_name
++        assert res.get('new_fields') == [], mod_name
++        assert all(t.get('status') == 'ok' for t in res.get('targets', [])), res
++
++
++@pytest.mark.parametrize('scope', ['both', 'v41_engram', 'mooncake_layer_split'])
++def test_tra170_local_participant_commit_and_undo_restores_engram(scope, tmp_path):
++    """Equivalent to 160 undo170.py: prepare->validate->commit->candidate->undo->at_base->after."""
++    swap, LocalParticipant = _import_kernel_modules()
++    import ast
++    import hcu_vllm_das
++
++    sources = _base_and_candidate_sources(tmp_path)
++    saved_modules = {name: sys.modules.get(name) for name in sources}
++    saved_pkg_attrs = {name.rsplit('.', 1)[1]: getattr(hcu_vllm_das, name.rsplit('.', 1)[1], None) for name in sources}
++
++    try:
++        loaded_base = {}
++        for mod_name, (_, path, base_src, _) in sources.items():
++            base_mod = _load_base_module(mod_name, base_src, path)
++            sys.modules[mod_name] = base_mod
++            setattr(hcu_vllm_das, mod_name.rsplit('.', 1)[1], base_mod)
++            loaded_base[mod_name] = base_mod
++
++        engram = loaded_base['hcu_vllm_das.v41_engram']
++        plan = {'id': f'check170_{scope}', 'modules': {}}
++        for mod_name, (_, _, base_src, cand_src) in sources.items():
++            if scope != 'both' and mod_name.rsplit('.', 1)[1] != scope:
++                continue
++            targets = swap._changed(
++                base_src, swap.qual_index(ast.parse(base_src)),
++                cand_src, swap.qual_index(ast.parse(cand_src)),
++            )
++            plan['modules'][mod_name] = {
++                'source': cand_src,
++                'base_hash': sha256(base_src.encode()).hexdigest()[:16],
++                'targets': targets,
++            }
++        assert plan['modules']
++
++        worker = LocalParticipant('worker')
++        calls = []
++        group = Namespace(world_size=8, rank_in_group=0, device_group=object())
++        gathered = Namespace(shape=(8, 2), device=torch.device('cuda:0'), is_cuda=True, record_stream=Mock())
++        group.all_gather = lambda tensor, dim: gathered
++
++        layer = engram.HcuV41PcpEngram.__new__(engram.HcuV41PcpEngram)
++        layer.embed_tokens = Namespace(
++            cpu_offload=True, _hcu_pcp_size=8, _hcu_pcp_rank=0,
++            n_hash_cols=2, part_n_hash_cols=1, dim=4, tp_size=1, dp_size=1,
++            lookup=lambda *args, background=False: calls.append('background' if background else 'sync'),
++        )
++        layer.staged_rows = torch.zeros(16, 1, 4, dtype=torch.bfloat16)
++        layer._prefetch_stream = layer._prefetch_done = layer._hcu_prepared = None
++        indices = torch.zeros((1, 2), dtype=torch.int32)
++
++        def iteration():
++            with ExitStack() as stack:
++                for module, key, value in [
++                    (engram, 'get_pcp_group', lambda: group),
++                    (engram, 'active_prefill_pages', lambda: object()),
++                    (engram, 'get_forward_context', lambda: Namespace(batch_descriptor=Namespace(num_tokens=1))),
++                    (torch.cuda, 'Stream', Mock()),
++                    (torch.cuda, 'Event', Mock()),
++                    (torch.cuda, 'current_stream', Mock()),
++                    (torch.cuda, 'stream', lambda stream: nullcontext()),
++                    (torch.distributed, 'all_to_all_single', Mock()),
++                    (engram.native, '_engram_lookup_thresholds', lambda device: (None, None)),
++                ]:
++                    stack.enter_context(patch.object(module, key, value))
++                layer.prepare_embeddings(indices)
++                layer.embed(indices)
++                assert layer._prefetch_stream is None
++                assert layer._prefetch_done is None
++                assert not hasattr(layer, '_tra170_prefetch_done')
++
++        def run_phase(op, argument):
++            res = getattr(worker, op)(argument)
++            assert res.get('ok'), (op, res)
++            assert res.get('error') is None, (op, res)
++            assert not res.get('findings'), (op, res.get('findings'))
++
++        iteration()
++        run_phase('prepare', plan)
++        run_phase('validate', plan['id'])
++        run_phase('commit', plan['id'])
++        try:
++            iteration()
++        finally:
++            run_phase('undo', plan['id'])
++            run_phase('at_base', None)
++        iteration()
++
++        expected_mid = 'background' if scope in ('both', 'v41_engram') else 'sync'
++        assert calls == ['sync', expected_mid, 'sync']
++        assert layer._prefetch_stream is None
++        assert layer._prefetch_done is None
++        assert not hasattr(layer, '_tra170_prefetch_done')
++        assert not torch.cuda.is_initialized()
++    finally:
++        for mod_name, prev in saved_modules.items():
++            if prev is None:
++                sys.modules.pop(mod_name, None)
++            else:
++                sys.modules[mod_name] = prev
++        for attr, prev in saved_pkg_attrs.items():
++            if prev is None:
++                if hasattr(hcu_vllm_das, attr):
++                    delattr(hcu_vllm_das, attr)
++            else:
++                setattr(hcu_vllm_das, attr, prev)

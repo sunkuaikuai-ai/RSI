@@ -1,0 +1,99 @@
+{
+  "ticket": "TRA-82-AA",
+  "mode": "shadow",
+  "modules": {
+    "hcu_vllm_das.moe.ct_w4a8_prepare": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe/sources/shadow/hcu_vllm_das.moe.ct_w4a8_prepare.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe/sources/shadow/hcu_vllm_das.moe.ct_w4a8_prepare.candidate.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "e5a37020dac460bf1b5116947d24aa57a3d08aae",
+      "candidate_sha256": "6cb59244460bfd87ed381a17073708d1599e7046b764d146f100839de25208ff",
+      "rsi": {
+        "base_hash": "05bae933e6560eb4",
+        "targets": [
+          [
+            "HcuCTHTPrepareAndFinalize._dispatch_fixed",
+            174
+          ]
+        ]
+      }
+    },
+    "hcu_vllm_das.moe.ct_w4a8_runtime": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe/sources/shadow/hcu_vllm_das.moe.ct_w4a8_runtime.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe/sources/shadow/hcu_vllm_das.moe.ct_w4a8_runtime.candidate.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "6eb44ae030cc8093acffd7508d680e8d6eea0389",
+      "candidate_sha256": "b0cd34307d0394e286cd37c5f11e55a710979e1517a874b0504355114e9340b8",
+      "rsi": {
+        "base_hash": "5d2951ce081d3a98",
+        "targets": [
+          [
+            "HcuCTContiguousExperts.apply",
+            378
+          ]
+        ]
+      }
+    },
+    "hcu_vllm_das.dsv41.w4a8_profile": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe/sources/shadow/hcu_vllm_das.dsv41.w4a8_profile.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe/sources/shadow/hcu_vllm_das.dsv41.w4a8_profile.candidate.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "e6bd4ea5404530da88a4b43678c6311056ad5c8b",
+      "candidate_sha256": "ee7623da14540a3c68e00b688bca923010cac5fed5d6f3333e9a491e399bf95b",
+      "rsi": {
+        "base_hash": "401978208bc8ae2a",
+        "targets": [
+          [
+            "W4A8PcpProfileRunner.execute_model",
+            130
+          ]
+        ]
+      }
+    }
+  },
+  "accepted_txns": [
+    "txn-a6cf8a0d"
+  ],
+  "witness": [
+    "hcu_vllm_das.moe.ct_w4a8_prepare:_tra82_compare"
+  ],
+  "proof_per_workload": true,
+  "phase2_deadline_s": 20,
+  "observe_gpu_faults": true,
+  "patch": {
+    "path": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe/sources/shadow/candidate.patch",
+    "sha256": "24dce20e3106ddc5b9ca50d70ca8a2df12274fff6f715374c043073a19e20420"
+  },
+  "source_binding": {
+    "vllm": "ac16089b56c7b870d45c377adedb673c2342ae77",
+    "vllm-hcu": "947c66a38e6e539961da3640e49b04ba48da2dae",
+    "adapter-das": "6a1648f1389a5aeb3ca8bf8886215ccccdb494ba",
+    "DeepEP": "70d2b2301fe2832745870bfd180dc30112652bdf",
+    "plugin_sources": {
+      "hcu_vllm_das.moe.ct_w4a8_prepare": {
+        "blob": "e5a37020dac460bf1b5116947d24aa57a3d08aae",
+        "sha256": "05bae933e6560eb49b600b6e5adabaa4931a44534a36ec0d08f751c4d21f406f"
+      },
+      "hcu_vllm_das.moe.ct_w4a8_runtime": {
+        "blob": "6eb44ae030cc8093acffd7508d680e8d6eea0389",
+        "sha256": "5d2951ce081d3a982fdba952c27e673f7aab3e61c2727cd9e4a974029c999a7c"
+      },
+      "hcu_vllm_das.dsv41.w4a8_profile": {
+        "blob": "e6bd4ea5404530da88a4b43678c6311056ad5c8b",
+        "sha256": "401978208bc8ae2a4e224690e6357faa0db65c45ea0c646b227e5190d60c2101"
+      },
+      "hcu_vllm_das.moe.ct_w4a8_fixed_int8_scatter": {
+        "blob": "69ae323e05e59c0a9a55ac837bd265a7b81fdce5",
+        "sha256": "3df1095b30a2f3d813a57198c182c5b0068dce26056a6a255f4d5b52e0920f58"
+      }
+    },
+    "retained_readback_sha256": "a1c18bbb56d92e79c7779925161b96d44405c06be934da6cd53b90e0c1628fee"
+  },
+  "shadow_dir": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe"
+}

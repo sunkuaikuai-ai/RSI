@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "issue": "TRA-176a_v2",
+  "id": "tra176a-v2-dsv41-prefill-kv-gather-reuse-oom-guard",
+  "title": "TRA-176a_v2: 1536 MiB default cap + >=1024 MiB CUDA free-bytes guard to eliminate 1.6-2.1 GiB HIP OOM warnings",
+  "baseline": {
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "repo": "vllm-hcu",
+  "module": "hcu_vllm_das.dsv41.prefill_workspace",
+  "file": "adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py",
+  "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsv41/prefill_workspace.py",
+  "base_sha256": "81f94112ec513fa915b4424a1f199e90388decc2be450858e15ee584bb95bba4",
+  "new_sha256": "f1a8e312058b4a81ae1e5cc5224cfc74b0cf044ce0e5fa7c3ec0082e4c12d627",
+  "requires_process_restart": false,
+  "zero_persistent_vram_increment": true,
+  "root_cause": {
+    "source": "/nfs/laibao/decode-agentx-rsi-20261213/workspace/issue/verification/ax64_tra171_w3_p02_bs64_1800s/strict_audit.json",
+    "evidence": [
+      "tra171_w3_p02 logged 14 HIP caching allocator OOM warnings during 1800s BS64 + 1 during warm02 (D had 0, prime02 had 0).",
+      "13 of 15 OOM warnings were 1.60-2.09 GiB allocations with driver free_bytes 0-906 MiB (<1024 MiB) when cached_free was fragmented and TRA-176a allowed up to 3072 MiB with 768 MiB reserve.",
+      "The remaining 2 of 15 OOM warnings were 34 MiB kernel allocations right after a 2.04 GiB buffer drained driver free_bytes to 0.",
+      "TRA-176a_v2 caps default workspace at 2 * _BUDGET (1536 MiB, rejecting >1536 MiB ratio=1 buffers) and requires driver free_bytes >= 1024 MiB AND size <= free_bytes + cached_free - 1536 MiB for buffers > 768 MiB, while preserving stock 768 MiB margin for <=768 MiB buffers."
+    ]
+  },
+  "targets": [
+    {
+      "name": "_gather",
+      "kind": "modified",
+      "base_line": 51,
+      "new_line": 51
+    }
+  ],
+  "modules": {
+    "hcu_vllm_das.dsv41.prefill_workspace": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "81f94112ec513fa9",
+      "base_sha256": "81f94112ec513fa915b4424a1f199e90388decc2be450858e15ee584bb95bba4",
+      "new_sha256": "f1a8e312058b4a81ae1e5cc5224cfc74b0cf044ce0e5fa7c3ec0082e4c12d627",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "targets": [
+        [
+          "_gather",
+          51
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "new_imports": []
+    }
+  },
+  "env_switch": {
+    "name": "HCU_DSV41_PREFILL_KV_BUDGET_MB",
+    "default_mb": 1536,
+    "small_margin_mb": 768,
+    "large_min_free_mb": 1024,
+    "large_margin_mb": 1536,
+    "disable_value": "0"
+  },
+  "checks": {
+    "check_production_boundary": "clean (457 Python files)",
+    "cpu_pytest_6_files": "267 passed, 0 failed, 0 skipped",
+    "rsipod_swap_analyze": "outside_changes=False, resolved=[['_gather', 51]]"
+  }
+}

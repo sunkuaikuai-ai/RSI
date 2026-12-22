@@ -1,0 +1,12 @@
+{"4K": {"completed": 64, "failed": 0, "request_throughput": 11.993297848268426, "p95_ttft_ms": 1688.4451344318222, "median_ttft_ms": 1259.123471507337}, "64K": {"completed": 64, "failed": 0, "request_throughput": 6.015217181572081, "p95_ttft_ms": 3218.6659505416173, "median_ttft_ms": 2416.732055513421}}
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz16-tra115-118-20261208_172301-ydOQ7bcG/stage.py", line 200, in <module>
+    rps.observe_gpu_stage(output, mode, server_log, execute)
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/run.py", line 312, in observe_gpu_stage
+    value = operation()
+            ^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz16-tra115-118-20261208_172301-ydOQ7bcG/stage.py", line 160, in execute
+    rps.rpc(output, "prove", txn=expected[-1])
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/rps-tools/run.py", line 38, in rpc
+    raise RuntimeError(f'{op} failed, see {directory}/{name or op}.json')
+RuntimeError: prove failed, see /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/regression-nmz16-tra115-118-20261208_172301-ydOQ7bcG/TRA-115-before-witness/prove.json

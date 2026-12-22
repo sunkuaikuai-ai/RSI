@@ -1,0 +1,2991 @@
+{
+  "experiment": "base_a4e56b4_bc0e00d",
+  "repos": {
+    "vllm_hcu": "a4e56b4",
+    "adapter_das": "bc0e00d"
+  },
+  "config": {
+    "host": "nmz10",
+    "container": "vllm_033_1204_test_laibao",
+    "port": 6543,
+    "HCU_DSV41_LL_SHARED_OVERLAP": "aux",
+    "VLLM_MOE_ROUTING_SIMULATION_STRATEGY": "uniform_random",
+    "workload": "128K/1024/C64/N96 (seed=0, synthetic_acceptance_rates=[0.6]*5)"
+  },
+  "benchmarks": {
+    "round0_profile": {
+      "completed": 96,
+      "failed": 0,
+      "total_input_tokens": 12582912,
+      "total_output_tokens": 98304,
+      "duration": 51.392109263688326,
+      "request_throughput": 1.8679910471748216,
+      "output_throughput": 1912.8228323070173,
+      "total_token_throughput": 246754.14536760523,
+      "mean_ttft_ms": 9847.901066357736,
+      "median_ttft_ms": 6837.1217283420265,
+      "p95_ttft_ms": 21641.94402960129,
+      "p99_ttft_ms": 23056.357756024227,
+      "mean_tpot_ms": 17.231431345874658,
+      "median_tpot_ms": 17.334436313162684,
+      "p95_tpot_ms": 18.64158122628228,
+      "p99_tpot_ms": 18.84722806388587,
+      "mean_itl_ms": 68.91730440299973,
+      "median_itl_ms": 67.12460052222013,
+      "p95_itl_ms": 83.29753475263715,
+      "p99_itl_ms": 153.87718020007014,
+      "mean_e2el_ms": 27475.655333187507,
+      "median_e2el_ms": 25027.184614446014,
+      "p95_e2el_ms": 39513.60484678298,
+      "p99_e2el_ms": 40600.37050503305
+    },
+    "round1_clean": {
+      "completed": 96,
+      "failed": 0,
+      "total_input_tokens": 12582912,
+      "total_output_tokens": 98304,
+      "duration": 50.47476898599416,
+      "request_throughput": 1.9019403541329387,
+      "output_throughput": 1947.5869226321292,
+      "total_token_throughput": 251238.71301954467,
+      "mean_ttft_ms": 9458.093743761614,
+      "median_ttft_ms": 6351.007462944835,
+      "p95_ttft_ms": 20845.66087159328,
+      "p99_ttft_ms": 22178.143138065934,
+      "mean_tpot_ms": 17.04275838086371,
+      "median_tpot_ms": 17.02165057862638,
+      "p95_tpot_ms": 18.627174808584584,
+      "p99_tpot_ms": 18.981151774940777,
+      "mean_itl_ms": 67.75981600209965,
+      "median_itl_ms": 66.93009939044714,
+      "p95_itl_ms": 82.57063198834658,
+      "p99_itl_ms": 151.04847494512796,
+      "mean_e2el_ms": 26892.83556738519,
+      "median_e2el_ms": 24184.503249358386,
+      "p95_e2el_ms": 38698.83021246642,
+      "p99_e2el_ms": 40058.32285475917
+    },
+    "round2_clean": {
+      "completed": 96,
+      "failed": 0,
+      "total_input_tokens": 12582912,
+      "total_output_tokens": 98304,
+      "duration": 49.68479344248772,
+      "request_throughput": 1.932180720669074,
+      "output_throughput": 1978.5530579651318,
+      "total_token_throughput": 255233.344477502,
+      "mean_ttft_ms": 9413.609506882494,
+      "median_ttft_ms": 6795.058235526085,
+      "p95_ttft_ms": 20841.47961670533,
+      "p99_ttft_ms": 22166.30564001389,
+      "mean_tpot_ms": 16.94454370439136,
+      "median_tpot_ms": 16.91774989342643,
+      "p95_tpot_ms": 18.389358748304033,
+      "p99_tpot_ms": 19.008397217930995,
+      "mean_itl_ms": 67.70372057939163,
+      "median_itl_ms": 67.21639167517424,
+      "p95_itl_ms": 82.10783451795578,
+      "p99_itl_ms": 150.7935670204461,
+      "mean_e2el_ms": 26747.877716474857,
+      "median_e2el_ms": 24690.3502070345,
+      "p95_e2el_ms": 38607.957100262865,
+      "p99_e2el_ms": 39337.00376097113
+    }
+  },
+  "clean_unprofiled_aggregate": {
+    "mean_tpot_ms": {
+      "mean": 16.9937,
+      "min": 16.9445,
+      "max": 17.0428,
+      "values": [
+        17.0428,
+        16.9445
+      ]
+    },
+    "p95_tpot_ms": {
+      "mean": 18.5083,
+      "min": 18.3894,
+      "max": 18.6272,
+      "values": [
+        18.6272,
+        18.3894
+      ]
+    },
+    "p99_tpot_ms": {
+      "mean": 18.9948,
+      "min": 18.9812,
+      "max": 19.0084,
+      "values": [
+        18.9812,
+        19.0084
+      ]
+    },
+    "mean_itl_ms": {
+      "mean": 67.7318,
+      "min": 67.7037,
+      "max": 67.7598,
+      "values": [
+        67.7598,
+        67.7037
+      ]
+    },
+    "p95_itl_ms": {
+      "mean": 82.3392,
+      "min": 82.1078,
+      "max": 82.5706,
+      "values": [
+        82.5706,
+        82.1078
+      ]
+    },
+    "p99_itl_ms": {
+      "mean": 150.921,
+      "min": 150.7936,
+      "max": 151.0485,
+      "values": [
+        151.0485,
+        150.7936
+      ]
+    },
+    "output_throughput": {
+      "mean": 1963.07,
+      "min": 1947.5869,
+      "max": 1978.5531,
+      "values": [
+        1947.5869,
+        1978.5531
+      ]
+    },
+    "duration": {
+      "mean": 50.0798,
+      "min": 49.6848,
+      "max": 50.4748,
+      "values": [
+        50.4748,
+        49.6848
+      ]
+    }
+  },
+  "profiler": {
+    "normalized_hbm_time_ms": 27.475,
+    "total_target_graphs": 40,
+    "median_target_graph_ms": 61.17121484375,
+    "modeled_mbu_pct": 44.9149163870287,
+    "min_target_graph_ms": 60.958490234375,
+    "max_target_graph_ms": 77.77191015625,
+    "shared_overlap_verification": {
+      "total_graphs": 40,
+      "total_layers_expected": 1600,
+      "shared_gate_calls": 1600,
+      "shared_gate_other_stream": 1600,
+      "shared_gate_before_dispatch": 1600
+    },
+    "by_rows": {
+      "24": {
+        "graphs": 23,
+        "ranks": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "median_ms": 61.12506,
+        "modeled_mbu_pct": 44.9488,
+        "min_ms": 60.95849,
+        "max_ms": 77.63625,
+        "median_triton_scaled_mm_count": 210,
+        "median_triton_scaled_mm_ms": 10.1921,
+        "median_cijk_i8_count": 0,
+        "median_cijk_i8_ms": 0.0,
+        "median_router_mt64x16x32_ms": 3.6976,
+        "median_gather_topk_ms": 3.3256,
+        "median_flashmla_producer_ms": 4.1692,
+        "median_flashmla_combine_ms": 0.3892,
+        "median_grouped_int8_ms": 1.3147
+      },
+      "30": {
+        "graphs": 17,
+        "ranks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "median_ms": 61.27641,
+        "modeled_mbu_pct": 44.8378,
+        "min_ms": 61.12394,
+        "max_ms": 77.77191,
+        "median_triton_scaled_mm_count": 210,
+        "median_triton_scaled_mm_ms": 10.2198,
+        "median_cijk_i8_count": 0,
+        "median_cijk_i8_ms": 0.0,
+        "median_router_mt64x16x32_ms": 3.682,
+        "median_gather_topk_ms": 3.3182,
+        "median_flashmla_producer_ms": 4.9355,
+        "median_flashmla_combine_ms": 0.483,
+        "median_grouped_int8_ms": 1.3145
+      }
+    },
+    "ranks": {
+      "0": {
+        "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796752336217242342.pt.trace.json.gz",
+        "median_ms": 61.2740947265625,
+        "min_ms": 61.1693720703125,
+        "max_ms": 77.687115234375,
+        "modeled_mbu_pct": 44.83950374560084,
+        "target_graphs": [
+          {
+            "duration_ms": 61.2307607421875,
+            "correlation": 3650,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.227939000000006,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.516783,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7117970000000002,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3181950000000002,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.930197,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.48395799999999983,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3209190000000002
+          },
+          {
+            "duration_ms": 61.2740947265625,
+            "correlation": 5880,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.27625700000001,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5068609999999999,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7186759999999994,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3273159999999997,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.935476000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4853999999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.319319
+          },
+          {
+            "duration_ms": 77.687115234375,
+            "correlation": 8173,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.249219000000007,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.507502,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.713717999999999,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.341395000000001,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.9551560000000014,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.48444,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.314517
+          },
+          {
+            "duration_ms": 61.3348525390625,
+            "correlation": 10405,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.257534000000005,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.532302,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7196350000000007,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3356359999999996,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.926676,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.48763900000000004,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3137199999999998
+          },
+          {
+            "duration_ms": 61.1693720703125,
+            "correlation": 12635,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.233858000000012,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.49822200000000005,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7172369999999995,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3553150000000005,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.923635,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4842789999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3177180000000002
+          }
+        ]
+      },
+      "1": {
+        "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp1_pp0_tp0_dcp0_ep1_rank0.1796752336182271568.pt.trace.json.gz",
+        "median_ms": 61.2764111328125,
+        "min_ms": 61.1730576171875,
+        "max_ms": 77.6952802734375,
+        "modeled_mbu_pct": 44.837808696807954,
+        "target_graphs": [
+          {
+            "duration_ms": 61.22265234375,
+            "correlation": 3650,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.168420000000001,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5134230000000001,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6793149999999994,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2748329999999997,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.932597000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4828369999999998,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3180380000000003
+          },
+          {
+            "duration_ms": 61.2764111328125,
+            "correlation": 5880,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.153215000000001,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5076640000000001,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.675956,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2941979999999984,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.933876,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.48203799999999997,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.315158
+          },
+          {
+            "duration_ms": 77.6952802734375,
+            "correlation": 8173,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.160574999999998,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.499342,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6809159999999994,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3021960000000004,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.933556999999999,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.48316,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3170800000000003
+          },
+          {
+            "duration_ms": 61.2988828125,
+            "correlation": 10468,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.144419,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5223829999999999,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.688114,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.314358,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.922355,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.48172000000000015,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.317878
+          },
+          {
+            "duration_ms": 61.1730576171875,
+            "correlation": 12700,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.156417,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5201420000000001,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6820369999999993,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.386196,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.924759,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4805989999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3149980000000003
+          }
+        ]
+      },
+      "2": {
+        "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp2_pp0_tp0_dcp0_ep2_rank0.1796752336187168983.pt.trace.json.gz",
+        "median_ms": 61.2776884765625,
+        "min_ms": 61.173455078125,
+        "max_ms": 77.77191015625,
+        "modeled_mbu_pct": 44.83687404512434,
+        "target_graphs": [
+          {
+            "duration_ms": 61.173455078125,
+            "correlation": 3778,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.219775000000011,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.523664,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.676112,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.340435,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.957237000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4831589999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.304439
+          },
+          {
+            "duration_ms": 61.2776884765625,
+            "correlation": 6010,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.242664000000008,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.530702,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6687600000000002,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3980340000000004,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.940753999999999,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4809179999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.311155
+          },
+          {
+            "duration_ms": 77.77191015625,
+            "correlation": 8240,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.249381000000009,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.525102,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.675799,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.268756,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.9596350000000005,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4829979999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.306035
+          },
+          {
+            "duration_ms": 61.3280048828125,
+            "correlation": 10470,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.241538000000007,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.524304,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6697160000000006,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3409170000000006,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.953715,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4814,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3097170000000002
+          },
+          {
+            "duration_ms": 61.17912890625,
+            "correlation": 12700,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.201542000000009,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.524621,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.673558,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2908350000000013,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.965392999999998,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4815589999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3103570000000002
+          }
+        ]
+      },
+      "3": {
+        "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp3_pp0_tp0_dcp0_ep3_rank0.1796752336203562420.pt.trace.json.gz",
+        "median_ms": 61.0828447265625,
+        "min_ms": 60.9780185546875,
+        "max_ms": 61.3300595703125,
+        "modeled_mbu_pct": 44.97989594785885,
+        "target_graphs": [
+          {
+            "duration_ms": 61.0828447265625,
+            "correlation": 4467,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.192099999999998,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5127820000000001,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7245969999999993,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3972350000000002,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.159476000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.39052000000000003,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3119589999999999
+          },
+          {
+            "duration_ms": 61.068228515625,
+            "correlation": 7171,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.192742000000003,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.506544,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7197959999999988,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3679559999999995,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.155156999999999,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.3894000000000001,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.30924
+          },
+          {
+            "duration_ms": 60.9780185546875,
+            "correlation": 14926,
+            "descriptor": "execute_context_1(6)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.226658000000008,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5063810000000001,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7215589999999996,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2994749999999997,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.945558,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.48235999999999996,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.305079
+          },
+          {
+            "duration_ms": 61.3300595703125,
+            "correlation": 17153,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.214016,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.523023,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.714835999999999,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3045940000000007,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.954518000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.48204,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3095590000000001
+          },
+          {
+            "duration_ms": 61.1239384765625,
+            "correlation": 19446,
+            "descriptor": "execute_context_0(0)_generation_5(30)",
+            "rows": 30,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.204898000000002,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5139020000000001,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7263589999999995,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.279156000000001,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.938838,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.4837989999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3007589999999998
+          }
+        ]
+      },
+      "4": {
+        "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp4_pp0_tp0_dcp0_ep4_rank0.1796752336202079169.pt.trace.json.gz",
+        "median_ms": 61.1424091796875,
+        "min_ms": 61.0325048828125,
+        "max_ms": 77.6362509765625,
+        "modeled_mbu_pct": 44.93607688773841,
+        "target_graphs": [
+          {
+            "duration_ms": 61.0325048828125,
+            "correlation": 4595,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.118979000000003,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5292629999999999,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6316360000000008,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.335318,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.169237,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.389719,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3181990000000003
+          },
+          {
+            "duration_ms": 61.1424091796875,
+            "correlation": 7238,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.113859999999999,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.521104,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6348370000000005,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3665140000000005,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.174034000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.3903600000000001,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.309399
+          },
+          {
+            "duration_ms": 77.6362509765625,
+            "correlation": 9879,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.10522,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.520781,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.637397,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3607549999999997,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.162196,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.3889200000000001,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.314837
+          },
+          {
+            "duration_ms": 61.1489775390625,
+            "correlation": 12583,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.102022000000007,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.514064,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.635157,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3565959999999997,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.166836,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.38860000000000006,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3153199999999996
+          },
+          {
+            "duration_ms": 61.03610546875,
+            "correlation": 15226,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.117863000000002,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.521102,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6340369999999997,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3684350000000003,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.173557,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.39004000000000005,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.316438
+          }
+        ]
+      },
+      "5": {
+        "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp5_pp0_tp0_dcp0_ep5_rank0.1796752336212923026.pt.trace.json.gz",
+        "median_ms": 61.1314970703125,
+        "min_ms": 60.968724609375,
+        "max_ms": 77.620064453125,
+        "modeled_mbu_pct": 44.94409807827654,
+        "target_graphs": [
+          {
+            "duration_ms": 61.016986328125,
+            "correlation": 4530,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.20889700000001,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5310229999999999,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.714995,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3492360000000003,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.153556000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.38636000000000004,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.312919
+          },
+          {
+            "duration_ms": 61.1387568359375,
+            "correlation": 7173,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.194016000000003,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.497582,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.702034000000001,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.301234,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.160113,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.3876400000000001,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3209179999999998
+          },
+          {
+            "duration_ms": 77.620064453125,
+            "correlation": 9814,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.224897000000004,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.513742,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.707155,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2810759999999997,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.166831,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.3876400000000001,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.31852
+          },
+          {
+            "duration_ms": 61.1314970703125,
+            "correlation": 12518,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.187620999999996,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5148639999999999,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.709393999999999,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3677970000000004,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.158354,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.38587900000000014,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3252359999999999
+          },
+          {
+            "duration_ms": 60.968724609375,
+            "correlation": 15224,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.190659000000009,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.515182,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7148339999999997,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3140379999999996,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.154192,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.38732,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.314679
+          }
+        ]
+      },
+      "6": {
+        "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp6_pp0_tp0_dcp0_ep6_rank0.1796752336210846219.pt.trace.json.gz",
+        "median_ms": 61.1250625,
+        "min_ms": 60.958490234375,
+        "max_ms": 77.6071123046875,
+        "modeled_mbu_pct": 44.948829295675566,
+        "target_graphs": [
+          {
+            "duration_ms": 61.0552626953125,
+            "correlation": 4467,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.231616,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.515023,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6933949999999998,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3281169999999993,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.1697120000000005,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.394359,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3175599999999998
+          },
+          {
+            "duration_ms": 61.1250625,
+            "correlation": 7108,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.253054000000008,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.522864,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.700913999999999,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2861939999999996,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.174512,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.3951589999999999,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3172400000000002
+          },
+          {
+            "duration_ms": 77.6071123046875,
+            "correlation": 9749,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.241690000000007,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.49806400000000006,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.706672000000001,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.3255579999999996,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.169718,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.39627999999999997,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.320118
+          },
+          {
+            "duration_ms": 61.1367919921875,
+            "correlation": 12453,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.245697999999992,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5210999999999999,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.7021959999999994,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.4465139999999996,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.170037000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.39291999999999994,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3180399999999999
+          },
+          {
+            "duration_ms": 60.958490234375,
+            "correlation": 15159,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.236258000000012,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.514861,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6975529999999988,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.279637,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.159637,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.39371900000000004,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3127570000000006
+          }
+        ]
+      },
+      "7": {
+        "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp7_pp0_tp0_dcp0_ep7_rank0.1796752336198711842.pt.trace.json.gz",
+        "median_ms": 61.12812890625,
+        "min_ms": 60.986169921875,
+        "max_ms": 77.5562314453125,
+        "modeled_mbu_pct": 44.9465745011391,
+        "target_graphs": [
+          {
+            "duration_ms": 61.0313544921875,
+            "correlation": 4530,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.198824000000002,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.522544,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.650836,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.300754,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.175155999999999,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.386359,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3127569999999997
+          },
+          {
+            "duration_ms": 61.12812890625,
+            "correlation": 7173,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.162978000000006,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.519664,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6567559999999997,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2951539999999997,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.168594,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.388437,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.31164
+          },
+          {
+            "duration_ms": 77.5562314453125,
+            "correlation": 9877,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.156092000000001,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5243020000000002,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6540330000000005,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2714730000000003,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.169876000000001,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.38684,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3100390000000004
+          },
+          {
+            "duration_ms": 61.18689453125,
+            "correlation": 12520,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.171779000000004,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.513584,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.647318000000001,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.310355999999999,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.1711540000000005,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.38764000000000004,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.306678
+          },
+          {
+            "duration_ms": 60.986169921875,
+            "correlation": 15224,
+            "descriptor": "execute_context_0(0)_generation_4(24)",
+            "rows": 24,
+            "num_kernels": 1940,
+            "shared_gate_calls": 40,
+            "shared_gate_other_stream": 40,
+            "shared_gate_before_dispatch": 40,
+            "triton_scaled_mm_count": 210,
+            "triton_scaled_mm_ms": 10.176735000000006,
+            "cijk_i8_count": 0,
+            "cijk_i8_ms": 0.0,
+            "cijk_non_router_count": 16,
+            "cijk_non_router_ms": 0.5129419999999999,
+            "router_mt64x16x32_count": 40,
+            "router_mt64x16x32_ms": 3.6524340000000004,
+            "gather_topk_count": 41,
+            "gather_topk_ms": 3.2586749999999998,
+            "flashmla_producer_count": 40,
+            "flashmla_producer_ms": 4.182358,
+            "flashmla_combine_count": 40,
+            "flashmla_combine_ms": 0.389237,
+            "grouped_int8_count": 40,
+            "grouped_int8_ms": 1.3121189999999996
+          }
+        ]
+      }
+    },
+    "dp0_breakdown": {
+      "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/verify_mbu90_20261209/base_a4e56b4_bc0e00d/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796752336217242342.pt.trace.json.gz",
+      "correlation": 5880,
+      "descriptor": "execute_context_0(0)_generation_5(30)",
+      "rows": 30,
+      "graph_span_ms": 61.2741,
+      "sum_kernel_dur_ms": 64.9697,
+      "num_kernels": 1940,
+      "modules": {
+        "deepgemm_w4a8": {
+          "count": 80,
+          "total_ms": 18.9834
+        },
+        "scaled_mm_triton": {
+          "count": 210,
+          "total_ms": 10.2763
+        },
+        "other": {
+          "count": 677,
+          "total_ms": 6.3302
+        },
+        "flashmla_producer": {
+          "count": 40,
+          "total_ms": 4.9355
+        },
+        "router_mt64x16x32": {
+          "count": 40,
+          "total_ms": 3.7187
+        },
+        "deepep_combine": {
+          "count": 80,
+          "total_ms": 3.6366
+        },
+        "fp4_paged_logits": {
+          "count": 16,
+          "total_ms": 3.3323
+        },
+        "gather_topk": {
+          "count": 41,
+          "total_ms": 3.3273
+        },
+        "quant_and_norm": {
+          "count": 331,
+          "total_ms": 2.6693
+        },
+        "mhc": {
+          "count": 169,
+          "total_ms": 2.6147
+        },
+        "deepep_dispatch": {
+          "count": 80,
+          "total_ms": 1.9737
+        },
+        "grouped_int8_wo_a": {
+          "count": 40,
+          "total_ms": 1.3193
+        },
+        "other_cijk_gemm": {
+          "count": 16,
+          "total_ms": 0.5069
+        },
+        "flashmla_combine": {
+          "count": 40,
+          "total_ms": 0.4854
+        },
+        "bitonic_sort": {
+          "count": 40,
+          "total_ms": 0.4828
+        },
+        "shared_swiglu": {
+          "count": 40,
+          "total_ms": 0.3774
+        }
+      },
+      "derived": {
+        "scaled_mm_total_count": 210,
+        "scaled_mm_total_ms": 10.2763,
+        "scaled_mm_triton_count": 210,
+        "scaled_mm_triton_ms": 10.2763,
+        "scaled_mm_hipblaslt_int8_count": 0,
+        "scaled_mm_hipblaslt_int8_ms": 0.0,
+        "router_mt64x16x32_count": 40,
+        "router_mt64x16x32_ms": 3.7187,
+        "gather_topk_count": 41,
+        "gather_topk_ms": 3.3273,
+        "flashmla_producer_ms": 4.9355,
+        "flashmla_combine_ms": 0.4854,
+        "flashmla_total_count": 80,
+        "flashmla_total_ms": 5.4209,
+        "grouped_int8_wo_a_ms": 1.3193,
+        "mhc_count": 169,
+        "mhc_ms": 2.6147,
+        "deepgemm_w4a8_ms": 18.9834,
+        "deepep_dispatch_ms": 1.9737,
+        "deepep_combine_ms": 3.6366,
+        "fp4_paged_logits_ms": 3.3323
+      },
+      "gemm_and_mhc_kernels": [
+        {
+          "name": "void gfx936_gfx938_shared::DEEPGEMM_W4A8_I8_PERCHANNEL_MARLIN_HIP_NT_MASKED<__hip_bfloat16, char, 4, 16, 128, 64, 16, 32, 64, 1, 1, 2, 2, true, true, false, false>(char const*, char const*, __hip_bfloat16*, float*, float*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, bool, int*)",
+          "module": "deepgemm_w4a8",
+          "count": 80,
+          "total_ms": 18.9834,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "scaled_mm_kernel",
+          "module": "scaled_mm_triton",
+          "count": 210,
+          "total_ms": 10.2763,
+          "streams": [
+            101,
+            528,
+            529
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BSS_BH_MT64x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW2_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR1_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT4_2_TLM0_ULDSWM0_USFGRO0_USSB0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+          "module": "router_mt64x16x32",
+          "count": 40,
+          "total_ms": 3.7187,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "void lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_row_reuse<32, false>(lightop::deep_gemm::(anonymous namespace)::Args)",
+          "module": "fp4_paged_logits",
+          "count": 8,
+          "total_ms": 3.275,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_boundary_partials",
+          "module": "mhc",
+          "count": 77,
+          "total_ms": 1.3298,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_grouped_int8",
+          "module": "grouped_int8_wo_a",
+          "count": 40,
+          "total_ms": 1.3193,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_mix_reduce",
+          "module": "mhc",
+          "count": 77,
+          "total_ms": 1.1074,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          "module": "quant_and_norm",
+          "count": 82,
+          "total_ms": 0.6282,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_clamped_int8_2304",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.4187,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_16_1_WGM8",
+          "module": "other_cijk_gemm",
+          "count": 4,
+          "total_ms": 0.3883,
+          "streams": [
+            528
+          ]
+        },
+        {
+          "name": "void exact_rms_int8_kernel<640>(c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, signed char*, float*, float, int)",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.3465,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          "module": "quant_and_norm",
+          "count": 48,
+          "total_ms": 0.3112,
+          "streams": [
+            101,
+            528,
+            529
+          ]
+        },
+        {
+          "name": "_per_token_quant_int8",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.216,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBH_MT64x8x8_SE_AMAS0_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW1_GSU1_ISA938_IU1_KME_GRCMn2_K1_KLA_LDL1_LRVW1_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME0_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_1_TLM0_ULDSWM0_USFGRO0_USSB0_VAW2_VSn1_VW1_WG8_8_1_WGM1",
+          "module": "other_cijk_gemm",
+          "count": 8,
+          "total_ms": 0.0778,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb0ELb0EEEvPfS1_PT_S1_iiiiiii",
+          "module": "mhc",
+          "count": 3,
+          "total_ms": 0.072,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_metadata(int const*, int, int, int, bool, int, int*)",
+          "module": "fp4_paged_logits",
+          "count": 8,
+          "total_ms": 0.0573,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "mhc_pre_big_fuse_kernel",
+          "module": "mhc",
+          "count": 3,
+          "total_ms": 0.0472,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_mhc_post_5120",
+          "module": "mhc",
+          "count": 6,
+          "total_ms": 0.0437,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBH_MT16x16x64_SE_AMAS3_BW_DTL1_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW2_GSU1_ISA938_IU1_KME_GRCMn2_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM1_ULDSWM0_USFGRO0_USSB1_VAW2_VSn1_VW2_WG8_8_1_WGM1",
+          "module": "other_cijk_gemm",
+          "count": 4,
+          "total_ms": 0.0408,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_mhc_pre_mix_kernel",
+          "module": "mhc",
+          "count": 3,
+          "total_ms": 0.0146,
+          "streams": [
+            101,
+            529
+          ]
+        }
+      ],
+      "top_50_kernels": [
+        {
+          "name": "void gfx936_gfx938_shared::DEEPGEMM_W4A8_I8_PERCHANNEL_MARLIN_HIP_NT_MASKED<__hip_bfloat16, char, 4, 16, 128, 64, 16, 32, 64, 1, 1, 2, 2, true, true, false, false>(char const*, char const*, __hip_bfloat16*, float*, float*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, bool, int*)",
+          "module": "deepgemm_w4a8",
+          "count": 80,
+          "total_ms": 18.9834,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "scaled_mm_kernel",
+          "module": "scaled_mm_triton",
+          "count": 210,
+          "total_ms": 10.2763,
+          "streams": [
+            101,
+            528,
+            529
+          ]
+        },
+        {
+          "name": "void gfx93::decode::sparse_fp8::flash_fwd_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          "module": "flashmla_producer",
+          "count": 40,
+          "total_ms": 4.9355,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BSS_BH_MT64x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW2_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR1_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT4_2_TLM0_ULDSWM0_USFGRO0_USSB0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+          "module": "router_mt64x16x32",
+          "count": 40,
+          "total_ms": 3.7187,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "void deep_ep::internode_ll::combine<false, 5120, 16, 16>(void*, void*, long*, void*, void const*, long const*, float const*, int const*, long const*, int*, long*, long*, int, int*, int, int, int, int, int, int, int, int, int, int, bool)",
+          "module": "deepep_combine",
+          "count": 80,
+          "total_ms": 3.6366,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "void at::native::sbtopk::gatherTopK<float, unsigned int, 2, false>(at::cuda::detail::TensorInfo<float const, unsigned int>, unsigned int, unsigned int, bool, unsigned int, unsigned int, at::cuda::detail::TensorInfo<float, unsigned int>, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, float*)",
+          "module": "gather_topk",
+          "count": 40,
+          "total_ms": 3.2859,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "void lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_row_reuse<32, false>(lightop::deep_gemm::(anonymous namespace)::Args)",
+          "module": "fp4_paged_logits",
+          "count": 8,
+          "total_ms": 3.275,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void deep_ep::internode_ll::dispatch<5120, 1, 0, 16>(void*, void*, int*, long*, int*, int*, void*, long*, void*, void const*, long const*, int*, int*, long*, int, int, int, int, int, int, int, int, int, bool, int)",
+          "module": "deepep_dispatch",
+          "count": 80,
+          "total_ms": 1.9737,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "_boundary_partials",
+          "module": "mhc",
+          "count": 77,
+          "total_ms": 1.3298,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_grouped_int8",
+          "module": "grouped_int8_wo_a",
+          "count": 40,
+          "total_ms": 1.3193,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_mix_reduce",
+          "module": "mhc",
+          "count": 77,
+          "total_ms": 1.1074,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::adaptive_topk_kernel<512, false, false, false, false>(float const*, long, int, int const*, int const*, int const*, long, int, int const*, int, int*, int*, int*, bool, unsigned int, int const*, float*, float*, unsigned int const*, int const*, int const*, long*, bool)",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.7074,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          "module": "quant_and_norm",
+          "count": 82,
+          "total_ms": 0.6282,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          "module": "other",
+          "count": 104,
+          "total_ms": 0.5428,
+          "streams": [
+            101,
+            528,
+            530
+          ]
+        },
+        {
+          "name": "void gfx9::decode::flash_fwd_mla_combine_kernel<cutlass::bfloat16_t, 512, 4, 64, 256, false>(CombineParams)",
+          "module": "flashmla_combine",
+          "count": 40,
+          "total_ms": 0.4854,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::bitonicSortKVInPlace<2, -1, 16, 16, float, long, at::native::GTOp<float, true>, unsigned int>(at::cuda::detail::TensorInfo<float, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<float, true>)",
+          "module": "bitonic_sort",
+          "count": 40,
+          "total_ms": 0.4828,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, float, int, int, int, int, int, bool, bool)",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.4664,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_clamped_int8_2304",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.4187,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "_inverse_rope_gptj_kernel",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.414,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_16_1_WGM8",
+          "module": "other_cijk_gemm",
+          "count": 4,
+          "total_ms": 0.3883,
+          "streams": [
+            528
+          ]
+        },
+        {
+          "name": "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          "module": "shared_swiglu",
+          "count": 40,
+          "total_ms": 0.3774,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void exact_rms_int8_kernel<640>(c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, signed char*, float*, float, int)",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.3465,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_fresh_native_plan",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.3328,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "Kernel",
+          "module": "other",
+          "count": 48,
+          "total_ms": 0.3244,
+          "streams": [
+            101,
+            528,
+            529
+          ]
+        },
+        {
+          "name": "_q_rope_native_512",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.3222,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::distribution_elementwise_grid_stride_kernel<float, 4, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2}, at::native::(anonymous namespace)::distribution_nullary_kernel<float, float, HIP_vector_type<float, 4u>, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2}, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2} const&, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(int, float)#1}>(long, at::PhiloxCudaState, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2}, at::native::(anonymous namespace)::distribution_nullary_kernel<float, float, HIP_vector_type<float, 4u>, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2}, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2} const&, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(int, float)#1})",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.3204,
+          "streams": [
+            528,
+            530
+          ]
+        },
+        {
+          "name": "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          "module": "quant_and_norm",
+          "count": 48,
+          "total_ms": 0.3112,
+          "streams": [
+            101,
+            528,
+            529
+          ]
+        },
+        {
+          "name": "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          "module": "quant_and_norm",
+          "count": 41,
+          "total_ms": 0.2824,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void deep_ep::internode_ll::clean_low_latency_buffer<256>(long*, int, long*, int, long*, int, long*, int)",
+          "module": "other",
+          "count": 1,
+          "total_ms": 0.279,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_mask_copy_native_mla",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.2481,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+          "module": "other",
+          "count": 32,
+          "total_ms": 0.2454,
+          "streams": [
+            101,
+            528
+          ]
+        },
+        {
+          "name": "_selector_banks",
+          "module": "other",
+          "count": 38,
+          "total_ms": 0.2304,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_topk_live_scores",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.22,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_per_token_quant_int8",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.216,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          "module": "other",
+          "count": 3,
+          "total_ms": 0.2048,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+          "module": "other",
+          "count": 41,
+          "total_ms": 0.1968,
+          "streams": [
+            528,
+            529,
+            530
+          ]
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.1915,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "_stage_fp4_live_pages",
+          "module": "other",
+          "count": 3,
+          "total_ms": 0.1562,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::mbtopk::computeBlockDigitCounts<float, unsigned int, unsigned int, 2>(at::cuda::detail::TensorInfo<float const, unsigned int>, unsigned int, unsigned int*, unsigned int, unsigned int, int, int, unsigned int, unsigned int, unsigned int*, short*)",
+          "module": "other",
+          "count": 4,
+          "total_ms": 0.1302,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1})",
+          "module": "other",
+          "count": 11,
+          "total_ms": 0.1286,
+          "streams": [
+            101,
+            528,
+            529
+          ]
+        },
+        {
+          "name": "_live_mask",
+          "module": "other",
+          "count": 4,
+          "total_ms": 0.1221,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_topk_native_output",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.1006,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBH_MT64x8x8_SE_AMAS0_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW1_GSU1_ISA938_IU1_KME_GRCMn2_K1_KLA_LDL1_LRVW1_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME0_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_1_TLM0_ULDSWM0_USFGRO0_USSB0_VAW2_VSn1_VW1_WG8_8_1_WGM1",
+          "module": "other_cijk_gemm",
+          "count": 8,
+          "total_ms": 0.0778,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "module": "other",
+          "count": 16,
+          "total_ms": 0.0766,
+          "streams": [
+            101,
+            528
+          ]
+        },
+        {
+          "name": "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb0ELb0EEEvPfS1_PT_S1_iiiiiii",
+          "module": "mhc",
+          "count": 3,
+          "total_ms": 0.072,
+          "streams": [
+            101,
+            529
+          ]
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1})",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.0714,
+          "streams": [
+            101,
+            528
+          ]
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 128, 1>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int, bool, long, long)",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.0699,
+          "streams": [
+            101,
+            528
+          ]
+        },
+        {
+          "name": "lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_metadata(int const*, int, int, int, bool, int, int*)",
+          "module": "fp4_paged_logits",
+          "count": 8,
+          "total_ms": 0.0573,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8>)",
+          "module": "other",
+          "count": 3,
+          "total_ms": 0.0549,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void rocprim::ROCPRIM_400200_NS::detail::trampoline_kernel<rocprim::ROCPRIM_400200_NS::detail::wrapped_scan_config<rocprim::ROCPRIM_400200_NS::default_config, int>, rocprim::ROCPRIM_400200_NS::detail::scan_impl<(rocprim::ROCPRIM_400200_NS::detail::lookback_scan_determinism)0, false, false, rocprim::ROCPRIM_400200_NS::default_config, int const*, int*, int, std::plus<int>, int>(void*, unsigned long&, int const*, int*, int, unsigned long, std::plus<int>, ihipStream_t*, bool)::{lambda(auto:1, auto:2)#1}::operator()<std::integral_constant<bool, false>, std::integral_constant<bool, false> >(std::integral_constant<bool, false>, std::integral_constant<bool, false>) const::{lambda(auto:1)#2}, rocprim::ROCPRIM_400200_NS::detail::default_config_selector>(rocprim::ROCPRIM_400200_NS::detail::scan_impl<(rocprim::ROCPRIM_400200_NS::detail::lookback_scan_determinism)0, false, false, rocprim::ROCPRIM_400200_NS::default_config, int const*, int*, int, std::plus<int>, int>(void*, unsigned long&, int const*, int*, int, unsigned long, std::plus<int>, ihipStream_t*, bool)::{lambda(auto:1, auto:2)#1}::operator()<std::integral_constant<bool, false>, std::integral_constant<bool, false> >(std::integral_constant<bool, false>, std::integral_constant<bool, false>) const::{lambda(auto:1)#2})",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.0512,
+          "streams": [
+            101
+          ]
+        }
+      ]
+    }
+  },
+  "prior_record_tra108_aux_plus_tra109_v2": {
+    "bench": {
+      "completed": 96,
+      "failed": 0,
+      "total_input_tokens": 12582912,
+      "total_output_tokens": 98304,
+      "mean_tpot_ms": 16.812135836433995,
+      "p95_tpot_ms": 18.262127149651665,
+      "mean_itl_ms": 67.06552809718144,
+      "p95_itl_ms": 85.38117296993731,
+      "output_throughput": 1878.8935888062163
+    },
+    "median_target_graph_ms": 59.69251123046875,
+    "modeled_mbu_pct": 46.02754924134601,
+    "by_rows": {
+      "24": {
+        "graphs": 21,
+        "ranks": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "median_ms": 59.60935,
+        "modeled_mbu_pct": 46.0918,
+        "min_ms": 59.52374,
+        "max_ms": 77.63099,
+        "median_triton_scaled_mm_count": 210,
+        "median_triton_scaled_mm_ms": 7.9089,
+        "median_cijk_i8_count": 0,
+        "median_cijk_i8_ms": 0.0,
+        "median_router_mt64x16x32_ms": 3.9176,
+        "median_gather_topk_ms": 3.3091,
+        "median_flashmla_producer_ms": 4.1772,
+        "median_flashmla_combine_ms": 0.3859,
+        "median_grouped_int8_ms": 1.548
+      },
+      "30": {
+        "graphs": 19,
+        "ranks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "median_ms": 59.75678,
+        "modeled_mbu_pct": 45.978,
+        "min_ms": 59.67117,
+        "max_ms": 77.76323,
+        "median_triton_scaled_mm_count": 210,
+        "median_triton_scaled_mm_ms": 7.8974,
+        "median_cijk_i8_count": 0,
+        "median_cijk_i8_ms": 0.0,
+        "median_router_mt64x16x32_ms": 3.9353,
+        "median_gather_topk_ms": 3.3036,
+        "median_flashmla_producer_ms": 4.9507,
+        "median_flashmla_combine_ms": 0.4811,
+        "median_grouped_int8_ms": 1.5492
+      }
+    },
+    "dp0_breakdown": {
+      "file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/ifb/d/rsipod_live/20261208_132516_p5rfjE/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796708192879484633.pt.trace.json.gz",
+      "correlation": 5955,
+      "descriptor": "execute_context_0(0)_generation_5(30)",
+      "rows": 30,
+      "graph_span_ms": 59.7199,
+      "sum_kernel_dur_ms": 62.8756,
+      "num_kernels": 1940,
+      "modules": {
+        "deepgemm_w4a8": {
+          "count": 80,
+          "total_ms": 18.9679
+        },
+        "scaled_mm_triton": {
+          "count": 210,
+          "total_ms": 7.8871
+        },
+        "other": {
+          "count": 677,
+          "total_ms": 6.2192
+        },
+        "flashmla_producer": {
+          "count": 40,
+          "total_ms": 4.9587
+        },
+        "router_mt64x16x32": {
+          "count": 40,
+          "total_ms": 3.9353
+        },
+        "deepep_combine": {
+          "count": 80,
+          "total_ms": 3.59
+        },
+        "gather_topk": {
+          "count": 41,
+          "total_ms": 3.3974
+        },
+        "fp4_paged_logits": {
+          "count": 16,
+          "total_ms": 3.3349
+        },
+        "mhc": {
+          "count": 169,
+          "total_ms": 2.6761
+        },
+        "quant_and_norm": {
+          "count": 331,
+          "total_ms": 2.6203
+        },
+        "deepep_dispatch": {
+          "count": 80,
+          "total_ms": 1.9143
+        },
+        "grouped_int8_wo_a": {
+          "count": 40,
+          "total_ms": 1.5451
+        },
+        "other_cijk_gemm": {
+          "count": 16,
+          "total_ms": 0.4918
+        },
+        "flashmla_combine": {
+          "count": 40,
+          "total_ms": 0.4832
+        },
+        "bitonic_sort": {
+          "count": 40,
+          "total_ms": 0.4785
+        },
+        "shared_swiglu": {
+          "count": 40,
+          "total_ms": 0.3758
+        }
+      },
+      "derived": {
+        "scaled_mm_total_count": 210,
+        "scaled_mm_total_ms": 7.8871,
+        "scaled_mm_triton_count": 210,
+        "scaled_mm_triton_ms": 7.8871,
+        "scaled_mm_hipblaslt_int8_count": 0,
+        "scaled_mm_hipblaslt_int8_ms": 0.0,
+        "router_mt64x16x32_count": 40,
+        "router_mt64x16x32_ms": 3.9353,
+        "gather_topk_count": 41,
+        "gather_topk_ms": 3.3974,
+        "flashmla_producer_ms": 4.9587,
+        "flashmla_combine_ms": 0.4832,
+        "flashmla_total_count": 80,
+        "flashmla_total_ms": 5.4419,
+        "grouped_int8_wo_a_ms": 1.5451,
+        "mhc_count": 169,
+        "mhc_ms": 2.6761,
+        "deepgemm_w4a8_ms": 18.9679,
+        "deepep_dispatch_ms": 1.9143,
+        "deepep_combine_ms": 3.59,
+        "fp4_paged_logits_ms": 3.3349
+      },
+      "gemm_and_mhc_kernels": [
+        {
+          "name": "void gfx936_gfx938_shared::DEEPGEMM_W4A8_I8_PERCHANNEL_MARLIN_HIP_NT_MASKED<__hip_bfloat16, char, 4, 16, 128, 64, 16, 32, 64, 1, 1, 2, 2, true, true, false, false>(char const*, char const*, __hip_bfloat16*, float*, float*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, bool, int*)",
+          "module": "deepgemm_w4a8",
+          "count": 80,
+          "total_ms": 18.9679,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "scaled_mm_kernel",
+          "module": "scaled_mm_triton",
+          "count": 210,
+          "total_ms": 7.8871,
+          "streams": [
+            101,
+            532,
+            533
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BSS_BH_MT64x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW2_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR1_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT4_2_TLM0_ULDSWM0_USFGRO0_USSB0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+          "module": "router_mt64x16x32",
+          "count": 40,
+          "total_ms": 3.9353,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "void lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_row_reuse<32, false>(lightop::deep_gemm::(anonymous namespace)::Args)",
+          "module": "fp4_paged_logits",
+          "count": 8,
+          "total_ms": 3.2784,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_grouped_int8",
+          "module": "grouped_int8_wo_a",
+          "count": 40,
+          "total_ms": 1.5451,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_boundary_partials",
+          "module": "mhc",
+          "count": 77,
+          "total_ms": 1.3244,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_mix_reduce",
+          "module": "mhc",
+          "count": 77,
+          "total_ms": 1.1751,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          "module": "quant_and_norm",
+          "count": 82,
+          "total_ms": 0.611,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_clamped_int8_2304",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.4219,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_16_1_WGM8",
+          "module": "other_cijk_gemm",
+          "count": 4,
+          "total_ms": 0.3802,
+          "streams": [
+            532
+          ]
+        },
+        {
+          "name": "void exact_rms_int8_kernel<640>(c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, signed char*, float*, float, int)",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.3356,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          "module": "quant_and_norm",
+          "count": 48,
+          "total_ms": 0.3009,
+          "streams": [
+            101,
+            532,
+            533
+          ]
+        },
+        {
+          "name": "_per_token_quant_int8",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.2134,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb0ELb0EEEvPfS1_PT_S1_iiiiiii",
+          "module": "mhc",
+          "count": 3,
+          "total_ms": 0.0728,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBH_MT64x8x8_SE_AMAS0_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW1_GSU1_ISA938_IU1_KME_GRCMn2_K1_KLA_LDL1_LRVW1_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME0_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_1_TLM0_ULDSWM0_USFGRO0_USSB0_VAW2_VSn1_VW1_WG8_8_1_WGM1",
+          "module": "other_cijk_gemm",
+          "count": 8,
+          "total_ms": 0.0715,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_metadata(int const*, int, int, int, bool, int, int*)",
+          "module": "fp4_paged_logits",
+          "count": 8,
+          "total_ms": 0.0565,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "mhc_pre_big_fuse_kernel",
+          "module": "mhc",
+          "count": 3,
+          "total_ms": 0.0459,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_mhc_post_5120",
+          "module": "mhc",
+          "count": 6,
+          "total_ms": 0.0434,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBH_MT16x16x64_SE_AMAS3_BW_DTL1_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW2_GSU1_ISA938_IU1_KME_GRCMn2_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK0_SU0_SUM0_SUS256_SVW4_TT2_2_TLM1_ULDSWM0_USFGRO0_USSB1_VAW2_VSn1_VW2_WG8_8_1_WGM1",
+          "module": "other_cijk_gemm",
+          "count": 4,
+          "total_ms": 0.0402,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_mhc_pre_mix_kernel",
+          "module": "mhc",
+          "count": 3,
+          "total_ms": 0.0146,
+          "streams": [
+            101,
+            533
+          ]
+        }
+      ],
+      "top_50_kernels": [
+        {
+          "name": "void gfx936_gfx938_shared::DEEPGEMM_W4A8_I8_PERCHANNEL_MARLIN_HIP_NT_MASKED<__hip_bfloat16, char, 4, 16, 128, 64, 16, 32, 64, 1, 1, 2, 2, true, true, false, false>(char const*, char const*, __hip_bfloat16*, float*, float*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, bool, int*)",
+          "module": "deepgemm_w4a8",
+          "count": 80,
+          "total_ms": 18.9679,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "scaled_mm_kernel",
+          "module": "scaled_mm_triton",
+          "count": 210,
+          "total_ms": 7.8871,
+          "streams": [
+            101,
+            532,
+            533
+          ]
+        },
+        {
+          "name": "void gfx93::decode::sparse_fp8::flash_fwd_splitkv_mla_fp8_sparse_kernel<gfx93::decode::sparse_fp8::KernelTemplate<(ModelType)1, 64, true> >(SparseAttnDecodeParams)",
+          "module": "flashmla_producer",
+          "count": 40,
+          "total_ms": 4.9587,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BSS_BH_MT64x16x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS0_FL0_GRVW2_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW2_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR1_PGR2_PLR1_RK0_SU32_SUM0_SUS256_SVW4_TT4_2_TLM0_ULDSWM0_USFGRO0_USSB0_VAW1_VSn1_VW2_WG16_8_1_WGM1",
+          "module": "router_mt64x16x32",
+          "count": 40,
+          "total_ms": 3.9353,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "void deep_ep::internode_ll::combine<false, 5120, 16, 16>(void*, void*, long*, void*, void const*, long const*, float const*, int const*, long const*, int*, long*, long*, int, int*, int, int, int, int, int, int, int, int, int, int, bool)",
+          "module": "deepep_combine",
+          "count": 80,
+          "total_ms": 3.59,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "void at::native::sbtopk::gatherTopK<float, unsigned int, 2, false>(at::cuda::detail::TensorInfo<float const, unsigned int>, unsigned int, unsigned int, bool, unsigned int, unsigned int, at::cuda::detail::TensorInfo<float, unsigned int>, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, float*)",
+          "module": "gather_topk",
+          "count": 40,
+          "total_ms": 3.356,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "void lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_row_reuse<32, false>(lightop::deep_gemm::(anonymous namespace)::Args)",
+          "module": "fp4_paged_logits",
+          "count": 8,
+          "total_ms": 3.2784,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void deep_ep::internode_ll::dispatch<5120, 1, 0, 16>(void*, void*, int*, long*, int*, int*, void*, long*, void*, void const*, long const*, int*, int*, long*, int, int, int, int, int, int, int, int, int, bool, int)",
+          "module": "deepep_dispatch",
+          "count": 80,
+          "total_ms": 1.9143,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "_grouped_int8",
+          "module": "grouped_int8_wo_a",
+          "count": 40,
+          "total_ms": 1.5451,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_boundary_partials",
+          "module": "mhc",
+          "count": 77,
+          "total_ms": 1.3244,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_mix_reduce",
+          "module": "mhc",
+          "count": 77,
+          "total_ms": 1.1751,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "void at::native::adaptive_topk_kernel<512, false, false, false, false>(float const*, long, int, int const*, int const*, int const*, long, int, int const*, int, int*, int*, int*, bool, unsigned int, int const*, float*, float*, unsigned int const*, int const*, int const*, long*, bool)",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.7117,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 512, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          "module": "quant_and_norm",
+          "count": 82,
+          "total_ms": 0.611,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul> >(int, at::native::FillFunctor<int>, std::array<char*, 1ul>)",
+          "module": "other",
+          "count": 104,
+          "total_ms": 0.5468,
+          "streams": [
+            101,
+            532,
+            534
+          ]
+        },
+        {
+          "name": "void gfx9::decode::flash_fwd_mla_combine_kernel<cutlass::bfloat16_t, 512, 4, 64, 256, false>(CombineParams)",
+          "module": "flashmla_combine",
+          "count": 40,
+          "total_ms": 0.4832,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "void at::native::bitonicSortKVInPlace<2, -1, 16, 16, float, long, at::native::GTOp<float, true>, unsigned int>(at::cuda::detail::TensorInfo<float, unsigned int>, unsigned int, unsigned int, unsigned int, at::cuda::detail::TensorInfo<long, unsigned int>, unsigned int, at::native::GTOp<float, true>)",
+          "module": "bitonic_sort",
+          "count": 40,
+          "total_ms": 0.4785,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "void vllm::deepseek_v4_fused_ops::fusedDeepseekV4QNormRopeKVRopeQuantInsertKernel<c10::BFloat16, 0, false, false>(c10::BFloat16 const*, c10::BFloat16*, c10::BFloat16 const*, unsigned char*, long const*, long const*, float const*, float, int, int, int, int, int, bool, bool)",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.4595,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_clamped_int8_2304",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.4219,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "_inverse_rope_gptj_kernel",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.4097,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BSS_BH_MT128x128x32_SE_AMAS3_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW8_GSU1_ISA938_IU1_KME_GRCMn1_K1_KLA_LDL1_LRVW8_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME1_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_8_TLM0_ULDSWM0_USFGRO0_USSB1_VAW1_VSn1_VW8_WG16_16_1_WGM8",
+          "module": "other_cijk_gemm",
+          "count": 4,
+          "total_ms": 0.3802,
+          "streams": [
+            532
+          ]
+        },
+        {
+          "name": "void at::native::swiglu_clamp_quant_kernel<c10::BFloat16, 8, 512, false, false, false, true>(c10::BFloat16 const*, float const*, signed char*, float*, int, float, long, int const*)",
+          "module": "shared_swiglu",
+          "count": 40,
+          "total_ms": 0.3758,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "void exact_rms_int8_kernel<640>(c10::BFloat16 const*, c10::BFloat16 const*, c10::BFloat16*, signed char*, float*, float, int)",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.3356,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_fresh_native_plan",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.328,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_q_rope_native_512",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.3241,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "Kernel",
+          "module": "other",
+          "count": 48,
+          "total_ms": 0.3203,
+          "streams": [
+            101,
+            532,
+            533
+          ]
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::distribution_elementwise_grid_stride_kernel<float, 4, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2}, at::native::(anonymous namespace)::distribution_nullary_kernel<float, float, HIP_vector_type<float, 4u>, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2}, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2} const&, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(int, float)#1}>(long, at::PhiloxCudaState, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2}, at::native::(anonymous namespace)::distribution_nullary_kernel<float, float, HIP_vector_type<float, 4u>, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2}, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_and_transform<float, float, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::CUDAGeneratorImpl*, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(hiprandStatePhilox4_32_10*)#2} const&, at::native::templates::cuda::uniform_kernel<at::CUDAGeneratorImpl*>(at::TensorIteratorBase&, double, double, at::CUDAGeneratorImpl*)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1})::{lambda(int, float)#1})",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.3168,
+          "streams": [
+            532,
+            534
+          ]
+        },
+        {
+          "name": "void at::native::per_token_dynamic_quant_int8_kernel<c10::BFloat16, float, 16, 128, false>(c10::BFloat16 const*, float const*, signed char*, float*, int, bool, float)",
+          "module": "quant_and_norm",
+          "count": 48,
+          "total_ms": 0.3009,
+          "streams": [
+            101,
+            532,
+            533
+          ]
+        },
+        {
+          "name": "void vllm::rms_norm_kernel<c10::BFloat16, 8, 2, true>(c10::BFloat16*, c10::BFloat16 const*, long, long, long, long, long, c10::BFloat16 const*, long, float, int, int)",
+          "module": "quant_and_norm",
+          "count": 41,
+          "total_ms": 0.278,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int, bool)#1})",
+          "module": "other",
+          "count": 32,
+          "total_ms": 0.2395,
+          "streams": [
+            101,
+            532
+          ]
+        },
+        {
+          "name": "_mask_copy_native_mla",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.2313,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_selector_banks",
+          "module": "other",
+          "count": 38,
+          "total_ms": 0.2284,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_topk_live_scores",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.2235,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_per_token_quant_int8",
+          "module": "quant_and_norm",
+          "count": 40,
+          "total_ms": 0.2134,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "ncclDevKernel_Generic_4(ncclDevKernelArgsStorage<4096ul>)",
+          "module": "other",
+          "count": 3,
+          "total_ms": 0.2133,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void deep_ep::internode_ll::clean_low_latency_buffer<256>(long*, int, long*, int, long*, int, long*, int)",
+          "module": "other",
+          "count": 1,
+          "total_ms": 0.2075,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+          "module": "other",
+          "count": 41,
+          "total_ms": 0.1926,
+          "streams": [
+            532,
+            533,
+            534
+          ]
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<8, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+          "module": "other",
+          "count": 40,
+          "total_ms": 0.1892,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "_stage_fp4_live_pages",
+          "module": "other",
+          "count": 3,
+          "total_ms": 0.1558,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::mbtopk::computeBlockDigitCounts<float, unsigned int, unsigned int, 2>(at::cuda::detail::TensorInfo<float const, unsigned int>, unsigned int, unsigned int*, unsigned int, unsigned int, int, int, unsigned int, unsigned int, unsigned int*, short*)",
+          "module": "other",
+          "count": 4,
+          "total_ms": 0.1298,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 8, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#12}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1})",
+          "module": "other",
+          "count": 11,
+          "total_ms": 0.1259,
+          "streams": [
+            101,
+            532,
+            533
+          ]
+        },
+        {
+          "name": "_live_mask",
+          "module": "other",
+          "count": 4,
+          "total_ms": 0.1232,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "_topk_native_output",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.1,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+          "module": "other",
+          "count": 16,
+          "total_ms": 0.0749,
+          "streams": [
+            101,
+            532
+          ]
+        },
+        {
+          "name": "_ZN5aiter26mhc_pre_gemm_sqrsum_kernelIDF16bLi256ELi64ELi16ELi64ELb0ELb0EEEvPfS1_PT_S1_iiiiiii",
+          "module": "mhc",
+          "count": 3,
+          "total_ms": 0.0728,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "Cijk_Alik_Bljk_BBH_MT64x8x8_SE_AMAS0_BW_DTL0_BL1_DRB16_ALT_KME0_DRMT_NMZ0_ETSP_EPS1_FL0_GRVW1_GSU1_ISA938_IU1_KME_GRCMn2_K1_KLA_LDL1_LRVW1_MAC_MMAC_BW1_MMAC_KM0_MMAC_KME0_NBWB1_NLCA1_NLCB1_OLDSR0_PGR1_PLR1_RK1_SU0_SUM0_SUS256_SVW4_TT8_1_TLM0_ULDSWM0_USFGRO0_USSB0_VAW2_VSn1_VW1_WG8_8_1_WGM1",
+          "module": "other_cijk_gemm",
+          "count": 8,
+          "total_ms": 0.0715,
+          "streams": [
+            101,
+            533
+          ]
+        },
+        {
+          "name": "void at::native::elementwise_kernel_manual_unroll<128, 4, at::native::gpu_kernel_impl_nocast<at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::bfloat16tofloat32_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(c10::BFloat16)#1} const&)::{lambda(int, bool)#1})",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.0691,
+          "streams": [
+            101,
+            532
+          ]
+        },
+        {
+          "name": "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 128, 1>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int, bool, long, long)",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.0686,
+          "streams": [
+            101,
+            532
+          ]
+        },
+        {
+          "name": "lightop::deep_gemm::(anonymous namespace)::fp4_paged_logits_metadata(int const*, int, int, int, bool, int, int*)",
+          "module": "fp4_paged_logits",
+          "count": 8,
+          "total_ms": 0.0565,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void at::native::reduce_kernel<128, 4, at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8> >(at::native::ReduceOp<c10::BFloat16, at::native::MeanOps<c10::BFloat16, float, float, c10::BFloat16>, unsigned int, c10::BFloat16, 4, 8>)",
+          "module": "other",
+          "count": 3,
+          "total_ms": 0.0547,
+          "streams": [
+            101
+          ]
+        },
+        {
+          "name": "void rocprim::ROCPRIM_400200_NS::detail::trampoline_kernel<rocprim::ROCPRIM_400200_NS::detail::wrapped_scan_config<rocprim::ROCPRIM_400200_NS::default_config, int>, rocprim::ROCPRIM_400200_NS::detail::scan_impl<(rocprim::ROCPRIM_400200_NS::detail::lookback_scan_determinism)0, false, false, rocprim::ROCPRIM_400200_NS::default_config, int const*, int*, int, std::plus<int>, int>(void*, unsigned long&, int const*, int*, int, unsigned long, std::plus<int>, ihipStream_t*, bool)::{lambda(auto:1, auto:2)#1}::operator()<std::integral_constant<bool, false>, std::integral_constant<bool, false> >(std::integral_constant<bool, false>, std::integral_constant<bool, false>) const::{lambda(auto:1)#2}, rocprim::ROCPRIM_400200_NS::detail::default_config_selector>(rocprim::ROCPRIM_400200_NS::detail::scan_impl<(rocprim::ROCPRIM_400200_NS::detail::lookback_scan_determinism)0, false, false, rocprim::ROCPRIM_400200_NS::default_config, int const*, int*, int, std::plus<int>, int>(void*, unsigned long&, int const*, int*, int, unsigned long, std::plus<int>, ihipStream_t*, bool)::{lambda(auto:1, auto:2)#1}::operator()<std::integral_constant<bool, false>, std::integral_constant<bool, false> >(std::integral_constant<bool, false>, std::integral_constant<bool, false>) const::{lambda(auto:1)#2})",
+          "module": "other",
+          "count": 8,
+          "total_ms": 0.0512,
+          "streams": [
+            101
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+
+=== GATE 1: Compiler Resource Usage, Unbundled llvm-readelf --notes, COV=6 ===
+  [dsv41_woa_hip.hip] amdhsa.version=[1, 2], -mcode-object-version=6, kernels=6
+    _Z19woa_in_quant_u128_kPKtPaPf                       SGPR=17 VGPR= 24 Occ=10 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=16
+    _Z20woa_out_quant_u128_kPKtPaPf                      SGPR=17 VGPR= 29 Occ=8 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=32
+    _Z12woa_scoped_kILi1ELi3EEvPKaS1_PKfS3_Ptiiii        SGPR=36 VGPR= 83 Occ=3 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=20480
+    _Z12woa_scoped_kILi2ELi2EEvPKaS1_PKfS3_Ptiiii        SGPR=38 VGPR=119 Occ=2 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=24576
+    _Z12woa_scoped_kILi3ELi1EEvPKaS1_PKfS3_Ptiiii        SGPR=39 VGPR=155 Occ=1 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=28672
+    _Z8woa_wm_kILi2ELi2ELi1EEvPKaS1_PKfS3_Ptiiii         SGPR=36 VGPR=104 Occ=2 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=32768
+  [router_hip.hip] amdhsa.version=[1, 2], -mcode-object-version=6, kernels=8
+    _Z11router_s1_kILi1ELi16ELi64ELb0ELi2EEvPKsS1_Pfiii  SGPR=36 VGPR= 44 Occ=3 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=20480
+    _Z19router_reduce_64w_kILi16EEvPKfPfi                SGPR=13 VGPR= 22 Occ=10 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=0
+    _Z11router_s1_kILi2ELi16ELi64ELb0ELi2EEvPKsS1_Pfiii  SGPR=30 VGPR= 50 Occ=2 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=24576
+    _Z11router_s1_kILi2ELi8ELi128ELb1ELi1EEvPKsS1_Pfiii  SGPR=34 VGPR= 78 Occ=1 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=49152
+    _Z19router_reduce_64w_kILi8EEvPKfPfi                 SGPR=13 VGPR= 20 Occ=10 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=0
+    _Z11router_s1_kILi3ELi10ELi128ELb1ELi1EEvPKsS1_Pfiii SGPR=34 VGPR= 88 Occ=1 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=57344
+    _Z19router_reduce_64w_kILi10EEvPKfPfi                SGPR=13 VGPR= 20 Occ=10 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=0
+    _Z11router_s1_kILi2ELi10ELi128ELb1ELi1EEvPKsS1_Pfiii SGPR=34 VGPR= 78 Occ=1 S_spill=0 V_spill=0 Priv=0 Scratch=0 LDS=49152
+PASS Gate 1: All kernels in dsv41_woa_hip & router_hip have 0 VGPR/SGPR spills and ScratchSize=0.
+
+=== GATE 2: Cold-Capture, Kill Switch, 0-B Graph Replay & L1 Numerical Parity ===
+  Using hcu_adapter: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-109-v5/adapter-das/hcu_adapter/__init__.py
+  [2a] Cold-capture guard + warmup: PASS
+  [2b] Kill switches (HCU_WOA_HIP_FUSED=0, HCU_ROUTER_HIP_FUSED=0): PASS
+  [2c] Fresh non-default-stream Graph capture + 0-B alloc replay + input mutation: PASS
+  [2d] WO-A Quantized & BF16 L1 Parity:
+    M= 1: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | tri_dq=0 tri_ds=0.00e+00 e2e_wob=0.0000
+    M= 6: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | tri_dq=0 tri_ds=0.00e+00 e2e_wob=0.0000
+    M=12: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | tri_dq=0 tri_ds=0.00e+00 e2e_wob=0.0000
+    M=18: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | tri_dq=0 tri_ds=0.00e+00 e2e_wob=0.0000
+    M=24: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | tri_dq=0 tri_ds=0.00e+00 e2e_wob=0.0000
+    M=30: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | tri_dq=0 tri_ds=0.00e+00 e2e_wob=0.0000
+    M=42: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | tri_dq=0 tri_ds=0.00e+00 e2e_wob=0.0000
+    M=48: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | tri_dq=0 tri_ds=0.00e+00 e2e_wob=0.0000
+    M=64: vs_oracle dq_max=0 ds_max=7.87e-13 deq_max=0.00000 bf16_max=0.00000 | N/A (M>48)
+  [2e] Router L1 Parity, Top-6 Equality & Bitwise Replay Determinism:
+    M=  1: max_abs(hip-fp64)=0.00e+00 blas=0.00e+00 tri=0.00e+00 top6_exact=False bitwise_det=PASS
+    M=  6: max_abs(hip-fp64)=1.43e-06 blas=9.54e-07 tri=9.54e-07 top6_exact=False bitwise_det=PASS
+    M= 12: max_abs(hip-fp64)=9.54e-07 blas=1.19e-06 tri=1.43e-06 top6_exact=False bitwise_det=PASS
+    M= 18: max_abs(hip-fp64)=9.54e-07 blas=1.91e-06 tri=1.43e-06 top6_exact=True bitwise_det=PASS
+    M= 24: max_abs(hip-fp64)=1.19e-06 blas=1.43e-06 tri=1.43e-06 top6_exact=False bitwise_det=PASS
+    M= 30: max_abs(hip-fp64)=1.43e-06 blas=6.20e-06 tri=1.91e-06 top6_exact=False bitwise_det=PASS
+    M= 42: max_abs(hip-fp64)=1.19e-06 blas=6.68e-06 tri=1.43e-06 top6_exact=True bitwise_det=PASS
+    M= 48: max_abs(hip-fp64)=1.19e-06 blas=8.58e-06 tri=1.19e-06 top6_exact=True bitwise_det=PASS
+    M= 64: max_abs(hip-fp64)=1.43e-06 blas=7.15e-06 tri=1.43e-06 top6_exact=False bitwise_det=PASS
+    M=120: max_abs(hip-fp64)=1.43e-06 blas=1.45e-06 tri=1.91e-06 top6_exact=True bitwise_det=PASS
+    M=252: max_abs(hip-fp64)=1.43e-06 blas=8.58e-06 tri=2.38e-06 top6_exact=False bitwise_det=PASS
+PASS Gate 2: All contracts, capture guards, kill switches, 0-B replay, and parity checks passed!
+
+=== GATE 3: Cold-L2 40-Layer HIP Graph Benchmarks (nmz30 HCU[5], 0-B Replay) ===
+
+  [3a] WO-A Quantized (40L Cold-L2 HIP Graph, 1342.18 MB weights):
+    M  | Triton(v3.1) ms (us/L) | HIP(v5) ms (us/L) | Saved ms | Speedup | HIP BW (GB/s)
+    ---+------------------------+-------------------+----------+---------+--------------
+     1 |  1.297 (32.42us)       |  1.180 (29.51us) |  +0.116  |   1.10x |  1138.1
+     6 |  1.328 (33.20us)       |  1.196 (29.91us) |  +0.132  |   1.11x |  1122.9
+    12 |  1.374 (34.36us)       |  1.233 (30.83us) |  +0.141  |   1.11x |  1089.5
+    18 |  1.447 (36.18us)       |  1.402 (35.05us) |  +0.045  |   1.03x |   958.2
+    24 |  1.466 (36.64us)       |  1.422 (35.54us) |  +0.044  |   1.03x |   944.9
+    30 |  1.492 (37.31us)       |  1.463 (36.58us) |  +0.029  |   1.02x |   918.2
+    42 |  1.724 (43.11us)       |  1.788 (44.71us) |  -0.064  |   0.96x |   751.2
+    48 |  1.740 (43.50us)       |  1.808 (45.21us) |  -0.068  |   0.96x |   742.9
+    64 |    N/A (M>48)          |  1.957 (48.92us) |    N/A   |   N/A   |   686.5
+
+  [3b] WO-A BF16 grouped_projection (40L Cold-L2 HIP Graph):
+    M  | Triton(v3.1) ms (us/L) | HIP(v5) ms (us/L) | Saved ms | Speedup
+    ---+------------------------+-------------------+----------+--------
+     1 |  1.084 (27.10us)     |  1.043 (26.08us) |  +0.041  |   1.04x
+     6 |  1.134 (28.35us)     |  1.059 (26.48us) |  +0.075  |   1.07x
+    12 |  1.214 (30.35us)     |  1.098 (27.46us) |  +0.116  |   1.11x
+    18 |  1.294 (32.34us)     |  1.266 (31.66us) |  +0.027  |   1.02x
+    24 |  1.305 (32.63us)     |  1.282 (32.06us) |  +0.023  |   1.02x
+    30 |  1.325 (33.12us)     |  1.324 (33.11us) |  +0.000  |   1.00x
+    32 |  1.326 (33.14us)     |  1.330 (33.25us) |  -0.004  |   1.00x
+
+  [3c] Router Solo (40L Cold-L2 HIP Graph, 157.3 MB weights):
+    M  | torch.mm ms (us/L)  | Triton(TRA-121) ms (us/L) | HIP(v5) ms (us/L) | HIP vs Tri
+    ---+---------------------+---------------------------+-------------------+-----------
+    12 | 0.680 (16.99us)    |  0.329 ( 8.23us)        | 0.400 (10.01us)  | +0.071 ms
+    18 | 0.685 (17.13us)    |  0.351 ( 8.77us)        | 0.394 ( 9.84us)  | +0.043 ms
+    24 | 0.688 (17.20us)    |  0.353 ( 8.83us)        | 0.404 (10.10us)  | +0.051 ms
+    30 | 3.256 (81.41us)    |  0.356 ( 8.90us)        | 0.444 (11.09us)  | +0.088 ms
+    48 | 3.229 (80.72us)    |  0.401 (10.02us)        | 0.456 (11.39us)  | +0.055 ms
+    64 | 3.225 (80.63us)    |  0.406 (10.14us)        | 0.684 (17.11us)  | +0.279 ms
+PASS Gate 3: Cold-L2 40L HIP Graph benchmarks completed.
+
+=== GATE 4: Dual-Stream Wave-3/Wave-4 Contention Benchmark (nmz30 HCU[5]) ===
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-109-v5/test_tra109_v5.py", line 872, in <module>
+    main()
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-109-v5/test_tra109_v5.py", line 867, in main
+    gate_4_dual_stream_contention(extra_v4_dir=args.extra_v4_dir)
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-109-v5/test_tra109_v5.py", line 825, in gate_4_dual_stream_contention
+    g_mm, solo_mm = build_router_graph(_mm)
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-109-v5/test_tra109_v5.py", line 652, in build_router_graph
+    with torch.cuda.graph(g_r, stream=main_stream):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/graphs.py", line 462, in __enter__
+    self.cuda_graph.capture_begin(
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/graphs.py", line 153, in capture_begin
+    super().capture_begin(pool=pool, capture_error_mode=capture_error_mode)
+RuntimeError: CUDA graphs must be captured on a non-default stream. (However, after capture, it's ok to replay them on the default stream.)

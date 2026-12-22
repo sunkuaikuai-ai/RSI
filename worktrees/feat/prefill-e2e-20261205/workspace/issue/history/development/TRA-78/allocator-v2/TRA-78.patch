@@ -1,0 +1,143 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py b/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
+--- a/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
++++ b/adapter_extension/src/hcu_vllm_das/models/dsv41_dspark.py
+@@ -9,11 +9,116 @@
+ """
+ from __future__ import annotations
+ 
++# RSI can journal an added import binding. Replacing it keeps the packed tensor
++# out of the staged plan. NotImplemented is unused; False retires the slot.
++from builtins import NotImplemented as _dspark_main_proj_slot
++from threading import Lock, get_ident
++from weakref import ref
++
+ import torch
+ 
+ from ..adapter_api import adapter_module as _adapter_module
+ 
+ HcuDSV41DraftWeightAliasModel = _adapter_module('dsv41_draft_weight_alias').HcuDSV41DraftWeightAliasModel
++
++
++def _dspark_main_proj_lock(lock=Lock()):
++    return lock
++
++
++def _dspark_main_proj_try(owner, x):
++    global _dspark_main_proj_slot
++
++    if (
++        tuple(x.shape) != (32768, 15360)
++        or x.dtype != torch.bfloat16 or not x.is_contiguous()
++        or x.device.type != 'cuda' or torch.version.hip is None
++        or torch.is_grad_enabled() or torch.is_autocast_enabled('cuda')
++        or torch.cuda.current_device() != x.device.index
++        or torch.cuda.is_current_stream_capturing()
++    ):
++        return None
++
++    from vllm import envs
++    from vllm._aiter_ops import rocm_aiter_ops
++    from vllm.model_executor.layers.linear import ReplicatedLinear, UnquantizedLinearMethod
++    from vllm.model_executor.layers.utils import rocm_unquantized_gemm, use_aiter_triton_gemm
++    from vllm.model_executor.parameter import ModelWeightParameter
++
++    with _dspark_main_proj_lock():
++        slot = _dspark_main_proj_slot
++        if slot is False:
++            return None
++        if slot is not NotImplemented and slot[0]() is not owner:
++            if slot[0]() is None:
++                _dspark_main_proj_slot = False
++            return None
++
++        proj = owner.model.main_proj
++        weight = getattr(proj, 'weight', None)
++        if slot is not NotImplemented and slot[1]() is not weight:
++            _dspark_main_proj_slot = False
++            return None
++        if (
++            type(proj) is not ReplicatedLinear
++            or type(proj.quant_method) is not UnquantizedLinearMethod
++            or proj.quant_method._gemm_impl is not rocm_unquantized_gemm
++            or proj.bias is not None or proj.return_bias is not False
++            or proj._forward_pre_hooks or proj._forward_hooks
++            or type(weight) not in (ModelWeightParameter, torch.nn.Parameter)
++            or weight.requires_grad or weight.is_inference()
++            or weight.device != x.device or weight.dtype != torch.bfloat16
++            or tuple(weight.shape) != (5120, 15360) or weight.stride() != (15360, 1)
++            or weight.storage_offset() != 0
++        ):
++            return None
++
++        stamp = (weight.data_ptr(), weight._version)
++        if slot is not NotImplemented and slot[2] != stamp:
++            _dspark_main_proj_slot = False
++            return None
++        if (envs.VLLM_BATCH_INVARIANT or rocm_aiter_ops.is_tgemm_enabled()
++                or use_aiter_triton_gemm(32768, 5120, 15360, x.dtype)):
++            return None
++
++        stream = (get_ident(), torch.cuda.current_stream(x.device).cuda_stream)
++        if slot is NotImplemented:
++            # Account for idle large-pool blocks as well as driver free bytes.
++            # Fragmentation can still prevent an allocation. Try only once.
++            minimum_free = weight.numel() * weight.element_size() + 576 * 1024**2
++            try:
++                free, _ = torch.cuda.mem_get_info(x.device)
++                stats = torch.cuda.memory_stats(x.device)
++                idle = max(0, stats.get('reserved_bytes.large_pool.current', 0)
++                           - stats.get('active_bytes.large_pool.current', 0))
++            except RuntimeError:
++                _dspark_main_proj_slot = False
++                return None
++            if free + idle < minimum_free:
++                _dspark_main_proj_slot = False
++                return None
++            try:
++                packed = weight.detach().t().contiguous().t()
++            except torch.OutOfMemoryError:
++                _dspark_main_proj_slot = False
++                return None
++            _dspark_main_proj_slot = (ref(owner), ref(weight), stamp, stream, packed)
++        elif slot[3] == stream:
++            packed = slot[4]
++        else:
++            # Copies and reuse stay on the allocation stream, including per-thread streams.
++            return None
++
++        try:
++            return owner.model.main_norm(torch.nn.functional.linear(x, packed))
++        except torch.OutOfMemoryError:
++            _dspark_main_proj_slot = False
++            return None
++
++
++def _dspark_main_proj_packed_result(hidden_states):
++    """Witness a completed second-layout projection and normalization under RSI."""
++    return hidden_states
+ 
+ 
+ class HcuDSparkDeepseekV41ForCausalLM(HcuDSV41DraftWeightAliasModel):
+@@ -98,6 +203,22 @@
+             install_model_entry_reset(self, vllm_config, 128)
+         self._hcu_markov_pointwise = native_ll and not self._hcu_int8_markov
+ 
++    def combine_hidden_states(self, aux_hidden_states):
++        hidden_states = _dspark_main_proj_try(self, aux_hidden_states)
++        if hidden_states is None:
++            return super().combine_hidden_states(aux_hidden_states)
++        return _dspark_main_proj_packed_result(hidden_states)
++
++    def load_weights(self, weights):
++        # The native checkpoint loader can write through .data without bumping _version.
++        global _dspark_main_proj_slot
++        with _dspark_main_proj_lock():
++            slot = _dspark_main_proj_slot
++            if slot is not NotImplemented and slot is not False and slot[0]() is self:
++                _dspark_main_proj_slot = False
++                del slot
++            return super().load_weights(weights)
++
+     def _is_unused_draft_weight(self, name: str) -> bool:
+         return self._remap_dspark_name(name) is None
+ 

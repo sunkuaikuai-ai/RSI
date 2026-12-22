@@ -1,0 +1,173 @@
+
+UNIT_TEST_START part=router at=2026-12-07T02:38:09.112551+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 HIP_VISIBLE_DEVICES=0 host_baseline_bytes=2150400 args=['--part', 'router']
+[31mDENIED: Cannot resolve path: [0m
+UNIT_TEST_RESULT part=router exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2150400 host_sampled_peak_delta_bytes=0 passed=False
+
+UNIT_TEST_START part=gemm at=2026-12-07T02:38:09.190293+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 HIP_VISIBLE_DEVICES=0 host_baseline_bytes=2150400 args=['--part', 'gemm', '--experts', '8']
+[31mDENIED: Cannot resolve path: [0m
+UNIT_TEST_RESULT part=gemm exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2150400 host_sampled_peak_delta_bytes=0 passed=False
+
+UNIT_TEST_START part=router at=2026-12-07T02:42:01.751819+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=['--part', 'router']
+[2026-12-07 02:42:04] HCU adapter active
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 734, in set_device
+    torch._C._cuda_setDevice(device)
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 574, in _lazy_init
+    torch._C._cuda_init()
+RuntimeError: No CUDA GPUs are available
+UNIT_TEST_RESULT part=router exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2154496 host_sampled_peak_delta_bytes=4096 passed=False
+
+UNIT_TEST_START part=gemm at=2026-12-07T02:42:37.816732+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=['--part', 'gemm', '--experts', '8']
+[2026-12-07 02:42:40] HCU adapter active
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 734, in set_device
+    torch._C._cuda_setDevice(device)
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py", line 574, in _lazy_init
+    torch._C._cuda_init()
+RuntimeError: No CUDA GPUs are available
+UNIT_TEST_RESULT part=gemm exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=2154496 host_sampled_peak_delta_bytes=4096 passed=False
+
+UNIT_TEST_START part=router at=2026-12-07T02:47:19.197080+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=['--part', 'router']
+[2026-12-07 02:47:21] HCU adapter active
+UNIT_TEST_BEGIN pci=0000:b1:00.0 arch=gfx938:sramecc+:xnack- torch=2.13.0 HIP=7.2.26365 allocator_limit_bytes=2300000000 args=['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-103/test_tra103.py', '--part', 'router']
+torch=2.13.0 arch=gfx938:sramecc+:xnack- device=BW1101
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+Current platform cuda does not have 'fn' attribute.
+HCU DSV41: Engram EDP independent-group guard installed
+HCU DSV41: DSpark FULL-graph bridge installed
+Load asm moe tuned csv: /usr/local/lib/python3.12/site-packages/aiter/configs/tuned_fmoe_asm_w8a8_channel.csv
+Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+gate M=1: native fallback, parity and replay
+gate v41 M=6: eager base/candidate=153.13/178.09 us graph=33.93/40.43 us
+gate mega M=6: eager base/candidate=152.18/145.29 us graph=33.77/42.50 us
+gate M=6: LightOp, parity and replay
+gate v41 M=12: eager base/candidate=151.46/198.37 us graph=34.61/44.36 us
+gate mega M=12: eager base/candidate=153.77/127.79 us graph=34.51/44.88 us
+gate M=12: LightOp, parity and replay
+gate M=18: LightOp, parity and replay
+gate M=24: LightOp, parity and replay
+gate M=30: LightOp, parity and replay
+gate M=36: LightOp, parity and replay
+gate v41 M=42: eager base/candidate=265.49/290.03 us graph=39.20/43.82 us
+gate mega M=42: eager base/candidate=261.80/146.30 us graph=39.03/50.26 us
+gate M=42: LightOp, parity and replay
+gate v41 M=48: eager base/candidate=264.46/310.38 us graph=39.79/50.37 us
+gate mega M=48: eager base/candidate=262.37/127.06 us graph=39.29/47.79 us
+gate M=48: LightOp, parity and replay
+gate M=60: LightOp, parity and replay
+gate v41 M=72: eager base/candidate=146.68/176.49 us graph=79.45/87.24 us
+gate mega M=72: eager base/candidate=144.50/148.62 us graph=79.84/55.47 us
+gate M=72: LightOp, parity and replay
+gate M=84: LightOp, parity and replay
+gate M=96: LightOp, parity and replay
+gate M=108: LightOp, parity and replay
+gate M=120: LightOp, parity and replay
+gate M=144: LightOp, parity and replay
+gate M=168: LightOp, parity and replay
+gate M=192: LightOp, parity and replay
+gate M=216: LightOp, parity and replay
+gate M=240: LightOp, parity and replay
+gate v41 M=252: eager base/candidate=148.38/195.08 us graph=109.95/130.91 us
+gate mega M=252: eager base/candidate=148.45/131.62 us graph=109.66/83.38 us
+gate M=252: LightOp, parity and replay
+gate M=253: native fallback, parity and replay
+Traceback (most recent call last):
+  File "<string>", line 24, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-103/test_tra103.py", line 417, in <module>
+    main()
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-103/test_tra103.py", line 409, in main
+    test_router(stream, args.iters)
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-103/test_tra103.py", line 282, in test_router
+    with patch.object(gate_impl._live_mode, "__code__", hot_mode.__code__):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/unittest/mock.py", line 1605, in __exit__
+    delattr(self.target, self.attribute)
+TypeError: __code__ must be set to a code object
+UNIT_TEST_MEMORY peak_allocated_bytes=44800000 peak_reserved_bytes=65011712
+UNIT_TEST_RESULT part=router exit=1 completion_marker=False host_baseline_bytes=2150400 host_sampled_peak_bytes=415412224 host_sampled_peak_delta_bytes=413261824 passed=False
+
+UNIT_TEST_START part=gemm at=2026-12-07T02:49:19.587301+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=['--part', 'gemm', '--experts', '8']
+[2026-12-07 02:49:22] HCU adapter active
+UNIT_TEST_BEGIN pci=0000:b1:00.0 arch=gfx938:sramecc+:xnack- torch=2.13.0 HIP=7.2.26365 allocator_limit_bytes=2300000000 args=['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-103/test_tra103.py', '--part', 'gemm', '--experts', '8']
+torch=2.13.0 arch=gfx938:sramecc+:xnack- device=BW1101
+[lightop] hipModuleLoad: /usr/local/lib/python3.12/site-packages/lightop/hsa/gfx938/deepgemm_channel/w4a8/deepgemm_groupgemm_masked_w4a8_marlin_256x256x128_TN_BF16_WGM8.co GetFunction: DEEPGEMM_W4A8_I8_PERCHANNEL_MARLIN_ASM_TN_MT256x256x128_WGM8_GROUPGEMM_MASKED Success
+W13 E=8 cap=2048 balanced M=6 asm_hint=48: eager base/candidate=147.78/293.55 us graph=146.54/294.62 us
+W13 E=8 cap=2048 balanced M=12 asm_hint=96: eager base/candidate=147.09/293.62 us graph=146.40/294.61 us
+W13 E=8 cap=2048 balanced M=42 asm_hint=336: eager base/candidate=147.27/487.30 us graph=146.50/487.91 us
+W13 E=8 cap=2048 balanced M=48 asm_hint=384: eager base/candidate=147.53/486.76 us graph=146.51/487.86 us
+W13 E=8 cap=2048 balanced M=72 asm_hint=576: eager base/candidate=147.74/294.21 us graph=146.81/295.13 us
+W13 E=8 cap=2048 balanced M=252 asm_hint=2016: eager base/candidate=149.59/1744.01 us graph=148.48/1745.06 us
+W13: isolated ASM vs HIPC graph replay parity
+W2 E=8 cap=2048 balanced M=6 asm_hint=48: eager base/candidate=77.97/154.46 us graph=77.06/155.49 us
+W2 E=8 cap=2048 balanced M=12 asm_hint=96: eager base/candidate=78.07/154.54 us graph=77.08/155.50 us
+W2 E=8 cap=2048 balanced M=42 asm_hint=336: eager base/candidate=78.14/255.10 us graph=77.20/256.23 us
+W2 E=8 cap=2048 balanced M=48 asm_hint=384: eager base/candidate=78.32/255.11 us graph=76.87/256.19 us
+W2 E=8 cap=2048 balanced M=72 asm_hint=576: eager base/candidate=78.04/155.54 us graph=77.36/156.61 us
+W2 E=8 cap=2048 balanced M=252 asm_hint=2016: eager base/candidate=79.80/1008.84 us graph=79.14/1009.96 us
+W2: isolated ASM vs HIPC graph replay parity
+TRA-103 component checks passed
+UNIT_TEST_MEMORY peak_allocated_bytes=941833728 peak_reserved_bytes=1256194048
+UNIT_TEST_RETURNED
+UNIT_TEST_RESULT part=gemm exit=0 completion_marker=True host_baseline_bytes=2150400 host_sampled_peak_bytes=1507946496 host_sampled_peak_delta_bytes=1505796096 passed=True
+
+UNIT_TEST_START part=router_restore_fixture_probe at=2026-12-07T02:52:14.590779+08:00 image=sha256:d66c5b4131dc4faa3d685465e6eedc30bdfca10661ea733fc28b700a29db3147 physical_hcu=7 pci=0000:b1:00.0 render_node=/dev/dri/renderD135 docker_device=/dev/dri HIP_VISIBLE_DEVICES=7 host_baseline_bytes=2150400 args=['--part', 'router']
+[2026-12-07 02:52:17] HCU adapter active
+UNIT_TEST_BEGIN pci=0000:b1:00.0 arch=gfx938:sramecc+:xnack- torch=2.13.0 HIP=7.2.26365 allocator_limit_bytes=2300000000 args=['/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/TRA-103/test_tra103.py', '--part', 'router']
+FIXTURE_PROBE restores the original function __code__ by assignment
+torch=2.13.0 arch=gfx938:sramecc+:xnack- device=BW1101
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+Current platform cuda does not have 'fn' attribute.
+HCU DSV41: Engram EDP independent-group guard installed
+HCU DSV41: DSpark FULL-graph bridge installed
+Load asm moe tuned csv: /usr/local/lib/python3.12/site-packages/aiter/configs/tuned_fmoe_asm_w8a8_channel.csv
+Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+gate M=1: native fallback, parity and replay
+gate v41 M=6: eager base/candidate=148.25/169.71 us graph=33.77/40.34 us
+gate mega M=6: eager base/candidate=148.16/142.47 us graph=33.90/42.47 us
+gate M=6: LightOp, parity and replay
+gate v41 M=12: eager base/candidate=145.86/185.73 us graph=34.30/44.23 us
+gate mega M=12: eager base/candidate=145.62/123.29 us graph=34.33/44.63 us
+gate M=12: LightOp, parity and replay
+gate M=18: LightOp, parity and replay
+gate M=24: LightOp, parity and replay
+gate M=30: LightOp, parity and replay
+gate M=36: LightOp, parity and replay
+gate v41 M=42: eager base/candidate=258.42/283.70 us graph=38.85/44.59 us
+gate mega M=42: eager base/candidate=258.77/141.16 us graph=38.83/50.47 us
+gate M=42: LightOp, parity and replay
+gate v41 M=48: eager base/candidate=259.05/301.53 us graph=38.94/50.26 us
+gate mega M=48: eager base/candidate=258.20/124.00 us graph=39.01/47.62 us
+gate M=48: LightOp, parity and replay
+gate M=60: LightOp, parity and replay
+gate v41 M=72: eager base/candidate=142.23/167.27 us graph=78.70/86.85 us
+gate mega M=72: eager base/candidate=143.45/143.23 us graph=78.92/55.20 us
+gate M=72: LightOp, parity and replay
+gate M=84: LightOp, parity and replay
+gate M=96: LightOp, parity and replay
+gate M=108: LightOp, parity and replay
+gate M=120: LightOp, parity and replay
+gate M=144: LightOp, parity and replay
+gate M=168: LightOp, parity and replay
+gate M=192: LightOp, parity and replay
+gate M=216: LightOp, parity and replay
+gate M=240: LightOp, parity and replay
+gate v41 M=252: eager base/candidate=144.17/185.42 us graph=108.46/129.62 us
+gate mega M=252: eager base/candidate=145.13/125.90 us graph=108.34/82.79 us
+gate M=252: LightOp, parity and replay
+gate M=253: native fallback, parity and replay
+moe_fused_gate_sqrtsoftplus_v41_hcu_fused torch.int32: graph 19.95 us
+moe_fused_gate_sqrtsoftplus_v41_hcu_fused torch.int64: graph 19.98 us
+moe_fused_gate_sqrtsoftplus_v41_hcu_deepep torch.int32: graph 19.94 us
+moe_fused_gate_sqrtsoftplus_v41_hcu_deepep torch.int64: graph 19.94 us
+TRA-103 component checks passed
+UNIT_TEST_MEMORY peak_allocated_bytes=44800000 peak_reserved_bytes=65011712
+UNIT_TEST_RETURNED
+UNIT_TEST_RESULT part=router_restore_fixture_probe exit=0 completion_marker=True host_baseline_bytes=2150400 host_sampled_peak_bytes=426303488 host_sampled_peak_delta_bytes=424153088 passed=True

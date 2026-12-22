@@ -1,0 +1,315 @@
+diff --git a/hcu_adapter/kernels/mhc_mega.py b/hcu_adapter/kernels/mhc_mega.py
+index 4166ebe..591b116 100644
+--- a/hcu_adapter/kernels/mhc_mega.py
++++ b/hcu_adapter/kernels/mhc_mega.py
+@@ -16,12 +16,17 @@ from importlib import import_module
+ import inspect
+ import logging
+ from pathlib import Path
++import threading
+ import weakref
+ 
+ import torch
+ 
+ LOG = logging.getLogger('hcu.adapter')
+ 
++# One full 32K x 5120 BF16 producer step per device. Captured addresses
++# have graph lifetime and must never be evicted by the eager cache.
++_EAGER_Y_BYTES_PER_DEVICE = 32768 * 5120 * 2
++
+ _PARAMETERS = (
+     'x', 'residual', 'shifted_prev_mix', 'post_mix', 'comb_res_mix', 'fn',
+     'mix_scales', 'mix_bases', 'hc_mult', 'hc_norm_eps', 'hc_pre_eps',
+@@ -99,6 +104,7 @@ class MhcMegaRuntime:
+         self._ones = {}
+         self._scratch = {}
+         self._eager_scratch = {}
++        self._eager_lock = threading.Lock()
+         self.repack_count = 0
+         self.reuse_count = 0
+         self.versionless_repack_count = 0
+@@ -143,16 +149,35 @@ class MhcMegaRuntime:
+         key = (residual.device, residual.dtype, hidden, stream.cuda_stream)
+         buffer = self._eager_scratch.get(key)
+         if buffer is None or buffer.shape[0] < tokens:
+-            buffer = residual.new_empty((tokens, hidden))
+-            self._eager_scratch[key] = buffer
+-            self._scratch_allocations += 1
++            with self._eager_lock:
++                buffer = self._eager_scratch.get(key)
++                if buffer is None or buffer.shape[0] < tokens:
++                    buffer = residual.new_empty((tokens, hidden))
++                    self._scratch_allocations += 1
++                    # Only growth needs accounting. Drop older streams first;
++                    # in-flight users hold references and allocation is stream-local.
++                    cache = self._eager_scratch
++                    cache.pop(key, None)
++                    if buffer.nbytes <= _EAGER_Y_BYTES_PER_DEVICE:
++                        retained = sum(buf.nbytes for k, buf in cache.items()
++                                       if k[0] == residual.device)
++                        for candidate in tuple(cache):
++                            if retained + buffer.nbytes <= _EAGER_Y_BYTES_PER_DEVICE:
++                                break
++                            if candidate[0] == residual.device:
++                                retained -= cache.pop(candidate).nbytes
++                        cache[key] = buffer
++                else:
++                    self._scratch_reuses += 1
+         else:
+             self._scratch_reuses += 1
+         return buffer if buffer.shape[0] == tokens else buffer[:tokens]
+ 
+     def _y_scratch(self, residual, stream):
+-        if residual.is_cuda and not torch.cuda.is_current_stream_capturing():
+-            return self._eager_y_scratch(residual, stream)
++        if residual.is_cuda:
++            with torch.cuda.device(residual.device):
++                if not torch.cuda.is_current_stream_capturing():
++                    return self._eager_y_scratch(residual, stream)
+         # Same-stream calls are ordered. Concurrent streams need distinct y
+         # buffers even though y is discarded; do not introduce write races.
+         tokens, _, hidden = residual.shape
+diff --git a/hcu_adapter/kernels/pcp_fork.py b/hcu_adapter/kernels/pcp_fork.py
+index 126e6d1..509f91d 100644
+--- a/hcu_adapter/kernels/pcp_fork.py
++++ b/hcu_adapter/kernels/pcp_fork.py
+@@ -226,6 +226,17 @@ def _forward_context():
+     return get_forward_context()
+ 
+ 
++def _matches_active_attn_metadata(attn_metadata):
++    try:
++        context = _forward_context()
++    except AssertionError:
++        return True
++    if context is None:
++        return True
++    current = getattr(context, "attn_metadata", None)
++    return current is None or attn_metadata is current
++
++
+ def bound_reference():
+     """Read-only: the scorer currently bound, or None. Never binds or repairs."""
+     return _reference
+@@ -599,7 +610,8 @@ def build_classes():
+                         or cache.dtype != torch.uint8 or cache.ndim != 3
+                         or cache.shape[-1] != 584
+                         or (swa.num_decode_tokens and (
+-                            not self._pcp_short_extends_are_prefill(attn_metadata)
++                            not _matches_active_attn_metadata(attn_metadata)
++                            or not self._pcp_short_extends_are_prefill(attn_metadata)
+                             or q.shape[0] <= _PCP_QUERY_TILE_ROWS or q.shape[0] != kv.shape[0]
+                         ))):
+                     return native(q, kv, positions, attn_metadata)
+@@ -622,9 +634,11 @@ def build_classes():
+                     from vllm.logger import init_logger
+ 
+                     short_extend = getattr(self._prepare_q_rope, "short_extend", None)
+-                    if (short_extend is not None and q.shape[1] == 64
++                    if (short_extend is not None and _matches_active_attn_metadata(attn_metadata)
++                            and q.shape[1] == 64
+                             and q.shape[0] <= 32768 and swa.num_decode_tokens > 0
+-                            and swa.num_decode_tokens + swa.num_prefill_tokens <= q.shape[0]):
++                            # The Triton kernel reads positions for every physical row.
++                            and swa.num_decode_tokens + swa.num_prefill_tokens == q.shape[0]):
+                         short_extend(q, positions, cos_sin)
+                         init_logger("vllm.hcu_adapter.pcp_fork").info_once(
+                             "AX160 short prefill: packed-equivalent in-place Q RoPE"
+diff --git a/tests/adapter/test_mhc_mega_contract.py b/tests/adapter/test_mhc_mega_contract.py
+index 72bb78b..7f19cc7 100644
+--- a/tests/adapter/test_mhc_mega_contract.py
++++ b/tests/adapter/test_mhc_mega_contract.py
+@@ -170,3 +170,107 @@ def test_registered_mega_schema_and_fake_tensor(monkeypatch):
+         ((2, 4, 16), torch.bfloat16), ((2, 4, 1), torch.float32),
+         ((2, 4, 4), torch.float32), ((2, 16), torch.bfloat16), ((2, 4), torch.float32),
+     ]
++
++
++@pytest.mark.parametrize("capturing", [False, True])
++def test_y_scratch_queries_capture_state_on_residual_device(monkeypatch, capturing):
++    from contextlib import contextmanager
++
++    runtime = MhcMegaRuntime(None, None)
++    device_stack = [0]
++    queried_devices = []
++
++    @contextmanager
++    def switch_device(dev):
++        device_stack.append(torch.device(dev).index)
++        try:
++            yield
++        finally:
++            device_stack.pop()
++
++    def is_capturing():
++        queried_devices.append(device_stack[-1])
++        return capturing
++
++    monkeypatch.setattr(torch.cuda, "device", switch_device)
++    monkeypatch.setattr(torch.cuda, "is_current_stream_capturing", is_capturing)
++
++    residual = SimpleNamespace(
++        is_cuda=True,
++        device=torch.device("cuda", 2),
++        dtype=torch.bfloat16,
++        shape=(4, 4, 16),
++        new_empty=lambda shape: torch.empty(shape, dtype=torch.bfloat16),
++    )
++    stream = SimpleNamespace(cuda_stream=99)
++    out = runtime._y_scratch(residual, stream)
++    assert out.shape == (4, 16)
++    assert queried_devices == [2]
++    assert device_stack == [0]
++    if capturing:
++        assert not runtime._eager_scratch
++        assert len(runtime._scratch) == 1
++    else:
++        assert len(runtime._eager_scratch) == 1
++        assert not runtime._scratch
++
++
++def test_eager_y_scratch_resize_is_thread_safe_and_monotonic():
++    import threading
++    import time
++
++    runtime = MhcMegaRuntime(None, None)
++    key = (torch.device("cpu"), torch.bfloat16, 16, 7)
++    sizes = [64, 512, 16, 256]
++    barrier = threading.Barrier(len(sizes))
++    results = [None] * len(sizes)
++    errors = []
++
++    def allocate(tokens, shape):
++        if tokens < 512:
++            time.sleep(0.015)
++        return torch.empty(shape, dtype=torch.bfloat16)
++
++    def worker(idx, tokens):
++        try:
++            residual = SimpleNamespace(
++                device=torch.device("cpu"),
++                dtype=torch.bfloat16,
++                shape=(tokens, 4, 16),
++                new_empty=lambda shape, t=tokens: allocate(t, shape),
++            )
++            stream = SimpleNamespace(cuda_stream=7)
++            barrier.wait()
++            results[idx] = runtime._eager_y_scratch(residual, stream)
++        except BaseException as exc:  # pragma: no cover - surfaced below
++            errors.append(exc)
++
++    threads = [threading.Thread(target=worker, args=(i, sz)) for i, sz in enumerate(sizes)]
++    for t in threads:
++        t.start()
++    for t in threads:
++        t.join(timeout=5)
++    assert not errors
++    for out, sz in zip(results, sizes):
++        assert out.shape == (sz, 16)
++    assert runtime._eager_scratch[key].shape == (512, 16)
++
++
++def test_eager_retained_bytes_across_streams_and_oversized_request(monkeypatch):
++    from hcu_adapter.kernels import mhc_mega
++
++    runtime = MhcMegaRuntime(None, None)
++    monkeypatch.setattr(mhc_mega, '_EAGER_Y_BYTES_PER_DEVICE', 128)
++    residual = torch.empty(9, 4, 8, dtype=torch.bfloat16)
++    first, second = (SimpleNamespace(cuda_stream=i) for i in range(2))
++    pinned = runtime._y_scratch(residual, first)
++    older = runtime._eager_y_scratch(residual[:4], first)
++    older.fill_(2)
++    runtime._eager_y_scratch(residual[:4], second)
++    assert len(runtime._eager_scratch) == 2
++    larger = runtime._eager_y_scratch(residual[:5], second)
++    assert list(runtime._eager_scratch.values()) == [larger]
++    assert torch.all(older == 2)
++    assert runtime._eager_y_scratch(residual, second).shape == (9, 8)
++    assert not runtime._eager_scratch
++    assert runtime._y_scratch(residual, first) is pinned
+diff --git a/tests/adapter/test_vllm_pcp_kv_allgather.py b/tests/adapter/test_vllm_pcp_kv_allgather.py
+index 48b8765..baecada 100644
+--- a/tests/adapter/test_vllm_pcp_kv_allgather.py
++++ b/tests/adapter/test_vllm_pcp_kv_allgather.py
+@@ -122,3 +122,81 @@ def test_pcp_gather_joins_after_q_projection(monkeypatch, use_q_rope, use_pynccl
+         "q_rope" if use_q_rope else "query",
+     ]
+     assert pcp_fork._pending_pcp_kv.get() is None
++
++
++@pytest.mark.parametrize("padding", [0, 51])
++def test_fused_qnorm_rope_kv_insert_rejects_copied_non_owner_metadata(monkeypatch, padding):
++    import copy
++
++    with patch.object(
++        torch.cuda, "get_device_properties",
++        return_value=SimpleNamespace(gcnArchName="gfx938"),
++    ):
++        cls = pcp_fork.build_classes()["attention"]
++
++    layer = cls.__new__(cls)
++    torch.nn.Module.__init__(layer)
++    layer.swa_cache_layer = SimpleNamespace(
++        prefix="layer.swa", kv_cache=torch.zeros(1, 64, 584, dtype=torch.uint8))
++    layer.rotary_emb = SimpleNamespace(is_neox_style=False, cos_sin_cache=torch.ones(257, 64))
++    layer.use_pcp = True
++    layer.kv_mxfp8 = False
++    layer.kv_cache_torch_dtype = torch.uint8
++    layer.n_local_heads = layer.padded_heads = 64
++    layer.rope_head_dim = 64
++    layer._initialize_q_rope = None
++
++    calls = []
++    short_extend_calls = []
++
++    def fake_prepare(q, positions, cos_sin):
++        return lambda *a, **kw: calls.append("rotate")
++
++    fake_prepare.short_extend = lambda q, positions, cos_sin: short_extend_calls.append(q.shape[0])
++    layer._prepare_q_rope = fake_prepare
++    layer._pcp_short_extends_are_prefill = lambda meta: True
++    layer._packed_query = lambda tensor, *args: calls.append(("tile", tensor.shape[0])) or tensor
++
++    from vllm import distributed
++    monkeypatch.setattr(cls, "accepts_unnormed_unroped_query", property(lambda self: False))
++    monkeypatch.setattr(distributed, "get_pcp_group", lambda: SimpleNamespace(
++        all_gather=lambda tensor, dim: calls.append("gather") or tensor))
++    monkeypatch.setattr(torch.ops._C, "fused_deepseek_v4_kv_rope_insert",
++                        lambda *args: calls.append("insert"), raising=False)
++    monkeypatch.setattr(
++        cls.__mro__[1],
++        "_fused_qnorm_rope_kv_insert",
++        lambda self, q, kv, positions, meta: (calls.append("native"), q)[1],
++    )
++
++    pos = torch.arange(257)
++    swa = SimpleNamespace(
++        num_prefill_tokens=251 - padding,
++        num_decode_tokens=6,
++        cache_slot_mapping=pos,
++        cache_positions=pos,
++        block_size=64,
++    )
++    active_meta = {"layer.swa": swa}
++    copied_meta = copy.copy(active_meta)
++    copied_meta["layer.swa"] = copy.copy(swa)
++    monkeypatch.setattr(
++        pcp_fork, "_forward_context_resolver",
++        lambda: SimpleNamespace(attn_metadata=active_meta),
++    )
++
++    q = torch.zeros(257, 64, 512, dtype=torch.bfloat16)
++    kv = torch.zeros(257, 512, dtype=torch.bfloat16)
++
++    assert layer._fused_qnorm_rope_kv_insert(q, kv, pos, copied_meta) is q
++    assert calls == ["native"]
++    assert short_extend_calls == []
++
++    calls.clear()
++    assert layer._fused_qnorm_rope_kv_insert(q, kv, pos, active_meta) is q
++    if padding:
++        assert calls == ["gather", "insert", ("tile", 256), ("tile", 1)]
++        assert short_extend_calls == []
++    else:
++        assert calls == ["gather", "insert"]
++        assert short_extend_calls == [257]

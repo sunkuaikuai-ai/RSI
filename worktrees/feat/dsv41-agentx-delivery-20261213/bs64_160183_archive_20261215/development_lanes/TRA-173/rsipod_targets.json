@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "ticket": "TRA-173",
+  "title": "[AgentX BS64] Prefill Compressor BF16->FP32 GEMM single-stage Triton MFMA kernel",
+  "requires_process_restart": false,
+  "restart_rationale": [
+    "Single-file hot-swap of adapter-das/hcu_adapter/kernels/compressor_gemm_triton.py only.",
+    "vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer.py:242-247 (_compressor_kv_score_mm) dynamically resolves optional_adapter_module('hcu_adapter.kernels.compressor_gemm_triton') on every invocation and does not cache function bindings.",
+    "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_indexer_activation.py:42-71 (_digest_paths()) does NOT list compressor_gemm_triton.py, so check_health() / _compute_digest() remains valid without process restart.",
+    "rsibox core/livelab/kernel/swap.py analyze() and stage_and_apply() verified outside_changes=false, new_error=null, added=[_bf16_fp32_prefill_kernel], targets=[[supported, 70], [bf16_to_fp32_mm, 88]], zero blocking findings.",
+    "Decode Split-K path (0 < M <= 256) and both Decode @triton.jit kernels are unmodified, so captured Decode HIP graphs remain untouched."
+  ],
+  "modules": [
+    {
+      "module": "hcu_adapter.kernels.compressor_gemm_triton",
+      "repo": "adapter-das",
+      "base_commit": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "path": "hcu_adapter/kernels/compressor_gemm_triton.py",
+      "targets": [
+        ["supported", 70],
+        ["bf16_to_fp32_mm", 88]
+      ],
+      "added": [
+        ["_bf16_fp32_prefill_kernel", 61]
+      ],
+      "removed": [],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false
+    }
+  ]
+}

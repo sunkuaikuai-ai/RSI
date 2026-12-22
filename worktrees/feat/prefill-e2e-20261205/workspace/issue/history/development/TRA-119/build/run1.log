@@ -1,0 +1,53 @@
+PREFLIGHT nmz30 HCU Index 1 clear
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/kernels/topk/adaptive_topk.h -> /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/kernels/topk/adaptive_topk.h [skipped, no changes]
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.cu -> /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip [ok]
+Total number of unsupported CUDA function calls: 0
+
+
+Total number of replaced kernel launches: 1
+[92mSuccessfully preprocessed all matching files.[0m
+[1/2] /opt/dtk/bin/hipcc  -DWITH_HIP -DTORCH_EXTENSION_NAME=_fp4_prefill_topk -DTORCH_API_INCLUDE_EXTENSION_H -isystem /usr/local/lib/python3.12/site-packages/torch/include -isystem /usr/local/lib/python3.12/site-packages/torch/include/torch/csrc/api/include -isystem /usr/local/lib/python3.12/site-packages/torch/include/THH -isystem /opt/dtk/include -isystem /usr/local/include/python3.12 -D__HIP_PLATFORM_AMD__=1 -DUSE_ROCM=1 -DHIPBLAS_V2 -DPYTORCH_DTK_VERSION=261000 -fPIC -DCUDA_HAS_FP16=1 -D__HIP_NO_HALF_OPERATORS__=1 -D__HIP_NO_HALF_CONVERSIONS__=1 -DHIP_ENABLE_WARP_SYNC_BUILTINS=1 -std=c++20 --offload-arch=gfx938 -fno-gpu-rdc -O3 -c /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip -o prefill_topk.cuda.o 
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:238:1: warning: void function is missing a return statement [-Wreturn-type-void-func]
+}
+^
+1 warning generated when compiling for gfx938.
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip:238:1: warning: void function is missing a return statement [-Wreturn-type-void-func]
+}
+^
+1 warning generated when compiling for host.
+[2/2] c++ prefill_topk.cuda.o -shared -L/usr/local/lib/python3.12/site-packages/torch/lib -lc10 -lc10_hip -ltorch_cpu -ltorch_hip -ltorch -ltorch_python -L/opt/dtk/lib -lamdhip64 -o _fp4_prefill_topk.so
+BUILT /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/_fp4_prefill_topk.so _CudaDeviceProperties(name='BW1100', major=9, minor=3, gcnArchName='gfx938:sramecc+:xnack-', total_memory=147440MB, multi_processor_count=64, uuid=30303034-3563-3735-3337-303233393437, pci_bus_id=24, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB)
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+
+==================================== ERRORS ====================================
+___________ ERROR collecting test/ci_tests/test_fp4_prefill_topk.py ____________
+ImportError while importing test module '/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/_lanes_20261210/TRA-119/lightop/test/ci_tests/test_fp4_prefill_topk.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../_lanes_20261210/TRA-119/lightop/test/ci_tests/test_fp4_prefill_topk.py:5: in <module>
+    from lightop._fp4_prefill_topk import prefill_topk
+lightop/__init__.py:24: in <module>
+    op = importlib.import_module('.op', __name__)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ImportError: librocblas-9936c661.so.5.2: cannot open shared object file: No such file or directory
+=========================== short test summary info ============================
+ERROR ../../_lanes_20261210/TRA-119/lightop/test/ci_tests/test_fp4_prefill_topk.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.21s
+Traceback (most recent call last):
+  File "../../TRA-119/test_tra119.py", line 235, in <module>
+    remote()
+  File "../../TRA-119/test_tra119.py", line 49, in remote
+    subprocess.run(["ssh", "nmz30", shlex.join(args)], check=True)
+  File "/usr/lib64/python3.8/subprocess.py", line 516, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', 'nmz30', 'docker exec -w /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build -e HIP_VISIBLE_DEVICES=1 -e TORCH_EXTENSIONS_DIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/torch_ext -e PYTHONDONTWRITEBYTECODE=1 -e TRITON_CACHE_DIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/triton -e PYTHONPYCACHEPREFIX=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/pycache -e PYTORCH_ROCM_ARCH=gfx938 -e TMPDIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/tmp -e MAX_JOBS=2 vllm_033_1126_laibao bash -c \'export PYTHONPATH="$1:$2:${PYTHONPATH:-}"; shift 2; exec "$@"\' tra119 /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/_lanes_20261210/TRA-119/vllm-hcu/adapter_extension/src python3 -u /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/test_tra119.py --worker']' returned non-zero exit status 2.

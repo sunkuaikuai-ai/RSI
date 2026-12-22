@@ -1,0 +1,50 @@
+{
+  "issue": "TRA-169",
+  "version": "v5",
+  "status": "offline_candidate",
+  "baseline": {
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c"
+  },
+  "requires_process_restart": true,
+  "targets_file": "rsipod_targets.json",
+  "files": [
+    {
+      "repo": "adapter-das",
+      "repo_relative_path": "hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py",
+      "relative_path": "adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py",
+      "module": "hcu_adapter.kernels.indexer_prefill_wide_topk_triton",
+      "sha256": "9e37d46c96cbb11c28baad8498b52f43476eda6fb08978eb016ea01ce480a6bc",
+      "base_sha256": "7ae9289cdc2f3a51871efa6f0ff7e2a59ff9ff460486b06dbca471622ebe8158",
+      "lines": "12-45, 48-73"
+    },
+    {
+      "repo": "adapter-das",
+      "repo_relative_path": "hcu_adapter/kernels/indexer_topk_lightop.py",
+      "relative_path": "adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py",
+      "module": "hcu_adapter.kernels.indexer_topk_lightop",
+      "sha256": "58ba85105f86e93ba96f8395508556da6a264ab60acb28fd386f9b820a667196",
+      "base_sha256": "d7b498fafd5a0d5364a7b160974c6a3d0e7c6cd5120580b0368f3161b134f3ab",
+      "lines": "19-27, 32-41, 45-56, 108-122, 125-158"
+    },
+    {
+      "repo": "adapter-das",
+      "repo_relative_path": "hcu_adapter/features/dsv41/v41_fp8_indexer.py",
+      "relative_path": "adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py",
+      "module": "hcu_adapter.features.dsv41.v41_fp8_indexer",
+      "sha256": "39dee1ed805d354a35ec3ac9a80507c6839bbdcc0dd048f5a4dabd46637121b0",
+      "base_sha256": "7bfcefed9f6005a36ef585a735fa9b5e6bbc2de704fe9a012a02e683e973a45a",
+      "lines": "313-347"
+    },
+    {
+      "repo": "vllm-hcu",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py",
+      "module": "hcu_vllm_das.fp4_indexer_lightop",
+      "sha256": "2c56d9cccc10427a984455028982976873105056dfcf5d1b3ab686028bb5b988",
+      "base_sha256": "5fbd84335dc132e6b58b88c2216a9dd4f41ea0e15f95bd131308be63bc99598f",
+      "lines": "479-661"
+    }
+  ]
+}

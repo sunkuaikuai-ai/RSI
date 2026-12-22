@@ -1,0 +1,66 @@
+diff --git a/hcu_adapter/kernels/int8_hip_gemm.hip b/hcu_adapter/kernels/int8_hip_gemm.hip
+index 484dd87..010a815 100644
+--- a/hcu_adapter/kernels/int8_hip_gemm.hip
++++ b/hcu_adapter/kernels/int8_hip_gemm.hip
+@@ -323,7 +323,7 @@ void v30_h4_occ3(
+ // Family 2: v30_ck_2buf (Double-buffered s.w[2] + DBL_A s.a, BK=256, In-CTA Split-K)
+ // Ideal for Q/KV-A, IndexerWQB, SharedGateUp, SharedDown, WO-B, eh_proj at M<=32!
+ // =========================================================================
+-template <int M_TILES, int N_TILES, int WARPS_M, int WARPS_K, bool W_SLC, bool DBL_A>
++template <int M_TILES, int N_TILES, int WARPS_M, int WARPS_K, bool W_SLC, bool DBL_A, bool SCALE_PRODUCT = false>
+ __global__ __launch_bounds__(WARPS_M * WARPS_K * 64, 1)
+ void v30_ck_2buf(
+     const int8_t* __restrict__ A, const int8_t* __restrict__ W,
+@@ -486,7 +486,8 @@ void v30_ck_2buf(
+                 for (int w = 0; w < WARPS_K; ++w) tot += s_red[(w * SLICE_ROWS + mr) * BN + ln];
+                 float b_val = load_bias_f32(Bias, bias_kind, n_col);
+                 s_out[mr * BN + ln] = f32_to_bf16_u16(
+-                    static_cast<float>(tot) * SA_m[m_local] * SW[n_col] + b_val);
++                    (SCALE_PRODUCT ? static_cast<float>(tot) * (SA_m[m_local] * SW[n_col])
++                                   : static_cast<float>(tot) * SA_m[m_local] * SW[n_col]) + b_val);
+             }
+         }
+         __syncthreads();
+@@ -736,6 +737,12 @@ int hcu_int8_hip_run(
+             v30_h4_occ3<3, 1, 1, 4, true, 1><<<g, 256, 0, stream>>>(a, w_nk, sa, sw, bias, bias_kind, out, m, n, k);
+             return 0;
+         }
++        case 14: {
++            dim3 g((n + 79) / 80, (m + 47) / 48, 1);
++            v30_ck_2buf<3, 5, 1, 4, true, true, true><<<g, 256, 0, stream>>>(
++                a, w_nk, sa, sw, bias, bias_kind, out, m, n, k);
++            return 0;
++        }
+         default:
+             return -2;
+     }
+diff --git a/hcu_adapter/kernels/int8_hip_gemm.py b/hcu_adapter/kernels/int8_hip_gemm.py
+index 64e05ac..ba7293a 100644
+--- a/hcu_adapter/kernels/int8_hip_gemm.py
++++ b/hcu_adapter/kernels/int8_hip_gemm.py
+@@ -254,7 +254,10 @@ def try_hip_scaled_mm(
+         bias_ptr = int(bias.data_ptr())
+ 
+     kid = select_kernel_id(m, n, k) if kernel_id is None else int(kernel_id)
+-    if kid is None or kid < 0 or kid > 13:
++    # The 48-row shared projections use one M tile and the vendor scale order.
++    if kernel_id is None and bias is None and m == 48 and (n, k) in ((4608, 5120), (5120, 2304)):
++        kid = 14
++    if kid is None or kid < 0 or kid > 14:
+         return None
+ 
+     lib = _compile_or_load_library()
+diff --git a/hcu_adapter/kernels/router_stagger_triton.py b/hcu_adapter/kernels/router_stagger_triton.py
+index 44867e5..5967fdc 100644
+--- a/hcu_adapter/kernels/router_stagger_triton.py
++++ b/hcu_adapter/kernels/router_stagger_triton.py
+@@ -159,7 +159,8 @@ def project(a: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
+         kpack=2,
+     )
+     total = m * n
+-    reduce_block = 512
++    # Expose more independent row segments when the decode bucket is small.
++    reduce_block = 256 if m <= 48 else 512
+     _router_splitk_reduce_kernel[(triton.cdiv(total, reduce_block),)](
+         partials,
+         y,

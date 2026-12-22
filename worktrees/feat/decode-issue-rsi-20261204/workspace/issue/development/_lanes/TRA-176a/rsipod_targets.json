@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "issue": "TRA-176a",
+  "id": "tra176a-dsv41-prefill-kv-gather-reuse",
+  "title": "Allow Step-7 >768 MiB compressed KV buffers to reuse across consecutive PCP layers with dynamic CUDA free-memory cap (requires_process_restart: false, 0 B persistent VRAM)",
+  "baseline": {
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "zero_persistent_vram_increment": true,
+  "requires_process_restart": false,
+  "deployment_notes": {
+    "hot_patch_requires_restart": false,
+    "rsipod_compatible": true,
+    "rsipod_swap_analyze": {
+      "outside_changes": false,
+      "new_fields": [],
+      "new_error": null,
+      "removed": [],
+      "added": []
+    },
+    "note": "Single-function live swap on _gather (line 51) with zero added helper functions, lambdas, or comprehensions, and module-level _BUDGET/_scope untouched. _native_reader() (@cache) resolves dequantize_and_gather_k_cache=_gather to the FunctionType whose __code__ is mutated in place, taking effect immediately without clearing @cache or restarting workers. Use 2-turn balanced prefix-hit (suffix >= 10924, suffix % 16 == 0) or 2..8 balanced concurrent requests for hotctl prove so all 8 PCP ranks run layers 20..39 identically."
+  },
+  "targets": [
+    {
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.dsv41.prefill_workspace",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "base_sha256": "81f94112ec513fa915b4424a1f199e90388decc2be450858e15ee584bb95bba4",
+      "new_sha256": "7b8bd6589de01c31df8786bec04ac7c62b80ea5913c648f91a16515a93adb2db",
+      "symbols": [
+        "_gather"
+      ],
+      "added_symbols": [],
+      "hot_reload_160_p": true,
+      "requires_process_restart": false
+    }
+  ],
+  "modules": {
+    "hcu_vllm_das.dsv41.prefill_workspace": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "81f94112ec513fa9",
+      "base_sha256": "81f94112ec513fa915b4424a1f199e90388decc2be450858e15ee584bb95bba4",
+      "new_sha256": "7b8bd6589de01c31df8786bec04ac7c62b80ea5913c648f91a16515a93adb2db",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsv41/prefill_workspace.py",
+      "targets": [
+        [
+          "_gather",
+          51
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "new_imports": []
+    }
+  },
+  "auxiliary_files": [
+    "manifest.json",
+    "rsipod_targets.json",
+    "vllm-hcu.patch",
+    "verify_gpu_parity.py",
+    "RESULT.md",
+    "logs/cpu_verify.log",
+    "vllm-hcu/tests/vllm033/test_tra176a_prefill_workspace.py",
+    "vllm-hcu/tests/vllm033/test_tra176a_undo_lifecycle.py"
+  ]
+}

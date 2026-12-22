@@ -1,0 +1,83 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+--- a/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
++++ b/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+@@ -3,8 +3,7 @@
+ """LightOp FP4 query/cache contract and eager reader.
+ 
+ Decode uses a correctness-first staging pool for allocator pages whose physical
+-record count is not 64. Prefill remains zero-copy through the variable-page
+-``dsv41_gather_index_k_fp4`` ABI.
++record count is not 64. Prefill gathers directly from the allocator pages.
+ """
+ from __future__ import annotations
+ 
+@@ -14,6 +13,7 @@
+ 
+ import torch
+ from vllm.forward_context import get_forward_context
++from vllm.triton_utils import tl, triton
+ from vllm.v1.attention.backends.mla.indexer import DeepseekV32IndexerMetadata
+ from .adapter_api import optional_adapter_module
+ from .dsa_prefill_pages import active_prefill_pages
+@@ -413,8 +413,61 @@
+     return actual
+ 
+ 
++@triton.jit(do_not_specialize=['total', 'table_stride'])
++def _gather_paged_fp4_prefill_kernel(
++    cache, table, token_to_seq, seq_starts, payload, scales,
++    total, table_stride, CACHE_WORD_STRIDE: tl.constexpr,
++    PAGE_SHIFT: tl.constexpr,
++):
++    row = tl.program_id(0) * 16 + tl.arange(0, 16)
++    valid = row < total
++    request = tl.load(token_to_seq + row, valid, other=0)
++    start = tl.load(seq_starts + request, valid, other=0)
++    local = row - start
++    page_records: tl.constexpr = 1 << PAGE_SHIFT
++    table_offset = request.to(tl.int64) * table_stride + (local >> PAGE_SHIFT)
++    page = tl.load(table + table_offset, valid, other=0)
++    record = local & (page_records - 1)
++    page_base = page.to(tl.int64) * CACHE_WORD_STRIDE
++
++    # The aligned cache holds all packed K bytes before its UE8M0 words.
++    cache_words = cache.to(tl.pointer_type(tl.int32))
++    payload_words = payload.to(tl.pointer_type(tl.int32))
++    word = tl.arange(0, 16)
++    keys = tl.load(cache_words + (page_base + record * 16)[:, None] + word[None, :],
++                   valid[:, None], other=0)
++    tl.store(payload_words + row[:, None] * 16 + word[None, :], keys, valid[:, None])
++    scale = tl.load(cache_words + page_base + page_records * 16 + record, valid, other=0)
++    tl.store(scales + row, scale, valid)
++
++
+ def _gather_prefill_chunk(flat, chunk, page_records, gather):
+     total = chunk.total_seq_lens
++    table, token_to_seq, seq_starts = chunk.block_table, chunk.token_to_seq, chunk.cu_seq_lens
++    # Core supplies the per-request maximum in compressed K rows on the host.
++    # Aggregate rows could admit a batch of short prompts into the fast path.
++    if (chunk.max_seqlen_k >= 8192
++            and flat.is_cuda and _providers is not None and gather is _providers.gather
++            and page_records in (32, 64) and 0 < total <= (2**31 - 1) // 64
++            and table.ndim == 2 and table.dtype == torch.int32 and table.stride(1) == 1
++            and table.shape[0] > 0 and table.shape[1] > 0
++            and token_to_seq.ndim == 1 and token_to_seq.dtype == torch.int32
++            and token_to_seq.numel() >= total and token_to_seq.is_contiguous()
++            and seq_starts.shape == (table.shape[0] + 1,) and seq_starts.dtype == torch.int32
++            and seq_starts.is_contiguous()):
++        from hcu_adapter.kernels.fp4_staging_triton import supports_staging_device
++
++        if (supports_staging_device(flat.device)
++                and flat.device.index == torch.cuda.current_device()
++                and not torch.cuda.is_current_stream_capturing()):
++            payload = flat.new_empty((total, 64), dtype=torch.int8)
++            scales = flat.new_empty((total,), dtype=torch.int32)
++            _gather_paged_fp4_prefill_kernel[(triton.cdiv(total, 16),)](
++                flat, table, token_to_seq, seq_starts, payload, scales,
++                total, table.stride(0), flat.stride(0) // 4, page_records.bit_length() - 1,
++                num_warps=4,
++            )
++            return payload, scales
+     positions = torch.arange(total, dtype=torch.int64, device=flat.device)
+     requests = chunk.token_to_seq[:total].long()
+     local = positions - chunk.cu_seq_lens[requests]

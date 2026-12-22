@@ -1,0 +1,20 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/dsa_prefill_pages.py b/adapter_extension/src/hcu_vllm_das/dsa_prefill_pages.py
+--- a/adapter_extension/src/hcu_vllm_das/dsa_prefill_pages.py
++++ b/adapter_extension/src/hcu_vllm_das/dsa_prefill_pages.py
+@@ -84,8 +84,14 @@
+     first = start // group.block_size
+     stop = (end + group.block_size - 1) // group.block_size
+     active = req.block_ids[group.slot][first:stop]
+-    if len(active) != stop - first or any(type(i) is not int or not 0 < i < group.num_blocks
+-                                         for i in active):
++    if len(active) != stop - first:
++        return None
++    # Scheduler block tables usually yield long lists or tuples of Python ints.
++    # Validate their type before comparing values, including bool/int aliases.
++    if len(active) >= 64 and type(active) in (list, tuple):
++        if set(map(type, active)) != {int} or min(active) <= 0 or max(active) >= group.num_blocks:
++            return None
++    elif any(type(i) is not int or not 0 < i < group.num_blocks for i in active):
+         return None
+     return active
+ 

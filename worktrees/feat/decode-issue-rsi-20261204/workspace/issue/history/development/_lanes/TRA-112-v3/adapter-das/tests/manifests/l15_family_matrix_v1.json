@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "manifest_id": "sglang-v0.5.22-l15-family-matrix-v1",
+  "layer": "L1.5-family-matrix",
+  "upstream_manifest": "tests/manifests/l15_v0522.json",
+  "defaults": {
+    "device_count": 1,
+    "needs_server": false,
+    "needs_model_weights": false,
+    "external_network": false,
+    "timeout": 1200
+  },
+  "families": [
+    {
+      "id": "dense",
+      "intent": "Dense attention construction, prefill/decode, fragmented KV layout, graph-metadata replay, FA3 packed/wide output and LSE layout plus output buffers, fused-add RMSNorm variance/storage semantics, packed fused QK norm, original RoPE and fused SiLU storage/graph contracts",
+      "cases": [
+        {"id": "dense-prefill-decode", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/dense/test_triton.py::TestTritonDenseAttentionBackendCorrectness::test_projected_dense_attention_cases"},
+        {"id": "dense-layout", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/dense/test_triton.py::TestTritonDenseAttentionBackendCorrectness::test_layout_robustness_cases"},
+        {"id": "dense-graph-contract", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/dense/test_triton.py::TestTritonDenseAttentionBackendCorrectness::test_runner_mode_cuda_graph_decode_cases"},
+        {"id": "dense-fused-add-norm-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_layernorm.py::test_fused_add_variance_fresh_input_graph"},
+        {"id": "dense-qk-norm-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_qknorm.py::test_fused_qknorm_packed_fresh_input_graph"},
+        {"id": "dense-original-rope-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_original_rope.py::test_original_rope_packed_fresh_input_graph"},
+        {"id": "dense-original-silu-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_original_silu.py::test_original_silu_fused_store_fresh_input_graph"},
+        {"id": "dense-fa3-paged-output-layout", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_flash_attn3.py::test_paged_router_output_layout"},
+        {"id": "dense-fa3-packed-output-buffer", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_flash_attn3.py::test_decode_packed_output_buffer"},
+        {"id": "dense-fa3-packed-replay", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_flash_attn3.py::test_decode_3d_capture_safe"}
+      ]
+    },
+    {
+      "id": "mla",
+      "intent": "MLA construction, compressed KV prefill/decode, fragmented layout, graph metadata, DSV4 query RoPE padding and fresh-input graphs, plus low-ratio compression numerics, pair-state lifecycle and cache write isolation",
+      "cases": [
+        {"id": "mla-nonzero-rope", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_l15_execution_chains.py::test_mla_nonzero_rope_contract"},
+        {"id": "mla-prefill-decode", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/mla/test_triton.py::TestTritonMLAAttentionBackendCorrectness::test_tiny_deepseek_mla_attention_cases"},
+        {"id": "mla-layout", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/mla/test_triton.py::TestTritonMLAAttentionBackendCorrectness::test_layout_robustness_cases"},
+        {"id": "mla-graph-contract", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/mla/test_triton.py::TestTritonMLAAttentionBackendCorrectness::test_runner_mode_cuda_graph_decode_cases"},
+        {"id": "mla-sparse-sink", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_flash_mla_sparse.py::test_sparse_emu_contract", "coverage": "cpu-contract"},
+        {"id": "mla-sparse-selector-multiset", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_flash_mla_sparse.py::test_sparse_duplicate_selectors_and_virtual_sink", "coverage": "cpu-contract"},
+        {"id": "mla-sparse-score-only-channels", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_flash_mla_sparse.py::test_sparse_rope_channels_score_without_becoming_values", "coverage": "cpu-contract"},
+        {"id": "mla-grouped-wo-a-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_dsv4_wo_a.py::test_grouped_wo_a_fresh_input_graph"},
+        {"id": "mla-dsv4-q-rope", "kind": "upstream-pytest", "nodeid": "test/registered/kernels/ops/attention/test_dsv4_q_rope_store.py::TestQRopeStore::test_exact_output_and_padding"},
+        {"id": "mla-dsv4-q-rope-large-prefill", "kind": "upstream-pytest", "nodeid": "test/registered/kernels/ops/attention/test_dsv4_q_rope_store.py::TestQRopeStore::test_large_prefill_exact_output_and_padding"},
+        {"id": "mla-dsv4-q-rope-graph", "kind": "upstream-pytest", "nodeid": "test/registered/kernels/ops/attention/test_dsv4_q_rope_store.py::TestQRopeStore::test_graph_replay"},
+        {"id": "mla-dsv4-q-rope-large-graph", "kind": "upstream-pytest", "nodeid": "test/registered/kernels/ops/attention/test_dsv4_q_rope_store.py::TestQRopeStore::test_large_prefill_graph_replay"},
+        {"id": "mla-dsv41-low-ratio-compress", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/dsv4/test_dsv41_fused_compress.py::TestFusedLowRatioCompress::test_matches_the_unfused_chain"},
+        {"id": "mla-dsv41-compress-pair-state", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_dsv41_compression.py::test_original_compression_state[pair-state]"},
+        {"id": "mla-dsv41-compress-padding", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_dsv41_compression.py::test_original_compression_state[padding]"},
+        {"id": "mla-dsv41-compress-open-group", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_dsv41_compression.py::test_original_compression_state[open-group]"},
+        {"id": "mla-dsv41-unfused-pair-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_dsv41_unfused_state.py::test_unfused_pair_state_and_fresh_input_graph"}
+      ]
+    },
+    {
+      "id": "moe",
+      "intent": "MoE routing, alignment, padded request isolation, expert up/activation/down/combine and raw INT4 EP4-capacity fresh-input graph replay",
+      "cases": [
+        {"id": "moe-expert-chain", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_l15_execution_chains.py::test_triton_moe_expert_chain"},
+        {"id": "moe-int8-expert-chain", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_l15_execution_chains.py::test_w8a8_int8_moe_chain"},
+        {"id": "moe-topk", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_gate.py::test_topk_softmax_gpu_matches_cpu"},
+        {"id": "moe-grouped-gate", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_gate.py::test_moe_fused_gate_gpu_grouped"},
+        {"id": "moe-softmax-ties", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_gate.py::test_softmax_ties_choose_lowest_expert_id"},
+        {"id": "moe-softmax-ties-replay", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_gate.py::test_softmax_ties_follow_changed_graph_inputs"},
+        {"id": "moe-nonsoftmax-ties", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_gate.py::test_nonsoftmax_ties_choose_lowest_expert_and_group"},
+        {"id": "moe-nonsoftmax-ties-replay", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_gate.py::test_nonsoftmax_ties_follow_changed_graph_inputs"},
+        {"id": "moe-align-reference", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_align.py::test_moe_align_block_size_gpu_matches_torch"},
+        {"id": "moe-ep-sentinel", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_align.py::test_moe_align_ep_sentinel_blocks_map_to_minus_one"},
+        {"id": "moe-align-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_moe_align.py::test_moe_align_block_size_gpu_capture_safe"},
+        {"id": "moe-request-padding-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_request_indices.py::test_request_padding_graph_changes_and_valid_row_isolation"},
+        {"id": "moe-int4-ep4-group-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_w4a16_moe_deepgemm.py::test_deepep_ll_clamp_graph_replay[1024-triton-False]"},
+        {"id": "moe-int4-ep4-channel-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_w4a16_moe_deepgemm.py::test_deepep_ll_clamp_graph_replay[1024-triton-True]"}
+      ]
+    },
+    {
+      "id": "quantization",
+      "intent": "FP8 row/group/fused quantization, CT channel FP8 linear, grouped expert GEMM scale and padding contracts with fresh-input graph replay",
+      "cases": [
+        {"id": "fp8-grouped-expert-contract", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_gemm_fp8.py::test_fp8_grouped_expert_contract"},
+        {"id": "quant-w8a8-linear", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_gemm_int8.py::test_official_w8a8_linear_chain"},
+        {"id": "quant-linear-chain", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_l15_execution_chains.py::test_quantized_linear_chain"},
+        {"id": "fp8-gemm-replay", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_gemm_fp8.py::test_fp8_scaled_mm_graph_replay_tracks_fresh_inputs"},
+        {"id": "int8-gemm-replay", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_gemm_int8.py::test_int8_scaled_mm_graph_replay_tracks_fresh_inputs"},
+        {"id": "quant-rowwise", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_quant_aiter_gfx938.py::test_rowwise_nameerror_fixed"},
+        {"id": "quant-group", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_quant_aiter_gfx938.py::test_group_plain_arm"},
+        {"id": "quant-fused", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_quant_aiter_gfx938.py::test_fused_whole_row_arm"},
+        {"id": "quant-scaled", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_quant_aiter_gfx938.py::test_scaled_fp8_quant_arms"},
+        {"id": "quant-fallback", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_quant_aiter_gfx938.py::test_exotic_arms_still_upstream"}
+      ]
+    },
+    {
+      "id": "mamba",
+      "intent": "Mamba2 prefill/decode, fragmented layout, real fresh-input graph replay with remapped recurrent states, hybrid dispatch and Conv1D varlen state",
+      "cases": [
+        {"id": "mamba-fresh-input-graph", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_l15_execution_chains.py::test_mamba2_decode_fresh_input_graph"},
+        {"id": "gdn-state-ring-replay", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_l15_execution_chains.py::test_gdn_state_ring_and_graph"},
+        {"id": "mamba-prefill-decode", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/mamba/test_mamba2.py::TestTritonMamba2BackendCorrectness::test_projected_mamba2_attention_cases"},
+        {"id": "mamba-layout", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/mamba/test_mamba2.py::TestTritonMamba2BackendCorrectness::test_layout_robustness_cases"},
+        {"id": "mamba-replay-metadata", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/mamba/test_mamba2.py::TestTritonMamba2BackendCorrectness::test_mamba2_replay_metadata_padding_indices"},
+        {"id": "mamba-hybrid-dispatch", "kind": "upstream-pytest", "nodeid": "test/registered/attention/unittests/mamba/test_mamba2.py::TestTritonMamba2BackendCorrectness::test_hybrid_dispatch_eager_init_forward_metadata_fan_out"},
+        {"id": "mamba-conv-varlen", "kind": "adapter-pytest", "nodeid": "tests/kernels/test_conv1d_fn_varlen.py::test_emu_parity", "coverage": "cpu-contract"}
+      ]
+    }
+  ]
+}

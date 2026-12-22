@@ -1,0 +1,14 @@
+{
+  "id": "b0e4186e-4fcb-41ab-a7f2-32dde99bf615",
+  "body": "## TRA-117 nmz10 PCP8 verification\n\nThe initial lazy RCCL group failed a 32 MiB allocation. Preinitializing its gather before KV sizing recovered the same fixed node and container. Three formal pairs on the recovered service passed. 64K gains were small and within run-to-run spread. The slow third 4K A arm inflated aggregate 4K gains. The first two pairs also met the 4K bound. The repaired 64K witness recorded 640 enqueues and 640 waits on every rank. HumanEval met the inclusive 156/164 gate.\n\n| Workload | A RPS | B RPS | RPS change | A P95 TTFT | B P95 TTFT | TTFT gain |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| 4K | 11.4220 | 12.7663 | +11.77% | 2058.8 ms | 1437.7 ms | +30.17% |\n| 64K | 6.8125 | 6.8237 | +0.16% | 2789.7 ms | 2781.0 ms | +0.31% |\n\nEach formal batch completed 64/64 requests with zero failures.\n\n64K witness hits by rank\n\n- Rank 0 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 1 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 2 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 3 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 4 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 5 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 6 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n- Rank 7 recorded _rsi_async_kv_enqueued=640, _rsi_async_kv_waited=640\n\nHumanEval scored 156/164 against nmz10:1659.\n\nLocal commits `f13dc7982d9b05dc5a2f823a6b3001af707093fc`, `2279a87298bba1de5add91913c2f6766a4566d59`.\n\nEvidence `regression-nmz10-tra115-118-20261208_180608-YyTY8SGl/TRA-117-retry-performance.json`.",
+  "createdAt": "2026-12-08T11:04:57.415Z",
+  "editedAt": null,
+  "parentId": null,
+  "resolvedAt": null,
+  "resolvingComment": null,
+  "resolvingUser": null,
+  "user": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "displayName": "a3305372007"
+  }
+}

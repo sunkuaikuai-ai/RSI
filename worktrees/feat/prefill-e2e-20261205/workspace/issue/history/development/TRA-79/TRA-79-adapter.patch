@@ -1,0 +1,62 @@
+--- a/hcu_adapter/bridges/vllm_worker.py
++++ b/hcu_adapter/bridges/vllm_worker.py
+@@ -4,6 +4,7 @@
+ """Thin official Worker subclass; runner/loader bodies remain upstream-owned."""
+ 
+ from vllm.config import set_current_vllm_config
++from vllm.v1.worker.gpu.async_utils import AsyncOutput
+ from vllm.v1.worker.gpu_worker import Worker as OfficialWorker
+ 
+ from hcu_adapter.bridges.vllm_mhc import check_graph_providers, prepare_weight_mutation
+@@ -25,6 +26,10 @@
+     for capability in ("hcu-v41-fp8-indexer-eager-reference", "dsv41-wo-a-token-major"):
+         if capability in active:
+             require_extension_healthy(capability)
++
++
++def _mark_empty_drafts(output):
++    output._hcu_empty_drafts = True
+ 
+ 
+ class Worker(OfficialWorker):
+@@ -69,7 +74,39 @@
+ 
+     def sample_tokens(self, grammar_output):
+         self._check_graph_dispatch()
+-        return super().sample_tokens(grammar_output)
++        config = self.vllm_config
++        spec = config.speculative_config
++        parallel = config.parallel_config
++        runner = self.model_runner
++        state = getattr(runner, "execute_model_state", None)
++        empty_drafts = (
++            grammar_output is None
++            and state is not None
++            and config.use_v2_model_runner
++            and state.num_spec_tokens_to_schedule == 0
++            and config.model_config.enforce_eager
++            and config.model_config.quantization == "hcu_dsv41_ct_w4a8"
++            and not config.scheduler_config.async_scheduling
++            and spec is not None
++            and spec.use_dspark()
++            and parallel.data_parallel_size == 1
++            and parallel.pipeline_parallel_size == 1
++            and parallel.prefill_context_parallel_size == 8
++            and config.kv_transfer_config is None
++            and config.ec_transfer_config is None
++        )
++        result = super().sample_tokens(grammar_output)
++        if empty_drafts and isinstance(result, AsyncOutput):
++            output = result.model_runner_output
++            handler = runner.draft_tokens_handler
++            if (
++                handler.num_draft_tokens == 0
++                and handler.draft_tokens_np is None
++                and handler.req_ids is output.req_ids
++                and output.req_ids
++            ):
++                _mark_empty_drafts(output)
++        return result
+ 
+     def execute_dummy_batch(self) -> None:
+         self._check_graph_dispatch()

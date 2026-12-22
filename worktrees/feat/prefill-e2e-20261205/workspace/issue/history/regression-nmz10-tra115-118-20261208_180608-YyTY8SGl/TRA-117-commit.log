@@ -1,0 +1,18 @@
+ hcu_adapter/kernels/pcp_fork.py           |  90 +++++++++-
+ tests/adapter/test_pcp_async_kv_gather.py | 272 ++++++++++++++++++++++++++++++
+ tests/manifests/cpu_contracts.json        |   1 +
+ 3 files changed, 356 insertions(+), 7 deletions(-)
+[feat/prefill-e2e-20261205 f13dc79] perf(dsv41): consume prefetched PCP KV before cache insert (TRA-117)
+ 3 files changed, 356 insertions(+), 7 deletions(-)
+ create mode 100644 tests/adapter/test_pcp_async_kv_gather.py
+M	hcu_adapter/kernels/pcp_fork.py
+A	tests/adapter/test_pcp_async_kv_gather.py
+M	tests/manifests/cpu_contracts.json
+ .../src/hcu_vllm_das/pcp_async_comm.py             | 200 +++++++++++++++++++++
+ .../src/hcu_vllm_das/v41_pcp_layer_split.py        |  41 +++++
+ 2 files changed, 241 insertions(+)
+[feat/prefill-e2e-20261205 2279a87] perf(dsv41): overlap PCP KV gather with wq_b (TRA-117)
+ 2 files changed, 241 insertions(+)
+ create mode 100644 adapter_extension/src/hcu_vllm_das/pcp_async_comm.py
+A	adapter_extension/src/hcu_vllm_das/pcp_async_comm.py
+M	adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py

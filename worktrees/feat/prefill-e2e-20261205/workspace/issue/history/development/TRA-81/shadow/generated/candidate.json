@@ -1,0 +1,121 @@
+{
+  "ticket": "TRA-81-shadow",
+  "installed_core_version": "0.33.0+dtk2610.torch2130.2611101131.g7364da",
+  "bases": {
+    "vllm": "ac16089b56c7b870d45c377adedb673c2342ae77",
+    "vllm-hcu": "947c66a38e6e539961da3640e49b04ba48da2dae",
+    "adapter-das": "6a1648f1389a5aeb3ca8bf8886215ccccdb494ba"
+  },
+  "core_source_reference": "c440c089fe9621c5b03e1618cf86a13e95de8bf1",
+  "modules": {
+    "vllm.v1.worker.gpu.pcp_manager": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/vllm.v1.worker.gpu.pcp_manager.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/shadow/generated/vllm.v1.worker.gpu.pcp_manager.shadow.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "4834dcf37d8ab15ad3aba71d0bab22da6dd8a2d4",
+      "candidate_blob": "e815c01e20944ff20e41022dd0b08b7af6ac4c63",
+      "base_sha256": "a84baccf7ca076a0b484cb1b5d61002e5e10f587b6cfcb9375e8578cbf0d3ddb",
+      "candidate_sha256": "d4e922adcdd44292dea9567923883c95860b5452885726743c7e8b56373e0dc8",
+      "rsi": {
+        "base_hash": "a84baccf7ca076a0",
+        "targets": [
+          [
+            "PCPManager.partition_batch",
+            468
+          ],
+          [
+            "PCPManager.prepare_attn",
+            771
+          ]
+        ]
+      }
+    },
+    "vllm.models.deepseek_v41.sparse_mla": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/vllm.models.deepseek_v41.sparse_mla.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/shadow/generated/vllm.models.deepseek_v41.sparse_mla.shadow.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "3a3c26f438f028eea2f4c2c614d415740dc8b808",
+      "candidate_blob": "592c9497564728325aad9c912ba38870537b01d5",
+      "base_sha256": "6e74963e73ca09181a4ae79ee7e7df749aaa244583d1e7ab7edcca00c5df6cc7",
+      "candidate_sha256": "8122d8a7f5de1017ef2d040e24b71e56cac5ef9ad25fa19f007369d093e7b157",
+      "rsi": {
+        "base_hash": "6e74963e73ca0918",
+        "targets": [
+          [
+            "DeepseekV41SparseSWAMetadataBuilder.build",
+            78
+          ]
+        ]
+      }
+    },
+    "vllm.models.deepseek_v41.compressor": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/vllm.models.deepseek_v41.compressor.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/shadow/generated/vllm.models.deepseek_v41.compressor.shadow.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "324123fb54fef51d30f909eafd51b05321b2ab4e",
+      "candidate_blob": "209091df3cfd01b54806a0c6898f1536803fb1cd",
+      "base_sha256": "9ff13496756830cf0ca037833fabd4c875c986fce78dbebdedb50f756c11905b",
+      "candidate_sha256": "d4fb0d94b538df15b5d1ecdc395beba4b94daf26531d60e3dfafe16e306835e8",
+      "rsi": {
+        "base_hash": "9ff13496756830cf",
+        "targets": [
+          [
+            "CompressorMetadataBuilder.build",
+            119
+          ]
+        ]
+      }
+    },
+    "hcu_adapter.kernels.pcp_dspark": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/hcu_adapter.kernels.pcp_dspark.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/shadow/generated/hcu_adapter.kernels.pcp_dspark.shadow.py",
+      "on": [
+        "worker"
+      ],
+      "base_blob": "0005baffc0097c6f136c3730aef26a1a02428aa0",
+      "candidate_blob": "f720bc8f9df4512456ddd7676c1e2622ccd890e4",
+      "base_sha256": "1e91ec5871c8b13e22225ea6aa2ac50df5fab416c48de3a7c1b05587af2f86c7",
+      "candidate_sha256": "abc06f48ce892e9633a6a8bf5d9de6a71c2f67854f384531f4a49ae37e55f44c",
+      "rsi": {
+        "base_hash": "1e91ec5871c8b13e",
+        "targets": [
+          [
+            "HcuPcpDSparkCompressorMetadataBuilder._link_pcp_chunks",
+            63
+          ]
+        ]
+      }
+    }
+  },
+  "accepted_txns": [
+    "txn-a6cf8a0d"
+  ],
+  "witness": [
+    "vllm.v1.worker.gpu.pcp_manager:_tra81_shadow_compare"
+  ],
+  "proof_per_workload": true,
+  "phase_file": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-81/shadow/generated/workload.phase",
+  "shots_per_phase": 2,
+  "phase2_deadline_s": 20,
+  "dataset": {
+    "4k": {
+      "input_tokens": 4096,
+      "cached_tokens": 0,
+      "seed": 43
+    },
+    "64k": {
+      "input_tokens": 65536,
+      "cached_tokens": 58880,
+      "seed": 42
+    },
+    "concurrency": 16,
+    "requests": 64,
+    "output_tokens": 1
+  }
+}

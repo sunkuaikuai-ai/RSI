@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "issue": "TRA-174_v3",
+  "id": "TRA-174_v3",
+  "title": "TRA-174_v3: Prioritize grouped_projection_quantized (Scheme-A) before try_grouped_projection in _int8_o_proj",
+  "baseline": {
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "repo": "vllm-hcu",
+  "module": "hcu_vllm_das.quantization.v41_int8_projections",
+  "file": "adapter_extension/src/hcu_vllm_das/quantization/v41_int8_projections.py",
+  "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/quantization/v41_int8_projections.py",
+  "base_sha256": "3a5ead8391dfa10a0ea85c9a936474912e289e990bf010057beaf523f335a2d4",
+  "new_sha256": "9a863c78d49177c1747978c45c394a571d2c1080b25ac9a15d53a000fd9aabcd",
+  "requires_process_restart": false,
+  "zero_persistent_vram_increment": true,
+  "targets": [
+    {
+      "name": "_int8_o_proj",
+      "kind": "modified",
+      "base_line": 83,
+      "new_line": 83
+    }
+  ],
+  "modules": {
+    "hcu_vllm_das.quantization.v41_int8_projections": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "base_hash": "3a5ead8391dfa10a",
+      "base_sha256": "3a5ead8391dfa10a0ea85c9a936474912e289e990bf010057beaf523f335a2d4",
+      "new_sha256": "9a863c78d49177c1747978c45c394a571d2c1080b25ac9a15d53a000fd9aabcd",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/quantization/v41_int8_projections.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/quantization/v41_int8_projections.py",
+      "targets": [
+        [
+          "_int8_o_proj",
+          83
+        ]
+      ],
+      "added": [],
+      "removed": [],
+      "new_imports": []
+    }
+  },
+  "checks": {
+    "check_production_boundary": "clean (457 Python files)",
+    "py_compile": "OK",
+    "cpu_pytest_3_files": "51 passed, 0 failed, 0 skipped (12.40s)",
+    "patch_apply_check": "OK"
+  }
+}

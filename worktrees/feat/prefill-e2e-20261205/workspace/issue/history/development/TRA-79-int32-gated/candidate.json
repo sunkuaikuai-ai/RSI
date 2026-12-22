@@ -1,0 +1,50 @@
+{
+  "ticket": "TRA-79-int32-gated",
+  "installed_core_version": "0.33.0+dtk2610.torch2130.2611101131.g7364da",
+  "bases": {
+    "vllm": "ac16089b56c7b870d45c377adedb673c2342ae77",
+    "vllm-hcu": "947c66a38e6e539961da3640e49b04ba48da2dae",
+    "adapter-das": "6a1648f1389a5aeb3ca8bf8886215ccccdb494ba"
+  },
+  "core_source_reference": "c440c089fe9621c5b03e1618cf86a13e95de8bf1",
+  "modules": {
+    "vllm.v1.executor.multiproc_executor": {
+      "base": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-79-int32-gated/vllm.v1.executor.multiproc_executor.base.py",
+      "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-79-int32-gated/vllm.v1.executor.multiproc_executor.candidate.py",
+      "on": [
+        "core"
+      ],
+      "base_blob": "515e330712d4f5ae9c05a14989f3fa6b9aed20b1",
+      "candidate_blob": "1da48085d7deaa92038e4fd918d11bd8b2732123",
+      "base_sha256": "d1de4acfa99d63325c7449e61aef24dbe96c16291ef7347836695faee8faa3fc",
+      "candidate_sha256": "aa3958085105f7f61beaeaa32296907c527bf3535065f196df2d4d60bd58b027",
+      "rsi": {
+        "base_hash": "d1de4acfa99d6332",
+        "targets": [
+          [
+            "MultiprocExecutor.execute_model",
+            406
+          ]
+        ]
+      }
+    }
+  },
+  "patches": {
+    "vllm": {
+      "path": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-79-int32-gated/TRA-79-int32-gated-vllm.patch",
+      "sha256": "545a065b3f13379db06ff37561f68c1d9c92e9a8e9d073f7ce816c57a2a56971"
+    }
+  },
+  "accepted_txns": [],
+  "witness": [],
+  "core_witness": [
+    "vllm.v1.executor.multiproc_executor:_int32_prompt_wire_pair"
+  ],
+  "proof_per_workload": true,
+  "min_prompt_tokens": 8192,
+  "measured_source_sha256": "14985b5973503ff4289044c9b8f3089d719b48b8b3d452957bfadf5e6f49fcb5",
+  "expected_core_witness_per_workload": {
+    "4k": 0,
+    "64k": 64
+  }
+}

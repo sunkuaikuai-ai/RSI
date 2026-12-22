@@ -1,0 +1,28 @@
+PREFLIGHT nmz30 HCU Index 1 clear
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/kernels/topk/adaptive_topk.h -> /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/kernels/topk/adaptive_topk.h [skipped, no changes]
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.cu -> /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/csrc/fp4_indexer/prefill_topk.hip [skipped, already hipified]
+Total number of unsupported CUDA function calls: 0
+
+
+Total number of replaced kernel launches: 1
+[92mSuccessfully preprocessed all matching files.[0m
+ninja: no work to do.
+BUILT /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/_fp4_prefill_topk.so _CudaDeviceProperties(name='BW1100', major=9, minor=3, gcnArchName='gfx938:sramecc+:xnack-', total_memory=147440MB, multi_processor_count=64, uuid=30303034-3563-3735-3337-303233393437, pci_bus_id=24, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB)
+..................                                                       [100%]
+18 passed in 1.25s
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/test_tra119.py", line 249, in <module>
+    raise SystemExit(status)
+    ^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/test_tra119.py", line 174, in bench
+    import lightop._fp4_prefill_topk as native
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'hcu_adapter.kernels.indexer_prefill_wide_topk_triton'
+Traceback (most recent call last):
+  File "../../TRA-119/test_tra119.py", line 237, in <module>
+    if __name__ == "__main__":
+  File "../../TRA-119/test_tra119.py", line 50, in remote
+    subprocess.run(["ssh", "nmz30", shlex.join(args)], check=True)
+  File "/usr/lib64/python3.8/subprocess.py", line 516, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', 'nmz30', 'docker exec -w /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build -e HIP_VISIBLE_DEVICES=1 -e TORCH_EXTENSIONS_DIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/torch_ext -e PYTHONDONTWRITEBYTECODE=1 -e TRITON_CACHE_DIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/triton -e PYTORCH_ROCM_ARCH=gfx938 -e PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 -e TMPDIR=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build/tmp -e MAX_JOBS=2 vllm_033_1126_laibao bash -c \'export PYTHONPATH="$1:$2:${PYTHONPATH:-}"; shift 2; exec "$@"\' tra119 /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/build /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/_lanes_20261210/TRA-119/vllm-hcu/adapter_extension/src python3 -u /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-119/test_tra119.py --worker']' returned non-zero exit status 1.

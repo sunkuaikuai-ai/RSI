@@ -1,0 +1,78 @@
+
+==============================================================================
+1. KERNEL RESOURCE AUDIT (VGPR / SGPR / LDS / SPILL)
+==============================================================================
+Loaded deepgemm.op: /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-122/deepgemm/deepgemm/op.cpython-312-x86_64-linux-gnu.so
+  gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_quant_only_kernel(__hip_bfloat16 const*, unsigned int*, signed char*, float*, int const*, unsigned int, unsigned int)
+    VGPR=21 SGPR=45 LDS=4B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__hip_bfloat16, 2, 3, true>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=47 SGPR=79 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__hip_bfloat16, 2, 3, false>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=46 SGPR=73 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__hip_bfloat16, 4, 2, true>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=55 SGPR=81 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__hip_bfloat16, 4, 2, false>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=54 SGPR=75 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__half, 2, 3, true>(signed char const*, signed char const*, __half*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=47 SGPR=78 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__half, 2, 3, false>(signed char const*, signed char const*, __half*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=46 SGPR=72 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__half, 4, 2, true>(signed char const*, signed char const*, __half*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=55 SGPR=80 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_8w1_scatslc_kernel<__half, 4, 2, false>(signed char const*, signed char const*, __half*, float const*, float const*, int const*, unsigned int, unsigned int, unsigned int, unsigned int, int*)
+    VGPR=54 SGPR=74 LDS=10256B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_silu_amax_kernel<8, 2>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int*, unsigned int, unsigned int, unsigned int, unsigned int, float)
+    VGPR=74 SGPR=85 LDS=11280B SPILL=0B
+  void gfx936_gfx938_shared::w4a8_masked_adapt32_fused::w4a8_masked_adapt32_silu_amax_kernel<4, 3>(signed char const*, signed char const*, __hip_bfloat16*, float const*, float const*, int const*, unsigned int*, unsigned int, unsigned int, unsigned int, unsigned int, float)
+    VGPR=74 SGPR=87 LDS=10768B SPILL=0B
+  Auto config E=48 N=4608 K=5120 expected_m=16: {'MODE': 1326, 'PERSISTENT_MULTIPLIER': 2}
+  Auto config E=48 N=5120 K=2304 expected_m=16: {'MODE': 1325, 'PERSISTENT_MULTIPLIER': 4}
+  Auto config E=16 N=4608 K=5120 expected_m=16: {'MODE': 1326, 'PERSISTENT_MULTIPLIER': 2}
+  Auto config E=16 N=5120 K=2304 expected_m=16: {'MODE': 1325, 'PERSISTENT_MULTIPLIER': 4}
+
+==============================================================================
+2. STRICT L1 BIT-EXACT PARITY & SBO SIGNAL VERIFICATION
+==============================================================================
+  [PASS] Target_E48_M2048: ALL 11 distributions BIT-EXACT (W13 Pure/Fused, W2 BF16/FP16, SBO signal, row_amax reset)
+  [PASS] Target_E48_M512: ALL 5 distributions BIT-EXACT (W13 Pure/Fused, W2 BF16/FP16, SBO signal, row_amax reset)
+  [PASS] Draft_E16_M512: ALL 5 distributions BIT-EXACT (W13 Pure/Fused, W2 BF16/FP16, SBO signal, row_amax reset)
+
+==============================================================================
+3. HIP GRAPH CAPTURE + 60 MUTATING REPLAYS + ZERO REPLAY ALLOCATIONS
+==============================================================================
+  [PASS] 60/60 mutating HIP Graph replays BIT-EXACT, row_amax=0, replay_alloc=0 bytes!
+
+==============================================================================
+4. HcuCTMaskedExperts WIRING, OPT-OUT GUARD & ABI FALLBACK
+==============================================================================
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+  [PASS] Case A (Fused ON): BIT-EXACT, HIP Graph replay alloc=0 bytes!
+  [PASS] Case B (Opt-out HCU_DSV41_W4A8_FUSED_W13_SILU_QUANT=0): BIT-EXACT fallback!
+  [PASS] Case C (Missing fused ABI fallback): BIT-EXACT fallback!
+
+==============================================================================
+5. COLD-L2 HIP GRAPH PERFORMANCE BENCHMARK (STOCK vs TRA-122)
+==============================================================================
+
+--- Target Graph Shape: E=48, M_pad=2048, W13(5120->4608) + CQ + W2(2304->5120) [40 layers] ---
+Dist           | ActE | Stock E2E          | TRA-122 Fused E2E  | Fused Save (40L)  | TRA-122 Pure+CQ    | Pure Save (40L)  | Eff BW   
+------------------------------------------------------------------------------------------------------------------------------------
+all4           | 48/48 | 475.68us (19.03ms) | 461.84us (18.47ms) | +13.84us (+0.55ms) | 462.34us (18.49ms) | +13.34us (+0.53ms) | 1839.1GB/s
+   breakdown   | Stock: W13=310.40 CQ= 8.30 W2=158.64  ||  TRA-122: W13_fused=309.22 (W13_pure=298.50) W2_opt=153.24
+uniform_3p75   | 46/48 | 456.56us (18.26ms) | 438.80us (17.55ms) | +17.76us (+0.71ms) | 444.82us (17.79ms) | +11.74us (+0.47ms) | 1855.0GB/s
+   breakdown   | Stock: W13=292.92 CQ=10.29 W2=155.30  ||  TRA-122: W13_fused=289.34 (W13_pure=284.08) W2_opt=148.90
+skewed_1hot    | 46/48 | 471.67us (18.87ms) | 445.21us (17.81ms) | +26.46us (+1.06ms) | 454.12us (18.16ms) | +17.55us (+0.70ms) | 1828.3GB/s
+   breakdown   | Stock: W13=303.71 CQ=14.96 W2=154.91  ||  TRA-122: W13_fused=294.18 (W13_pure=286.64) W2_opt=150.56
+skewed_4hot    | 46/48 | 483.44us (19.34ms) | 445.48us (17.82ms) | +37.96us (+1.52ms) | 454.94us (18.20ms) | +28.50us (+1.14ms) | 1827.1GB/s
+   breakdown   | Stock: W13=314.11 CQ=12.94 W2=158.54  ||  TRA-122: W13_fused=293.90 (W13_pure=287.49) W2_opt=151.12
+all16          | 48/48 | 509.74us (20.39ms) | 487.86us (19.51ms) | +21.89us (+0.88ms) | 491.34us (19.65ms) | +18.40us (+0.74ms) | 1741.0GB/s
+   breakdown   | Stock: W13=322.02 CQ=21.86 W2=167.30  ||  TRA-122: W13_fused=325.61 (W13_pure=306.42) W2_opt=160.54
+all24          | 48/48 | 765.26us (30.61ms) | 506.63us (20.27ms) | +258.62us (+10.34ms) | 513.90us (20.56ms) | +251.36us (+10.05ms) | 1676.5GB/s
+   breakdown   | Stock: W13=503.75 CQ=31.46 W2=237.80  ||  TRA-122: W13_fused=341.15 (W13_pure=314.78) W2_opt=167.18
+
+--- Draft Graph Shape: E=16, M_pad=512, W13(5120->4608) + CQ + W2(2304->5120) ---
+  Draft all4          : Stock=172.05us | TRA-122 Fused=167.27us | save= +4.78us (+2.8%)
+  Draft uniform_3p75  : Stock=167.01us | TRA-122 Fused=162.38us | save= +4.63us (+2.8%)
+  Draft skewed_4hot   : Stock=182.61us | TRA-122 Fused=170.88us | save=+11.73us (+6.4%)
+
+ALL TRA-122 TESTS & BENCHMARKS PASSED!

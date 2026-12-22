@@ -1,0 +1,430 @@
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+@@ -89,6 +89,328 @@
+             or scale.dtype != torch.float32 or scale.device != device
+             or tuple(scale.shape) != (shape[0], 1)):
+         raise RuntimeError('HCU HT requires INT8 data and one FP32 scale per token')
++
++
++def _tra82_state(context=ContextVar('tra82_aa_step', default=None)):
++    return context
++
++
++def _tra82_step(runner, scheduler, capacity, dummy_run, is_profile):
++    if (capacity is None or dummy_run or is_profile or not _tra82_execution_scope(runner)
++            or runner.pcp_manager.pcp_world_size != 8):
++        return None
++    return {'runner': runner, 'scheduler': scheduler, 'ordinal': 0}
++
++
++def _tra82_execution_scope(runner):
++    from vllm.distributed import get_ep_group
++
++    # This is an execution-scope invariant, shared before any fixed dispatch.
++    config = runner.vllm_config
++    parallel = config.parallel_config
++    return (config.model_config.enforce_eager and parallel.data_parallel_size == 1
++            and parallel.tensor_parallel_size == parallel.pipeline_parallel_size == 1
++            and parallel.decode_context_parallel_size == 1
++            and get_ep_group().world_size == 8)
++
++
++def _tra82_batch(step):
++    from hashlib import sha256
++
++    if 'batch' not in step:
++        batch = step['runner'].pcp_manager.global_batch
++        scheduler = step['scheduler']
++        request_ids = batch.req_ids[:batch.num_reqs]
++        scheduled = batch.num_scheduled_tokens[:batch.num_reqs].tolist()
++        lengths = batch.prefill_len_np[:batch.num_reqs].tolist()
++        computed = batch.num_computed_prefill_tokens_np[:batch.num_reqs].tolist()
++        key = (tuple(zip(request_ids, scheduled, lengths, computed)), batch.num_tokens)
++        step['batch'] = (sha256(repr(key).encode()).hexdigest(), batch, lengths, computed)
++        step['pure'] = (bool(request_ids) and not scheduler.scheduled_spec_decode_tokens
++                        and batch.num_tokens == scheduler.total_num_scheduled_tokens
++                        and batch.is_prefilling_np[:batch.num_reqs].all()
++                        and all(0 < count <= length - done for count, length, done
++                                in zip(scheduled, lengths, computed)))
++    return step['batch']
++
++
++def _tra82_provider(buffer, device, cache={}):
++    """Fingerprint loaded code plus the already-allocated native NVL span."""
++    import os
++    from hashlib import file_digest
++    from pathlib import Path
++    import deep_ep.buffer as provider
++
++    key = (buffer, device)
++    if key not in cache:
++        try:
++            package = Path(provider.__file__).resolve().parent
++            code = provider.Buffer.combine_gather.__code__
++            native = Path(provider.deep_ep_cpp.__file__).resolve(strict=True)
++            original_env = dict(entry.partition(b'=')[::2]
++                                for entry in Path('/proc/self/environ').read_bytes().split(b'\0'))
++            # The pinned constructor takes normal_mnnvl directly from this process
++            # startup setting and the retained launch does not modify it.
++            legacy = all(original_env.get(name.encode(), b'') in (b'', b'0')
++                         and os.environ.get(name, '') in ('', '0')
++                         for name in ('DEEP_EP_NORMAL_MNVL', 'ROCSHMEM_IPC_MNVL'))
++            digest = []
++            for path in (package / 'buffer.py', native):
++                with path.open('rb') as source:
++                    digest.append(file_digest(source, 'sha256').hexdigest())
++            compatible = (
++                version('deep_ep') == '1.1.1+dtk2610.torch2130.2611211621.g70d2b2'
++                and version('vllm') == '0.33.0+dtk2610.torch2130.2611101131.g7364da'
++                and Path(code.co_filename).resolve() == package / 'buffer.py'
++                and native.parent == package
++                and digest == [
++                    '7aba0a04d7fe4960b6a952c5a8db880cbbb369ad9d6297e571bffe856fa57124',
++                    '693f08640ee9c09c4e80bebe7849f753ea1ac0f4fa41638388d14b2acef7608a',
++                ]
++                and type(buffer) is provider.Buffer
++                and legacy and buffer.group_size == 8 and not buffer.low_latency_mode
++                and buffer.num_rdma_bytes == 0 and not buffer.enable_shrink
++                and buffer.runtime.is_available() and buffer.runtime.get_num_rdma_ranks() == 1
++                and buffer.runtime.get_local_device_id() == device.index)
++            if not compatible:
++                cache[key] = (0, 'provider_or_legacy_nvl')
++            else:
++                # Native from_blob constructs a view and allocates no device storage.
++                nvl = buffer.runtime.get_local_buffer_tensor(torch.uint8, 0, False)
++                size = nvl.numel() if (nvl.device == device and nvl.data_ptr() % 16 == 0
++                                       and nvl.numel() == buffer.num_nvl_bytes) else 0
++                cache[key] = (size, 'nvl_extent' if not size else None)
++        except (OSError, AttributeError, TypeError, ValueError, RuntimeError, PackageNotFoundError):
++            cache[key] = (0, 'provider_probe')
++    return cache[key]
++
++
++def _tra82_packed(tensor, shape, dtype, device):
++    return (isinstance(tensor, torch.Tensor) and tensor.shape == shape and tensor.dtype == dtype
++            and tensor.device == device and tensor.is_contiguous()
++            and tensor.stride() == ((shape[1], 1) if len(shape) == 2 else (1,))
++            and tensor.data_ptr() % max(4, tensor.element_size()) == 0)
++
++
++def _tra82_scratch(owner, handle, configs, rows, sender, output, down, inverse, ids, weights,
++                   stock_gather, shadow, group):
++    from vllm.config import CUDAGraphMode
++
++    device = down.device
++    if (configs is None or not stock_gather or not down.is_cuda or dbo_enabled()
++            or torch.cuda.is_current_stream_capturing() or not is_forward_context_available()):
++        return None, 'stock_scope', 0
++    context = get_forward_context()
++    if (context.attn_metadata is None or context.cudagraph_runtime_mode != CUDAGraphMode.NONE
++            or 'hcu_fixed_ht_replay_capacity' in context.additional_kwargs):
++        return None, 'forward_context', 0
++    buffer = owner.buffer
++    nvl_bytes, reason = _tra82_provider(buffer, device)
++    slot_limit = min(26214, nvl_bytes // (8 * 5120 * 2))
++    # The exact host code keeps the stock ring size check even in fused mode.
++    ring_bytes = 24 * 8 * (2 * 4 + 256 * (5120 * 2 + 4))
++    if (reason or nvl_bytes < ring_bytes or not 0 < sender <= slot_limit
++            or buffer.group is not group or buffer.rank != group.rank()
++            or getattr(buffer, '_fused_gather', None) is not None):
++        return None, reason or 'nvl_capacity_or_owner', slot_limit
++    if not isinstance(handle, tuple) or len(handle) != 6:
++        return None, 'handle', slot_limit
++    rank_prefix, send_prefix, recv_prefix, src_idx, mask, head = handle
++    if (getattr(recv_prefix, '_hcu_pcp8_prefill_combine', None) != (configs[1], 24)
++            or configs[2] != 24 or owner.handles[dbo_current_ubatch_id()] is not handle
++            or not _tra82_packed(rank_prefix, (8, 8), torch.int32, device)
++            or not _tra82_packed(send_prefix, (8, 24), torch.int32, device)
++            or not _tra82_packed(recv_prefix, (8, 24), torch.int32, device)
++            or not _tra82_packed(src_idx, (rows,), torch.int32, device)
++            or not isinstance(mask, torch.Tensor) or mask.shape != (sender, 8)
++            or mask.dtype != torch.bool or mask.device != device
++            or not _tra82_packed(head, (sender, 8), torch.int32, device)):
++        return None, 'handle_layout', slot_limit
++    if (not _tra82_packed(output, (rows, 5120), torch.bfloat16, device)
++            or not _tra82_packed(down, (down.size(0), 5120), torch.bfloat16, device)
++            or down.size(0) == 0 or down.data_ptr() % 16 or output.data_ptr() % 16
++            or not _tra82_packed(inverse, (rows, 6), torch.int32, device)
++            or not _tra82_packed(ids, (rows, 6), torch.int64, device)
++            or not _tra82_packed(weights, (rows, 6), torch.float32, device)):
++        return None, 'operand_layout', slot_limit
++    out = output[:sender]
++    tail = output[sender:]
++    if sender > rows or (shadow and tail.numel() * 2 < sender * 8 * 4):
++        return None, 'scratch_extent', slot_limit
++    # The fused destination (including the optional shadow head) must be
++    # disjoint from every native input even if Core changes workspace aliasing.
++    first = output.data_ptr()
++    last = first + output.numel() * 2
++    for tensor in (down, inverse, ids, weights, rank_prefix, recv_prefix, src_idx, head):
++        ptr = tensor.data_ptr()
++        if first < ptr + tensor.numel() * tensor.element_size() and ptr < last:
++            return None, 'scratch_overlap', slot_limit
++    clone = tail.view(torch.int32).view(-1)[:sender * 8].view(sender, 8) if shadow else None
++    return (out, clone), None, slot_limit
++
++
++def _tra82_vote(group, allowed, batch_id, ordinal, phase, force_reject=False):
++    import torch.distributed as dist
++    from hashlib import sha256
++
++    # One ordered CPU collective on the existing DeepEP metadata group. A
++    # different phase, step, or layer ordinal cannot arm any participant.
++    key = int.from_bytes(sha256(f'{batch_id}/{ordinal}/{phase}'.encode()).digest()[:7], 'big')
++    vote = torch.tensor((int(allowed and not force_reject), key, -key, int(not force_reject)),
++                        dtype=torch.int64, device='cpu')
++    dist.all_reduce(vote, op=dist.ReduceOp.MIN, group=group)
++    accepted, lo, neg_hi, unforced = vote.tolist()
++    return bool(accepted and lo == -neg_hi), not bool(unforced)
++
++
++def _tra82_fused(owner, config, handle, operands, out, do_async):
++    down, inverse, ids, weights = operands
++    result, _, event = owner.buffer.combine_gather(
++        x=down, handle=handle, gather_index=inverse, gather_topk_ids=ids,
++        gather_weights=weights, out=out, out_topk_weights=None,
++        topk_weights=None, bias=None, config=config, previous_event=None,
++        async_finish=do_async, allocate_on_comm_stream=False,
++    )
++    return result, event
++
++
++def _tra82_wait(event, stream, device, do_async):
++    if torch.cuda.current_stream(device) != stream:
++        raise RuntimeError('TRA-82 receiver changed the GEMM2 producer stream')
++    if event.event is not None:
++        event.current_stream_wait()
++    elif do_async:
++        raise RuntimeError('TRA-82 async combine lost its completion event')
++
++
++def _tra82_shadow_record(record):
++    import json
++    from pathlib import Path
++
++    path = Path('/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe') / f"shadow-rank{record['rank']}.jsonl"
++    try:
++        with path.open('a') as stream:
++            stream.write(json.dumps(record, sort_keys=True) + '\n')
++    except OSError:
++        import logging
++        logging.getLogger(__name__).exception('TRA-82 shadow receipt write failed')
++
++
++def _tra82_shadow_phase(step, lengths, computed, phases={}):
++    from pathlib import Path
++
++    if 'phase' not in step:
++        try:
++            phase = (Path('/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe') / 'workload.phase').read_text().strip()
++        except OSError:
++            phase = 'idle'
++        prompt = {'4k': 4096, '64k': 65536}.get(phase)
++        if (not step['pure'] or prompt is None or not lengths or any(x != prompt for x in lengths)
++                or (phase == '64k' and min(computed) < 58880)):
++            phase = 'idle'
++        step['phase'] = phase
++    phase = step['phase']
++    return phase, phases.setdefault(phase, {'compared': set(), 'forced': False})
++
++
++def _tra82_select(invocation, output, down, inverse, ids, weights, stock_gather):
++    import os
++    from pathlib import Path
++    from vllm.distributed import get_ep_group
++
++    owner, handle, configs, step, ordinal, rows, sender = invocation
++    group = get_ep_group().cpu_group
++    batch_id, _, lengths, computed = _tra82_batch(step)
++    phase, phase_state = _tra82_shadow_phase(step, lengths, computed)
++    completed = phase_state['compared']
++    open_shot = (phase != 'idle' and not step.get('shadow_attempted')
++                 and batch_id not in completed and len(completed) < 2)
++    scratch, reason, limit = None, 'outside_shadow_shot', 0
++    if open_shot:
++        scratch, reason, limit = _tra82_scratch(owner, handle, configs, rows, sender,
++            output, down, inverse, ids, weights, stock_gather, True, group)
++    # Optional rank-7 rejection applies to the first eligible batch only. Use
++    # the recorded rejected batch to exercise the actual pre-entry gate.
++    probe = (open_shot and scratch is not None and not phase_state['forced']
++             and (Path('/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-82/TRA-82-rsi-AA/TRA-82-AA-shadow-nmz30-20261206_145938-2OONivVe') / 'reject-rank7-once').is_file())
++    forced = probe and group.rank() == 7
++    agreed, any_forced = _tra82_vote(group, scratch is not None, batch_id, ordinal, phase, forced)
++    if not open_shot:
++        return False
++    record = dict(phase=phase, batch=batch_id, ordinal=ordinal, rank=group.rank(), pid=os.getpid(),
++                  rows=sender, sender_rows=sender, receive_rows=rows, slot_limit=limit)
++    if not agreed:
++        reasons = getattr(_tra82_select, 'rejections', None)
++        if reasons is None:
++            reasons = _tra82_select.rejections = set()
++        # Bound ABI rejection records independently of numeric shots.
++        if any_forced or (phase, reason, forced) not in reasons:
++            reasons.add((phase, reason, forced))
++            _tra82_shadow_record(dict(record, status='stock_vote', bf16_equal=None, changed=None,
++                local_reason='forced_rank7' if forced else reason, forced_vote=any_forced,
++                route_dtype=str(ids.dtype),
++                route_stride=list(ids.stride()), weight_stride=list(weights.stride()),
++                inverse_stride=list(inverse.stride()), down_stride=list(down.stride())))
++        if any_forced:
++            step['shadow_attempted'] = True
++            phase_state['forced'] = True
++        return False
++    completed.add(batch_id)
++    step['shadow_attempted'] = True
++    handle[2]._tra82_armed = True
++    output._tra82_aa = (handle, configs[1], (down, inverse, ids, weights), scratch, record,
++                        torch.cuda.current_stream(down.device))
++    return False
++
++
++def _tra82_compare(stock, fused, record):
++    from hashlib import sha256
++
++    stock_hash, fused_hash = sha256(), sha256()
++    first_difference = None
++    for start in range(0, stock.shape[0], 128):
++        a = stock[start:start + 128].view(torch.int16).cpu().numpy().view('uint16')
++        b = fused[start:start + 128].view(torch.int16).cpu().numpy().view('uint16')
++        stock_hash.update(a)
++        fused_hash.update(b)
++        if first_difference is None:
++            locations = (a != b).nonzero()
++            if locations[0].size:
++                row, col = int(locations[0][0]), int(locations[1][0])
++                first_difference = [start + row, col, f'{a[row, col]:04x}', f'{b[row, col]:04x}']
++    _tra82_shadow_record(dict(record, status='compared', bf16_equal=first_difference is None,
++        changed=first_difference is not None,
++        stock_sha256=stock_hash.hexdigest(), fused_sha256=fused_hash.hexdigest(),
++        first_difference=first_difference))
++
++
++def _tra82_finalize_selected(owner, payload, output, gathered, do_async):
++    handle, config, operands, (fused_out, cloned_head), record, stream = payload
++    device = operands[0].device
++    if torch.cuda.current_stream(device) != stream:
++        raise RuntimeError('TRA-82 finalizer changed the GEMM2 producer stream')
++    stock, _, stock_event = owner.buffer.combine(
++        x=gathered, handle=handle, topk_weights=None, config=config,
++        previous_event=None, async_finish=do_async, allocate_on_comm_stream=False,
++    )
++
++    def _receiver():
++        _tra82_wait(stock_event, stream, device, do_async)
++        # The pinned cached notify changes only negative head values to other
++        # negative values. Clone that mask into dead AB workspace after the
++        # stock event, then give fused its own writable head. The five other
++        # members are read-only in both combine launches.
++        cloned_head.copy_(handle[5])
++        fused_handle = (*handle[:5], cloned_head)
++        fused, fused_event = _tra82_fused(owner, config, fused_handle, operands, fused_out, do_async)
++        _tra82_wait(fused_event, stream, device, do_async)
++        _tra82_compare(stock, fused, record)
++        output.copy_(stock, non_blocking=True)
++
++    if do_async:
++        return _receiver
++    _receiver()
++    return None
+ 
+ 
+ class HcuCTHTPrepareAndFinalize(DeepEPHTPrepareAndFinalize):
+@@ -219,6 +541,12 @@
+             # Replay gets a fresh prefix and cannot inherit this selection.
+             handle[2]._hcu_pcp8_prefill_combine = (configs[1], configs[2])
+         self.handles[dbo_current_ubatch_id()] = handle
++        step = _tra82_state().get() if sender_int8 else None
++        invocation = None
++        if step is not None:
++            ordinal = step['ordinal']
++            step['ordinal'] += 1
++            invocation = (self, handle, configs, step, ordinal, capacity, source_shape[0])
+ 
+         def receive():
+             if event.event is not None:
+@@ -240,13 +568,36 @@
+             local_experts = num_experts // self.num_dispatchers()
+             counts = count_expert_num_tokens(local_ids, local_experts, None)
+             if sender_int8:
+-                return x, scale, FixedHTInt8ExpertTokens(counts, None), local_ids, weights
++                meta = FixedHTInt8ExpertTokens(counts, None)
++                if invocation is not None:
++                    meta._tra82_invocation = invocation
++                return x, scale, meta, local_ids, weights
+             # DeepEP does not initialize the payload in unused receive
+             # rows. Give the per-token quantizer defined input there.
+             x.masked_fill_((local_ids == -1).all(dim=1, keepdim=True), 0)
+             return x, None, FixedHTExpertTokens(counts, None), local_ids, weights
+ 
+         return receive
++
++
++    def _finalize(self, output, fused_expert_output, topk_weights, topk_ids,
++                  apply_router_weight_on_input, weight_and_reduce_impl, do_async):
++        from vllm.model_executor.layers.fused_moe.topk_weight_and_reduce import TopKWeightAndReduceNoOP
++
++        handle = self.handles[dbo_current_ubatch_id()]
++        armed = handle is not None and len(handle) == 6 and getattr(handle[2], '_tra82_armed', False)
++        payload = getattr(fused_expert_output, '_tra82_aa', None)
++        if not armed:
++            if payload is not None:
++                raise RuntimeError('TRA-82 payload arrived without an admitted handle')
++            return super()._finalize(output, fused_expert_output, topk_weights, topk_ids,
++                apply_router_weight_on_input, weight_and_reduce_impl, do_async)
++        del handle[2]._tra82_armed
++        if (payload is None or dbo_enabled() or handle is not payload[0]
++                or type(weight_and_reduce_impl) is not TopKWeightAndReduceNoOP):
++            raise RuntimeError('TRA-82 admitted invocation lost its payload, handle or finalizer ABI')
++        del fused_expert_output._tra82_aa
++        return _tra82_finalize_selected(self, payload, output, fused_expert_output, do_async)
+ 
+ 
+ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+@@ -20,6 +20,7 @@
+ from vllm.platforms import current_platform
+ from vllm.triton_utils import tl, triton
+ from .ct_w4a8_hints import expected_m, masked_gemm
++from . import ct_w4a8_prepare as tra82_prepare
+ from .ct_w4a8_prepare import (
+     DeepEPHTPrepareAndFinalize,
+     DeepEPLLPrepareAndFinalize,
+@@ -413,6 +414,14 @@
+         down=_resize_cache(workspace2,(aligned,k))
+         self.ops.gemm_contiguous((mid,ms),(self.weights[1],self.w2_scale),down,indices)
+         weights=torch.ones_like(topk_weights) if apply_router_weight_on_input else topk_weights
++        stock_gather = (e == 52 and k == 5120 and topk == 6 and m >= 4096
++                        and global_num_experts == 416 and expert_map is None
++                        and not apply_router_weight_on_input
++                        and self._gather is deepgemm_unpermute_and_reduce)
++        invocation = getattr(expert_tokens_meta, '_tra82_invocation', None)
++        if invocation is not None and tra82_prepare._tra82_select(
++                invocation, output, down, inverse, topk_ids, weights, stock_gather):
++            return
+         if (e == 52 and isinstance(expert_tokens_meta, FixedHTInt8ExpertTokens)
+                 and self._gather is deepgemm_unpermute_and_reduce
+                 and _try_fixed_ht_gather_5120(down, topk_ids, weights, inverse, output)):
+--- a/adapter_extension/src/hcu_vllm_das/dsv41/w4a8_profile.py
++++ b/adapter_extension/src/hcu_vllm_das/dsv41/w4a8_profile.py
+@@ -134,8 +134,18 @@
+                 and isinstance(manager, W4A8ProfilePCPManager))
+         capacity = self._fixed_ht_capacity(scheduler_output, profile_target, kwargs)
+         if not profile_target:
+-            with fixed_ht_batch_capacity(capacity):
+-                return super().execute_model(scheduler_output, *args, **kwargs)
++            from ..moe import ct_w4a8_prepare as tra82_prepare
++
++            # The installed Core registers PCP's global batch before the raw
++            # eager main-model call. Bind it to this scheduler invocation only.
++            state = tra82_prepare._tra82_state()
++            token = state.set(tra82_prepare._tra82_step(
++                self, scheduler_output, capacity, kwargs.get('dummy_run'), kwargs.get('is_profile')))
++            try:
++                with fixed_ht_batch_capacity(capacity):
++                    return super().execute_model(scheduler_output, *args, **kwargs)
++            finally:
++                state.reset(token)
+         manager.profile_target = True
+         try:
+             with fixed_ht_batch_capacity(capacity):

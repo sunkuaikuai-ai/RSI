@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "ticket": "TRA-170_v5",
+  "repo": "vllm-hcu",
+  "base_commit": {
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5"
+  },
+  "core_reference": "c440c089fe9621c5b03e1618cf86a13e95de8bf1",
+  "requires_process_restart": true,
+  "hot_apply_allowed": false,
+  "hot_undo_allowed": false,
+  "deployment_mode": "cold_restart_only",
+  "modules": [
+    {
+      "module": "hcu_vllm_das.mooncake_layer_split",
+      "file": "adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py",
+      "base_sha256": "3810c75464220b7e2de04d9cdb79eb214d96c6cec5d3d0f05d301ce3b5a69ae1",
+      "new_sha256": "fcf9f2893c138cd458a9a5857626d1d29897ba4432141ff9ab61b9082c01d8a6",
+      "targets": [
+        {
+          "name": "OwnerWorker.shutdown",
+          "kind": "modified",
+          "base_line": 320,
+          "new_line": 321
+        },
+        {
+          "name": "OwnerWorker.unregister_kv_caches",
+          "kind": "modified",
+          "base_line": 338,
+          "new_line": 343
+        },
+        {
+          "name": "OwnerWorker.start_load_kv",
+          "kind": "modified",
+          "base_line": 446,
+          "new_line": 452
+        },
+        {
+          "name": "OwnerWorker._check_sender",
+          "kind": "added",
+          "new_line": 505
+        },
+        {
+          "name": "OwnerWorker.get_finished",
+          "kind": "added",
+          "new_line": 513
+        },
+        {
+          "name": "OwnerWorker._send_done",
+          "kind": "added",
+          "new_line": 534
+        },
+        {
+          "name": "OwnerWorker._start_load_kv_async_fence",
+          "kind": "added",
+          "new_line": 544
+        },
+        {
+          "name": "OwnerWorker._record_send_reqs_ordered",
+          "kind": "added",
+          "new_line": 559
+        },
+        {
+          "name": "OwnerWorker._publish_prefill_handoff",
+          "kind": "modified",
+          "base_line": 497,
+          "new_line": 586
+        },
+        {
+          "name": "OwnerWorker.send_kv_to_decode",
+          "kind": "added",
+          "new_line": 647
+        },
+        {
+          "name": "OwnerWorker._build_transfer_params",
+          "kind": "modified",
+          "base_line": 557,
+          "new_line": 661
+        },
+        {
+          "name": "OwnerWorker._build_owner_descriptors",
+          "kind": "added",
+          "new_line": 675
+        },
+        {
+          "name": "OwnerWorker._cache_page_count",
+          "kind": "modified",
+          "base_line": 618,
+          "new_line": 744
+        },
+        {
+          "name": "_as_int64_block_array",
+          "kind": "added",
+          "new_line": 766
+        },
+        {
+          "name": "_build_owner_transfer_params_sync",
+          "kind": "added",
+          "new_line": 783
+        }
+      ],
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/mooncake_layer_split.py",
+      "requires_process_restart": true
+    },
+    {
+      "module": "hcu_vllm_das.v41_engram",
+      "file": "adapter_extension/src/hcu_vllm_das/v41_engram.py",
+      "base_sha256": "53d5b19d37280b20cceaf61ec18d71914bea6689515657b7f7d4cf3070210bd2",
+      "new_sha256": "7673df84a2fadbe4f5fc736e011c50f2312151a5a6bddbde33e9c7854edb317f",
+      "targets": [
+        {
+          "name": "_engram_prefetch_streams",
+          "kind": "added",
+          "new_line": 87
+        },
+        {
+          "name": "_engram_prefetch_events",
+          "kind": "added",
+          "new_line": 91
+        },
+        {
+          "name": "_wait_prefetch",
+          "kind": "added",
+          "new_line": 95
+        },
+        {
+          "name": "_drain_prefetch",
+          "kind": "added",
+          "new_line": 113
+        },
+        {
+          "name": "_engram_prefetch_stream",
+          "kind": "added",
+          "new_line": 123
+        },
+        {
+          "name": "HcuV41PcpEngram.prepare_embeddings",
+          "kind": "modified",
+          "base_line": 118,
+          "new_line": 164
+        },
+        {
+          "name": "HcuV41PcpEngram._prefetch_lookup",
+          "kind": "added",
+          "new_line": 203
+        },
+        {
+          "name": "HcuV41PcpEngram.embed",
+          "kind": "modified",
+          "base_line": 152,
+          "new_line": 241
+        }
+      ],
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_engram.py",
+      "requires_process_restart": true
+    }
+  ],
+  "cold_start": {
+    "candidate_file": "coldstart/wheel_p.sh",
+    "sha256": "c36c8f4d72c06fe021a0bb23409616426c12beebe22050cab868cb1ecd5fde28",
+    "requires_process_restart": true,
+    "changes": [
+      "OMP_NUM_THREADS=${AX_OMP_THREADS:-1}, MKL_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1",
+      "--numa-bind --numa-bind-nodes 0 0 0 0 1 1 1 1 --numa-bind-cpus 4-13,100-109 14-23,110-119 24-35,120-131 36-47,132-143 48-59,144-155 60-71,156-167 72-83,168-179 84-95,180-191 (gated by AX_NUMA_BIND=1)"
+    ],
+    "lines": {
+      "OMP_NUM_THREADS": 32,
+      "MKL_NUM_THREADS": 33,
+      "OPENBLAS_NUM_THREADS": 34,
+      "numa_args": 35,
+      "numa_cli": 65
+    },
+    "logits_overlay": "Apply TRA-175_v2 after this script for P04"
+  },
+  "status": "offline_candidate",
+  "lane": "TRA-170_v5",
+  "title": "PCP Engram native prefetch and ordered Mooncake handoff"
+}

@@ -1,0 +1,132 @@
+diff --git a/vllm/v1/worker/gpu/pcp_manager.py b/vllm/v1/worker/gpu/pcp_manager.py
+index 4834dcf37d8ab15ad3aba71d0bab22da6dd8a2d4..586d8d6c072e90d6bf884658a60e0479b8042609 100644
+--- a/vllm/v1/worker/gpu/pcp_manager.py
++++ b/vllm/v1/worker/gpu/pcp_manager.py
+@@ -47,6 +47,53 @@
+     @property
+     def num_tokens(self) -> int:
+         return self.global_batch_slice.stop - self.global_batch_slice.start
++
++
++class _PCPMetadataLayout:
++    """The exact rank-major row layout for one eager prefill metadata build."""
++
++    def __init__(self, local_positions, global_batch, gather_idx, live_rows, segments):
++        self.local_positions = local_positions
++        self.positions = global_batch.positions
++        self.request_indices = global_batch.idx_mapping
++        self.gather_idx = gather_idx
++        self.live_rows = live_rows
++        self.segments = segments
++        self.cache_positions = None
++        self.ring_descriptors = {}
++
++    def packed_ring_descriptors(self, num_rows):
++        if num_rows not in self.ring_descriptors:
++            # Each descriptor is (global end row, chunk length, global request
++            # ordinal). A zero length denotes a compacted/padded chunk row.
++            descriptors = np.zeros((len(self.segments) * num_rows, 3), dtype=np.int64)
++            for rank, segments in enumerate(self.segments):
++                for chunk, segment in enumerate(segments):
++                    descriptors[rank * num_rows + chunk] = (
++                        segment.global_batch_slice.stop,
++                        segment.num_tokens,
++                        segment.global_batch_req_idx,
++                    )
++            self.ring_descriptors[num_rows] = async_tensor_h2d(
++                descriptors, device=self.positions.device
++            )
++        return self.ring_descriptors[num_rows]
++
++
++def _set_local_pcp_metadata_layout(manager, batch, block_tables):
++    segments = getattr(batch, "_local_pcp_metadata_segments", None)
++    if segments is None or batch is not manager._local_batch:
++        return
++    layout = _PCPMetadataLayout(
++        batch.positions, manager.global_batch, manager._padded_gather_idx,
++        manager._gathered_kv_write_mask, segments,
++    )
++    # These are fresh forward-pass views. Keep the layout off persistent
++    # tensors so dummy, draft and replay calls can never inherit a prior step.
++    tables = manager._block_tables
++    counts = tables.num_blocks.gpu
++    for group, table in enumerate(block_tables):
++        table._local_pcp_metadata = (layout, tables.block_tables[group].gpu, counts[group])
+ 
+ 
+ class PCPManager:
+@@ -730,6 +777,15 @@
+             cu_num_logits_np=cu_num_logits_np,
+             prompt_lens=None,
+         )
++        if (
++            self.pcp_world_size == 8
++            and self.dcp_world_size == 1
++            and batch_desc.cg_mode == CUDAGraphMode.NONE
++            and global_batch.num_draft_tokens == 0
++            and num_scheduled_tokens.size > 0
++            and is_prefilling.all()
++        ):
++            self._local_batch._local_pcp_metadata_segments = segments_by_rank
+         return self._local_batch
+ 
+     def prepare_inputs_for_capture_or_profile(
+@@ -781,6 +837,7 @@
+             out_ptrs=self._local_block_table_ptrs,
+         )
+         slot_mappings = self.prepare_slot_mappings()
++        _set_local_pcp_metadata_layout(self, input_batch, block_tables)
+         return block_tables, slot_mappings
+ 
+     def prepare_slot_mappings(self) -> torch.Tensor:
+diff --git a/vllm/models/deepseek_v41/sparse_mla.py b/vllm/models/deepseek_v41/sparse_mla.py
+index 3a3c26f438f028eea2f4c2c614d415740dc8b808..13b35e16bb4a244db0e851d8f68032c4db611120 100644
+--- a/vllm/models/deepseek_v41/sparse_mla.py
++++ b/vllm/models/deepseek_v41/sparse_mla.py
+@@ -52,6 +52,14 @@
+     return layer_type
+ 
+ 
++def _local_pcp_cache_positions(layout):
++    if layout.cache_positions is None:
++        layout.cache_positions = torch.where(
++            layout.live_rows, layout.positions.index_select(0, layout.gather_idx), 0
++        )
++    return layout.cache_positions
++
++
+ class DeepseekV41SparseSWAMetadataBuilder(DeepseekSparseSWAMetadataBuilder):
+     """SWA metadata builder base for v4.1.
+ 
+@@ -90,7 +98,12 @@
+         if self.pcp_size > 1:
+             metadata.cache_slot_mapping = common_attn_metadata.slot_mapping
+             assert cm.positions is not None
+-            metadata.cache_positions = get_pcp_group().all_gather(cm.positions, dim=0)
++            packet = getattr(common_attn_metadata.block_table_tensor,
++                             "_local_pcp_metadata", None)
++            if packet is not None and packet[0].local_positions is cm.positions:
++                metadata.cache_positions = _local_pcp_cache_positions(packet[0])
++            else:
++                metadata.cache_positions = get_pcp_group().all_gather(cm.positions, dim=0)
+         return metadata
+ 
+ 
+diff --git a/vllm/models/deepseek_v41/compressor.py b/vllm/models/deepseek_v41/compressor.py
+index 324123fb54fef51d30f909eafd51b05321b2ab4e..209091df3cfd01b54806a0c6898f1536803fb1cd 100644
+--- a/vllm/models/deepseek_v41/compressor.py
++++ b/vllm/models/deepseek_v41/compressor.py
+@@ -147,7 +147,12 @@
+             token_to_req_indices=token_to_req_indices,
+         )
+         if self.pcp_size > 1:
++            packet = getattr(block_table, "_local_pcp_metadata", None)
++            if packet is not None and packet[0].local_positions is positions:
++                metadata._local_pcp_metadata = packet
+             self._link_pcp_chunks(metadata, common_attn_metadata.num_reqs, positions)
++            if packet is not None and packet[0].local_positions is positions:
++                del metadata._local_pcp_metadata
+         return metadata
+ 
+     def _link_pcp_chunks(

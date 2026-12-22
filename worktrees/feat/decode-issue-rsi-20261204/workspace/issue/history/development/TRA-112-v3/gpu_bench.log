@@ -1,0 +1,92 @@
+Device: BW1100, replays=500, repeats=5
+
+========================================================================================
+TRACK 1: SPARSE FP8 FLASHMLA (MODEL1 H64, K_main=128 + K_extra=512 = 640, 500 replays)
+========================================================================================
+
+--- 1A. Realistic DSpark 85% Overlap (default auto dispatch) ---
+  bs=1 M= 6 | stock= 39.51us | opt= 31.76us (1.24x) | 40L_save=+0.31ms | abs=0.0e+00 l2_rel=0.0e+00 lse=0.0e+00
+  bs=2 M=12 | stock= 76.37us | opt= 52.04us (1.47x) | 40L_save=+0.97ms | abs=4.9e-04 l2_rel=2.3e-03 lse=4.8e-07
+  bs=4 M=24 | stock=101.84us | opt= 72.25us (1.41x) | 40L_save=+1.18ms | abs=4.9e-04 l2_rel=2.1e-03 lse=9.5e-07
+  bs=5 M=30 | stock=138.89us | opt= 73.91us (1.88x) | 40L_save=+2.60ms | abs=4.9e-04 l2_rel=1.9e-03 lse=1.4e-06
+  bs=6 M=36 | stock=154.39us | opt=122.27us (1.26x) | 40L_save=+1.28ms | abs=4.9e-04 l2_rel=2.2e-03 lse=9.5e-07
+  bs=8 M=48 | stock=135.02us | opt=124.68us (1.08x) | 40L_save=+0.41ms | abs=0.0e+00 l2_rel=0.0e+00 lse=0.0e+00
+
+--- 1B. Shared Broadcast s_q=6 (stride_indices_s_q == 0, Sq3_ParPipe zero-union) ---
+  bs=1 M= 6 | stock= 38.90us | sq6_0u= 31.91us (1.22x) | 40L_save=+0.28ms | abs=0.0e+00 lse=0.0e+00
+  bs=2 M=12 | stock= 75.95us | sq6_0u= 51.60us (1.47x) | 40L_save=+0.97ms | abs=4.9e-04 lse=9.5e-07
+  bs=4 M=24 | stock=102.58us | sq6_0u= 75.22us (1.36x) | 40L_save=+1.09ms | abs=4.9e-04 lse=9.5e-07
+  bs=5 M=30 | stock=138.22us | sq6_0u= 74.27us (1.86x) | 40L_save=+2.56ms | abs=4.9e-04 lse=9.5e-07
+  bs=6 M=36 | stock=154.80us | sq6_0u=108.29us (1.43x) | 40L_save=+1.86ms | abs=4.9e-04 lse=9.5e-07
+  bs=8 M=48 | stock=135.13us | sq6_0u=111.34us (1.21x) | 40L_save=+0.95ms | abs=4.9e-04 lse=9.5e-07
+
+--- 1C. FlashMLA Adversarial Parity (disjoint, duplicates, partial, empty, sink=None) ---
+  adversarial [finite_sink]: abs=4.9e-04 lse=9.5e-07 empty_zero=True PASS
+  adversarial [sink_None  ]: abs=4.9e-04 lse=9.5e-07 empty_zero=True PASS
+
+========================================================================================
+TRACK 2A: FP4 INDEXER (paged_mqa_logits_fp4, H=32, 128K, s_q=6 R6_REG, 500 replays)
+========================================================================================
+
+--- 2A. Realistic Mixed FP8 Scales (H=32, ctx=131072) ---
+  bs=1 M= 6 | stock=131.08us | R6_REG= 73.63us (1.78x) | 8L_save=+0.46ms | abs=0.0e+00 bit_exact=True
+  bs=2 M=12 | stock=233.58us | R6_REG=124.36us (1.88x) | 8L_save=+0.87ms | abs=0.0e+00 bit_exact=True
+  bs=4 M=24 | stock=436.04us | R6_REG=219.35us (1.99x) | 8L_save=+1.73ms | abs=0.0e+00 bit_exact=True
+  bs=5 M=30 | stock=535.59us | R6_REG=273.36us (1.96x) | 8L_save=+2.10ms | abs=0.0e+00 bit_exact=True
+  bs=6 M=36 | stock=570.09us | R6_REG=322.25us (1.77x) | 8L_save=+1.98ms | abs=0.0e+00 bit_exact=True
+  bs=8 M=48 | stock=802.52us | R6_REG=408.83us (1.96x) | 8L_save=+3.15ms | abs=0.0e+00 bit_exact=True
+
+--- 2A. Common K Scales (0-offset) (H=32, ctx=131072) ---
+  bs=1 M= 6 | stock=122.03us | R6_REG= 68.36us (1.78x) | 8L_save=+0.43ms | abs=0.0e+00 bit_exact=True
+  bs=2 M=12 | stock=214.53us | R6_REG=114.84us (1.87x) | 8L_save=+0.80ms | abs=0.0e+00 bit_exact=True
+  bs=4 M=24 | stock=397.80us | R6_REG=201.14us (1.98x) | 8L_save=+1.57ms | abs=0.0e+00 bit_exact=True
+  bs=5 M=30 | stock=487.51us | R6_REG=250.29us (1.95x) | 8L_save=+1.90ms | abs=0.0e+00 bit_exact=True
+  bs=6 M=36 | stock=518.68us | R6_REG=293.48us (1.77x) | 8L_save=+1.80ms | abs=0.0e+00 bit_exact=True
+  bs=8 M=48 | stock=732.95us | R6_REG=370.70us (1.98x) | 8L_save=+2.90ms | abs=0.0e+00 bit_exact=True
+
+--- 2A. Adversarial Parity (BF16 fallback, subnormals, NaN/Inf, grid path, H=16) ---
+  adversarial [edge_finite_BF16_H32  ]: persistent_exact=True grid_exact=True PASS
+  adversarial [edge_nan_inf_H32      ]: persistent_exact=True grid_exact=True PASS
+  adversarial [realistic_H16         ]: persistent_exact=True grid_exact=True PASS
+
+========================================================================================
+TRACK 2B: MULTI-CTA VECTORIZED TOP-512 + FUSED NATIVE OUTPUT (128K, s_q=6, 500 replays)
+========================================================================================
+
+--- 2B. Adversarial Bit-Exact Parity ---
+  select_topk [mixed_adversarial_128K    ]: bit_exact=True PASS
+  select_topk [short_boundary_rows       ]: bit_exact=True PASS
+  select_topk [unaligned_stride_10001    ]: bit_exact=True PASS
+  select_topk [global_valid_lengths_None ]: bit_exact=True PASS
+  topk_transform_512 (physical pages):     set_exact=True PASS
+  select_indexpool_groups (Top-511):       bit_exact=True PASS
+
+--- 2B. HIP Graph Benchmark: Realistic FP4 ReLU+peaks (ctx=131072) ---
+  bs=1 M= 6 | select_topk: 403.21 -> 45.57us ( 8.85x, +2.86ms/8L) | ragged_v2: 372.70 -> 39.93us (9.33x) | exact=True
+  bs=2 M=12 | select_topk: 439.26 -> 55.98us ( 7.85x, +3.07ms/8L) | ragged_v2: 380.81 -> 48.86us (7.79x) | exact=True
+  bs=4 M=24 | select_topk: 492.12 -> 67.41us ( 7.30x, +3.40ms/8L) | ragged_v2: 431.14 -> 59.68us (7.22x) | exact=True
+  bs=5 M=30 | select_topk: 501.77 -> 73.37us ( 6.84x, +3.43ms/8L) | ragged_v2: 431.41 -> 64.83us (6.65x) | exact=True
+  bs=6 M=36 | select_topk: 527.99 -> 84.89us ( 6.22x, +3.54ms/8L) | ragged_v2: 452.37 -> 73.59us (6.15x) | exact=True
+  bs=8 M=48 | select_topk: 552.95 -> 86.84us ( 6.37x, +3.73ms/8L) | ragged_v2: 484.81 -> 78.21us (6.20x) | exact=True
+
+--- 2B. HIP Graph Benchmark: Gaussian N(0,1) (ctx=131072) ---
+  bs=1 M= 6 | select_topk: 286.87 -> 40.47us ( 7.09x, +1.97ms/8L) | ragged_v2: 270.73 -> 34.26us (7.90x) | exact=True
+  bs=2 M=12 | select_topk: 317.41 -> 51.13us ( 6.21x, +2.13ms/8L) | ragged_v2: 278.82 -> 44.01us (6.34x) | exact=True
+  bs=4 M=24 | select_topk: 340.47 -> 64.14us ( 5.31x, +2.21ms/8L) | ragged_v2: 300.73 -> 55.17us (5.45x) | exact=True
+  bs=5 M=30 | select_topk: 350.45 -> 66.50us ( 5.27x, +2.27ms/8L) | ragged_v2: 302.55 -> 57.94us (5.22x) | exact=True
+  bs=6 M=36 | select_topk: 368.98 -> 70.55us ( 5.23x, +2.39ms/8L) | ragged_v2: 322.02 -> 60.85us (5.29x) | exact=True
+  bs=8 M=48 | select_topk: 385.09 -> 85.75us ( 4.49x, +2.39ms/8L) | ragged_v2: 326.54 -> 74.90us (4.36x) | exact=True
+
+================================================================================================
+END-TO-END PROJECTED LAYER-SCALED SAVINGS (40L FlashMLA + 8L FP4 Indexer + 8L Top-512)
+================================================================================================
+  bs (M) |      FlashMLA 40L (ms) |      FP4 Idx 8L (ms) |       Top512 8L (ms) |   Total Save
+------------------------------------------------------------------------------------------------
+ 1 ( 6) |  1.58 ->  1.27 (1.24x) | 1.05 -> 0.59 (1.78x) | 3.23 -> 0.36 (8.85x) | - 3.63 ms (2.63x)
+ 2 (12) |  3.05 ->  2.08 (1.47x) | 1.87 -> 0.99 (1.88x) | 3.51 -> 0.45 (7.85x) | - 4.91 ms (2.39x)
+ 4 (24) |  4.07 ->  2.89 (1.41x) | 3.49 -> 1.75 (1.99x) | 3.94 -> 0.54 (7.30x) | - 6.31 ms (2.22x)
+ 5 (30) |  5.56 ->  2.96 (1.88x) | 4.28 -> 2.19 (1.96x) | 4.01 -> 0.59 (6.84x) | - 8.12 ms (2.42x)
+ 6 (36) |  6.18 ->  4.89 (1.26x) | 4.56 -> 2.58 (1.77x) | 4.22 -> 0.68 (6.22x) | - 6.81 ms (1.84x)
+ 8 (48) |  5.40 ->  4.99 (1.08x) | 6.42 -> 3.27 (1.96x) | 4.42 -> 0.69 (6.37x) | - 7.29 ms (1.81x)
+
+ALL TRA-112-v3 PARITY & HIP GRAPH CHECKS PASSED!

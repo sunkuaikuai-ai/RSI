@@ -1,0 +1,73 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/csrc/inverse_rope.cu b/adapter_extension/src/hcu_vllm_das/csrc/inverse_rope.cu
+index ebbc394..208b9ba 100644
+--- a/adapter_extension/src/hcu_vllm_das/csrc/inverse_rope.cu
++++ b/adapter_extension/src/hcu_vllm_das/csrc/inverse_rope.cu
+@@ -13,6 +13,8 @@
+  */
+ 
+ #include <cstdint>
++#include <cstdlib>
++#include <cstring>
+ #include <cmath>
+ #include <cassert>
+ #include <limits>
+@@ -98,6 +100,36 @@ __global__ __launch_bounds__(kBlockSize, 16) void deepseek_v4_inv_rope_kernel(
+   base[lane_id * 2 + 1] = float_to_bf16_rne(out_odd);
+ }
+ 
++// One block per token. Each 32-lane group keeps its cos/sin values in
++// registers across heads; all groups read the same 256-byte cache row.
++constexpr int kHeadsPerTile = 8;
++constexpr int kTileThreads = kHeadsPerTile * kHalfRope;
++
++template <typename PosT, bool FuseCosine>
++__global__ __launch_bounds__(kTileThreads) void deepseek_v4_inv_rope_token_tiled_kernel(
++    uint16_t* __restrict__ rope, const PosT* __restrict__ positions,
++    const float* __restrict__ cache, int64_t token_stride, int64_t head_stride,
++    int64_t cache_stride, int num_heads, int64_t max_position) {
++  int const token = blockIdx.x;
++  int const lane = threadIdx.x % kHalfRope;
++  int64_t const pos = positions[token];
++  assert(pos >= 0 && pos < max_position);
++  float const* row = cache + pos * cache_stride;
++  float const c = row[lane];
++  float const s = row[kHalfRope + lane];
++  uint16_t* token_base = rope + token * token_stride;
++  for (int head = threadIdx.x / kHalfRope; head < num_heads; head += kHeadsPerTile) {
++    uint32_t* pair = reinterpret_cast<uint32_t*>(token_base + head * head_stride) + lane;
++    uint32_t const bits = *pair;
++    float const even = bf16_to_float(static_cast<uint16_t>(bits));
++    float const odd = bf16_to_float(static_cast<uint16_t>(bits >> 16));
++    float const out_even = FuseCosine ? fmaf(even, c, odd * s) : even * c + odd * s;
++    float const out_odd = FuseCosine ? fmaf(odd, c, -(even * s)) : odd * c - even * s;
++    *pair = static_cast<uint32_t>(float_to_bf16_rne(out_even)) |
++            (static_cast<uint32_t>(float_to_bf16_rne(out_odd)) << 16);
++  }
++}
++
+ template <typename PosT, bool FuseCosine>
+ void launch_deepseek_v4_inv_rope(torch::Tensor& rope,
+                                  torch::Tensor const& positions,
+@@ -112,6 +144,22 @@ void launch_deepseek_v4_inv_rope(torch::Tensor& rope,
+       (total_warps + kWarpsPerBlock - 1) / kWarpsPerBlock;
+   auto stream = at::cuda::getCurrentCUDAStream();
+ 
++  // Very short inputs need parallelism across heads. Odd pitches or an
++  // offset view can leave BF16 pairs only two-byte aligned.
++  const char* tiled = std::getenv("HCU_INV_ROPE_TOKEN_TILED");
++  if (num_tokens >= 128 && num_heads >= kHeadsPerTile &&
++      (reinterpret_cast<uintptr_t>(rope.data_ptr()) % alignof(uint32_t) == 0) &&
++      rope.stride(0) % 2 == 0 && rope.stride(1) % 2 == 0 &&
++      (tiled == nullptr || std::strcmp(tiled, "0") != 0)) {
++    deepseek_v4_inv_rope_token_tiled_kernel<PosT, FuseCosine>
++        <<<num_tokens, kTileThreads, 0, stream>>>(
++            static_cast<uint16_t*>(rope.data_ptr()), positions.data_ptr<PosT>(),
++            cos_sin_cache.data_ptr<float>(), rope.stride(0), rope.stride(1),
++            cos_sin_cache.stride(0), num_heads, cos_sin_cache.size(0));
++    C10_CUDA_KERNEL_LAUNCH_CHECK();
++    return;
++  }
++
+   deepseek_v4_inv_rope_kernel<PosT, FuseCosine><<<num_blocks, kBlockSize, 0, stream>>>(
+       rope.data_ptr(), positions.data_ptr<PosT>(),
+       cos_sin_cache.data_ptr<float>(), rope.stride(0), rope.stride(1),

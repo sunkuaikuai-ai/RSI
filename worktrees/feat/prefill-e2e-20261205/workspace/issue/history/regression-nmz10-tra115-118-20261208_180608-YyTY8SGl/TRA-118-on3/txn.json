@@ -1,0 +1,2300 @@
+{
+  "ok": true,
+  "outcome": "committed",
+  "txn": "txn-f2d0cda8",
+  "receipt": {
+    "schema": "rsipod-receipt/proposed-v1",
+    "kind": "txn",
+    "id": "txn-f2d0cda8",
+    "interface_version": "0",
+    "engine": {
+      "name": "vllm",
+      "version": "0.33.0",
+      "commit": null
+    },
+    "base_hash": "6d932a2d6d168f01",
+    "patch_hash": "e6f4f9b2a89a3958",
+    "plan": {
+      "targets": {
+        "hcu_vllm_das.pcp_async_comm": "auto",
+        "hcu_vllm_das.dsa_cache_layer_split": "auto"
+      },
+      "predicted_resources": [],
+      "recipes": [],
+      "certainty": null,
+      "accept": [],
+      "undo_resets": []
+    },
+    "actual_recipes": [
+      "R0 swap"
+    ],
+    "participants": {
+      "workers": {
+        "prepare": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": {
+                  "changed": true,
+                  "base_hash": "e1c2b46ac65cb67b",
+                  "new_hash": "cc5d202f77a179bc",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": {
+                  "changed": true,
+                  "base_hash": "eb2da6c2f906c256",
+                  "new_hash": "ee1b8353231a21c3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": {
+                  "changed": true,
+                  "base_hash": "5508a40990a2b736",
+                  "new_hash": "edab0a0353d96b92",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000252,
+                  "targets_s": 0.0002,
+                  "analyze_s": 0.012481,
+                  "line_map_aliases": [
+                    [
+                      "layer_split_async_bcast_enabled",
+                      74,
+                      73
+                    ],
+                    [
+                      "is_stream_capturing",
+                      79,
+                      78
+                    ],
+                    [
+                      "_record_stream",
+                      87,
+                      86
+                    ],
+                    [
+                      "_resolve_backend",
+                      92,
+                      91
+                    ],
+                    [
+                      "resolve_global_rank",
+                      102,
+                      101
+                    ],
+                    [
+                      "get_async_comm_channel",
+                      112,
+                      111
+                    ],
+                    [
+                      "get_async_comm_channel.<locals>.<genexpr>",
+                      132,
+                      131
+                    ],
+                    [
+                      "initialize_async_kv_gather",
+                      170,
+                      169
+                    ],
+                    [
+                      "reset_async_comm_cache",
+                      234,
+                      224
+                    ]
+                  ],
+                  "parse_s": 0.002845,
+                  "compile_s": 0.002722,
+                  "parse_compile_s": 0.005567,
+                  "suspended": false,
+                  "live_frames_s": 0.000133,
+                  "compare_s": 0.004963,
+                  "stage_s": 0.013108
+                },
+                "hcu_vllm_das.dsa_cache_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000229,
+                  "targets_s": 0.001458,
+                  "analyze_s": 0.051871,
+                  "parse_s": 0.008366,
+                  "compile_s": 0.009989,
+                  "parse_compile_s": 0.018355,
+                  "suspended": false,
+                  "live_frames_s": 0.000107,
+                  "compare_s": 0.02424,
+                  "stage_s": 0.058024
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "layer_split_async_bcast_enabled",
+                    74
+                  ]
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split": [
+                  [
+                    "wait_async_broadcast",
+                    190
+                  ],
+                  [
+                    "schedule_async_broadcast",
+                    574
+                  ]
+                ]
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "prepare_s": 0.07145,
+              "pid": 20054,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": {
+                  "changed": true,
+                  "base_hash": "e1c2b46ac65cb67b",
+                  "new_hash": "cc5d202f77a179bc",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": {
+                  "changed": true,
+                  "base_hash": "eb2da6c2f906c256",
+                  "new_hash": "ee1b8353231a21c3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": {
+                  "changed": true,
+                  "base_hash": "5508a40990a2b736",
+                  "new_hash": "edab0a0353d96b92",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000257,
+                  "targets_s": 0.000205,
+                  "analyze_s": 0.012551,
+                  "line_map_aliases": [
+                    [
+                      "layer_split_async_bcast_enabled",
+                      74,
+                      73
+                    ],
+                    [
+                      "is_stream_capturing",
+                      79,
+                      78
+                    ],
+                    [
+                      "_record_stream",
+                      87,
+                      86
+                    ],
+                    [
+                      "_resolve_backend",
+                      92,
+                      91
+                    ],
+                    [
+                      "resolve_global_rank",
+                      102,
+                      101
+                    ],
+                    [
+                      "get_async_comm_channel",
+                      112,
+                      111
+                    ],
+                    [
+                      "get_async_comm_channel.<locals>.<genexpr>",
+                      132,
+                      131
+                    ],
+                    [
+                      "initialize_async_kv_gather",
+                      170,
+                      169
+                    ],
+                    [
+                      "reset_async_comm_cache",
+                      234,
+                      224
+                    ]
+                  ],
+                  "parse_s": 0.002807,
+                  "compile_s": 0.0028,
+                  "parse_compile_s": 0.005607,
+                  "suspended": false,
+                  "live_frames_s": 0.000163,
+                  "compare_s": 0.005013,
+                  "stage_s": 0.013189
+                },
+                "hcu_vllm_das.dsa_cache_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000253,
+                  "targets_s": 0.001491,
+                  "analyze_s": 0.048527,
+                  "parse_s": 0.008523,
+                  "compile_s": 0.009959,
+                  "parse_compile_s": 0.018482,
+                  "suspended": false,
+                  "live_frames_s": 0.000143,
+                  "compare_s": 0.02103,
+                  "stage_s": 0.054672
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "layer_split_async_bcast_enabled",
+                    74
+                  ]
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split": [
+                  [
+                    "wait_async_broadcast",
+                    190
+                  ],
+                  [
+                    "schedule_async_broadcast",
+                    574
+                  ]
+                ]
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "prepare_s": 0.068216,
+              "pid": 20052,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 7e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": {
+                  "changed": true,
+                  "base_hash": "e1c2b46ac65cb67b",
+                  "new_hash": "cc5d202f77a179bc",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": {
+                  "changed": true,
+                  "base_hash": "eb2da6c2f906c256",
+                  "new_hash": "ee1b8353231a21c3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": {
+                  "changed": true,
+                  "base_hash": "5508a40990a2b736",
+                  "new_hash": "edab0a0353d96b92",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000277,
+                  "targets_s": 0.000217,
+                  "analyze_s": 0.013545,
+                  "line_map_aliases": [
+                    [
+                      "layer_split_async_bcast_enabled",
+                      74,
+                      73
+                    ],
+                    [
+                      "is_stream_capturing",
+                      79,
+                      78
+                    ],
+                    [
+                      "_record_stream",
+                      87,
+                      86
+                    ],
+                    [
+                      "_resolve_backend",
+                      92,
+                      91
+                    ],
+                    [
+                      "resolve_global_rank",
+                      102,
+                      101
+                    ],
+                    [
+                      "get_async_comm_channel",
+                      112,
+                      111
+                    ],
+                    [
+                      "get_async_comm_channel.<locals>.<genexpr>",
+                      132,
+                      131
+                    ],
+                    [
+                      "initialize_async_kv_gather",
+                      170,
+                      169
+                    ],
+                    [
+                      "reset_async_comm_cache",
+                      234,
+                      224
+                    ]
+                  ],
+                  "parse_s": 0.003551,
+                  "compile_s": 0.002755,
+                  "parse_compile_s": 0.006306,
+                  "suspended": false,
+                  "live_frames_s": 0.000173,
+                  "compare_s": 0.005064,
+                  "stage_s": 0.014292
+                },
+                "hcu_vllm_das.dsa_cache_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000259,
+                  "targets_s": 0.001487,
+                  "analyze_s": 0.049231,
+                  "parse_s": 0.00884,
+                  "compile_s": 0.010072,
+                  "parse_compile_s": 0.018912,
+                  "suspended": false,
+                  "live_frames_s": 0.000147,
+                  "compare_s": 0.020977,
+                  "stage_s": 0.053408
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "layer_split_async_bcast_enabled",
+                    74
+                  ]
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split": [
+                  [
+                    "wait_async_broadcast",
+                    190
+                  ],
+                  [
+                    "schedule_async_broadcast",
+                    574
+                  ]
+                ]
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "prepare_s": 0.06808,
+              "pid": 20051,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 8e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": {
+                  "changed": true,
+                  "base_hash": "e1c2b46ac65cb67b",
+                  "new_hash": "cc5d202f77a179bc",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": {
+                  "changed": true,
+                  "base_hash": "eb2da6c2f906c256",
+                  "new_hash": "ee1b8353231a21c3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": {
+                  "changed": true,
+                  "base_hash": "5508a40990a2b736",
+                  "new_hash": "edab0a0353d96b92",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000252,
+                  "targets_s": 0.000191,
+                  "analyze_s": 0.012161,
+                  "line_map_aliases": [
+                    [
+                      "layer_split_async_bcast_enabled",
+                      74,
+                      73
+                    ],
+                    [
+                      "is_stream_capturing",
+                      79,
+                      78
+                    ],
+                    [
+                      "_record_stream",
+                      87,
+                      86
+                    ],
+                    [
+                      "_resolve_backend",
+                      92,
+                      91
+                    ],
+                    [
+                      "resolve_global_rank",
+                      102,
+                      101
+                    ],
+                    [
+                      "get_async_comm_channel",
+                      112,
+                      111
+                    ],
+                    [
+                      "get_async_comm_channel.<locals>.<genexpr>",
+                      132,
+                      131
+                    ],
+                    [
+                      "initialize_async_kv_gather",
+                      170,
+                      169
+                    ],
+                    [
+                      "reset_async_comm_cache",
+                      234,
+                      224
+                    ]
+                  ],
+                  "parse_s": 0.002623,
+                  "compile_s": 0.002679,
+                  "parse_compile_s": 0.005302,
+                  "suspended": false,
+                  "live_frames_s": 0.000168,
+                  "compare_s": 0.004966,
+                  "stage_s": 0.012795
+                },
+                "hcu_vllm_das.dsa_cache_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000226,
+                  "targets_s": 0.001469,
+                  "analyze_s": 0.048394,
+                  "parse_s": 0.008226,
+                  "compile_s": 0.010128,
+                  "parse_compile_s": 0.018354,
+                  "suspended": false,
+                  "live_frames_s": 0.000111,
+                  "compare_s": 0.020936,
+                  "stage_s": 0.053244
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "layer_split_async_bcast_enabled",
+                    74
+                  ]
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split": [
+                  [
+                    "wait_async_broadcast",
+                    190
+                  ],
+                  [
+                    "schedule_async_broadcast",
+                    574
+                  ]
+                ]
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "prepare_s": 0.066379,
+              "pid": 20050,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 4e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": {
+                  "changed": true,
+                  "base_hash": "e1c2b46ac65cb67b",
+                  "new_hash": "cc5d202f77a179bc",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": {
+                  "changed": true,
+                  "base_hash": "eb2da6c2f906c256",
+                  "new_hash": "ee1b8353231a21c3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": {
+                  "changed": true,
+                  "base_hash": "5508a40990a2b736",
+                  "new_hash": "edab0a0353d96b92",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000254,
+                  "targets_s": 0.00022,
+                  "analyze_s": 0.012103,
+                  "line_map_aliases": [
+                    [
+                      "layer_split_async_bcast_enabled",
+                      74,
+                      73
+                    ],
+                    [
+                      "is_stream_capturing",
+                      79,
+                      78
+                    ],
+                    [
+                      "_record_stream",
+                      87,
+                      86
+                    ],
+                    [
+                      "_resolve_backend",
+                      92,
+                      91
+                    ],
+                    [
+                      "resolve_global_rank",
+                      102,
+                      101
+                    ],
+                    [
+                      "get_async_comm_channel",
+                      112,
+                      111
+                    ],
+                    [
+                      "get_async_comm_channel.<locals>.<genexpr>",
+                      132,
+                      131
+                    ],
+                    [
+                      "initialize_async_kv_gather",
+                      170,
+                      169
+                    ],
+                    [
+                      "reset_async_comm_cache",
+                      234,
+                      224
+                    ]
+                  ],
+                  "parse_s": 0.002575,
+                  "compile_s": 0.00268,
+                  "parse_compile_s": 0.005255,
+                  "suspended": false,
+                  "live_frames_s": 0.000165,
+                  "compare_s": 0.0049,
+                  "stage_s": 0.012732
+                },
+                "hcu_vllm_das.dsa_cache_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000261,
+                  "targets_s": 0.001441,
+                  "analyze_s": 0.048758,
+                  "parse_s": 0.010008,
+                  "compile_s": 0.009743,
+                  "parse_compile_s": 0.019751,
+                  "suspended": false,
+                  "live_frames_s": 0.000126,
+                  "compare_s": 0.02081,
+                  "stage_s": 0.053964
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "layer_split_async_bcast_enabled",
+                    74
+                  ]
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split": [
+                  [
+                    "wait_async_broadcast",
+                    190
+                  ],
+                  [
+                    "schedule_async_broadcast",
+                    574
+                  ]
+                ]
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "prepare_s": 0.067037,
+              "pid": 20053,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 3e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": {
+                  "changed": true,
+                  "base_hash": "e1c2b46ac65cb67b",
+                  "new_hash": "cc5d202f77a179bc",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": {
+                  "changed": true,
+                  "base_hash": "eb2da6c2f906c256",
+                  "new_hash": "ee1b8353231a21c3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": {
+                  "changed": true,
+                  "base_hash": "5508a40990a2b736",
+                  "new_hash": "edab0a0353d96b92",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000253,
+                  "targets_s": 0.000234,
+                  "analyze_s": 0.012701,
+                  "line_map_aliases": [
+                    [
+                      "layer_split_async_bcast_enabled",
+                      74,
+                      73
+                    ],
+                    [
+                      "is_stream_capturing",
+                      79,
+                      78
+                    ],
+                    [
+                      "_record_stream",
+                      87,
+                      86
+                    ],
+                    [
+                      "_resolve_backend",
+                      92,
+                      91
+                    ],
+                    [
+                      "resolve_global_rank",
+                      102,
+                      101
+                    ],
+                    [
+                      "get_async_comm_channel",
+                      112,
+                      111
+                    ],
+                    [
+                      "get_async_comm_channel.<locals>.<genexpr>",
+                      132,
+                      131
+                    ],
+                    [
+                      "initialize_async_kv_gather",
+                      170,
+                      169
+                    ],
+                    [
+                      "reset_async_comm_cache",
+                      234,
+                      224
+                    ]
+                  ],
+                  "parse_s": 0.002854,
+                  "compile_s": 0.002821,
+                  "parse_compile_s": 0.005675,
+                  "suspended": false,
+                  "live_frames_s": 0.000162,
+                  "compare_s": 0.005017,
+                  "stage_s": 0.013338
+                },
+                "hcu_vllm_das.dsa_cache_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000234,
+                  "targets_s": 0.001496,
+                  "analyze_s": 0.051752,
+                  "parse_s": 0.008489,
+                  "compile_s": 0.009978,
+                  "parse_compile_s": 0.018467,
+                  "suspended": false,
+                  "live_frames_s": 0.000145,
+                  "compare_s": 0.024031,
+                  "stage_s": 0.057743
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "layer_split_async_bcast_enabled",
+                    74
+                  ]
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split": [
+                  [
+                    "wait_async_broadcast",
+                    190
+                  ],
+                  [
+                    "schedule_async_broadcast",
+                    574
+                  ]
+                ]
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "prepare_s": 0.071444,
+              "pid": 20055,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 3e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": {
+                  "changed": true,
+                  "base_hash": "e1c2b46ac65cb67b",
+                  "new_hash": "cc5d202f77a179bc",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": {
+                  "changed": true,
+                  "base_hash": "eb2da6c2f906c256",
+                  "new_hash": "ee1b8353231a21c3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": {
+                  "changed": true,
+                  "base_hash": "5508a40990a2b736",
+                  "new_hash": "edab0a0353d96b92",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000261,
+                  "targets_s": 0.0002,
+                  "analyze_s": 0.012626,
+                  "line_map_aliases": [
+                    [
+                      "layer_split_async_bcast_enabled",
+                      74,
+                      73
+                    ],
+                    [
+                      "is_stream_capturing",
+                      79,
+                      78
+                    ],
+                    [
+                      "_record_stream",
+                      87,
+                      86
+                    ],
+                    [
+                      "_resolve_backend",
+                      92,
+                      91
+                    ],
+                    [
+                      "resolve_global_rank",
+                      102,
+                      101
+                    ],
+                    [
+                      "get_async_comm_channel",
+                      112,
+                      111
+                    ],
+                    [
+                      "get_async_comm_channel.<locals>.<genexpr>",
+                      132,
+                      131
+                    ],
+                    [
+                      "initialize_async_kv_gather",
+                      170,
+                      169
+                    ],
+                    [
+                      "reset_async_comm_cache",
+                      234,
+                      224
+                    ]
+                  ],
+                  "parse_s": 0.002749,
+                  "compile_s": 0.002784,
+                  "parse_compile_s": 0.005533,
+                  "suspended": false,
+                  "live_frames_s": 0.000157,
+                  "compare_s": 0.005106,
+                  "stage_s": 0.013262
+                },
+                "hcu_vllm_das.dsa_cache_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000245,
+                  "targets_s": 0.001481,
+                  "analyze_s": 0.049406,
+                  "parse_s": 0.008351,
+                  "compile_s": 0.010101,
+                  "parse_compile_s": 0.018452,
+                  "suspended": false,
+                  "live_frames_s": 0.000117,
+                  "compare_s": 0.021553,
+                  "stage_s": 0.055361
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "layer_split_async_bcast_enabled",
+                    74
+                  ]
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split": [
+                  [
+                    "wait_async_broadcast",
+                    190
+                  ],
+                  [
+                    "schedule_async_broadcast",
+                    574
+                  ]
+                ]
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "prepare_s": 0.06898,
+              "pid": 20057,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 3e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": {
+                  "changed": true,
+                  "base_hash": "e1c2b46ac65cb67b",
+                  "new_hash": "cc5d202f77a179bc",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": {
+                  "changed": true,
+                  "base_hash": "eb2da6c2f906c256",
+                  "new_hash": "ee1b8353231a21c3",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": {
+                  "changed": true,
+                  "base_hash": "5508a40990a2b736",
+                  "new_hash": "edab0a0353d96b92",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.pcp_async_comm": {
+                  "scan": "namespace",
+                  "locate_s": 0.000266,
+                  "targets_s": 0.000201,
+                  "analyze_s": 0.012333,
+                  "line_map_aliases": [
+                    [
+                      "layer_split_async_bcast_enabled",
+                      74,
+                      73
+                    ],
+                    [
+                      "is_stream_capturing",
+                      79,
+                      78
+                    ],
+                    [
+                      "_record_stream",
+                      87,
+                      86
+                    ],
+                    [
+                      "_resolve_backend",
+                      92,
+                      91
+                    ],
+                    [
+                      "resolve_global_rank",
+                      102,
+                      101
+                    ],
+                    [
+                      "get_async_comm_channel",
+                      112,
+                      111
+                    ],
+                    [
+                      "get_async_comm_channel.<locals>.<genexpr>",
+                      132,
+                      131
+                    ],
+                    [
+                      "initialize_async_kv_gather",
+                      170,
+                      169
+                    ],
+                    [
+                      "reset_async_comm_cache",
+                      234,
+                      224
+                    ]
+                  ],
+                  "parse_s": 0.002813,
+                  "compile_s": 0.002709,
+                  "parse_compile_s": 0.005522,
+                  "suspended": false,
+                  "live_frames_s": 0.000162,
+                  "compare_s": 0.004886,
+                  "stage_s": 0.012984
+                },
+                "hcu_vllm_das.dsa_cache_layer_split": {
+                  "scan": "namespace",
+                  "locate_s": 0.000237,
+                  "targets_s": 0.001442,
+                  "analyze_s": 0.048291,
+                  "parse_s": 0.008416,
+                  "compile_s": 0.009834,
+                  "parse_compile_s": 0.01825,
+                  "suspended": false,
+                  "live_frames_s": 0.000122,
+                  "compare_s": 0.021039,
+                  "stage_s": 0.053863
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.pcp_async_comm": [
+                  [
+                    "layer_split_async_bcast_enabled",
+                    74
+                  ]
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split": [
+                  [
+                    "wait_async_broadcast",
+                    190
+                  ],
+                  [
+                    "schedule_async_broadcast",
+                    574
+                  ]
+                ]
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "prepare_s": 0.067207,
+              "pid": 20056,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 4e-06
+            }
+          ],
+          "findings": []
+        },
+        "validate": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20054,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000415
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20052,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000342
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20051,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000394
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20050,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000334
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20053,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000327
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20055,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.00039
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20057,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000327
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 3,
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20056,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.00033
+            }
+          ],
+          "findings": []
+        },
+        "commit": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 11,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74"
+                },
+                {
+                  "kind": "code",
+                  "target": "layer_split_async_bcast_enabled",
+                  "name": "layer_split_async_bcast_enabled"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574"
+                },
+                {
+                  "kind": "code",
+                  "target": "wait_async_broadcast",
+                  "name": "wait_async_broadcast"
+                },
+                {
+                  "kind": "code",
+                  "target": "schedule_async_broadcast",
+                  "name": "schedule_async_broadcast"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000608,
+                "cells_s": 3.3e-05,
+                "commit_s": 0.000641,
+                "committed_mono": 7109753.841230106
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20054,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.00076
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 11,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74"
+                },
+                {
+                  "kind": "code",
+                  "target": "layer_split_async_bcast_enabled",
+                  "name": "layer_split_async_bcast_enabled"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574"
+                },
+                {
+                  "kind": "code",
+                  "target": "wait_async_broadcast",
+                  "name": "wait_async_broadcast"
+                },
+                {
+                  "kind": "code",
+                  "target": "schedule_async_broadcast",
+                  "name": "schedule_async_broadcast"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000443,
+                "cells_s": 2.8e-05,
+                "commit_s": 0.000471,
+                "committed_mono": 7109753.841051151
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20052,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000568
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 11,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74"
+                },
+                {
+                  "kind": "code",
+                  "target": "layer_split_async_bcast_enabled",
+                  "name": "layer_split_async_bcast_enabled"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574"
+                },
+                {
+                  "kind": "code",
+                  "target": "wait_async_broadcast",
+                  "name": "wait_async_broadcast"
+                },
+                {
+                  "kind": "code",
+                  "target": "schedule_async_broadcast",
+                  "name": "schedule_async_broadcast"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000581,
+                "cells_s": 3.1e-05,
+                "commit_s": 0.000612,
+                "committed_mono": 7109753.841208412
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20051,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.00073
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 11,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74"
+                },
+                {
+                  "kind": "code",
+                  "target": "layer_split_async_bcast_enabled",
+                  "name": "layer_split_async_bcast_enabled"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574"
+                },
+                {
+                  "kind": "code",
+                  "target": "wait_async_broadcast",
+                  "name": "wait_async_broadcast"
+                },
+                {
+                  "kind": "code",
+                  "target": "schedule_async_broadcast",
+                  "name": "schedule_async_broadcast"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.00043,
+                "cells_s": 3.5e-05,
+                "commit_s": 0.000465,
+                "committed_mono": 7109753.841031282
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20050,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.00055
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 11,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74"
+                },
+                {
+                  "kind": "code",
+                  "target": "layer_split_async_bcast_enabled",
+                  "name": "layer_split_async_bcast_enabled"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574"
+                },
+                {
+                  "kind": "code",
+                  "target": "wait_async_broadcast",
+                  "name": "wait_async_broadcast"
+                },
+                {
+                  "kind": "code",
+                  "target": "schedule_async_broadcast",
+                  "name": "schedule_async_broadcast"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.000451,
+                "cells_s": 2.7e-05,
+                "commit_s": 0.000478,
+                "committed_mono": 7109753.841045112
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20053,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000563
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 11,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74"
+                },
+                {
+                  "kind": "code",
+                  "target": "layer_split_async_bcast_enabled",
+                  "name": "layer_split_async_bcast_enabled"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574"
+                },
+                {
+                  "kind": "code",
+                  "target": "wait_async_broadcast",
+                  "name": "wait_async_broadcast"
+                },
+                {
+                  "kind": "code",
+                  "target": "schedule_async_broadcast",
+                  "name": "schedule_async_broadcast"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.00059,
+                "cells_s": 3.1e-05,
+                "commit_s": 0.000621,
+                "committed_mono": 7109753.841206969
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20055,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000736
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 11,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74"
+                },
+                {
+                  "kind": "code",
+                  "target": "layer_split_async_bcast_enabled",
+                  "name": "layer_split_async_bcast_enabled"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574"
+                },
+                {
+                  "kind": "code",
+                  "target": "wait_async_broadcast",
+                  "name": "wait_async_broadcast"
+                },
+                {
+                  "kind": "code",
+                  "target": "schedule_async_broadcast",
+                  "name": "schedule_async_broadcast"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 3e-06,
+                "apply_s": 0.000424,
+                "cells_s": 3.1e-05,
+                "commit_s": 0.000455,
+                "committed_mono": 7109753.84101979
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20057,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000538
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 11,
+              "journal": [
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74"
+                },
+                {
+                  "kind": "code",
+                  "target": "layer_split_async_bcast_enabled",
+                  "name": "layer_split_async_bcast_enabled"
+                },
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574"
+                },
+                {
+                  "kind": "code",
+                  "target": "wait_async_broadcast",
+                  "name": "wait_async_broadcast"
+                },
+                {
+                  "kind": "code",
+                  "target": "schedule_async_broadcast",
+                  "name": "schedule_async_broadcast"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_enqueued"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_async_bcast_waited"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 2e-06,
+                "apply_s": 0.00044,
+                "cells_s": 2.8e-05,
+                "commit_s": 0.000468,
+                "committed_mono": 7109753.841036133
+              },
+              "txn": "txn-f2d0cda8",
+              "incarnation": 1,
+              "pid": 20056,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000558
+            }
+          ],
+          "findings": []
+        },
+        "proof": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+                  "cc5d202f77a179bc"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+                  "ee1b8353231a21c3"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+                  "edab0a0353d96b92"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "pid": 20054,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000104
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+                  "cc5d202f77a179bc"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+                  "ee1b8353231a21c3"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+                  "edab0a0353d96b92"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "pid": 20052,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000109
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+                  "cc5d202f77a179bc"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+                  "ee1b8353231a21c3"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+                  "edab0a0353d96b92"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "pid": 20051,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000122
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+                  "cc5d202f77a179bc"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+                  "ee1b8353231a21c3"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+                  "edab0a0353d96b92"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "pid": 20050,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 9.2e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+                  "cc5d202f77a179bc"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+                  "ee1b8353231a21c3"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+                  "edab0a0353d96b92"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "pid": 20053,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 9.3e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+                  "cc5d202f77a179bc"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+                  "ee1b8353231a21c3"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+                  "edab0a0353d96b92"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "pid": 20055,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000107
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+                  "cc5d202f77a179bc"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+                  "ee1b8353231a21c3"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+                  "edab0a0353d96b92"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "pid": 20057,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 9.1e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+                  "cc5d202f77a179bc"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+                  "ee1b8353231a21c3"
+                ],
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+                  "edab0a0353d96b92"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": 0,
+                "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": 0
+              },
+              "pid": 20056,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 9.9e-05
+            }
+          ],
+          "findings": [],
+          "hashes": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          }
+        }
+      },
+      "core": {
+        "prepare": {
+          "ok": true,
+          "findings": [],
+          "staged": {},
+          "abstain": true,
+          "note": "no module or cell for role core",
+          "pid": 19758,
+          "role": "core",
+          "side_s": 2.3e-05
+        },
+        "validate": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 19758,
+          "role": "core",
+          "side_s": 8.5e-05
+        },
+        "commit": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 19758,
+          "role": "core",
+          "side_s": 4.1e-05
+        },
+        "proof": {
+          "ok": true,
+          "findings": [],
+          "hashes": {},
+          "witness": {},
+          "abstain": true,
+          "pid": 19758,
+          "role": "core",
+          "side_s": 1e-05
+        }
+      }
+    },
+    "commit_hashes": {
+      "participants": {
+        "workers": {
+          "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+            "cc5d202f77a179bc"
+          ],
+          "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+            "ee1b8353231a21c3"
+          ],
+          "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+            "edab0a0353d96b92"
+          ]
+        },
+        "core": {}
+      },
+      "ranks": {
+        "workers": {
+          "0": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          },
+          "1": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          },
+          "2": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          },
+          "3": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          },
+          "4": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          },
+          "5": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          },
+          "6": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          },
+          "7": {
+            "hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74": [
+              "cc5d202f77a179bc"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190": [
+              "ee1b8353231a21c3"
+            ],
+            "hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574": [
+              "edab0a0353d96b92"
+            ]
+          }
+        }
+      },
+      "ranks_agree": {
+        "workers": true
+      },
+      "agree": true
+    },
+    "findings": [],
+    "decisions": {
+      "accepted": [],
+      "blocking": []
+    },
+    "outcome": "committed",
+    "timeline": {
+      "edit": 1796728370.435785,
+      "prepare_start": 1796728370.435819,
+      "prepared": 1796728370.5125496,
+      "gap_start": 1796728370.5125883,
+      "vote": 1796728370.5133142,
+      "committed": 1796728370.5151515,
+      "gap_end": 1796728370.5151541,
+      "txn_end": 1796728370.5151594
+    },
+    "timeline_mono": {
+      "edit": 0.0,
+      "prepare_start": 3.6e-05,
+      "prepared": 0.076766,
+      "gap_start": 0.076806,
+      "vote": 0.07753,
+      "committed": 0.079368,
+      "gap_end": 0.07937,
+      "txn_end": 0.079375
+    },
+    "edit_source": "run_start",
+    "edit_to_run_s": null,
+    "edit_to_commit_s": 0.079368,
+    "edit_to_rebuilt_s": null,
+    "rebuild": null,
+    "recapture_s": null,
+    "prepare_s": 0.07673,
+    "gap_s": 0.002564,
+    "baseline_restart_s": null,
+    "rollback": {
+      "status": "not_needed",
+      "participants": {},
+      "deadline_s": 30.0,
+      "missed_deadline": [],
+      "poisoned": false
+    }
+  },
+  "written": {
+    "ok": true,
+    "path": "/tmp/ifb-rsipod.U3GjVvf6/ctl/receipts.jsonl",
+    "line": "{\"actual_recipes\": [\"R0 swap\"], \"base_hash\": \"6d932a2d6d168f01\", \"baseline_restart_s\": null, \"commit_hashes\": {\"agree\": true, \"participants\": {\"core\": {}, \"workers\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}}, \"ranks\": {\"workers\": {\"0\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"1\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"2\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"3\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"4\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"5\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"6\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"7\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}}}, \"ranks_agree\": {\"workers\": true}}, \"decisions\": {\"accepted\": [], \"blocking\": []}, \"edit_source\": \"run_start\", \"edit_to_commit_s\": 0.079368, \"edit_to_rebuilt_s\": null, \"edit_to_run_s\": null, \"engine\": {\"commit\": null, \"name\": \"vllm\", \"version\": \"0.33.0\"}, \"findings\": [], \"gap_s\": 0.002564, \"id\": \"txn-f2d0cda8\", \"interface_version\": \"0\", \"kind\": \"txn\", \"outcome\": \"committed\", \"participants\": {\"core\": {\"commit\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 19758, \"role\": \"core\", \"side_s\": 4.1e-05}, \"prepare\": {\"abstain\": true, \"findings\": [], \"note\": \"no module or cell for role core\", \"ok\": true, \"pid\": 19758, \"role\": \"core\", \"side_s\": 2.3e-05, \"staged\": {}}, \"proof\": {\"abstain\": true, \"findings\": [], \"hashes\": {}, \"ok\": true, \"pid\": 19758, \"role\": \"core\", \"side_s\": 1e-05, \"witness\": {}}, \"validate\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 19758, \"role\": \"core\", \"side_s\": 8.5e-05}}, \"workers\": {\"commit\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"changes\": 11, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"layer_split_async_bcast_enabled\", \"target\": \"layer_split_async_bcast_enabled\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"wait_async_broadcast\", \"target\": \"wait_async_broadcast\"}, {\"kind\": \"code\", \"name\": \"schedule_async_broadcast\", \"target\": \"schedule_async_broadcast\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20054, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.00076, \"timings\": {\"apply_s\": 0.000608, \"cells_s\": 3.3e-05, \"commit_s\": 0.000641, \"committed_mono\": 7109753.841230106, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-f2d0cda8\"}, {\"changes\": 11, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"layer_split_async_bcast_enabled\", \"target\": \"layer_split_async_bcast_enabled\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"wait_async_broadcast\", \"target\": \"wait_async_broadcast\"}, {\"kind\": \"code\", \"name\": \"schedule_async_broadcast\", \"target\": \"schedule_async_broadcast\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20052, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000568, \"timings\": {\"apply_s\": 0.000443, \"cells_s\": 2.8e-05, \"commit_s\": 0.000471, \"committed_mono\": 7109753.841051151, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-f2d0cda8\"}, {\"changes\": 11, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"layer_split_async_bcast_enabled\", \"target\": \"layer_split_async_bcast_enabled\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"wait_async_broadcast\", \"target\": \"wait_async_broadcast\"}, {\"kind\": \"code\", \"name\": \"schedule_async_broadcast\", \"target\": \"schedule_async_broadcast\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20051, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.00073, \"timings\": {\"apply_s\": 0.000581, \"cells_s\": 3.1e-05, \"commit_s\": 0.000612, \"committed_mono\": 7109753.841208412, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-f2d0cda8\"}, {\"changes\": 11, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"layer_split_async_bcast_enabled\", \"target\": \"layer_split_async_bcast_enabled\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"wait_async_broadcast\", \"target\": \"wait_async_broadcast\"}, {\"kind\": \"code\", \"name\": \"schedule_async_broadcast\", \"target\": \"schedule_async_broadcast\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20050, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.00055, \"timings\": {\"apply_s\": 0.00043, \"cells_s\": 3.5e-05, \"commit_s\": 0.000465, \"committed_mono\": 7109753.841031282, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-f2d0cda8\"}, {\"changes\": 11, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"layer_split_async_bcast_enabled\", \"target\": \"layer_split_async_bcast_enabled\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"wait_async_broadcast\", \"target\": \"wait_async_broadcast\"}, {\"kind\": \"code\", \"name\": \"schedule_async_broadcast\", \"target\": \"schedule_async_broadcast\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20053, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000563, \"timings\": {\"apply_s\": 0.000451, \"cells_s\": 2.7e-05, \"commit_s\": 0.000478, \"committed_mono\": 7109753.841045112, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-f2d0cda8\"}, {\"changes\": 11, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"layer_split_async_bcast_enabled\", \"target\": \"layer_split_async_bcast_enabled\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"wait_async_broadcast\", \"target\": \"wait_async_broadcast\"}, {\"kind\": \"code\", \"name\": \"schedule_async_broadcast\", \"target\": \"schedule_async_broadcast\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20055, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000736, \"timings\": {\"apply_s\": 0.00059, \"cells_s\": 3.1e-05, \"commit_s\": 0.000621, \"committed_mono\": 7109753.841206969, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-f2d0cda8\"}, {\"changes\": 11, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"layer_split_async_bcast_enabled\", \"target\": \"layer_split_async_bcast_enabled\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"wait_async_broadcast\", \"target\": \"wait_async_broadcast\"}, {\"kind\": \"code\", \"name\": \"schedule_async_broadcast\", \"target\": \"schedule_async_broadcast\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20057, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000538, \"timings\": {\"apply_s\": 0.000424, \"cells_s\": 3.1e-05, \"commit_s\": 0.000455, \"committed_mono\": 7109753.84101979, \"quiesce_wait_s\": 3e-06}, \"txn\": \"txn-f2d0cda8\"}, {\"changes\": 11, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"added\", \"name\": \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"layer_split_async_bcast_enabled\", \"target\": \"layer_split_async_bcast_enabled\"}, {\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"wait_async_broadcast\", \"target\": \"wait_async_broadcast\"}, {\"kind\": \"code\", \"name\": \"schedule_async_broadcast\", \"target\": \"schedule_async_broadcast\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_enqueued\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"_rsi_async_bcast_waited\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 20056, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000558, \"timings\": {\"apply_s\": 0.00044, \"cells_s\": 2.8e-05, \"commit_s\": 0.000468, \"committed_mono\": 7109753.841036133, \"quiesce_wait_s\": 2e-06}, \"txn\": \"txn-f2d0cda8\"}]}, \"prepare\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20054, \"prepare_s\": 0.07145, \"rank\": 0, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": {\"base_hash\": \"5508a40990a2b736\", \"changed\": true, \"functions\": 1, \"new_hash\": \"edab0a0353d96b92\", \"via\": 1}, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": {\"base_hash\": \"eb2da6c2f906c256\", \"changed\": true, \"functions\": 1, \"new_hash\": \"ee1b8353231a21c3\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": {\"base_hash\": \"e1c2b46ac65cb67b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cc5d202f77a179bc\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": [[\"wait_async_broadcast\", 190], [\"schedule_async_broadcast\", 574]], \"hcu_vllm_das.pcp_async_comm\": [[\"layer_split_async_bcast_enabled\", 74]]}, \"timings\": {\"hcu_vllm_das.dsa_cache_layer_split\": {\"analyze_s\": 0.051871, \"compare_s\": 0.02424, \"compile_s\": 0.009989, \"live_frames_s\": 0.000107, \"locate_s\": 0.000229, \"parse_compile_s\": 0.018355, \"parse_s\": 0.008366, \"scan\": \"namespace\", \"stage_s\": 0.058024, \"suspended\": false, \"targets_s\": 0.001458}, \"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012481, \"compare_s\": 0.004963, \"compile_s\": 0.002722, \"line_map_aliases\": [[\"layer_split_async_bcast_enabled\", 74, 73], [\"is_stream_capturing\", 79, 78], [\"_record_stream\", 87, 86], [\"_resolve_backend\", 92, 91], [\"resolve_global_rank\", 102, 101], [\"get_async_comm_channel\", 112, 111], [\"get_async_comm_channel.<locals>.<genexpr>\", 132, 131], [\"initialize_async_kv_gather\", 170, 169], [\"reset_async_comm_cache\", 234, 224]], \"live_frames_s\": 0.000133, \"locate_s\": 0.000252, \"parse_compile_s\": 0.005567, \"parse_s\": 0.002845, \"scan\": \"namespace\", \"stage_s\": 0.013108, \"suspended\": false, \"targets_s\": 0.0002}}, \"txn\": \"txn-f2d0cda8\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20052, \"prepare_s\": 0.068216, \"rank\": 1, \"role\": \"worker\", \"side_s\": 7e-06, \"staged\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": {\"base_hash\": \"5508a40990a2b736\", \"changed\": true, \"functions\": 1, \"new_hash\": \"edab0a0353d96b92\", \"via\": 1}, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": {\"base_hash\": \"eb2da6c2f906c256\", \"changed\": true, \"functions\": 1, \"new_hash\": \"ee1b8353231a21c3\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": {\"base_hash\": \"e1c2b46ac65cb67b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cc5d202f77a179bc\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": [[\"wait_async_broadcast\", 190], [\"schedule_async_broadcast\", 574]], \"hcu_vllm_das.pcp_async_comm\": [[\"layer_split_async_bcast_enabled\", 74]]}, \"timings\": {\"hcu_vllm_das.dsa_cache_layer_split\": {\"analyze_s\": 0.048527, \"compare_s\": 0.02103, \"compile_s\": 0.009959, \"live_frames_s\": 0.000143, \"locate_s\": 0.000253, \"parse_compile_s\": 0.018482, \"parse_s\": 0.008523, \"scan\": \"namespace\", \"stage_s\": 0.054672, \"suspended\": false, \"targets_s\": 0.001491}, \"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012551, \"compare_s\": 0.005013, \"compile_s\": 0.0028, \"line_map_aliases\": [[\"layer_split_async_bcast_enabled\", 74, 73], [\"is_stream_capturing\", 79, 78], [\"_record_stream\", 87, 86], [\"_resolve_backend\", 92, 91], [\"resolve_global_rank\", 102, 101], [\"get_async_comm_channel\", 112, 111], [\"get_async_comm_channel.<locals>.<genexpr>\", 132, 131], [\"initialize_async_kv_gather\", 170, 169], [\"reset_async_comm_cache\", 234, 224]], \"live_frames_s\": 0.000163, \"locate_s\": 0.000257, \"parse_compile_s\": 0.005607, \"parse_s\": 0.002807, \"scan\": \"namespace\", \"stage_s\": 0.013189, \"suspended\": false, \"targets_s\": 0.000205}}, \"txn\": \"txn-f2d0cda8\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20051, \"prepare_s\": 0.06808, \"rank\": 2, \"role\": \"worker\", \"side_s\": 8e-06, \"staged\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": {\"base_hash\": \"5508a40990a2b736\", \"changed\": true, \"functions\": 1, \"new_hash\": \"edab0a0353d96b92\", \"via\": 1}, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": {\"base_hash\": \"eb2da6c2f906c256\", \"changed\": true, \"functions\": 1, \"new_hash\": \"ee1b8353231a21c3\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": {\"base_hash\": \"e1c2b46ac65cb67b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cc5d202f77a179bc\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": [[\"wait_async_broadcast\", 190], [\"schedule_async_broadcast\", 574]], \"hcu_vllm_das.pcp_async_comm\": [[\"layer_split_async_bcast_enabled\", 74]]}, \"timings\": {\"hcu_vllm_das.dsa_cache_layer_split\": {\"analyze_s\": 0.049231, \"compare_s\": 0.020977, \"compile_s\": 0.010072, \"live_frames_s\": 0.000147, \"locate_s\": 0.000259, \"parse_compile_s\": 0.018912, \"parse_s\": 0.00884, \"scan\": \"namespace\", \"stage_s\": 0.053408, \"suspended\": false, \"targets_s\": 0.001487}, \"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.013545, \"compare_s\": 0.005064, \"compile_s\": 0.002755, \"line_map_aliases\": [[\"layer_split_async_bcast_enabled\", 74, 73], [\"is_stream_capturing\", 79, 78], [\"_record_stream\", 87, 86], [\"_resolve_backend\", 92, 91], [\"resolve_global_rank\", 102, 101], [\"get_async_comm_channel\", 112, 111], [\"get_async_comm_channel.<locals>.<genexpr>\", 132, 131], [\"initialize_async_kv_gather\", 170, 169], [\"reset_async_comm_cache\", 234, 224]], \"live_frames_s\": 0.000173, \"locate_s\": 0.000277, \"parse_compile_s\": 0.006306, \"parse_s\": 0.003551, \"scan\": \"namespace\", \"stage_s\": 0.014292, \"suspended\": false, \"targets_s\": 0.000217}}, \"txn\": \"txn-f2d0cda8\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20050, \"prepare_s\": 0.066379, \"rank\": 3, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": {\"base_hash\": \"5508a40990a2b736\", \"changed\": true, \"functions\": 1, \"new_hash\": \"edab0a0353d96b92\", \"via\": 1}, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": {\"base_hash\": \"eb2da6c2f906c256\", \"changed\": true, \"functions\": 1, \"new_hash\": \"ee1b8353231a21c3\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": {\"base_hash\": \"e1c2b46ac65cb67b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cc5d202f77a179bc\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": [[\"wait_async_broadcast\", 190], [\"schedule_async_broadcast\", 574]], \"hcu_vllm_das.pcp_async_comm\": [[\"layer_split_async_bcast_enabled\", 74]]}, \"timings\": {\"hcu_vllm_das.dsa_cache_layer_split\": {\"analyze_s\": 0.048394, \"compare_s\": 0.020936, \"compile_s\": 0.010128, \"live_frames_s\": 0.000111, \"locate_s\": 0.000226, \"parse_compile_s\": 0.018354, \"parse_s\": 0.008226, \"scan\": \"namespace\", \"stage_s\": 0.053244, \"suspended\": false, \"targets_s\": 0.001469}, \"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012161, \"compare_s\": 0.004966, \"compile_s\": 0.002679, \"line_map_aliases\": [[\"layer_split_async_bcast_enabled\", 74, 73], [\"is_stream_capturing\", 79, 78], [\"_record_stream\", 87, 86], [\"_resolve_backend\", 92, 91], [\"resolve_global_rank\", 102, 101], [\"get_async_comm_channel\", 112, 111], [\"get_async_comm_channel.<locals>.<genexpr>\", 132, 131], [\"initialize_async_kv_gather\", 170, 169], [\"reset_async_comm_cache\", 234, 224]], \"live_frames_s\": 0.000168, \"locate_s\": 0.000252, \"parse_compile_s\": 0.005302, \"parse_s\": 0.002623, \"scan\": \"namespace\", \"stage_s\": 0.012795, \"suspended\": false, \"targets_s\": 0.000191}}, \"txn\": \"txn-f2d0cda8\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20053, \"prepare_s\": 0.067037, \"rank\": 4, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": {\"base_hash\": \"5508a40990a2b736\", \"changed\": true, \"functions\": 1, \"new_hash\": \"edab0a0353d96b92\", \"via\": 1}, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": {\"base_hash\": \"eb2da6c2f906c256\", \"changed\": true, \"functions\": 1, \"new_hash\": \"ee1b8353231a21c3\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": {\"base_hash\": \"e1c2b46ac65cb67b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cc5d202f77a179bc\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": [[\"wait_async_broadcast\", 190], [\"schedule_async_broadcast\", 574]], \"hcu_vllm_das.pcp_async_comm\": [[\"layer_split_async_bcast_enabled\", 74]]}, \"timings\": {\"hcu_vllm_das.dsa_cache_layer_split\": {\"analyze_s\": 0.048758, \"compare_s\": 0.02081, \"compile_s\": 0.009743, \"live_frames_s\": 0.000126, \"locate_s\": 0.000261, \"parse_compile_s\": 0.019751, \"parse_s\": 0.010008, \"scan\": \"namespace\", \"stage_s\": 0.053964, \"suspended\": false, \"targets_s\": 0.001441}, \"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012103, \"compare_s\": 0.0049, \"compile_s\": 0.00268, \"line_map_aliases\": [[\"layer_split_async_bcast_enabled\", 74, 73], [\"is_stream_capturing\", 79, 78], [\"_record_stream\", 87, 86], [\"_resolve_backend\", 92, 91], [\"resolve_global_rank\", 102, 101], [\"get_async_comm_channel\", 112, 111], [\"get_async_comm_channel.<locals>.<genexpr>\", 132, 131], [\"initialize_async_kv_gather\", 170, 169], [\"reset_async_comm_cache\", 234, 224]], \"live_frames_s\": 0.000165, \"locate_s\": 0.000254, \"parse_compile_s\": 0.005255, \"parse_s\": 0.002575, \"scan\": \"namespace\", \"stage_s\": 0.012732, \"suspended\": false, \"targets_s\": 0.00022}}, \"txn\": \"txn-f2d0cda8\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20055, \"prepare_s\": 0.071444, \"rank\": 5, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": {\"base_hash\": \"5508a40990a2b736\", \"changed\": true, \"functions\": 1, \"new_hash\": \"edab0a0353d96b92\", \"via\": 1}, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": {\"base_hash\": \"eb2da6c2f906c256\", \"changed\": true, \"functions\": 1, \"new_hash\": \"ee1b8353231a21c3\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": {\"base_hash\": \"e1c2b46ac65cb67b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cc5d202f77a179bc\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": [[\"wait_async_broadcast\", 190], [\"schedule_async_broadcast\", 574]], \"hcu_vllm_das.pcp_async_comm\": [[\"layer_split_async_bcast_enabled\", 74]]}, \"timings\": {\"hcu_vllm_das.dsa_cache_layer_split\": {\"analyze_s\": 0.051752, \"compare_s\": 0.024031, \"compile_s\": 0.009978, \"live_frames_s\": 0.000145, \"locate_s\": 0.000234, \"parse_compile_s\": 0.018467, \"parse_s\": 0.008489, \"scan\": \"namespace\", \"stage_s\": 0.057743, \"suspended\": false, \"targets_s\": 0.001496}, \"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012701, \"compare_s\": 0.005017, \"compile_s\": 0.002821, \"line_map_aliases\": [[\"layer_split_async_bcast_enabled\", 74, 73], [\"is_stream_capturing\", 79, 78], [\"_record_stream\", 87, 86], [\"_resolve_backend\", 92, 91], [\"resolve_global_rank\", 102, 101], [\"get_async_comm_channel\", 112, 111], [\"get_async_comm_channel.<locals>.<genexpr>\", 132, 131], [\"initialize_async_kv_gather\", 170, 169], [\"reset_async_comm_cache\", 234, 224]], \"live_frames_s\": 0.000162, \"locate_s\": 0.000253, \"parse_compile_s\": 0.005675, \"parse_s\": 0.002854, \"scan\": \"namespace\", \"stage_s\": 0.013338, \"suspended\": false, \"targets_s\": 0.000234}}, \"txn\": \"txn-f2d0cda8\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20057, \"prepare_s\": 0.06898, \"rank\": 6, \"role\": \"worker\", \"side_s\": 3e-06, \"staged\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": {\"base_hash\": \"5508a40990a2b736\", \"changed\": true, \"functions\": 1, \"new_hash\": \"edab0a0353d96b92\", \"via\": 1}, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": {\"base_hash\": \"eb2da6c2f906c256\", \"changed\": true, \"functions\": 1, \"new_hash\": \"ee1b8353231a21c3\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": {\"base_hash\": \"e1c2b46ac65cb67b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cc5d202f77a179bc\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": [[\"wait_async_broadcast\", 190], [\"schedule_async_broadcast\", 574]], \"hcu_vllm_das.pcp_async_comm\": [[\"layer_split_async_bcast_enabled\", 74]]}, \"timings\": {\"hcu_vllm_das.dsa_cache_layer_split\": {\"analyze_s\": 0.049406, \"compare_s\": 0.021553, \"compile_s\": 0.010101, \"live_frames_s\": 0.000117, \"locate_s\": 0.000245, \"parse_compile_s\": 0.018452, \"parse_s\": 0.008351, \"scan\": \"namespace\", \"stage_s\": 0.055361, \"suspended\": false, \"targets_s\": 0.001481}, \"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012626, \"compare_s\": 0.005106, \"compile_s\": 0.002784, \"line_map_aliases\": [[\"layer_split_async_bcast_enabled\", 74, 73], [\"is_stream_capturing\", 79, 78], [\"_record_stream\", 87, 86], [\"_resolve_backend\", 92, 91], [\"resolve_global_rank\", 102, 101], [\"get_async_comm_channel\", 112, 111], [\"get_async_comm_channel.<locals>.<genexpr>\", 132, 131], [\"initialize_async_kv_gather\", 170, 169], [\"reset_async_comm_cache\", 234, 224]], \"live_frames_s\": 0.000157, \"locate_s\": 0.000261, \"parse_compile_s\": 0.005533, \"parse_s\": 0.002749, \"scan\": \"namespace\", \"stage_s\": 0.013262, \"suspended\": false, \"targets_s\": 0.0002}}, \"txn\": \"txn-f2d0cda8\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20056, \"prepare_s\": 0.067207, \"rank\": 7, \"role\": \"worker\", \"side_s\": 4e-06, \"staged\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": {\"added\": true}, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": {\"base_hash\": \"5508a40990a2b736\", \"changed\": true, \"functions\": 1, \"new_hash\": \"edab0a0353d96b92\", \"via\": 1}, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": {\"base_hash\": \"eb2da6c2f906c256\", \"changed\": true, \"functions\": 1, \"new_hash\": \"ee1b8353231a21c3\", \"via\": 1}, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": {\"base_hash\": \"e1c2b46ac65cb67b\", \"changed\": true, \"functions\": 1, \"new_hash\": \"cc5d202f77a179bc\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": [[\"wait_async_broadcast\", 190], [\"schedule_async_broadcast\", 574]], \"hcu_vllm_das.pcp_async_comm\": [[\"layer_split_async_bcast_enabled\", 74]]}, \"timings\": {\"hcu_vllm_das.dsa_cache_layer_split\": {\"analyze_s\": 0.048291, \"compare_s\": 0.021039, \"compile_s\": 0.009834, \"live_frames_s\": 0.000122, \"locate_s\": 0.000237, \"parse_compile_s\": 0.01825, \"parse_s\": 0.008416, \"scan\": \"namespace\", \"stage_s\": 0.053863, \"suspended\": false, \"targets_s\": 0.001442}, \"hcu_vllm_das.pcp_async_comm\": {\"analyze_s\": 0.012333, \"compare_s\": 0.004886, \"compile_s\": 0.002709, \"line_map_aliases\": [[\"layer_split_async_bcast_enabled\", 74, 73], [\"is_stream_capturing\", 79, 78], [\"_record_stream\", 87, 86], [\"_resolve_backend\", 92, 91], [\"resolve_global_rank\", 102, 101], [\"get_async_comm_channel\", 112, 111], [\"get_async_comm_channel.<locals>.<genexpr>\", 132, 131], [\"initialize_async_kv_gather\", 170, 169], [\"reset_async_comm_cache\", 234, 224]], \"live_frames_s\": 0.000162, \"locate_s\": 0.000266, \"parse_compile_s\": 0.005522, \"parse_s\": 0.002813, \"scan\": \"namespace\", \"stage_s\": 0.012984, \"suspended\": false, \"targets_s\": 0.000201}}, \"txn\": \"txn-f2d0cda8\"}]}, \"proof\": {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"ranks\": [{\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"pid\": 20054, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000104, \"witness\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"pid\": 20052, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000109, \"witness\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"pid\": 20051, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000122, \"witness\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"pid\": 20050, \"rank\": 3, \"role\": \"worker\", \"side_s\": 9.2e-05, \"witness\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"pid\": 20053, \"rank\": 4, \"role\": \"worker\", \"side_s\": 9.3e-05, \"witness\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"pid\": 20055, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000107, \"witness\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"pid\": 20057, \"rank\": 6, \"role\": \"worker\", \"side_s\": 9.1e-05, \"witness\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": [\"edab0a0353d96b92\"], \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": [\"ee1b8353231a21c3\"], \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": [\"cc5d202f77a179bc\"]}, \"ok\": true, \"pid\": 20056, \"rank\": 7, \"role\": \"worker\", \"side_s\": 9.9e-05, \"witness\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_enqueued:634\": 0, \"hcu_vllm_das.dsa_cache_layer_split:_rsi_async_bcast_waited:638\": 0, \"hcu_vllm_das.dsa_cache_layer_split:schedule_async_broadcast:574\": 0, \"hcu_vllm_das.dsa_cache_layer_split:wait_async_broadcast:190\": 0, \"hcu_vllm_das.pcp_async_comm:layer_split_async_bcast_enabled:74\": 0}}]}, \"validate\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20054, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000415, \"txn\": \"txn-f2d0cda8\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20052, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000342, \"txn\": \"txn-f2d0cda8\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20051, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000394, \"txn\": \"txn-f2d0cda8\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20050, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000334, \"txn\": \"txn-f2d0cda8\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20053, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000327, \"txn\": \"txn-f2d0cda8\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20055, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.00039, \"txn\": \"txn-f2d0cda8\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20057, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000327, \"txn\": \"txn-f2d0cda8\"}, {\"checked\": 3, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 20056, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.00033, \"txn\": \"txn-f2d0cda8\"}]}}}, \"patch_hash\": \"e6f4f9b2a89a3958\", \"plan\": {\"accept\": [], \"certainty\": null, \"predicted_resources\": [], \"recipes\": [], \"targets\": {\"hcu_vllm_das.dsa_cache_layer_split\": \"auto\", \"hcu_vllm_das.pcp_async_comm\": \"auto\"}, \"undo_resets\": []}, \"prepare_s\": 0.07673, \"rebuild\": null, \"recapture_s\": null, \"rollback\": {\"deadline_s\": 30.0, \"missed_deadline\": [], \"participants\": {}, \"poisoned\": false, \"status\": \"not_needed\"}, \"schema\": \"rsipod-receipt/proposed-v1\", \"timeline\": {\"committed\": 1796728370.5151515, \"edit\": 1796728370.435785, \"gap_end\": 1796728370.5151541, \"gap_start\": 1796728370.5125883, \"prepare_start\": 1796728370.435819, \"prepared\": 1796728370.5125496, \"txn_end\": 1796728370.5151594, \"vote\": 1796728370.5133142}, \"timeline_mono\": {\"committed\": 0.079368, \"edit\": 0.0, \"gap_end\": 0.07937, \"gap_start\": 0.076806, \"prepare_start\": 3.6e-05, \"prepared\": 0.076766, \"txn_end\": 0.079375, \"vote\": 0.07753}, \"writer\": {\"pid\": 19758, \"written_at\": 1796728370.5157242}}"
+  },
+  "host": {
+    "op": "txn",
+    "seconds": 0.080754,
+    "held_steps": 0,
+    "steps_during": {
+      "steps": 0
+    },
+    "steps_before": {
+      "steps": 0
+    },
+    "steps_prepare": {
+      "steps": 0
+    },
+    "steps_started_in_gap": 0
+  },
+  "client_round_trip_s": 0.086769
+}

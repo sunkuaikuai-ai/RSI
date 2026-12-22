@@ -1,0 +1,16 @@
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+HIP_VISIBLE_DEVICES='' CUDA_VISIBLE_DEVICES='' backend=gloo
+torch=2.13.0 base=f201e578738e91df54327605083b72c86379ef74 plugin=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/_lanes_20261210/TRA-120/vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_engram.py
+Core forward SHA256 2dcf7130c85351422e33be57ae9d639e72e995caa87ed9d94f99cc75d5136304
+PASS prefill-6656: Engram AG 2->1, ring AG 1, head A2A 2, cache BC 0
+PASS async-continuation-32768: Engram AG 2->1, ring AG 1, head A2A 2, cache BC 0
+PASS mixed-prefill-decode: Engram AG 4->2, ring AG 1, head A2A 2, cache BC 0
+PASS replay-padded: Engram AG 2->1, ring AG 1, head A2A 2, cache BC 3
+PASS native draft forward between target steps: no target gathers
+PASS async-next-target: Engram AG 2->1, ring AG 1, head A2A 2, cache BC 0
+PASS one-query: Engram AG 4->2, ring AG 1, head A2A 2, cache BC 0
+PASS all-empty: Engram AG 2->1, ring AG 0, head A2A 0, cache BC 0
+PASS empty-descriptor: Engram AG 0->0, ring AG 0, head A2A 0, cache BC 0
+PASS pending IDs released after interrupted target preparation
+PASS retry-after-empty: Engram AG 4->2, ring AG 1, head A2A 2, cache BC 0
+PASS all 8 ranks: target AG 22->11, raw ID bytes / states / staged embeddings / CR2 fields identical

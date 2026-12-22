@@ -1,0 +1,45 @@
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:574: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:575: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/py_overlay/lightop/rmsnorm.py:576: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+Traceback (most recent call last):
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/../../TRA-135/bench_ab.py", line 146, in <module>
+    measure(m,args.reserve,args.layers,args.up,args.down,args.fused)
+  File "/usr/local/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/../../TRA-135/bench_ab.py", line 79, in measure
+    h = graph(aux,lambda: repeat(shared))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-135/../../TRA-135/bench_ab.py", line 45, in graph
+    with torch.cuda.graph(g, stream=s):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/graphs.py", line 462, in __enter__
+    self.cuda_graph.capture_begin(
+  File "/usr/local/lib/python3.12/site-packages/torch/cuda/graphs.py", line 153, in capture_begin
+    super().capture_begin(pool=pool, capture_error_mode=capture_error_mode)
+torch.AcceleratorError: CUDA error: operation would make the legacy stream depend on a capturing blocking stream
+Search for `hipErrorStreamCaptureImplicit' for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+Device-side assertion tracking was not enabled by user.
+terminate called after throwing an instance of 'c10::AcceleratorError'
+  what():  CUDA error: operation not permitted when stream is capturing
+Search for `hipErrorStreamCaptureUnsupported' for more information.
+For more detailed error information, run with CUDA_LOG_FILE=stderr
+Device-side assertion tracking was not enabled by user.
+Exception raised from ~CUDAGraph at /builds/dcutoolkit/deeplearing/pytorch/aten/src/ATen/hip/HIPGraph.cpp:386 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0x9d (0x7febc091a9dd in /usr/local/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0xc571 (0x7fec14811571 in /usr/local/lib/python3.12/site-packages/torch/lib/libc10_hip.so)
+frame #2: at::cuda::CUDAGraph::~CUDAGraph() + 0x60 (0x7febc257a210 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_hip.so)
+frame #3: <unknown function> + 0xeaead2 (0x7fec15828ad2 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #4: <unknown function> + 0x4baf87 (0x7fec14e34f87 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #5: <unknown function> + 0xeaef41 (0x7fec15828f41 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #6: <unknown function> + 0x3fa3e1 (0x7fec14d743e1 in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x3fad6e (0x7fec14d74d6e in /usr/local/lib/python3.12/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #21: <unknown function> + 0x29d90 (0x7fec1e59dd90 in /lib/x86_64-linux-gnu/libc.so.6)
+frame #22: __libc_start_main + 0x80 (0x7fec1e59de40 in /lib/x86_64-linux-gnu/libc.so.6)
+
+timeout: the monitored command dumped core

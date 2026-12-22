@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "ticket": "TRA-176a",
+  "linear_issue": "TRA-176",
+  "linear_issue_id": "3cbc9a26-5831-47f7-9029-b34e52ffb8fe",
+  "title": "Eliminate Step-7 _dequantize_and_gather_k_one_pass_kernel KV gather workspace miss (121.1-125.3 ms -> ~10 ms)",
+  "baseline": {
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "repo": "vllm-hcu",
+  "module": "hcu_vllm_das.dsv41.prefill_workspace",
+  "file": "adapter_extension/src/hcu_vllm_das/dsv41/prefill_workspace.py",
+  "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsv41/prefill_workspace.py",
+  "base_sha256": "81f94112ec513fa915b4424a1f199e90388decc2be450858e15ee584bb95bba4",
+  "new_sha256": "7b8bd6589de01c31df8786bec04ac7c62b80ea5913c648f91a16515a93adb2db",
+  "requires_process_restart": false,
+  "zero_persistent_vram_increment": true,
+  "root_cause": {
+    "trace_source": "/nfs/laibao/decode-agentx-rsi-20261213/workspace/issue/verification/tra164_w11_prof_p01/profiles/dp0_pp0_tp0_dcp0_ep0_rank0.1797162378116440793.pt.trace.json.gz",
+    "evidence": [
+      "Steps 0..6 hit workspace reuse cleanly: 44 gathers/step on rank0 (40 SWA + 4 compressed across sources [2,8,14,20], 2.958-7.248 ms/step).",
+      "Step 7 (sq32731 sk627994, 3 reqs with max seq 329788) entered try_prepared_prefill -> _gather cleanly (CPU trace shows .tolist() from prefill_workspace.py:123,126 before kernel launch) and skipped torch.empty_like allocation solely at _gather line 66 (size <= _BUDGET - source.used where _BUDGET = 768 MiB).",
+      "Both Step-7 compressed gather chunks exceeded 768 MiB: layers 2..19 (compress_ratio=2, grid=[6,8192,1]) ~1.05-1.16 GiB (18 calls x ~2.22 ms = ~40.0 ms) and layers 20..39 (compress_ratio=1, grid=[5,8192,1]) ~1.57-1.77 GiB (20 calls x ~4.22 ms = ~84.5 ms), causing 34 redundant compressed gathers (~114-120 ms/step blowup, -14.2 to -14.6 ms/step avg across 8 steps)."
+    ]
+  },
+  "targets": [
+    {
+      "name": "_gather",
+      "kind": "modified",
+      "base_line": 51,
+      "new_line": 51
+    }
+  ],
+  "rsibox_swap": {
+    "outside_changes": false,
+    "new_error": null,
+    "new_fields": [],
+    "removed": [],
+    "added": [],
+    "resolved": [["_gather", 51]],
+    "stage_and_apply_ok": true,
+    "undo_ok": true,
+    "precached_native_reader_live_swap_verified": true,
+    "witness_keys": [
+      "hcu_vllm_das.dsv41.prefill_workspace:_gather:51"
+    ]
+  },
+  "prove_traffic_contract": {
+    "even_across_8_ranks_on": [
+      "2-turn balanced prefix-hit: Turn 2 (has_cached_prefix=True) with suffix S >= 10924 (3*S > 32768) and S % 16 == 0 so WindowBalancedPCPManager._balanced() schedules all 8 ranks across layers 2..39 identically (hi == lo, skew = 0).",
+      "2-to-8 concurrent requests >32768 (multi-req hotfull or 2-turn batch) with equal len % 16 == 0 so WindowBalancedPCPManager._rotate_replay() schedules all 8 ranks evenly across layers 2..39."
+    ],
+    "single_request_hotsmoke_behavior": "0 hits (try_prepared_prefill returns False at L106 when has_cached_prefix=False and transport_only=False).",
+    "single_request_hotfull_behavior": "witness_uneven expected if run alone: Chunk 1 has transport_only=False (0 hits); Chunk 2 has transport_only=True with len(lengths)==1 and complete_prompts=False, so Core PCPManager assigns layers 20..39 replay_batch only to rank 0 while ranks 1..7 only enter _forward_prefill on layers 2..19.",
+    "rationale": "Only _gather (1 code object, 0 helper functions/lambdas/comprehensions) is edited; keeping try_prepared_prefill L106 untouched avoids uneven cold Turn-1 witness pollution and leaves behavior completely rank-symmetric whenever replay is balanced."
+  },
+  "env_switch": {
+    "name": "HCU_DSV41_PREFILL_KV_BUDGET_MB",
+    "default_mb": 3072,
+    "safety_margin_mb": 768,
+    "disable_value": "0"
+  },
+  "checks": {
+    "py_compile": "OK",
+    "check_production_boundary": "clean (457 Python files)",
+    "l0_gate_strict": "GREEN (0 warn) [872 py / 56 sh / 1084 text files]",
+    "git_apply_check": "OK",
+    "cpu_pytest": "267 passed, 0 failed, 0 skipped"
+  }
+}

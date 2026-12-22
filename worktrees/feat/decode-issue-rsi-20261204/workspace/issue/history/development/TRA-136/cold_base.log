@@ -1,0 +1,45 @@
+6       29.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/build_lightop/base/adapter-das/hcu_adapter/kernels/mhc_boundary_triton.py
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/build_lightop/base/adapter-das/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/build_lightop/base/vllm-hcu/adapter_extension/src/hcu_vllm_das/qkv_split.py
+device _CudaDeviceProperties(name='BW1100', major=9, minor=3, gcnArchName='gfx938:sramecc+:xnack-', total_memory=147440MB, multi_processor_count=64, uuid=30303034-3563-3735-3337-316132306337, pci_bus_id=158, pci_device_id=0, pci_domain_id=0, L2_cache_size=8MB) cache sweep bytes 268435456
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:612: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:613: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204/workspace/issue/history/development/_lanes/TRA-136/py_overlay/lightop/rmsnorm.py:614: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+A 12 ms 1.553597 range 1.550076 1.558396
+A 18 ms 1.787356 range 1.784155 1.789756
+A 24 ms 1.830396 range 1.827996 1.832796
+A 30 ms 1.871676 range 1.868795 1.874236
+A 48 ms 2.394234 range 2.388954 2.397274
+B 5 ms 1.324797 range 1.318877 1.335517
+B 6 ms 1.327837 range 1.322877 1.333277
+B 12 ms 1.371197 range 1.365597 1.377757
+B 18 ms 1.439356 range 1.432796 1.447037
+B 24 ms 1.452477 range 1.445917 1.460957
+B 30 ms 1.473916 range 1.469117 1.478236
+B 48 ms 1.734877 range 1.725436 1.744156
+C1 5 ms 0.06576 range 0.06464 0.072
+C1 6 ms 0.06992 range 0.06896 0.071519
+C1 12 ms 0.10576 range 0.104799 0.10736
+C1 18 ms 0.165919 range 0.163839 0.167679
+C1 24 ms 0.21712 range 0.215519 0.221599
+C1 30 ms 0.2408 range 0.23872 0.24448
+C1 48 ms 0.383679 range 0.381119 0.387519
+Norm 5 ms 0.0368 range 0.03648 0.04048
+Router 5 ms 0.0848 range 0.083999 0.090719
+Norm 6 ms 0.0368 range 0.03632 0.04048
+Router 6 ms 0.08496 range 0.084 0.090559
+Norm 12 ms 0.0368 range 0.03632 0.03824
+Router 12 ms 0.08464 range 0.084 0.088
+Norm 18 ms 0.0368 range 0.03648 0.03792
+Router 18 ms 0.086239 range 0.08464 0.0896
+Norm 24 ms 0.0368 range 0.03632 0.03712
+Router 24 ms 0.08656 range 0.08576 0.08992
+Norm 30 ms 0.0368 range 0.03632 0.03856
+Router 30 ms 0.08656 range 0.085599 0.08752
+Norm 48 ms 0.03744 range 0.03696 0.03808
+Router 48 ms 0.08736 range 0.08672 0.088799

@@ -1,0 +1,276 @@
+{
+  "cases": [
+    {
+      "case": "64K one full new suffix",
+      "global_rows": 6656,
+      "rank_rows": [
+        832,
+        832,
+        832,
+        832,
+        832,
+        832,
+        832,
+        832
+      ],
+      "padded_rows": 832,
+      "logit_rows": 1,
+      "logit_owners": [
+        0
+      ],
+      "stock_slots_per_rank": 128,
+      "stock_null_or_rejected": 6528,
+      "canonical_owner_only_slots": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projected_restore_matches_all_ranks": true
+    },
+    {
+      "case": "64K batch with unequal final chunk",
+      "global_rows": 32768,
+      "rank_rows": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "padded_rows": 4096,
+      "logit_rows": 5,
+      "logit_owners": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stock_slots_per_rank": 640,
+      "stock_null_or_rejected": 32128,
+      "canonical_owner_only_slots": [
+        640,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projected_restore_matches_all_ranks": true
+    },
+    {
+      "case": "64K six-request mixed progress",
+      "global_rows": 32768,
+      "rank_rows": [
+        4068,
+        4100,
+        4100,
+        4100,
+        4100,
+        4100,
+        4100,
+        4100
+      ],
+      "padded_rows": 4100,
+      "logit_rows": 6,
+      "logit_owners": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stock_slots_per_rank": 751,
+      "stock_null_or_rejected": 32017,
+      "canonical_owner_only_slots": [
+        751,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projected_restore_matches_all_ranks": true
+    },
+    {
+      "case": "4K batch",
+      "global_rows": 32768,
+      "rank_rows": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      "padded_rows": 4096,
+      "logit_rows": 8,
+      "logit_owners": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stock_slots_per_rank": 1024,
+      "stock_null_or_rejected": 31744,
+      "canonical_owner_only_slots": [
+        1024,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projected_restore_matches_all_ranks": true
+    },
+    {
+      "case": "short prefills with empty ranks",
+      "global_rows": 6,
+      "rank_rows": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "padded_rows": 3,
+      "logit_rows": 3,
+      "logit_owners": [
+        0,
+        1,
+        2
+      ],
+      "stock_slots_per_rank": 6,
+      "stock_null_or_rejected": 0,
+      "canonical_owner_only_slots": [
+        3,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "projected_restore_matches_all_ranks": true
+    },
+    {
+      "case": "mixed prefill and replicated verification with rejection",
+      "global_rows": 48,
+      "rank_rows": [
+        14,
+        14,
+        14,
+        15,
+        17,
+        17,
+        17,
+        17
+      ],
+      "padded_rows": 17,
+      "logit_rows": 12,
+      "logit_owners": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "stock_slots_per_rank": 42,
+      "stock_null_or_rejected": 6,
+      "canonical_owner_only_slots": [
+        8,
+        3,
+        3,
+        4,
+        6,
+        6,
+        6,
+        6
+      ],
+      "projected_restore_matches_all_ranks": true
+    },
+    {
+      "case": "mixed prefill and sharded verification with rejection",
+      "global_rows": 52,
+      "rank_rows": [
+        9,
+        8,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "padded_rows": 9,
+      "logit_rows": 12,
+      "logit_owners": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "stock_slots_per_rank": 46,
+      "stock_null_or_rejected": 6,
+      "canonical_owner_only_slots": [
+        7,
+        4,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "projected_restore_matches_all_ranks": true
+    }
+  ],
+  "rounding_counterexample": {
+    "k": 15360,
+    "bf16_hex": [
+      "0000",
+      "3380"
+    ],
+    "provider_result": false
+  }
+}

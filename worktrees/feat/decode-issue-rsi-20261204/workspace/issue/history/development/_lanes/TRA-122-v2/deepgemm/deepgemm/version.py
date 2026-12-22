@@ -1,0 +1,7 @@
+version = '2.1.0'
+git_hash = 'b39f64a'
+git_branch = 'HEAD'
+abi = 'abi1'
+dtk = '2610'
+torch_version = '2.13'
+hcu_version = '2.1.0+das.dtk2610.b39f64a'

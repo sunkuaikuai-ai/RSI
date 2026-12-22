@@ -1,0 +1,1445 @@
+{
+  "ok": true,
+  "outcome": "committed",
+  "txn": "txn-aa34c3e3",
+  "receipt": {
+    "schema": "rsipod-receipt/proposed-v1",
+    "kind": "txn",
+    "id": "txn-aa34c3e3",
+    "interface_version": "0",
+    "engine": {
+      "name": "vllm",
+      "version": "0.33.0",
+      "commit": null
+    },
+    "base_hash": "45da1f23d7988cd7",
+    "patch_hash": "886594e20a401542",
+    "plan": {
+      "targets": {
+        "hcu_vllm_das.dsv41.sparse_kv_dequant": "auto"
+      },
+      "predicted_resources": [],
+      "recipes": [],
+      "certainty": null,
+      "accept": [],
+      "undo_resets": []
+    },
+    "actual_recipes": [
+      "R0 swap"
+    ],
+    "participants": {
+      "workers": {
+        "prepare": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": {
+                  "changed": true,
+                  "base_hash": "aace09788801f048",
+                  "new_hash": "432d056e8a9ecc2b",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": {
+                  "changed": true,
+                  "base_hash": "7696ff082736c088",
+                  "new_hash": "8adf027f788c8171",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": {
+                  "scan": "namespace",
+                  "locate_s": 0.000192,
+                  "targets_s": 0.003317,
+                  "analyze_s": 0.037469,
+                  "parse_s": 0.006478,
+                  "compile_s": 0.007235,
+                  "parse_compile_s": 0.013713,
+                  "suspended": false,
+                  "live_frames_s": 0.000249,
+                  "compare_s": 0.01495,
+                  "stage_s": 0.040065
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": [
+                  [
+                    "sparse_pad_small_q_enabled",
+                    68
+                  ],
+                  [
+                    "try_sparse_dequant_compressed",
+                    210
+                  ]
+                ]
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "prepare_s": 0.042106,
+              "pid": 16822,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 1.1e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": {
+                  "changed": true,
+                  "base_hash": "aace09788801f048",
+                  "new_hash": "432d056e8a9ecc2b",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": {
+                  "changed": true,
+                  "base_hash": "7696ff082736c088",
+                  "new_hash": "8adf027f788c8171",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": {
+                  "scan": "namespace",
+                  "locate_s": 0.000194,
+                  "targets_s": 0.00338,
+                  "analyze_s": 0.037675,
+                  "parse_s": 0.006304,
+                  "compile_s": 0.007326,
+                  "parse_compile_s": 0.01363,
+                  "suspended": false,
+                  "live_frames_s": 0.000235,
+                  "compare_s": 0.015158,
+                  "stage_s": 0.040198
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": [
+                  [
+                    "sparse_pad_small_q_enabled",
+                    68
+                  ],
+                  [
+                    "try_sparse_dequant_compressed",
+                    210
+                  ]
+                ]
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "prepare_s": 0.042141,
+              "pid": 16819,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 1.2e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": {
+                  "changed": true,
+                  "base_hash": "aace09788801f048",
+                  "new_hash": "432d056e8a9ecc2b",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": {
+                  "changed": true,
+                  "base_hash": "7696ff082736c088",
+                  "new_hash": "8adf027f788c8171",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": {
+                  "scan": "namespace",
+                  "locate_s": 0.000194,
+                  "targets_s": 0.003309,
+                  "analyze_s": 0.037005,
+                  "parse_s": 0.006222,
+                  "compile_s": 0.007407,
+                  "parse_compile_s": 0.013629,
+                  "suspended": false,
+                  "live_frames_s": 0.00025,
+                  "compare_s": 0.014662,
+                  "stage_s": 0.039542
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": [
+                  [
+                    "sparse_pad_small_q_enabled",
+                    68
+                  ],
+                  [
+                    "try_sparse_dequant_compressed",
+                    210
+                  ]
+                ]
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "prepare_s": 0.041522,
+              "pid": 16820,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 1.1e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": {
+                  "changed": true,
+                  "base_hash": "aace09788801f048",
+                  "new_hash": "432d056e8a9ecc2b",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": {
+                  "changed": true,
+                  "base_hash": "7696ff082736c088",
+                  "new_hash": "8adf027f788c8171",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": {
+                  "scan": "namespace",
+                  "locate_s": 0.000194,
+                  "targets_s": 0.003315,
+                  "analyze_s": 0.037536,
+                  "parse_s": 0.006596,
+                  "compile_s": 0.007252,
+                  "parse_compile_s": 0.013848,
+                  "suspended": false,
+                  "live_frames_s": 0.000252,
+                  "compare_s": 0.014975,
+                  "stage_s": 0.040093
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": [
+                  [
+                    "sparse_pad_small_q_enabled",
+                    68
+                  ],
+                  [
+                    "try_sparse_dequant_compressed",
+                    210
+                  ]
+                ]
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "prepare_s": 0.042066,
+              "pid": 16818,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 1.2e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": {
+                  "changed": true,
+                  "base_hash": "aace09788801f048",
+                  "new_hash": "432d056e8a9ecc2b",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": {
+                  "changed": true,
+                  "base_hash": "7696ff082736c088",
+                  "new_hash": "8adf027f788c8171",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": {
+                  "scan": "namespace",
+                  "locate_s": 0.000182,
+                  "targets_s": 0.00327,
+                  "analyze_s": 0.037051,
+                  "parse_s": 0.006412,
+                  "compile_s": 0.007194,
+                  "parse_compile_s": 0.013606,
+                  "suspended": false,
+                  "live_frames_s": 0.000196,
+                  "compare_s": 0.014735,
+                  "stage_s": 0.039428
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": [
+                  [
+                    "sparse_pad_small_q_enabled",
+                    68
+                  ],
+                  [
+                    "try_sparse_dequant_compressed",
+                    210
+                  ]
+                ]
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "prepare_s": 0.04142,
+              "pid": 16821,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 1.1e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": {
+                  "changed": true,
+                  "base_hash": "aace09788801f048",
+                  "new_hash": "432d056e8a9ecc2b",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": {
+                  "changed": true,
+                  "base_hash": "7696ff082736c088",
+                  "new_hash": "8adf027f788c8171",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": {
+                  "scan": "namespace",
+                  "locate_s": 0.000197,
+                  "targets_s": 0.003321,
+                  "analyze_s": 0.037587,
+                  "parse_s": 0.006228,
+                  "compile_s": 0.007291,
+                  "parse_compile_s": 0.013519,
+                  "suspended": false,
+                  "live_frames_s": 0.000223,
+                  "compare_s": 0.015149,
+                  "stage_s": 0.040255
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": [
+                  [
+                    "sparse_pad_small_q_enabled",
+                    68
+                  ],
+                  [
+                    "try_sparse_dequant_compressed",
+                    210
+                  ]
+                ]
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "prepare_s": 0.042295,
+              "pid": 16823,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 9e-06
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": {
+                  "changed": true,
+                  "base_hash": "aace09788801f048",
+                  "new_hash": "432d056e8a9ecc2b",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": {
+                  "changed": true,
+                  "base_hash": "7696ff082736c088",
+                  "new_hash": "8adf027f788c8171",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": {
+                  "scan": "namespace",
+                  "locate_s": 0.000196,
+                  "targets_s": 0.003349,
+                  "analyze_s": 0.037587,
+                  "parse_s": 0.006602,
+                  "compile_s": 0.00722,
+                  "parse_compile_s": 0.013822,
+                  "suspended": false,
+                  "live_frames_s": 0.00023,
+                  "compare_s": 0.014984,
+                  "stage_s": 0.040078
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": [
+                  [
+                    "sparse_pad_small_q_enabled",
+                    68
+                  ],
+                  [
+                    "try_sparse_dequant_compressed",
+                    210
+                  ]
+                ]
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "prepare_s": 0.04211,
+              "pid": 16824,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 1e-05
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "staged": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": {
+                  "added": true
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": {
+                  "changed": true,
+                  "base_hash": "aace09788801f048",
+                  "new_hash": "432d056e8a9ecc2b",
+                  "functions": 1,
+                  "via": 1
+                },
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": {
+                  "changed": true,
+                  "base_hash": "7696ff082736c088",
+                  "new_hash": "8adf027f788c8171",
+                  "functions": 1,
+                  "via": 1
+                }
+              },
+              "timings": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": {
+                  "scan": "namespace",
+                  "locate_s": 0.00019,
+                  "targets_s": 0.003279,
+                  "analyze_s": 0.037277,
+                  "parse_s": 0.006465,
+                  "compile_s": 0.007205,
+                  "parse_compile_s": 0.01367,
+                  "suspended": false,
+                  "live_frames_s": 0.000215,
+                  "compare_s": 0.014857,
+                  "stage_s": 0.039846
+                }
+              },
+              "targets": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant": [
+                  [
+                    "sparse_pad_small_q_enabled",
+                    68
+                  ],
+                  [
+                    "try_sparse_dequant_compressed",
+                    210
+                  ]
+                ]
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "prepare_s": 0.041856,
+              "pid": 16825,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 1e-05
+            }
+          ],
+          "findings": []
+        },
+        "validate": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 2,
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16822,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.00116
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 2,
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16819,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.001282
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 2,
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16820,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.000984
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 2,
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16818,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.001274
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 2,
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16821,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.0011
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 2,
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16823,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000998
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 2,
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16824,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.001034
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "checked": 2,
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16825,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000962
+            }
+          ],
+          "findings": []
+        },
+        "commit": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 7,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210"
+                },
+                {
+                  "kind": "code",
+                  "target": "sparse_pad_small_q_enabled",
+                  "name": "sparse_pad_small_q_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_sparse_dequant_compressed",
+                  "name": "try_sparse_dequant_compressed"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_small_q_padded"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 8e-06,
+                "apply_s": 0.000342,
+                "cells_s": 4.8e-05,
+                "commit_s": 0.00039,
+                "committed_mono": 434090.011770197
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16822,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000768
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 7,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210"
+                },
+                {
+                  "kind": "code",
+                  "target": "sparse_pad_small_q_enabled",
+                  "name": "sparse_pad_small_q_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_sparse_dequant_compressed",
+                  "name": "try_sparse_dequant_compressed"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_small_q_padded"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 8e-06,
+                "apply_s": 0.000577,
+                "cells_s": 8.1e-05,
+                "commit_s": 0.000658,
+                "committed_mono": 434090.012062275
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16819,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.001081
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 7,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210"
+                },
+                {
+                  "kind": "code",
+                  "target": "sparse_pad_small_q_enabled",
+                  "name": "sparse_pad_small_q_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_sparse_dequant_compressed",
+                  "name": "try_sparse_dequant_compressed"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_small_q_padded"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 8e-06,
+                "apply_s": 0.000343,
+                "cells_s": 4.4e-05,
+                "commit_s": 0.000387,
+                "committed_mono": 434090.011589038
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16820,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.00058
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 7,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210"
+                },
+                {
+                  "kind": "code",
+                  "target": "sparse_pad_small_q_enabled",
+                  "name": "sparse_pad_small_q_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_sparse_dequant_compressed",
+                  "name": "try_sparse_dequant_compressed"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_small_q_padded"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 9e-06,
+                "apply_s": 0.000576,
+                "cells_s": 7.5e-05,
+                "commit_s": 0.000652,
+                "committed_mono": 434090.012045775
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16818,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.001038
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 7,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210"
+                },
+                {
+                  "kind": "code",
+                  "target": "sparse_pad_small_q_enabled",
+                  "name": "sparse_pad_small_q_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_sparse_dequant_compressed",
+                  "name": "try_sparse_dequant_compressed"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_small_q_padded"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 5e-06,
+                "apply_s": 0.000309,
+                "cells_s": 4.5e-05,
+                "commit_s": 0.000355,
+                "committed_mono": 434090.011723147
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16821,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000711
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 7,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210"
+                },
+                {
+                  "kind": "code",
+                  "target": "sparse_pad_small_q_enabled",
+                  "name": "sparse_pad_small_q_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_sparse_dequant_compressed",
+                  "name": "try_sparse_dequant_compressed"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_small_q_padded"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 5e-06,
+                "apply_s": 0.000287,
+                "cells_s": 4.2e-05,
+                "commit_s": 0.000329,
+                "committed_mono": 434090.011527438
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16823,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.000515
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 7,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210"
+                },
+                {
+                  "kind": "code",
+                  "target": "sparse_pad_small_q_enabled",
+                  "name": "sparse_pad_small_q_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_sparse_dequant_compressed",
+                  "name": "try_sparse_dequant_compressed"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_small_q_padded"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 6e-06,
+                "apply_s": 0.000318,
+                "cells_s": 4.6e-05,
+                "commit_s": 0.000363,
+                "committed_mono": 434090.011565488
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16824,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000562
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "changes": 7,
+              "journal": [
+                {
+                  "kind": "object",
+                  "target": "dict",
+                  "name": "__rsipod_hit__"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210"
+                },
+                {
+                  "kind": "code",
+                  "target": "sparse_pad_small_q_enabled",
+                  "name": "sparse_pad_small_q_enabled"
+                },
+                {
+                  "kind": "code",
+                  "target": "try_sparse_dequant_compressed",
+                  "name": "try_sparse_dequant_compressed"
+                },
+                {
+                  "kind": "added",
+                  "target": "dict",
+                  "name": "_rsi_small_q_padded"
+                }
+              ],
+              "timings": {
+                "quiesce_wait_s": 5e-06,
+                "apply_s": 0.000297,
+                "cells_s": 4.3e-05,
+                "commit_s": 0.00034,
+                "committed_mono": 434090.011538558
+              },
+              "txn": "txn-aa34c3e3",
+              "incarnation": 1,
+              "pid": 16825,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000534
+            }
+          ],
+          "findings": []
+        },
+        "proof": {
+          "ok": true,
+          "ranks": [
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+                  "432d056e8a9ecc2b"
+                ],
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+                  "8adf027f788c8171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "pid": 16822,
+              "role": "worker",
+              "rank": 0,
+              "side_s": 0.000198
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+                  "432d056e8a9ecc2b"
+                ],
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+                  "8adf027f788c8171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "pid": 16819,
+              "role": "worker",
+              "rank": 1,
+              "side_s": 0.000209
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+                  "432d056e8a9ecc2b"
+                ],
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+                  "8adf027f788c8171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "pid": 16820,
+              "role": "worker",
+              "rank": 2,
+              "side_s": 0.0002
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+                  "432d056e8a9ecc2b"
+                ],
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+                  "8adf027f788c8171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "pid": 16818,
+              "role": "worker",
+              "rank": 3,
+              "side_s": 0.000242
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+                  "432d056e8a9ecc2b"
+                ],
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+                  "8adf027f788c8171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "pid": 16821,
+              "role": "worker",
+              "rank": 4,
+              "side_s": 0.000192
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+                  "432d056e8a9ecc2b"
+                ],
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+                  "8adf027f788c8171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "pid": 16823,
+              "role": "worker",
+              "rank": 5,
+              "side_s": 0.00017
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+                  "432d056e8a9ecc2b"
+                ],
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+                  "8adf027f788c8171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "pid": 16824,
+              "role": "worker",
+              "rank": 6,
+              "side_s": 0.000191
+            },
+            {
+              "ok": true,
+              "findings": [],
+              "hashes": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+                  "432d056e8a9ecc2b"
+                ],
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+                  "8adf027f788c8171"
+                ]
+              },
+              "witness": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "witness_capture": {
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": 0,
+                "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": 0
+              },
+              "pid": 16825,
+              "role": "worker",
+              "rank": 7,
+              "side_s": 0.000173
+            }
+          ],
+          "findings": [],
+          "hashes": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          }
+        }
+      },
+      "core": {
+        "prepare": {
+          "ok": true,
+          "findings": [],
+          "staged": {},
+          "abstain": true,
+          "note": "no module or cell for role core",
+          "pid": 16509,
+          "role": "core",
+          "side_s": 4.6e-05
+        },
+        "validate": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 16509,
+          "role": "core",
+          "side_s": 0.000816
+        },
+        "commit": {
+          "ok": true,
+          "findings": [],
+          "abstain": true,
+          "pid": 16509,
+          "role": "core",
+          "side_s": 0.000282
+        },
+        "proof": {
+          "ok": true,
+          "findings": [],
+          "hashes": {},
+          "witness": {},
+          "abstain": true,
+          "pid": 16509,
+          "role": "core",
+          "side_s": 1.7e-05
+        }
+      }
+    },
+    "commit_hashes": {
+      "participants": {
+        "workers": {
+          "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+            "432d056e8a9ecc2b"
+          ],
+          "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+            "8adf027f788c8171"
+          ]
+        },
+        "core": {}
+      },
+      "ranks": {
+        "workers": {
+          "0": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          },
+          "1": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          },
+          "2": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          },
+          "3": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          },
+          "4": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          },
+          "5": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          },
+          "6": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          },
+          "7": {
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68": [
+              "432d056e8a9ecc2b"
+            ],
+            "hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210": [
+              "8adf027f788c8171"
+            ]
+          }
+        }
+      },
+      "ranks_agree": {
+        "workers": true
+      },
+      "agree": true
+    },
+    "findings": [],
+    "decisions": {
+      "accepted": [],
+      "blocking": []
+    },
+    "outcome": "committed",
+    "timeline": {
+      "edit": 1796725322.6598942,
+      "prepare_start": 1796725322.6599574,
+      "prepared": 1796725322.7074432,
+      "gap_start": 1796725322.7075372,
+      "vote": 1796725322.7101,
+      "committed": 1796725322.7159014,
+      "gap_end": 1796725322.7159078,
+      "txn_end": 1796725322.7159224
+    },
+    "timeline_mono": {
+      "edit": 0.0,
+      "prepare_start": 6.6e-05,
+      "prepared": 0.047552,
+      "gap_start": 0.047648,
+      "vote": 0.050208,
+      "committed": 0.056011,
+      "gap_end": 0.056015,
+      "txn_end": 0.05603
+    },
+    "edit_source": "run_start",
+    "edit_to_run_s": null,
+    "edit_to_commit_s": 0.056011,
+    "edit_to_rebuilt_s": null,
+    "rebuild": null,
+    "recapture_s": null,
+    "prepare_s": 0.047486,
+    "gap_s": 0.008367,
+    "baseline_restart_s": null,
+    "rollback": {
+      "status": "not_needed",
+      "participants": {},
+      "deadline_s": 30.0,
+      "missed_deadline": [],
+      "poisoned": false
+    }
+  },
+  "written": {
+    "ok": true,
+    "path": "/tmp/ifb-rsipod.s2dctlWm/ctl/receipts.jsonl",
+    "line": "{\"actual_recipes\": [\"R0 swap\"], \"base_hash\": \"45da1f23d7988cd7\", \"baseline_restart_s\": null, \"commit_hashes\": {\"agree\": true, \"participants\": {\"core\": {}, \"workers\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}}, \"ranks\": {\"workers\": {\"0\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"1\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"2\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"3\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"4\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"5\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"6\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"7\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}}}, \"ranks_agree\": {\"workers\": true}}, \"decisions\": {\"accepted\": [], \"blocking\": []}, \"edit_source\": \"run_start\", \"edit_to_commit_s\": 0.056011, \"edit_to_rebuilt_s\": null, \"edit_to_run_s\": null, \"engine\": {\"commit\": null, \"name\": \"vllm\", \"version\": \"0.33.0\"}, \"findings\": [], \"gap_s\": 0.008367, \"id\": \"txn-aa34c3e3\", \"interface_version\": \"0\", \"kind\": \"txn\", \"outcome\": \"committed\", \"participants\": {\"core\": {\"commit\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 16509, \"role\": \"core\", \"side_s\": 0.000282}, \"prepare\": {\"abstain\": true, \"findings\": [], \"note\": \"no module or cell for role core\", \"ok\": true, \"pid\": 16509, \"role\": \"core\", \"side_s\": 4.6e-05, \"staged\": {}}, \"proof\": {\"abstain\": true, \"findings\": [], \"hashes\": {}, \"ok\": true, \"pid\": 16509, \"role\": \"core\", \"side_s\": 1.7e-05, \"witness\": {}}, \"validate\": {\"abstain\": true, \"findings\": [], \"ok\": true, \"pid\": 16509, \"role\": \"core\", \"side_s\": 0.000816}}, \"workers\": {\"commit\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"changes\": 7, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"sparse_pad_small_q_enabled\", \"target\": \"sparse_pad_small_q_enabled\"}, {\"kind\": \"code\", \"name\": \"try_sparse_dequant_compressed\", \"target\": \"try_sparse_dequant_compressed\"}, {\"kind\": \"added\", \"name\": \"_rsi_small_q_padded\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 16822, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000768, \"timings\": {\"apply_s\": 0.000342, \"cells_s\": 4.8e-05, \"commit_s\": 0.00039, \"committed_mono\": 434090.011770197, \"quiesce_wait_s\": 8e-06}, \"txn\": \"txn-aa34c3e3\"}, {\"changes\": 7, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"sparse_pad_small_q_enabled\", \"target\": \"sparse_pad_small_q_enabled\"}, {\"kind\": \"code\", \"name\": \"try_sparse_dequant_compressed\", \"target\": \"try_sparse_dequant_compressed\"}, {\"kind\": \"added\", \"name\": \"_rsi_small_q_padded\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 16819, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.001081, \"timings\": {\"apply_s\": 0.000577, \"cells_s\": 8.1e-05, \"commit_s\": 0.000658, \"committed_mono\": 434090.012062275, \"quiesce_wait_s\": 8e-06}, \"txn\": \"txn-aa34c3e3\"}, {\"changes\": 7, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"sparse_pad_small_q_enabled\", \"target\": \"sparse_pad_small_q_enabled\"}, {\"kind\": \"code\", \"name\": \"try_sparse_dequant_compressed\", \"target\": \"try_sparse_dequant_compressed\"}, {\"kind\": \"added\", \"name\": \"_rsi_small_q_padded\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 16820, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.00058, \"timings\": {\"apply_s\": 0.000343, \"cells_s\": 4.4e-05, \"commit_s\": 0.000387, \"committed_mono\": 434090.011589038, \"quiesce_wait_s\": 8e-06}, \"txn\": \"txn-aa34c3e3\"}, {\"changes\": 7, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"sparse_pad_small_q_enabled\", \"target\": \"sparse_pad_small_q_enabled\"}, {\"kind\": \"code\", \"name\": \"try_sparse_dequant_compressed\", \"target\": \"try_sparse_dequant_compressed\"}, {\"kind\": \"added\", \"name\": \"_rsi_small_q_padded\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 16818, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.001038, \"timings\": {\"apply_s\": 0.000576, \"cells_s\": 7.5e-05, \"commit_s\": 0.000652, \"committed_mono\": 434090.012045775, \"quiesce_wait_s\": 9e-06}, \"txn\": \"txn-aa34c3e3\"}, {\"changes\": 7, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"sparse_pad_small_q_enabled\", \"target\": \"sparse_pad_small_q_enabled\"}, {\"kind\": \"code\", \"name\": \"try_sparse_dequant_compressed\", \"target\": \"try_sparse_dequant_compressed\"}, {\"kind\": \"added\", \"name\": \"_rsi_small_q_padded\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 16821, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000711, \"timings\": {\"apply_s\": 0.000309, \"cells_s\": 4.5e-05, \"commit_s\": 0.000355, \"committed_mono\": 434090.011723147, \"quiesce_wait_s\": 5e-06}, \"txn\": \"txn-aa34c3e3\"}, {\"changes\": 7, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"sparse_pad_small_q_enabled\", \"target\": \"sparse_pad_small_q_enabled\"}, {\"kind\": \"code\", \"name\": \"try_sparse_dequant_compressed\", \"target\": \"try_sparse_dequant_compressed\"}, {\"kind\": \"added\", \"name\": \"_rsi_small_q_padded\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 16823, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000515, \"timings\": {\"apply_s\": 0.000287, \"cells_s\": 4.2e-05, \"commit_s\": 0.000329, \"committed_mono\": 434090.011527438, \"quiesce_wait_s\": 5e-06}, \"txn\": \"txn-aa34c3e3\"}, {\"changes\": 7, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"sparse_pad_small_q_enabled\", \"target\": \"sparse_pad_small_q_enabled\"}, {\"kind\": \"code\", \"name\": \"try_sparse_dequant_compressed\", \"target\": \"try_sparse_dequant_compressed\"}, {\"kind\": \"added\", \"name\": \"_rsi_small_q_padded\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 16824, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000562, \"timings\": {\"apply_s\": 0.000318, \"cells_s\": 4.6e-05, \"commit_s\": 0.000363, \"committed_mono\": 434090.011565488, \"quiesce_wait_s\": 6e-06}, \"txn\": \"txn-aa34c3e3\"}, {\"changes\": 7, \"findings\": [], \"incarnation\": 1, \"journal\": [{\"kind\": \"object\", \"name\": \"__rsipod_hit__\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\", \"target\": \"dict\"}, {\"kind\": \"added\", \"name\": \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\", \"target\": \"dict\"}, {\"kind\": \"code\", \"name\": \"sparse_pad_small_q_enabled\", \"target\": \"sparse_pad_small_q_enabled\"}, {\"kind\": \"code\", \"name\": \"try_sparse_dequant_compressed\", \"target\": \"try_sparse_dequant_compressed\"}, {\"kind\": \"added\", \"name\": \"_rsi_small_q_padded\", \"target\": \"dict\"}], \"ok\": true, \"pid\": 16825, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000534, \"timings\": {\"apply_s\": 0.000297, \"cells_s\": 4.3e-05, \"commit_s\": 0.00034, \"committed_mono\": 434090.011538558, \"quiesce_wait_s\": 5e-06}, \"txn\": \"txn-aa34c3e3\"}]}, \"prepare\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16822, \"prepare_s\": 0.042106, \"rank\": 0, \"role\": \"worker\", \"side_s\": 1.1e-05, \"staged\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": {\"added\": true}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": {\"base_hash\": \"aace09788801f048\", \"changed\": true, \"functions\": 1, \"new_hash\": \"432d056e8a9ecc2b\", \"via\": 1}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": {\"base_hash\": \"7696ff082736c088\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8adf027f788c8171\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": [[\"sparse_pad_small_q_enabled\", 68], [\"try_sparse_dequant_compressed\", 210]]}, \"timings\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": {\"analyze_s\": 0.037469, \"compare_s\": 0.01495, \"compile_s\": 0.007235, \"live_frames_s\": 0.000249, \"locate_s\": 0.000192, \"parse_compile_s\": 0.013713, \"parse_s\": 0.006478, \"scan\": \"namespace\", \"stage_s\": 0.040065, \"suspended\": false, \"targets_s\": 0.003317}}, \"txn\": \"txn-aa34c3e3\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16819, \"prepare_s\": 0.042141, \"rank\": 1, \"role\": \"worker\", \"side_s\": 1.2e-05, \"staged\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": {\"added\": true}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": {\"base_hash\": \"aace09788801f048\", \"changed\": true, \"functions\": 1, \"new_hash\": \"432d056e8a9ecc2b\", \"via\": 1}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": {\"base_hash\": \"7696ff082736c088\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8adf027f788c8171\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": [[\"sparse_pad_small_q_enabled\", 68], [\"try_sparse_dequant_compressed\", 210]]}, \"timings\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": {\"analyze_s\": 0.037675, \"compare_s\": 0.015158, \"compile_s\": 0.007326, \"live_frames_s\": 0.000235, \"locate_s\": 0.000194, \"parse_compile_s\": 0.01363, \"parse_s\": 0.006304, \"scan\": \"namespace\", \"stage_s\": 0.040198, \"suspended\": false, \"targets_s\": 0.00338}}, \"txn\": \"txn-aa34c3e3\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16820, \"prepare_s\": 0.041522, \"rank\": 2, \"role\": \"worker\", \"side_s\": 1.1e-05, \"staged\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": {\"added\": true}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": {\"base_hash\": \"aace09788801f048\", \"changed\": true, \"functions\": 1, \"new_hash\": \"432d056e8a9ecc2b\", \"via\": 1}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": {\"base_hash\": \"7696ff082736c088\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8adf027f788c8171\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": [[\"sparse_pad_small_q_enabled\", 68], [\"try_sparse_dequant_compressed\", 210]]}, \"timings\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": {\"analyze_s\": 0.037005, \"compare_s\": 0.014662, \"compile_s\": 0.007407, \"live_frames_s\": 0.00025, \"locate_s\": 0.000194, \"parse_compile_s\": 0.013629, \"parse_s\": 0.006222, \"scan\": \"namespace\", \"stage_s\": 0.039542, \"suspended\": false, \"targets_s\": 0.003309}}, \"txn\": \"txn-aa34c3e3\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16818, \"prepare_s\": 0.042066, \"rank\": 3, \"role\": \"worker\", \"side_s\": 1.2e-05, \"staged\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": {\"added\": true}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": {\"base_hash\": \"aace09788801f048\", \"changed\": true, \"functions\": 1, \"new_hash\": \"432d056e8a9ecc2b\", \"via\": 1}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": {\"base_hash\": \"7696ff082736c088\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8adf027f788c8171\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": [[\"sparse_pad_small_q_enabled\", 68], [\"try_sparse_dequant_compressed\", 210]]}, \"timings\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": {\"analyze_s\": 0.037536, \"compare_s\": 0.014975, \"compile_s\": 0.007252, \"live_frames_s\": 0.000252, \"locate_s\": 0.000194, \"parse_compile_s\": 0.013848, \"parse_s\": 0.006596, \"scan\": \"namespace\", \"stage_s\": 0.040093, \"suspended\": false, \"targets_s\": 0.003315}}, \"txn\": \"txn-aa34c3e3\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16821, \"prepare_s\": 0.04142, \"rank\": 4, \"role\": \"worker\", \"side_s\": 1.1e-05, \"staged\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": {\"added\": true}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": {\"base_hash\": \"aace09788801f048\", \"changed\": true, \"functions\": 1, \"new_hash\": \"432d056e8a9ecc2b\", \"via\": 1}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": {\"base_hash\": \"7696ff082736c088\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8adf027f788c8171\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": [[\"sparse_pad_small_q_enabled\", 68], [\"try_sparse_dequant_compressed\", 210]]}, \"timings\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": {\"analyze_s\": 0.037051, \"compare_s\": 0.014735, \"compile_s\": 0.007194, \"live_frames_s\": 0.000196, \"locate_s\": 0.000182, \"parse_compile_s\": 0.013606, \"parse_s\": 0.006412, \"scan\": \"namespace\", \"stage_s\": 0.039428, \"suspended\": false, \"targets_s\": 0.00327}}, \"txn\": \"txn-aa34c3e3\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16823, \"prepare_s\": 0.042295, \"rank\": 5, \"role\": \"worker\", \"side_s\": 9e-06, \"staged\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": {\"added\": true}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": {\"base_hash\": \"aace09788801f048\", \"changed\": true, \"functions\": 1, \"new_hash\": \"432d056e8a9ecc2b\", \"via\": 1}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": {\"base_hash\": \"7696ff082736c088\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8adf027f788c8171\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": [[\"sparse_pad_small_q_enabled\", 68], [\"try_sparse_dequant_compressed\", 210]]}, \"timings\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": {\"analyze_s\": 0.037587, \"compare_s\": 0.015149, \"compile_s\": 0.007291, \"live_frames_s\": 0.000223, \"locate_s\": 0.000197, \"parse_compile_s\": 0.013519, \"parse_s\": 0.006228, \"scan\": \"namespace\", \"stage_s\": 0.040255, \"suspended\": false, \"targets_s\": 0.003321}}, \"txn\": \"txn-aa34c3e3\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16824, \"prepare_s\": 0.04211, \"rank\": 6, \"role\": \"worker\", \"side_s\": 1e-05, \"staged\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": {\"added\": true}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": {\"base_hash\": \"aace09788801f048\", \"changed\": true, \"functions\": 1, \"new_hash\": \"432d056e8a9ecc2b\", \"via\": 1}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": {\"base_hash\": \"7696ff082736c088\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8adf027f788c8171\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": [[\"sparse_pad_small_q_enabled\", 68], [\"try_sparse_dequant_compressed\", 210]]}, \"timings\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": {\"analyze_s\": 0.037587, \"compare_s\": 0.014984, \"compile_s\": 0.00722, \"live_frames_s\": 0.00023, \"locate_s\": 0.000196, \"parse_compile_s\": 0.013822, \"parse_s\": 0.006602, \"scan\": \"namespace\", \"stage_s\": 0.040078, \"suspended\": false, \"targets_s\": 0.003349}}, \"txn\": \"txn-aa34c3e3\"}, {\"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16825, \"prepare_s\": 0.041856, \"rank\": 7, \"role\": \"worker\", \"side_s\": 1e-05, \"staged\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": {\"added\": true}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": {\"base_hash\": \"aace09788801f048\", \"changed\": true, \"functions\": 1, \"new_hash\": \"432d056e8a9ecc2b\", \"via\": 1}, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": {\"base_hash\": \"7696ff082736c088\", \"changed\": true, \"functions\": 1, \"new_hash\": \"8adf027f788c8171\", \"via\": 1}}, \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": [[\"sparse_pad_small_q_enabled\", 68], [\"try_sparse_dequant_compressed\", 210]]}, \"timings\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": {\"analyze_s\": 0.037277, \"compare_s\": 0.014857, \"compile_s\": 0.007205, \"live_frames_s\": 0.000215, \"locate_s\": 0.00019, \"parse_compile_s\": 0.01367, \"parse_s\": 0.006465, \"scan\": \"namespace\", \"stage_s\": 0.039846, \"suspended\": false, \"targets_s\": 0.003279}}, \"txn\": \"txn-aa34c3e3\"}]}, \"proof\": {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"ranks\": [{\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"pid\": 16822, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.000198, \"witness\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"pid\": 16819, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.000209, \"witness\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"pid\": 16820, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.0002, \"witness\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"pid\": 16818, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.000242, \"witness\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"pid\": 16821, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.000192, \"witness\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"pid\": 16823, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.00017, \"witness\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"pid\": 16824, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.000191, \"witness\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}}, {\"findings\": [], \"hashes\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": [\"432d056e8a9ecc2b\"], \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": [\"8adf027f788c8171\"]}, \"ok\": true, \"pid\": 16825, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000173, \"witness\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}, \"witness_capture\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant:_rsi_small_q_padded:292\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:sparse_pad_small_q_enabled:68\": 0, \"hcu_vllm_das.dsv41.sparse_kv_dequant:try_sparse_dequant_compressed:210\": 0}}]}, \"validate\": {\"findings\": [], \"ok\": true, \"ranks\": [{\"checked\": 2, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16822, \"rank\": 0, \"role\": \"worker\", \"side_s\": 0.00116, \"txn\": \"txn-aa34c3e3\"}, {\"checked\": 2, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16819, \"rank\": 1, \"role\": \"worker\", \"side_s\": 0.001282, \"txn\": \"txn-aa34c3e3\"}, {\"checked\": 2, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16820, \"rank\": 2, \"role\": \"worker\", \"side_s\": 0.000984, \"txn\": \"txn-aa34c3e3\"}, {\"checked\": 2, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16818, \"rank\": 3, \"role\": \"worker\", \"side_s\": 0.001274, \"txn\": \"txn-aa34c3e3\"}, {\"checked\": 2, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16821, \"rank\": 4, \"role\": \"worker\", \"side_s\": 0.0011, \"txn\": \"txn-aa34c3e3\"}, {\"checked\": 2, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16823, \"rank\": 5, \"role\": \"worker\", \"side_s\": 0.000998, \"txn\": \"txn-aa34c3e3\"}, {\"checked\": 2, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16824, \"rank\": 6, \"role\": \"worker\", \"side_s\": 0.001034, \"txn\": \"txn-aa34c3e3\"}, {\"checked\": 2, \"findings\": [], \"incarnation\": 1, \"ok\": true, \"pid\": 16825, \"rank\": 7, \"role\": \"worker\", \"side_s\": 0.000962, \"txn\": \"txn-aa34c3e3\"}]}}}, \"patch_hash\": \"886594e20a401542\", \"plan\": {\"accept\": [], \"certainty\": null, \"predicted_resources\": [], \"recipes\": [], \"targets\": {\"hcu_vllm_das.dsv41.sparse_kv_dequant\": \"auto\"}, \"undo_resets\": []}, \"prepare_s\": 0.047486, \"rebuild\": null, \"recapture_s\": null, \"rollback\": {\"deadline_s\": 30.0, \"missed_deadline\": [], \"participants\": {}, \"poisoned\": false, \"status\": \"not_needed\"}, \"schema\": \"rsipod-receipt/proposed-v1\", \"timeline\": {\"committed\": 1796725322.7159014, \"edit\": 1796725322.6598942, \"gap_end\": 1796725322.7159078, \"gap_start\": 1796725322.7075372, \"prepare_start\": 1796725322.6599574, \"prepared\": 1796725322.7074432, \"txn_end\": 1796725322.7159224, \"vote\": 1796725322.7101}, \"timeline_mono\": {\"committed\": 0.056011, \"edit\": 0.0, \"gap_end\": 0.056015, \"gap_start\": 0.047648, \"prepare_start\": 6.6e-05, \"prepared\": 0.047552, \"txn_end\": 0.05603, \"vote\": 0.050208}, \"writer\": {\"pid\": 16509, \"written_at\": 1796725322.7171617}}"
+  },
+  "host": {
+    "op": "txn",
+    "seconds": 0.058645,
+    "held_steps": 0,
+    "steps_during": {
+      "steps": 0
+    },
+    "steps_before": {
+      "steps": 0
+    },
+    "steps_prepare": {
+      "steps": 0
+    },
+    "steps_started_in_gap": 0
+  },
+  "client_round_trip_s": 0.067416
+}

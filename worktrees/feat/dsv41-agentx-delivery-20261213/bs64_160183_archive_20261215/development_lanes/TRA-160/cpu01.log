@@ -1,0 +1,45 @@
+/nfs/laibao/decode-agentx-rsi-20261213/adapter-das/hcu_adapter/kernels/pcp_fork.py: OK
+/nfs/laibao/decode-agentx-rsi-20261213/vllm-hcu/adapter_extension/src/hcu_vllm_das/pcp_q_rope.py: OK
+115ac60770f064f125dbb230665abcf6f018885ae6880fc9fb186a4fd704492e  adapter-das/hcu_adapter/kernels/pcp_fork.py
+cfd31ad2b98fb5519ea7a8800e492082dc0f787164dc49dd854b07aa94621f97  vllm-hcu/adapter_extension/src/hcu_vllm_das/pcp_q_rope.py
+        ____        
+ _   __/ / /___ ___ 
+| | / / / / __ `__ \
+| |/ / / / / / / / /
+|___/_/_/_/ /_/ /_/ 
+                    
+dtk    : dtk2610
+built  : 20261126-1544
+[31mNOTE:[0m Device may fail to load. Please use [32m--device=/dev/kfd --device=/dev/dri[0m to load the device.
+[31mNOTE:[0m Make sure the user is in the 39 group.
+For more information, please go to https://developer.sourcefind.cn/
+[2026-12-13 16:34:22] HCU adapter active
+/usr/local/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+
+==================================== ERRORS ====================================
+________________________ ERROR collecting test session _________________________
+/candidate/test_short.py:8: in <module>
+    from vllm.models.deepseek_v41.amd.rocm import DeepseekV41ROCMAiterMLAAttention
+/usr/local/lib/python3.12/site-packages/vllm/models/deepseek_v41/amd/rocm.py:41: in <module>
+    from vllm.platforms.rocm import _ON_GFX950
+/usr/local/lib/python3.12/site-packages/vllm/platforms/rocm.py:215: in <module>
+    _GCN_ARCH = _get_gcn_arch()
+                ^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/vllm/platforms/rocm.py:209: in _get_gcn_arch
+    return torch.cuda.get_device_properties("cuda").gcnArchName
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:782: in get_device_properties
+    _lazy_init()  # will define _get_device_properties
+    ^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:574: in _lazy_init
+    torch._C._cuda_init()
+E   RuntimeError: No CUDA GPUs are available
+------------------------------- Captured stderr --------------------------------
+Could not open /var/log/hylog/.
+=========================== short test summary info ============================
+ERROR ../rsi/vllm-hcu - RuntimeError: No CUDA GPUs are available
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+14 warnings, 1 error in 6.02s

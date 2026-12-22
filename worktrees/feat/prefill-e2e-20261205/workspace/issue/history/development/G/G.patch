@@ -1,0 +1,59 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+index b58ebb3..f90df7d 100644
+--- a/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
++++ b/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py
+@@ -5,7 +5,7 @@ The base owns native PCP preparation, scoring and query extents. This extension
+ only owns cache write filtering, cache broadcasts and placement metadata.
+ """
+ import copy
+-from functools import cache
++from functools import cache, partial
+ 
+ from vllm.forward_context import get_forward_context, override_forward_context
+ from vllm.models.deepseek_v41.attention import DeepseekV4Attention
+@@ -42,6 +42,26 @@ class LayerSplitIndexerMixin:
+         return result
+ 
+ 
++def _reuse_prefill_chunk_plan(plan):
++    # Return a fresh list without exposing the cached tuples for mutation.
++    return list(plan)
++
++
++def _prefill_chunk_plan(plans, metadata, *, compress_ratio, prefill_chunk_size, has_compressed):
++    key = (id(metadata), compress_ratio, prefill_chunk_size, has_compressed)
++    entry = plans.get(key)
++    if entry is not None:
++        return _reuse_prefill_chunk_plan(entry[1])
++    plan = metadata.get_prefill_chunk_plan(
++        compress_ratio=compress_ratio,
++        prefill_chunk_size=prefill_chunk_size,
++        has_compressed=has_compressed,
++    )
++    # Keep the original alive while its identity is used as a key.
++    plans[key] = (metadata, tuple(plan))
++    return plan
++
++
+ class LayerSplitAttentionMixin:
+     """Storage ownership only; math and constructors come from the selected base."""
+ 
+@@ -51,6 +71,18 @@ class LayerSplitAttentionMixin:
+                          attn_metadata, swa_metadata, mxfp8_out=None):
+         from .dsv41.prefill_workspace import try_prepared_prefill
+ 
++        pages = active_prefill_pages()
++        if (pages is not None and not self._use_aiter_sparse_mla
++                and mxfp8_out is None and swa_metadata.num_prefill_tokens > 0):
++            # The runner creates fresh pages per real step. Full and replay
++            # builds use distinct SWA metadata within that scope.
++            plans = getattr(pages, '_swa_prefill_chunk_plans', None)
++            if plans is None:
++                plans = pages._swa_prefill_chunk_plans = {}
++            local = copy.copy(swa_metadata)
++            local.get_prefill_chunk_plan = partial(_prefill_chunk_plan, plans, swa_metadata)
++            swa_metadata = local
++
+         if try_prepared_prefill(self, q, positions, compressed_k_cache, swa_k_cache, output,
+                                 attn_metadata, swa_metadata, mxfp8_out):
+             return

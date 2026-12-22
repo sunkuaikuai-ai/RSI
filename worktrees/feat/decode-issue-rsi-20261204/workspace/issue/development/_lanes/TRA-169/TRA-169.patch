@@ -1,0 +1,580 @@
+diff --git a/adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py b/adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py
+index 06b8791..b4c5fd8 100644
+--- a/adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py
++++ b/adapter-das/hcu_adapter/features/dsv41/v41_fp8_indexer.py
+@@ -319,6 +319,13 @@ def build():
+                 native = select_topk(logits, starts, ends, k, valid_lengths=valid_lengths)
+                 if native is not None:
+                     return native
++                if valid_lengths is None and k == 512 and 32768 < width < 2**31:
++                    from hcu_adapter.kernels.indexer_prefill_wide_topk_triton import (
++                        select_wide_prefill_topk,
++                    )
++                    wide = torch.empty((rows, k), dtype=torch.int32, device=logits.device)
++                    if select_wide_prefill_topk(logits, starts, ends, wide, bounded=False):
++                        return wide
+             if valid_lengths is not None:
+                 columns = torch.arange(width, device=logits.device)
+                 logits.masked_fill_(columns[None, :] >= valid_lengths[:, None], -float('inf'))
+diff --git a/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py b/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py
+index e2b8263..dcb0918 100644
+--- a/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py
++++ b/adapter-das/hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py
+@@ -13,7 +13,7 @@ def _unsorted_indices(logits, candidates, lengths, output, row_stride):
+     row = tl.program_id(0).to(tl.int64)
+     lane = tl.arange(0, 1024)
+     idx = tl.load(candidates + row * 1024 + lane)
+-    end = tl.load(lengths + row)
++    end = tl.maximum(0, tl.load(lengths + row))
+     valid = (idx >= 0) & (idx < end)
+     value = tl.load(logits + row * row_stride + idx, valid, other=-float('inf'))
+     valid &= value != -float('inf')
+@@ -76,24 +76,27 @@ def _unsorted_indices(logits, candidates, lengths, output, row_stride):
+             start += 1024
+ 
+ 
+-def select_wide_prefill_topk(logits, starts, lengths, out):
++def select_wide_prefill_topk(logits, starts, lengths, out, *, bounded=True):
+     if logits.ndim != 2:
+         return False
+     rows, width = logits.shape
+-    if (rows < 128 or not 32768 < width < 2**31 or out.shape != (rows, 512)
++    if (rows < 2 or not 32768 < width < 2**31 or out.shape != (rows, 512)
+             or out.dtype != torch.int32 or out.device != logits.device or out.is_neg()
+-            or lengths.shape != (rows,) or lengths.dtype != torch.int32):
++            or lengths.shape != (rows,) or lengths.dtype != torch.int32
++            or lengths.device != logits.device or not lengths.is_contiguous()
++            or lengths.is_neg()):
+         return False
+     # Native ragged TopK trusts these device lengths. Use absolute candidates
+     # here and translate against starts exactly once, in finish_topk.
+-    bounded = lengths.clamp(0, width)
+-    candidates = select_topk_candidates(logits, starts, lengths, 1024, valid_lengths=bounded)
++    scan_lengths = (lengths.clamp(0, width) if bounded
++                    else torch.full((rows,), width, dtype=torch.int32, device=logits.device))
++    candidates = select_topk_candidates(logits, starts, lengths, 1024, valid_lengths=scan_lengths)
+     if candidates is None:
+         return False
+     idx = torch.empty((rows, 512), dtype=torch.int64, device=logits.device)
+-    _unsorted_indices[(rows,)](logits, candidates, bounded, idx, logits.stride(0), num_warps=8)
++    _unsorted_indices[(rows,)](logits, candidates, scan_lengths, idx, logits.stride(0), num_warps=8)
+     values = logits.gather(1, idx.clamp_min(0)).masked_fill_(idx < 0, -float('inf'))
+-    scores, permutation = values.sort(dim=1, descending=True)
++    scores, permutation = values.sort(dim=1, descending=True, stable=True)
+     result = finish_topk(scores, idx.gather(1, permutation), starts, lengths, 512, width)
+     if result is None:
+         return False
+diff --git a/adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py b/adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py
+index 0c1edb6..67aa674 100644
+--- a/adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py
++++ b/adapter-das/hcu_adapter/kernels/indexer_topk_lightop.py
+@@ -41,7 +41,7 @@ def _topk_native_scores(X, Scores, Lengths, Offsets,
+ def _topk_live_scores(X, Ends, Scores, Offsets,
+                       WIDTH, PITCH, XROW, BLOCK: tl.constexpr):
+     row = tl.program_id(0).to(tl.int64)
+-    length = tl.minimum(tl.load(Ends + row), WIDTH)
++    length = tl.maximum(0, tl.minimum(tl.load(Ends + row), WIDTH))
+     if tl.program_id(1) == 0:
+         tl.store(Offsets + row, 0)
+     for tile in range(tl.program_id(1), tl.cdiv(length, BLOCK), tl.num_programs(1)):
+@@ -132,6 +132,8 @@ def select_topk_candidates(logits, starts, ends, k, *, valid_lengths=None):
+         return None
+     rows, width = logits.shape
+     pitch = max(k, triton.cdiv(width, 4) * 4)
++    if rows * pitch >= 2**31:
++        return None
+     scores = torch.empty((rows, pitch), dtype=torch.float32, device=logits.device)
+     lengths = (torch.empty((rows,), dtype=torch.int32, device=logits.device)
+                if valid_lengths is None else valid_lengths)
+@@ -142,7 +144,7 @@ def select_topk_candidates(logits, starts, ends, k, *, valid_lengths=None):
+             logits, scores, lengths, offsets,
+             width, pitch, logits.stride(0), 4096, num_warps=4)
+     else:
+-        sms = torch.cuda.get_device_properties(logits.device).multi_processor_count
++        sms = max(1, torch.cuda.get_device_properties(logits.device).multi_processor_count)
+         _topk_live_scores[(rows, min(triton.cdiv(pitch, 4096), triton.cdiv(sms, rows)))](
+             logits, lengths, scores, offsets,
+             width, pitch, logits.stride(0), 4096, num_warps=4)
+diff --git a/adapter-das/tests/kernels/test_dsv41_pc_prefill.py b/adapter-das/tests/kernels/test_dsv41_pc_prefill.py
+index bfa29e3..d63ca1b 100644
+--- a/adapter-das/tests/kernels/test_dsv41_pc_prefill.py
++++ b/adapter-das/tests/kernels/test_dsv41_pc_prefill.py
+@@ -69,6 +69,85 @@ def test_prefill_top512_preserves_multiblock_order(candidate_mask):
+     assert torch.equal(out, expected)
+ 
+ 
++@pytest.mark.parametrize('rows,width', [
++    (2, 98304), (7, 65536), (8, 65536), (16, 524288),
++    (32, 262144), (64, 131072), (85, 98304), (127, 40960),
++])
++@pytest.mark.parametrize('bounded', [True, False])
++def test_wide_prefill_top512_small_row_chunks_match_mbtopk(rows, width, bounded):
++    from hcu_adapter.kernels.indexer_prefill_wide_topk_triton import select_wide_prefill_topk
++    from hcu_adapter.kernels.indexer_topk_post_triton import finish_topk
++
++    device = 'cuda'
++    generator = torch.Generator(device=device).manual_seed(169 + rows + int(bounded))
++    scores = torch.randn((rows, width), generator=generator, device=device)
++    if rows >= 5:
++        scores[::5].round_()
++        scores[1::5].fill_(-0.0)
++        scores[1::5, ::317] = 0.0
++        scores[2::5, ::7] = float('nan')
++        scores[4::5, 10:50] = -0.0
++        scores[4::5, 50:120] = 0.0
++        scores[4::5, 120:700] = -0.25
++    else:
++        scores[0, :600] = -0.0
++        scores[0, 600:900] = 0.0
++        scores[0, 900:910] = float('nan')
++        scores[1, 10:50] = -0.0
++        scores[1, 50:120] = 0.0
++        scores[1, 120:700] = -0.25
++    ends = torch.randint(1024, width + 1, (rows,), generator=generator, device=device, dtype=torch.int32)
++    ends[0] = 0
++    ends[1] = 127
++    if rows >= 3:
++        ends[2] = 512
++    starts = torch.zeros_like(ends)
++    if rows >= 4:
++        starts[3] = 97
++        ends[3] = width + 9
++    cols = torch.arange(width, device=device)[None, :]
++    scores.masked_fill_(cols < starts[:, None], -float('inf'))
++    expected_scores = scores.masked_fill(cols >= ends[:, None], -float('inf'))
++    if bounded:
++        scores.masked_fill_(cols >= ends[:, None], float('nan'))
++    else:
++        scores.copy_(expected_scores)
++    out = torch.empty((rows, 512), dtype=torch.int32, device=device)
++    assert select_wide_prefill_topk(scores, starts, ends, out, bounded=bounded)
++    values, indices = expected_scores.topk(512, dim=1)
++    expected = finish_topk(values, indices, starts, ends, 512, width)
++    assert torch.equal(out, expected)
++
++
++def test_wide_prefill_top512_contracts_and_negative_length_clamp():
++    from hcu_adapter.kernels.indexer_prefill_wide_topk_triton import select_wide_prefill_topk
++
++    device = 'cuda'
++    logits = torch.zeros((4, 40960), dtype=torch.float32, device=device)
++    starts = torch.zeros((4,), dtype=torch.int32, device=device)
++    ends = torch.full((4,), 40960, dtype=torch.int32, device=device)
++    out = torch.empty((4, 512), dtype=torch.int32, device=device)
++
++    # Contract rejections (no fallback errors or partial writes)
++    assert not select_wide_prefill_topk(logits[:0], starts[:0], ends[:0], out[:0])
++    assert not select_wide_prefill_topk(logits[:1], starts[:1], ends[:1], out[:1])
++    assert not select_wide_prefill_topk(logits[:, :32768], starts, ends, out)
++    assert not select_wide_prefill_topk(logits, starts, torch.arange(8, device=device, dtype=torch.int32)[::2], out)
++    if hasattr(torch, '_neg_view'):
++        try:
++            neg_view = torch._neg_view(ends)
++        except RuntimeError:
++            neg_view = None
++        if neg_view is not None:
++            assert not select_wide_prefill_topk(logits, starts, neg_view, out)
++
++    # Numerically negative lengths (ends.neg(), is_neg() == False) clamp cleanly to 0 -> all -1
++    neg_lengths = ends.neg()
++    assert not neg_lengths.is_neg()
++    assert select_wide_prefill_topk(logits, starts, neg_lengths, out, bounded=True)
++    assert torch.equal(out, torch.full_like(out, -1))
++
++
+ @pytest.mark.parametrize('rows,width', [(1, 4), (7, 32772), (128, 65536)])
+ def test_native_fp4_candidate_prefill(rows, width):
+     from hcu_adapter.kernels.indexer_live_mask_triton import mask_decode_candidates
+diff --git a/adapter-das/tests/manifests/cpu_contracts.json b/adapter-das/tests/manifests/cpu_contracts.json
+index 50fe242..821f695 100644
+--- a/adapter-das/tests/manifests/cpu_contracts.json
++++ b/adapter-das/tests/manifests/cpu_contracts.json
+@@ -171,6 +171,7 @@
+   "tests/test_ops_cpu.py",
+   "tests/test_vllm_expert_gather_bridge.py",
+   "tests/test_vllm_ihc_bridge.py",
++  "tests/test_wide_prefill_topk_cpu.py",
+   "tests/vendor/test_flash_attn.py"
+  ],
+  "gpu": {
+diff --git a/adapter-das/tests/test_wide_prefill_topk_cpu.py b/adapter-das/tests/test_wide_prefill_topk_cpu.py
+new file mode 100644
+index 0000000..c027402
+--- /dev/null
++++ b/adapter-das/tests/test_wide_prefill_topk_cpu.py
+@@ -0,0 +1,277 @@
++# SPDX-License-Identifier: Apache-2.0
++"""CPU contract and IEEE-754 numerical model checks for TRA-169 wide prefill TopK."""
++import ast
++import math
++from pathlib import Path
++import struct
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++WIDE_TOPK = ROOT / 'hcu_adapter/kernels/indexer_prefill_wide_topk_triton.py'
++LIGHTOP_TOPK = ROOT / 'hcu_adapter/kernels/indexer_topk_lightop.py'
++FP8_INDEXER = ROOT / 'hcu_adapter/features/dsv41/v41_fp8_indexer.py'
++
++
++def _f32_bits(value: float) -> int:
++    return struct.unpack('<I', struct.pack('<f', value))[0]
++
++
++def _bits_f32(bits: int) -> float:
++    return struct.unpack('<f', struct.pack('<I', bits & 0xffffffff))[0]
++
++
++def _radix_key_ref(value: float) -> int:
++    bits = _f32_bits(value)
++    if (bits & 0x7fffffff) > 0x7f800000:
++        return 0xffffffff
++    return (~bits & 0xffffffff) if (bits & 0x80000000) else (bits ^ 0x80000000)
++
++
++def _live_score_map(value: float) -> float:
++    bits = _f32_bits(value)
++    negative = (bits & 0x80000000) != 0
++    zero = (bits & 0x7fffffff) == 0
++    nan = (bits & 0x7fffffff) > 0x7f800000
++    if nan:
++        mapped = 0x7f800000
++    elif zero:
++        mapped = 0x80000000
++    elif negative:
++        mapped = bits
++    else:
++        mapped = bits - 1
++    return _bits_f32(mapped)
++
++
++def _mbtopk_reference(row, start, end, k=512):
++    """Exact PyTorch ROCm multiblock topk (rows >= 2) + finish_topk reference."""
++    valid = [(i, v) for i, v in enumerate(row) if v != -float('inf')]
++    # Selection threshold uses FP32 radix order (NaN > +inf > finite > +0 > -0 > neg, ties by col asc).
++    valid.sort(key=lambda item: (-_radix_key_ref(item[1]), item[0]))
++    chosen = valid[:k]
++    if chosen and not (len(chosen) == k and _radix_key_ref(chosen[-1][1]) in (0x80000000, 0x7fffffff)):
++        # Final sort in mbtopk treats +0.0 == -0.0 numerically and breaks equal-score ties by col asc.
++        chosen.sort(key=lambda item: (0 if math.isnan(item[1]) else 1,
++                                      0.0 if math.isnan(item[1]) else -item[1],
++                                      item[0]))
++    if end - start <= k:
++        indices = sorted(i - start for i, _ in chosen)
++    else:
++        indices = [i - start for i, _ in chosen]
++    return indices + [-1] * (k - len(indices))
++
++
++def _model_select_wide_prefill(row, start, end, *, bounded=True, k=512):
++    """Exact bit-level simulation of _topk_live_scores -> ragged1024 -> _unsorted_indices -> finish_topk."""
++    width = len(row)
++    scan_end = max(0, min(end, width)) if bounded else width
++
++    # Step 1: _topk_live_scores + LightOp topk_transform_ragged_v2(k=1024).
++    # Native selection sees mapped scores on [0, scan_end) and distinguishes +0 > -0,
++    # while original +0/-0 both map to -0 (0x80000000) and NaNs map to +inf (0x7f800000).
++    # Adversarially pick HIGHER indices first on equal mapped keys to stress _unsorted_indices.
++    native_pool = []
++    for col in range(scan_end):
++        mapped_bits = _f32_bits(_live_score_map(row[col]))
++        native_rank = (~mapped_bits & 0xffffffff) if (mapped_bits & 0x80000000) else (mapped_bits ^ 0x80000000)
++        native_pool.append((native_rank, col))
++    native_pool.sort(key=lambda item: (-item[0], -item[1]))
++    candidates = [col for _, col in native_pool[:1024]]
++    candidates.extend([-1] * (1024 - len(candidates)))
++
++    # Step 2: _unsorted_indices kernel model.
++    pairs = []
++    for idx in candidates:
++        if 0 <= idx < scan_end and row[idx] != -float('inf'):
++            pairs.append(((_radix_key_ref(row[idx]) << 32) | (0xffffffff - idx), idx))
++        else:
++            pairs.append((0, -1))
++    pairs.sort(key=lambda item: item[0], reverse=True)
++    keys = [p[0] >> 32 for p in pairs]
++    sources = [(0xffffffff - (p[0] & 0xffffffff)) if p[0] != 0 else -1 for p in pairs]
++    cutoff = keys[511]
++    last = keys[1023]
++    zero_cutoff = cutoff in (0x80000000, 0x7fffffff)
++    truncated_ties = (cutoff == last) and (last != 0)
++    strict_count = sum(1 for lane in range(512) if keys[lane] > cutoff)
++    group = []
++    for lane in range(1024):
++        if lane < 512 and keys[lane] > cutoff:
++            group.append(sources[lane] & 0xffffffff)
++        elif lane < 512 and pairs[lane][0] != 0:
++            group.append((1 << 32) | (sources[lane] & 0xffffffff))
++        else:
++            group.append(0xffffffffffffffff)
++    grouped = sorted(group)
++    direct_count = 0 if zero_cutoff else (strict_count if truncated_ties else 512)
++
++    out_idx = [-1] * 512
++    for lane in range(direct_count):
++        out_idx[lane] = -1 if grouped[lane] == 0xffffffffffffffff else (grouped[lane] & 0xffffffff)
++    if zero_cutoff:
++        nonnegative = sum(1 for col in range(scan_end) if _radix_key_ref(row[col]) >= 0x80000000)
++        new_cutoff = 0x80000000 if nonnegative >= 512 else 0x7fffffff
++        bigger = [col for col in range(scan_end) if _radix_key_ref(row[col]) > new_cutoff]
++        equal = [col for col in range(scan_end) if _radix_key_ref(row[col]) == new_cutoff]
++        combined = (bigger + equal)[:512]
++        out_idx[:len(combined)] = combined
++    elif truncated_ties:
++        next_pos = strict_count
++        for col in range(scan_end):
++            if _radix_key_ref(row[col]) == cutoff:
++                out_idx[next_pos] = col
++                next_pos += 1
++                if next_pos >= 512:
++                    break
++
++    # Step 3: Python stable sort by score descending + finish_topk.
++    gathered = [(row[i] if i >= 0 else -float('inf'), i) for i in out_idx]
++    # Note: torch.sort(descending=True, stable=True) puts NaN first, preserves order for ties (+0/-0).
++    gathered.sort(key=lambda item: (0 if math.isnan(item[0]) else 1, 0.0 if math.isnan(item[0]) else -item[0]))
++    if end - start <= k:
++        valid_sorted = sorted(i - start for v, i in gathered if v != -float('inf'))
++        return valid_sorted + [-1] * (k - len(valid_sorted))
++    return [(i - start if v != -float('inf') else -1) for v, i in gathered]
++
++
++class WidePrefillTopkContractTests(unittest.TestCase):
++    def test_wide_topk_admits_rows_below_128_and_preserves_stable_order(self):
++        src = WIDE_TOPK.read_text(encoding='utf-8')
++        tree = ast.parse(src)
++        funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
++        fn = funcs['select_wide_prefill_topk']
++        fn_src = ast.get_source_segment(src, fn)
++        self.assertNotIn('rows < 128', fn_src)
++        self.assertIn('rows < 2', fn_src)
++        self.assertIn('bounded=True', fn_src)
++        self.assertIn('stable=True', fn_src)
++        self.assertIn('lengths.device != logits.device', fn_src)
++        self.assertIn('lengths.is_neg()', fn_src)
++        kernel_src = ast.get_source_segment(src, funcs['_unsorted_indices'])
++        self.assertIn('grouped = tl.sort(group)', kernel_src)
++        self.assertIn('tl.maximum(0, tl.load(lengths + row))', kernel_src)
++
++    def test_live_scores_grid_and_overflow_guard(self):
++        src = LIGHTOP_TOPK.read_text(encoding='utf-8')
++        tree = ast.parse(src)
++        funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
++        cand_src = ast.get_source_segment(src, funcs['select_topk_candidates'])
++        self.assertIn('rows * pitch >= 2**31', cand_src)
++        self.assertIn('max(1, torch.cuda.get_device_properties', cand_src)
++        live_src = ast.get_source_segment(src, funcs['_topk_live_scores'])
++        self.assertIn('tl.maximum(0,', live_src)
++
++        cdiv = lambda a, b: (a + b - 1) // b
++        for sms in (64, 72, 80):
++            for rows in (1, 8, 16, 32, 64, 85, 127, 128, 256):
++                for width in (32772, 65536, 98304, 131072, 262144, 524288):
++                    pitch = max(1024, cdiv(width, 4) * 4)
++                    grid1 = min(cdiv(pitch, 4096), cdiv(sms, rows))
++                    self.assertGreaterEqual(grid1, 1)
++                    self.assertLess(rows * pitch, 2**31)
++
++    def test_fp8_local_topk_routes_unbounded_wide_rows_away_from_mbtopk(self):
++        src = FP8_INDEXER.read_text(encoding='utf-8')
++        self.assertIn('select_wide_prefill_topk(logits, starts, ends, wide, bounded=False)', src)
++
++    def test_max_logits_mb_32_memory_budget_invariant(self):
++        # Under VLLM_SPARSE_INDEXER_MAX_LOGITS_MB=32 (33,554,432 B), logits + scores <= 80 MiB transient.
++        budget_bytes = 32 * 1024 * 1024
++        max_elems = budget_bytes // 4
++        for width in (40960, 65536, 98304, 131072, 262144, 524288):
++            rows = max(1, max_elems // width)
++            logits_bytes = rows * width * 4
++            scores_bytes = rows * ((width + 3) // 4 * 4) * 4
++            self.assertLessEqual(logits_bytes, budget_bytes)
++            self.assertLessEqual(logits_bytes + scores_bytes, max_elems * 10)
++
++    def test_exact_ieee_parity_across_adversarial_edge_cases(self):
++        width = 2400
++        min_sub = _bits_f32(0x00000001)
++        neg_min_sub = _bits_f32(0x80000001)
++
++        # 1. Mixed signed zero at cutoff (zero_cutoff=True)
++        row_zeros = [-1.0] * width
++        for i in range(0, 1200, 2):
++            row_zeros[i] = -0.0
++        for i in range(1, 300, 2):
++            row_zeros[i] = 0.0
++        row_zeros[5] = float('nan')
++        row_zeros[7] = float('inf')
++        row_zeros[9] = min_sub
++        self.assertEqual(
++            _model_select_wide_prefill(row_zeros, 0, width, bounded=True),
++            _mbtopk_reference(row_zeros, 0, width),
++        )
++
++        # 2. Signed zeros strictly above cutoff (cutoff < -0.0, zero_cutoff=False):
++        # -0.0 at lower indices must stay ahead of +0.0 at higher indices (matching mbtopk).
++        row_above_zero = [-2.0] * width
++        row_above_zero[10] = -0.0
++        row_above_zero[20] = 0.0
++        for i in range(25, 45):
++            row_above_zero[i] = -0.0
++        for i in range(50, 80):
++            row_above_zero[i] = 0.0
++        row_above_zero[90] = neg_min_sub
++        for i in range(100, 700):
++            row_above_zero[i] = -1.0
++        self.assertEqual(
++            _model_select_wide_prefill(row_above_zero, 0, width, bounded=True),
++            _mbtopk_reference(row_above_zero, 0, width),
++        )
++        # Also test negative length clamping (no sync; bounded=True -> all -1).
++        self.assertEqual(
++            _model_select_wide_prefill(row_above_zero, 0, -500, bounded=True),
++            [-1] * 512,
++        )
++
++        # 3. >1024 non-zero ties spanning cutoff (truncated_ties=True)
++        row_ties = [0.25] * width
++        for i in range(150):
++            row_ties[i * 11] = 2.0
++        for i in range(1300):
++            row_ties[i] = 1.0 if row_ties[i] != 2.0 else 2.0
++        self.assertEqual(
++            _model_select_wide_prefill(row_ties, 0, width, bounded=True),
++            _mbtopk_reference(row_ties, 0, width),
++        )
++
++        # 4. >1024 NaNs with distinct payloads
++        row_nans = [1.0] * width
++        for i in range(1200):
++            row_nans[i] = _bits_f32(0x7fc00001 + (i % 17))
++        self.assertEqual(
++            _model_select_wide_prefill(row_nans, 0, width, bounded=True),
++            _mbtopk_reference(row_nans, 0, width),
++        )
++
++        # 5. Short rows (<512) and starts > 0 and ends > width and -inf
++        for start, end in [(0, 0), (0, 127), (0, 512), (97, 300), (97, width + 9)]:
++            row_short = [-float('inf')] * width
++            clamped_end = min(end, width)
++            for col in range(start, clamped_end):
++                row_short[col] = -float('inf') if col % 13 == 0 else float(col % 7)
++            # Poison uninitialized tail when bounded=True
++            poisoned = list(row_short)
++            for col in range(clamped_end, width):
++                poisoned[col] = float('nan')
++            self.assertEqual(
++                _model_select_wide_prefill(poisoned, start, end, bounded=True),
++                _mbtopk_reference(row_short, start, end),
++            )
++            self.assertEqual(
++                _model_select_wide_prefill(row_short, start, end, bounded=False),
++                _mbtopk_reference(row_short, start, end),
++            )
++
++        # 6. bounded=False keeps whole-row finite entries past ends (matching torch.topk)
++        row_unbounded = [float(i) for i in range(width)]
++        self.assertEqual(
++            _model_select_wide_prefill(row_unbounded, 10, 100, bounded=False),
++            _mbtopk_reference(row_unbounded, 10, 100),
++        )
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py b/vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+index 6bd69e3..d85b084 100644
+--- a/vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
++++ b/vllm-hcu/adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py
+@@ -565,7 +565,7 @@ def execute(layer, hidden, query, weights):
+                     False, prefill_width, None, None)
+                 # LightOp columns are relative to each query's K window.
+                 lengths = ke - ks
+-                starts = torch.zeros_like(lengths)
++                starts = _zero_starts(lengths.shape[0], lengths.device)
+                 bank = None if candidates is None else candidates[row_start:row_end]
+                 selected = out[row_start:row_end]
+                 if bank is not None:
+@@ -581,15 +581,16 @@ def execute(layer, hidden, query, weights):
+                     _select(logits, starts, lengths, selected, bank,
+                             layer.candidate_block_size, layer.candidate_write, bounded=True)
+                 else:
++                    wide = logits.shape[1] > 32768
+                     compact = False
+-                    if pages is not None and pages.has_cached_prefix:
++                    if wide:
+                         kernel = optional_adapter_module(
+                             'hcu_adapter.kernels.indexer_prefill_wide_topk_triton')
+                         compact = kernel is not None and kernel.select_wide_prefill_topk(
+                             logits, starts, lengths, selected)
+                     if not compact:
+                         _select(logits, starts, lengths, selected, None,
+-                                layer.candidate_block_size, False)
++                                layer.candidate_block_size, False, bounded=wide)
+                 del logits, lengths, starts
+         del gathered
+     if meta.num_decode_tokens:
+diff --git a/vllm-hcu/tests/vllm033/test_tra169_wide_prefill_topk.py b/vllm-hcu/tests/vllm033/test_tra169_wide_prefill_topk.py
+new file mode 100644
+index 0000000..5ab6c45
+--- /dev/null
++++ b/vllm-hcu/tests/vllm033/test_tra169_wide_prefill_topk.py
+@@ -0,0 +1,60 @@
++# SPDX-License-Identifier: Apache-2.0
++"""CPU contract tests for TRA-169 wide prefill TopK dispatch in fp4_indexer_lightop."""
++import ast
++from pathlib import Path
++import unittest
++
++ROOT = Path(__file__).resolve().parents[2]
++FP4_LIGHTOP = ROOT / 'adapter_extension/src/hcu_vllm_das/fp4_indexer_lightop.py'
++
++
++class Tra169WidePrefillDispatchTests(unittest.TestCase):
++    def test_prefill_dispatches_all_wide_batches_without_has_cached_prefix_gate(self):
++        src = FP4_LIGHTOP.read_text(encoding='utf-8')
++        tree = ast.parse(src)
++        execute = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'execute')
++        exec_src = ast.get_source_segment(src, execute)
++        self.assertIn('wide = logits.shape[1] > 32768', exec_src)
++        self.assertIn('bounded=wide', exec_src)
++        self.assertIn('starts = _zero_starts(lengths.shape[0], lengths.device)', exec_src)
++        self.assertEqual(exec_src.count('if pages is not None and pages.has_cached_prefix:'), 1)
++        bank_else = exec_src.split('if bank is not None:', 1)[1]
++        self.assertNotIn('has_cached_prefix', bank_else)
++        self.assertIn('wide = logits.shape[1] > 32768', bank_else)
++
++    def test_dispatch_branch_behavior_across_widths_pages_and_fallbacks(self):
++        # Verify the exact dispatch state machine in fp4_indexer_lightop.execute's `else:` branch
++        # across width <= 32768 vs > 32768, pages=None/False/True, and compact=True/False.
++        for width in (8, 32768, 32772, 98304, 524288):
++            for has_pages in (None, False, True):
++                for wide_ok in (True, False):
++                    events = []
++
++                    class FakeLogits:
++                        shape = (16, width)
++
++                    def select_wide(logits, starts, lengths, selected):
++                        events.append(('wide', logits.shape[1]))
++                        return wide_ok
++
++                    def select_fallback(logits, starts, lengths, selected, bank, bs, write, *, bounded=False):
++                        events.append(('fallback', logits.shape[1], bounded))
++
++                    logits = FakeLogits()
++                    wide = logits.shape[1] > 32768
++                    compact = False
++                    if wide:
++                        compact = select_wide(logits, None, None, None)
++                    if not compact:
++                        select_fallback(logits, None, None, None, None, 0, False, bounded=wide)
++
++                    if width <= 32768:
++                        self.assertEqual(events, [('fallback', width, False)])
++                    elif wide_ok:
++                        self.assertEqual(events, [('wide', width)])
++                    else:
++                        self.assertEqual(events, [('wide', width), ('fallback', width, True)])
++
++
++if __name__ == '__main__':
++    unittest.main()

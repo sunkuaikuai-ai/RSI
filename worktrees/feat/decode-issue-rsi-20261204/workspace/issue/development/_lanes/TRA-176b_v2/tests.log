@@ -1,0 +1,82 @@
+BASE=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213
+DEV=/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/decode-issue-rsi-20261204
+export RSIBOX_LIVELAB="$DEV/rsibox/core/livelab"
+export PYTHONDONTWRITEBYTECODE=1
+
+$ python3.12 -B -c 'import sys, importlib.util; print(sys.version); print({name: importlib.util.find_spec(name) for name in ("torch", "triton", "pytest")})'
+3.12.13 (main, Mar 10 2026, 18:17:25) [Clang 21.1.4 ]
+{'torch': None, 'triton': None, 'pytest': None}
+[exit 0]
+
+$ git -C "$BASE/vllm-hcu" show --no-patch --format=%H 0f5b844bd82e8701312a5f7b42b96d094ef88a9c && git -C "$BASE/adapter-das" show --no-patch --format=%H b066c0064952ff2cb181da8b5154ad60eb1a38f5 && git -C "$DEV/vllm" show --no-patch --format=%H c440c089fe9621c5b03e1618cf86a13e95de8bf1 && git -C "$DEV/rsibox" rev-parse HEAD && git -C "$DEV/rsibox" diff --no-ext-diff --exit-code HEAD -- core/livelab/kernel
+0f5b844bd82e8701312a5f7b42b96d094ef88a9c
+b066c0064952ff2cb181da8b5154ad60eb1a38f5
+c440c089fe9621c5b03e1618cf86a13e95de8bf1
+bd7ac16d481190080b712659d080427b2d3476f0
+[exit 0]
+
+$ python3.12 -B - <<'PY'
+from pathlib import Path
+for file in sorted(Path('.').rglob('*.py')):
+    compile(file.read_bytes(), str(file), 'exec')
+    print('compile PASS', file)
+PY
+compile PASS verify_cpu_offline.py
+compile PASS verify_gpu_parity.py
+compile PASS vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py
+compile PASS vllm-hcu/tests/vllm033/test_tra176b_scatter_pages_cpu.py
+compile PASS vllm-hcu/tests/vllm033/test_tra176b_swap_cpu.py
+[exit 0]
+
+$ python3.12 -B verify_cpu_offline.py --delivery "$BASE/vllm-hcu" --core "$DEV/vllm"
+Triton is installed, but `triton.backends` could not be imported. Disabling Triton.
+PASS exact Delivery fixture 0f5b844bd82e8701312a5f7b42b96d094ef88a9c 2a3196ddaf8325a57073d8ef74ff538d4e914f6e001843df7aec1ebb25fc144e
+PASS Core placeholder, disabled layout, consumer selection, aligned fallback; spec present: False
+PASS Core placeholder, disabled layout, consumer selection, aligned fallback; spec present: True
+PASS owner/peer launch failures propagate without retry
+PASS shared page deduplication, invalid IDs, interrupted transfer, receive-slot reuse
+PASS byte parity, guards, launch/cast trace, reference: int32 19008/2304/37440/4608, split, mixed, empty
+PASS byte parity, guards, launch/cast trace, reference: int64 19008/2304/37440/4608, split, mixed, empty
+PASS isolated rsibox stage/apply, 8 simulated ranks, equal witnesses, undo: 11 {'hcu_vllm_das._tra176b_delivery:_copy_pages_u64_kernel:633': 2, 'hcu_vllm_das._tra176b_delivery:_broadcast_pages:547': 2, 'hcu_vllm_das._tra176b_delivery:_copy_pages_u64_kernel:633@launch:hcu_vllm_das._tra176b_delivery._copy_pages_u64_kernel': 2}
+[exit 0]
+
+$ python3.12 -B - <<'PY'
+from pathlib import Path
+import ast, hashlib, json, subprocess, runpy
+manifest, targets = [json.loads(Path(file).read_text()) for file in ('manifest.json', 'rsipod_targets.json')]
+assert targets.items() <= manifest.items()
+assert manifest['lane'] == 'TRA-176b_v2' and manifest['requires_process_restart']
+entry, = manifest['targets']
+module = manifest['modules'][entry['module']]
+assert all(entry[key] == value for key, value in module.items() if key != 'on')
+assert module['on'] == ['worker'] and entry['requires_process_restart']
+path = Path(entry['source_file'])
+assert path == Path('vllm-hcu') / entry['repo_relative_path']
+assert path.name == entry['container_path'].split('/')[-1]
+assert entry['base_commit'] == manifest['baseline']['vllm-hcu']
+base = subprocess.check_output(['git', '-C', manifest['baseline']['worktree'] + '/vllm-hcu', 'show', entry['base_commit'] + ':' + entry['repo_relative_path']])
+for label, data in [('base', base), ('new', path.read_bytes())]:
+    digest = hashlib.sha256(data).hexdigest()
+    assert digest == entry[label + '_sha256']
+    print(label, digest)
+assert entry['base_hash'] == entry['base_sha256'][:16]
+def locations(data):
+    return {node.name: min([node.lineno] + [decorator.lineno for decorator in node.decorator_list]) for node in ast.parse(data).body if isinstance(node, ast.FunctionDef)}
+old, new = locations(base), locations(path.read_bytes())
+assert entry['targets'] == [['_broadcast_pages', old['_broadcast_pages']]]
+assert entry['added'] == [[name, new[name]] for name in new.keys() - old.keys()]
+assert entry['new_lines'] == {name: new[name] for name, line in entry['targets'] + entry['added']}
+assert entry['new_imports'] == [[alias.name for alias in node.names] for node in ast.parse(path.read_bytes()).body if isinstance(node, ast.ImportFrom) and node.module == 'vllm.triton_utils']
+assert set(Path('vllm-hcu').rglob('*.py')) == {path, *map(Path, manifest['tests'])}
+assert all(Path(tool).is_file() for tool in manifest['tools'])
+runpy.run_path(manifest['tests'][1])['test_delivery_fixture']()
+print('PASS both manifests, pinned fixture, targets, imports, lines, repo file set:', entry['new_lines'])
+PY
+base 2a3196ddaf8325a57073d8ef74ff538d4e914f6e001843df7aec1ebb25fc144e
+new 6f5066bd34190c070433ffad181d399527e31553432bc135c3d3e8575c707479
+PASS both manifests, pinned fixture, targets, imports, lines, repo file set: {'_broadcast_pages': 548, '_copy_pages_u64_kernel': 633}
+[exit 0]
+
+$ python3.12 -B -m pytest -p no:cacheprovider -q vllm-hcu/tests/vllm033/test_tra176b_scatter_pages_cpu.py vllm-hcu/tests/vllm033/test_tra176b_swap_cpu.py
+/public2/home/laibao/.local/bin/python3.12: No module named pytest
+[exit 1]

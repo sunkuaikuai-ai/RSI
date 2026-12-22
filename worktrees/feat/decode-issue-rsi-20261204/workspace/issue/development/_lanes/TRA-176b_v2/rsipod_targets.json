@@ -1,0 +1,103 @@
+{
+  "schema_version": 2,
+  "ticket": "TRA-176",
+  "lane": "TRA-176b_v2",
+  "id": "tra176b-layer-split-triton-page-copy-v2",
+  "title": "LayerSplit page copy: optional Triton and int32-safe fallback",
+  "status": "offline_candidate",
+  "baseline": {
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213"
+  },
+  "repo": "vllm-hcu",
+  "context": {
+    "vllm": "c440c089fe9621c5b03e1618cf86a13e95de8bf1",
+    "rsibox": "bd7ac16d481190080b712659d080427b2d3476f0"
+  },
+  "requires_process_restart": true,
+  "restart_rationale": [
+    "Only isolated Python swap/undo with simulated JIT launches was exercised. No live worker, Triton or collective validation. Restart from the pinned Delivery baseline; do not hot-apply over TRA-176b."
+  ],
+  "targets": [
+    {
+      "module": "hcu_vllm_das.dsa_cache_layer_split",
+      "repo": "vllm-hcu",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsa_cache_layer_split.py",
+      "base_commit": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "base_hash": "2a3196ddaf8325a5",
+      "base_sha256": "2a3196ddaf8325a57073d8ef74ff538d4e914f6e001843df7aec1ebb25fc144e",
+      "new_sha256": "6f5066bd34190c070433ffad181d399527e31553432bc135c3d3e8575c707479",
+      "targets": [
+        [
+          "_broadcast_pages",
+          547
+        ]
+      ],
+      "new_lines": {
+        "_broadcast_pages": 548,
+        "_copy_pages_u64_kernel": 633
+      },
+      "added": [
+        [
+          "_copy_pages_u64_kernel",
+          633
+        ]
+      ],
+      "removed": [],
+      "new_imports": [
+        [
+          "HAS_TRITON",
+          "tl",
+          "triton"
+        ]
+      ],
+      "requires_process_restart": true,
+      "outside_changes": false,
+      "new_error": null,
+      "in_v41_indexer_digest_paths": false
+    }
+  ],
+  "modules": {
+    "hcu_vllm_das.dsa_cache_layer_split": {
+      "on": [
+        "worker"
+      ],
+      "repo": "vllm-hcu",
+      "source_file": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/dsa_cache_layer_split.py",
+      "container_path": "/usr/local/lib/python3.12/site-packages/hcu_vllm_das/dsa_cache_layer_split.py",
+      "base_commit": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+      "base_hash": "2a3196ddaf8325a5",
+      "base_sha256": "2a3196ddaf8325a57073d8ef74ff538d4e914f6e001843df7aec1ebb25fc144e",
+      "new_sha256": "6f5066bd34190c070433ffad181d399527e31553432bc135c3d3e8575c707479",
+      "targets": [
+        [
+          "_broadcast_pages",
+          547
+        ]
+      ],
+      "new_lines": {
+        "_broadcast_pages": 548,
+        "_copy_pages_u64_kernel": 633
+      },
+      "added": [
+        [
+          "_copy_pages_u64_kernel",
+          633
+        ]
+      ],
+      "removed": [],
+      "new_imports": [
+        [
+          "HAS_TRITON",
+          "tl",
+          "triton"
+        ]
+      ],
+      "requires_process_restart": true
+    }
+  }
+}

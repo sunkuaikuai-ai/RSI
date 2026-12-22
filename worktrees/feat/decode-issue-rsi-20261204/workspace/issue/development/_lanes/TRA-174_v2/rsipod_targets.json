@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "ticket": "TRA-174_v2",
+  "title": "[AgentX BS64] Razor-clean Scheme-A fused WO-A prefill quant hot-swap via grouped_projection_quantized (M >= 2048)",
+  "requires_process_restart": false,
+  "restart_rationale": [
+    "Single-file hot-swap of adapter-das/hcu_adapter/kernels/dsv41_grouped_int8_triton.py only; vllm-hcu is unmodified.",
+    "vllm-hcu/adapter_extension/src/hcu_vllm_das/quantization/v41_int8_projections.py:99-106 (_int8_o_proj) already checks getattr(kernel, 'grouped_projection_quantized', None) on cold prefill (pages.has_cached_prefix=False) and feeds (z_q, z_s) straight into torch.ops.vllm.int8_scaled_mm_func.",
+    "Only 4 code objects exist in the diff: grouped_projection_quantized (modified) + _quant_group_major_int8, _interleave_quant_8_groups_int8, _prefill_scheme_a_quantized (added). Zero unused helpers, lambdas, or comprehensions, ensuring all witness counters hit > 0 across all 8 ranks during hotfull.py M=4096 chunked prefill.",
+    "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_indexer_activation.py:42-71 (_digest_paths()) does not list dsv41_grouped_int8_triton.py.",
+    "Decode path (M <= 48) and try_grouped_projection / grouped_projection / _quantizer / supports_grouped_projection / _decode_wo_a_eligible remain 100% byte-for-byte untouched."
+  ],
+  "modules": [
+    {
+      "module": "hcu_adapter.kernels.dsv41_grouped_int8_triton",
+      "repo": "adapter-das",
+      "base_commit": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+      "path": "hcu_adapter/kernels/dsv41_grouped_int8_triton.py",
+      "base_sha256": "5b4e1e6cda7c21add6419cc5e557c508b0aee36864a983ffa3c1d3fab7ca42c2",
+      "new_sha256": "bf4e02ac6a536d83c20e48e3aa5b224d357e311fb42a89282aff0c89350cc0fa",
+      "targets": [
+        ["grouped_projection_quantized", 234]
+      ],
+      "added": [
+        ["_quant_group_major_int8", 235],
+        ["_interleave_quant_8_groups_int8", 259],
+        ["_prefill_scheme_a_quantized", 304]
+      ],
+      "removed": [],
+      "outside_changes": false,
+      "new_error": null,
+      "stage_and_apply_ok": true,
+      "undo_ok": true,
+      "in_v41_indexer_digest_paths": false,
+      "requires_process_restart": false
+    }
+  ]
+}

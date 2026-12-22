@@ -1,0 +1,19 @@
+2026-12-10 12:24:55 Asia/Shanghai preflight nmz30 HCU 3
+BLOCKED PID=866459 VRAM_MiB=3726
+BLOCKED PID=866457 VRAM_MiB=4713
+Guard exit 1 before docker exec. GPU numerical checks and GPU timings: NOT RUN.
+{"torch": "2.13.0", "mqa_ref": "/usr/local/lib/python3.12/site-packages/lightop/op.cpython-312-x86_64-linux-gnu.so", "sparse_ref": "/usr/local/lib/python3.12/site-packages/lightop/op.cpython-312-x86_64-linux-gnu.so", "candidate": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-130/build/tra130_native.cpython-312-x86_64-linux-gnu.so", "mode": "CPU import/manifest"}
+{"cpu_layout": "PASS", "packed_word_and_scale_slots": 2048}
+{"cpu_dequant_layout": "PASS", "packed_columns": 512, "active_grid_pairs": 18}
+PASS op 3469944
+PASS _dsv4_topk_workspace 348696
+........                                                                 [100%]
+8 passed in 2.79s
+PASS unmodified setup.py gfx936 build_ext exit=0; build_py exit=0
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-130/build/package/lightop/rmsnorm.py:612: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape == previous_hidden_states.shape, "inputs_embeds and previous_hidden_states must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-130/build/package/lightop/rmsnorm.py:613: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(hidden_states_fuse.shape[-1] == inputs_embeds.shape[-1] * 2, "hidden_states_fuse and inputs_embeds must have the same shape")
+/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-130/build/package/lightop/rmsnorm.py:614: SyntaxWarning: assertion is always true, perhaps remove parentheses?
+  assert(inputs_embeds.shape[-1]<=16384, "inputs_embeds size must be less than 16384")
+PASS production package /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-130/build/package/lightop/__init__.py /public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/prefill-e2e-20261205/workspace/issue/history/development/TRA-130/build/package/lightop/op.cpython-312-x86_64-linux-gnu.so

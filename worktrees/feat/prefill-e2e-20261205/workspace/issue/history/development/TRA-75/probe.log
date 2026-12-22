@@ -1,0 +1,41 @@
+0       27.0C    154.0W     manual   800.0W     55%        0.0%      0.0%      0.0%      Normal   
+1       28.0C    155.0W     manual   800.0W     60%        0.0%      0.0%      0.0%      Normal   
+2       27.0C    157.0W     manual   800.0W     60%        0.0%      0.0%      0.0%      Normal   
+3       26.0C    157.0W     manual   800.0W     64%        0.0%      0.0%      0.0%      Normal   
+4       26.0C    151.0W     manual   800.0W     64%        0.0%      0.0%      0.0%      Normal   
+5       28.0C    149.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+6       28.0C    157.0W     manual   800.0W     0%         0.0%      0.0%      0.0%      Normal   
+7       26.0C    156.0W     auto     800.0W     0%         0.0%      0.0%      0.0%      Normal   
+gfx938:sramecc+:xnack- 0.6.0+dtk2610.torch2130.2611251602.g7a03fa timing: median GPU event ms, synchronized wall ms per call
+case ('4k_zero_hit_c2', 32, [2048], 512, 0) baseline (0.0299, 0.0314)
+  paged rejected C2 DSV4 flat dequant: page_size must be 2, 64 or 256
+  sparse 1.0 2048 (0.0625, 0.0641) parity_max_diff 0.0
+case ('64k_high_hit_c2', 32, [32768], 832, 0) baseline (0.0961, 0.0977)
+  sparse 0.05 1638 (0.037, 0.0377) parity_max_diff 0.0
+  sparse 0.125 4096 (0.047, 0.0483) parity_max_diff 0.0
+  sparse 0.25 8192 (0.0529, 0.0542) parity_max_diff 0.0
+  sparse 0.5 16384 (0.0661, 0.0675) parity_max_diff 0.0
+  sparse 1 32768 (0.0855, 0.0869) parity_max_diff 0.0
+case ('64k_high_hit_paged', 64, [65536], 832, 0) baseline (0.1826, 0.1844)
+  paged (0.18, 0.182) parity_max_diff 0.0
+  sparse 0.05 3277 (0.0452, 0.0465) parity_max_diff 0.0
+  sparse 0.125 8192 (0.0543, 0.0556) parity_max_diff 0.0
+  sparse 0.25 16384 (0.0589, 0.0604) parity_max_diff 0.0
+  sparse 0.5 32768 (0.092, 0.0936) parity_max_diff 0.0
+  sparse 1 65536 (0.1294, 0.1309) parity_max_diff 0.0
+case ('64k_stock_ragged_c2', 32, [32768, 32352, 32768, 31200, 31968, 32768, 32640, 31680, 32000, 32768], 4096, 32) baseline (0.8753, 0.8782)
+  sparse 0.05 16146 (0.1165, 0.1181) parity_max_diff 0.0
+  sparse 0.125 40364 (0.1513, 0.1528) parity_max_diff 0.0
+  sparse 0.25 80728 (0.2149, 0.2167) parity_max_diff 0.0
+  sparse 0.5 161456 (0.3364, 0.3385) parity_max_diff 0.0
+  sparse 1 322912 (0.5875, 0.5902) parity_max_diff 0.0
+Could not locate PyTorch's HIP runtime; AITER JIT extensions may fail to resolve HIP symbols.
+case ('short_paged', 64, [17], 1, 0) baseline (0.0251, 0.0257)
+  paged (0.0231, 0.024) parity_max_diff 0.0
+  sparse 0 0 (0.0327, 0.0332) parity_max_diff 0.0
+  sparse 1 17 (0.0327, 0.0335) parity_max_diff 0.0
+case ('ragged_paged', 64, [1024, 0, 733], 32, 32) baseline (0.0236, 0.0241)
+  paged (0.0237, 0.0243) parity_max_diff 0.0
+  sparse 0 0 (0.0334, 0.034) parity_max_diff 0.0
+  sparse 0.25 439 (0.0331, 0.0338) parity_max_diff 0.0
+  sparse 1 1757 (0.0336, 0.0341) parity_max_diff 0.0

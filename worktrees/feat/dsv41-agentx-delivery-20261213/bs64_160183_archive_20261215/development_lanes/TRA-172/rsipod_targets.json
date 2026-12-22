@@ -1,0 +1,152 @@
+{
+  "issue": "TRA-172",
+  "title": "Delivery 7 PR 6.3 Astra Code Review P1/P2 fixes",
+  "baseline": {
+    "worktree": "/public2/home/laibao/pkg/dcu/project/deepseekv4.1-flash/opt-aiopt1086-1202/worktrees/feat/dsv41-agentx-delivery-20261213",
+    "vllm-hcu": "0f5b844bd82e8701312a5f7b42b96d094ef88a9c",
+    "adapter-das": "b066c0064952ff2cb181da8b5154ad60eb1a38f5",
+    "kernels/deepgemm": "c1d743d44f6aa3617668d5be9539c9025365645f"
+  },
+  "patches": {
+    "vllm-hcu": "vllm-hcu.patch",
+    "adapter-das": "adapter-das.patch",
+    "kernels/deepgemm": "deepgemm.patch"
+  },
+  "deployment_notes": {
+    "160_p_hot_reload": {
+      "method": "rsipod",
+      "requires_process_restart": true,
+      "reason": "160 P engine worker processes import hcu_vllm_das and hcu_adapter modules at startup (and mhc_mega/activation checks SHA-256 source digests on commit). Push hot_reload_160_p files via rsipod and restart P worker processes to pick up scheduler, LayerSplit replay guard, and Q-RoPE probe fixes cleanly."
+    },
+    "d_side_and_wheel_builds": {
+      "method": "cold_wheel_or_d_deploy",
+      "requires_cold_wheel": [
+        "kernels/deepgemm/deepgemm/utils.py"
+      ],
+      "reason": "deepgemm.utils runs in the standalone deepgemm wheel and primarily guards heterogeneous 64/72 CU probing (not 160 P runtime). ct_w4a8_hints.py only affects Decode CT W4A8 masked MoE config selection on 72/64 CU hosts; mhc_mega.py protects CUDA stream-capture queries and cache resize (also SHA-256 digested on commit)."
+    }
+  },
+  "targets": [
+    {
+      "finding_ids": ["TRA-158 F-001", "TRA-158 F-002"],
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.dsa_cache_scheduler",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/dsa_cache_scheduler.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/dsa_cache_scheduler.py",
+      "symbols": [
+        "_protect_oldest",
+        "_plan_spf",
+        "_spf_plan",
+        "IndependentScheduler.__init__",
+        "IndependentScheduler._prune_spf_arrivals",
+        "IndependentScheduler.add_request",
+        "IndependentScheduler.finish_requests",
+        "IndependentScheduler.schedule",
+        "IndependentScheduler._record_spf_outcome",
+        "IndependentScheduler._update_after_schedule"
+      ],
+      "deploy_scope": "160_P_rsipod_hot_reload",
+      "hot_reload_160_p": true,
+      "requires_process_restart": true
+    },
+    {
+      "finding_ids": ["TRA-137 + TRA-160 F-001"],
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.v41_pcp_layer_split",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/v41_pcp_layer_split.py",
+      "symbols": [
+        "_short_extend_blocked",
+        "LayerSplitAttentionMixin._pcp_short_extends_are_prefill",
+        "LayerSplitAttentionMixin._fused_qnorm_rope_kv_insert"
+      ],
+      "deploy_scope": "160_P_rsipod_hot_reload",
+      "hot_reload_160_p": true,
+      "requires_process_restart": true
+    },
+    {
+      "finding_ids": ["TRA-160 F-002"],
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.pcp_q_rope",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/pcp_q_rope.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/pcp_q_rope.py",
+      "symbols": [
+        "_probe_device",
+        "_is_fatal_probe_error",
+        "_matches_packed_forward",
+        "_qualify_short_extend",
+        "initialize"
+      ],
+      "deploy_scope": "160_P_rsipod_hot_reload",
+      "hot_reload_160_p": true,
+      "requires_process_restart": true
+    },
+    {
+      "finding_ids": ["TRA-137 + TRA-160 F-001"],
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.pcp_fork",
+      "relative_path": "adapter-das/hcu_adapter/kernels/pcp_fork.py",
+      "repo_relative_path": "hcu_adapter/kernels/pcp_fork.py",
+      "symbols": [
+        "_matches_active_attn_metadata",
+        "build_classes.<locals>.HcuDsv41PcpAttention._fused_qnorm_rope_kv_insert"
+      ],
+      "deploy_scope": "160_P_rsipod_hot_reload",
+      "hot_reload_160_p": true,
+      "requires_process_restart": true
+    },
+    {
+      "finding_ids": ["TRA-140 F-001", "TRA-140 F-002"],
+      "repo": "adapter-das",
+      "module": "hcu_adapter.kernels.mhc_mega",
+      "relative_path": "adapter-das/hcu_adapter/kernels/mhc_mega.py",
+      "repo_relative_path": "hcu_adapter/kernels/mhc_mega.py",
+      "symbols": [
+        "MhcMegaRuntime.__init__",
+        "MhcMegaRuntime._eager_y_scratch",
+        "MhcMegaRuntime._y_scratch"
+      ],
+      "deploy_scope": "d_side_or_general_adapter",
+      "hot_reload_160_p": false,
+      "requires_process_restart": true
+    },
+    {
+      "finding_ids": ["TRA-149 F-002"],
+      "repo": "vllm-hcu",
+      "module": "hcu_vllm_das.moe.ct_w4a8_hints",
+      "relative_path": "vllm-hcu/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_hints.py",
+      "repo_relative_path": "adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_hints.py",
+      "symbols": [
+        "_selector_accepts_device",
+        "masked_gemm"
+      ],
+      "deploy_scope": "d_side_ct_w4a8",
+      "hot_reload_160_p": false,
+      "requires_process_restart": true
+    },
+    {
+      "finding_ids": ["TRA-149 F-001"],
+      "repo": "kernels/deepgemm",
+      "module": "deepgemm.utils",
+      "relative_path": "kernels/deepgemm/deepgemm/utils.py",
+      "repo_relative_path": "deepgemm/utils.py",
+      "symbols": [
+        "get_CUs"
+      ],
+      "deploy_scope": "cold_wheel",
+      "hot_reload_160_p": false,
+      "requires_process_restart": true
+    }
+  ],
+  "auxiliary_files": [
+    "vllm-hcu/tests/vllm033/test_fair.py",
+    "vllm-hcu/tests/vllm033/test_spf.py",
+    "vllm-hcu/tests/vllm033/test_pcp_q_rope.py",
+    "vllm-hcu/tests/vllm033/test_pcp_short_extend.py",
+    "vllm-hcu/tests/vllm033/test_wait_slots.py",
+    "vllm-hcu/tests/vllm033/test_hy4_ll_experts.py",
+    "adapter-das/tests/adapter/test_mhc_mega_contract.py",
+    "adapter-das/tests/adapter/test_vllm_pcp_kv_allgather.py",
+    "kernels/deepgemm/tests/test_cu_probe.py"
+  ]
+}

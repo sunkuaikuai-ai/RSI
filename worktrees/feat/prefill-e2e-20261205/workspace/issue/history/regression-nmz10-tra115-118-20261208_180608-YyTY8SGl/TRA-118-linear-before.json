@@ -1,0 +1,78 @@
+{
+  "id": "7e80a304-610a-4d03-9b39-8ffc9c6371c6",
+  "identifier": "TRA-118",
+  "title": "[DSV4.1F][Prefill][通信] 跨层 LayerSplit KV/Indexer Cache broadcast 写后异步预取",
+  "description": "### 现象与根因\n\n* **实测现象**：`da973f1` Step 3 中 LayerSplit 跨卡页面广播 `broadcast_kv_source_cache` / `_broadcast_pages`（`vllm-hcu` `dsa_cache_layer_split.py:457,564` 与 `v41_pcp_layer_split.py:37,153`）累计耗时 `17.67 ms`，全部在主流 `tid=101` 同步阻塞（尤其后段 4 次广播含跨卡 skew 单次达 `~2.38 ms`）。\n* **可重叠窗口**：从 KV/Indexer/SWA source 层完成本地 cache 写入，到下游共享该 source 的消费者层真正进入 `forward_mqa` / `indexer` 读取 cache 之间，隔着本层 `wo_a`、mHC 以及整层 MoE，天然具备 `10+ ms` 的跨层计算重叠窗口。\n\n### 实施方案与改动范围（Scope：`vllm-hcu`）\n\n1. **专用 LayerSplit Broadcast 通信组与 Stream**：\n   * 使用 `torch.distributed.new_group()` 创建专用于 LayerSplit 异步广播的独立 `ProcessGroup` 与 `broadcast_stream`（与主流及异步 KV `all_gather` 通信组完全隔离）。\n2. **写后立即异步广播、下游读前延迟等待**：\n   * 在 source 层完成 cache 写入（`insert_cache` / `_produce_k` / SWA 写入边界）且拿到确定性的 `planned_ids` 时，记录主流写入完成 event，立即在 `broadcast_stream` 异步执行 `index_select -> broadcast(wire) -> index_copy_`；\n   * 将主流等待点推迟到消费者层真正读取该 `prefix` cache 前（`forward_mqa` / `indexer` 消费入口）再执行 event wait；对于需走 `bitmap` `all_reduce` + `.cpu()` 回读的非预规划回退路径，保持原同步安全路径不变。\n3. **内存与跨卡顺序安全**：\n   * 严格管理每个 `prefix` storage 尾部 `wire_offset` 传输缓冲区的复用同步（下一次写同一 `prefix` `wire` 前确保上一次广播已完成）与 `record_stream`；\n   * 保证 8 个 PCP rank（含空 query rank 及 SWA replay 边界）集合通信调用计数与顺序 100% 一致。\n\n### 预期收益\n\n* 掩盖传输耗时并顺带吸收部分跨卡到达 skew，单步预计净省 `10 ~ 14 ms`（Full-step MFU `+0.7 ~ 0.9 pp`）。\n\n### 验收标准\n\n* 覆盖 fresh prefill、continuation chunk、SWA replay cut、空 query rank 及 bitmap fallback 路径的单测全过；\n* `nmz10` 8 卡压测零 Hang / 零 cache 脏读，Trace 确认 `broadcast` 在独立 stream 与 MoE 计算重叠；\n* 4K / 64K 3 轮无采样 `64/64` 吞吐改善，HumanEval `164/164 >= 156`。\n\n+++ Agent notes\n\n* 基线节点与提交：`nmz10` 8×gfx938（64 CU/卡），`vllm-hcu@da973f1` / `adapter-das@d914558`（采样时 `7297d0c`） / `lightop@064ef606`\n* 基线 Trace：`workspace/ifb/p/test_prof_p/20261207_134443_MYAbb6/torch_profiler/dp0_pp0_tp0_dcp0_ep0_rank0.1796623038684731380.pt.trace.json.gz`\n* 基线指标（rank0 step 3 `execute_context_6(32768)_generation_0(0)`，HCUSim `TC ideal = 285.30 ms`）：Full-step `714.94 ms`（MFU `39.91%`），Main-body `664.27 ms`（MFU `42.95%`）；无采样 3 轮均值 64K `6.8372 RPS`（P95 `2774.1 ms`）、4K `12.4852 RPS`（P95 `1511.1 ms`），HumanEval `158/164`\n* 仓库红线：仅允许修改 `vllm-hcu`、`adapter-das`、`lightop`；严禁修改 `vllm` Core、`DeepGEMM`、`FlashMLA`、`DeepEP`，不开启 `--async-scheduling`。\n\n+++",
+  "url": "https://linear.app/vllm-opt/issue/TRA-118/dsv41fprefill通信-跨层-layersplit-kvindexer-cache-broadcast-写后异步预取",
+  "branchName": "a3305372007/tra-118-dsv41fprefill通信-跨层-layersplit-kvindexer",
+  "priority": 2,
+  "estimate": null,
+  "dueDate": null,
+  "createdAt": "2026-12-08T03:06:56.966Z",
+  "updatedAt": "2026-12-08T03:06:56.966Z",
+  "startedAt": null,
+  "completedAt": null,
+  "canceledAt": null,
+  "archivedAt": null,
+  "snoozedUntilAt": null,
+  "trashed": null,
+  "state": {
+    "id": "0efd5eaf-ad1a-4a0d-b073-1c5d4ea8cbb1",
+    "name": "Todo"
+  },
+  "creator": {
+    "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+    "name": "laibao"
+  },
+  "assignee": null,
+  "delegate": null,
+  "team": {
+    "id": "32714e94-77b7-45c0-a3df-21c51210906e",
+    "key": "TRA",
+    "name": "vllm"
+  },
+  "project": {
+    "id": "fc8958e0-78d9-4490-8a8a-7be02897853e",
+    "name": "DSV4.1F 推理优化"
+  },
+  "labels": {
+    "nodes": []
+  },
+  "cycle": null,
+  "projectMilestone": null,
+  "parent": null,
+  "children": {
+    "nodes": []
+  },
+  "relations": {
+    "nodes": [
+      {
+        "id": "f59c8330-6f2c-42a0-b7e8-7cd907c7c3a7",
+        "type": "related",
+        "relatedIssue": {
+          "id": "f60fea7b-87cb-4edc-b359-355e183abe72",
+          "identifier": "TRA-92"
+        }
+      }
+    ]
+  },
+  "inverseRelations": {
+    "nodes": []
+  },
+  "subscribers": {
+    "nodes": [
+      {
+        "id": "e6ea8e41-21b4-46dc-b761-f6d3eb03fa45",
+        "name": "laibao"
+      }
+    ]
+  },
+  "sharedAccess": {
+    "isShared": false,
+    "sharedWithCount": 0,
+    "viewerHasOnlySharedAccess": false
+  },
+  "comments": {
+    "nodes": []
+  }
+}

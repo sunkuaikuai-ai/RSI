@@ -1,0 +1,256 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+index 21c7676..5955d0a 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+@@ -197,2 +197,26 @@ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+ 
++    @property
++    def combine_overlap(self):
++        return getattr(self.buffer, "_hcu_w4a8_combine_overlap", None)
++
++    def _finalize(self, output, fused_expert_output, topk_weights, topk_ids,
++                  apply_router_weight_on_input, weight_and_reduce_impl, do_async):
++        overlap = self.combine_overlap
++        if overlap is None:
++            return super()._finalize(
++                output, fused_expert_output, topk_weights, topk_ids,
++                apply_router_weight_on_input, weight_and_reduce_impl, do_async,
++            )
++
++        from vllm.model_executor.layers.fused_moe.topk_weight_and_reduce import (
++            TopKWeightAndReduceDelegate,
++        )
++
++        if not isinstance(weight_and_reduce_impl, TopKWeightAndReduceDelegate):
++            raise RuntimeError("W4A8 LL-SBO requires native combine weighting")
++        route, self._combine_overlap_route = self._combine_overlap_route, None
++        overlap.combine(self.buffer, route, fused_expert_output, output)
++        # The receive hook has already been enqueued on the combine stream.
++        return None, lambda: None
++
+     def __init__(self, *args, reset_before_dispatch=False,
+@@ -237,2 +261,8 @@ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+                 quant_group_size=0, num_topk=ids.shape[1])
++        overlap = self.combine_overlap
++        if overlap is not None:
++            if dbo_enabled():
++                raise RuntimeError("W4A8 LL-SBO requires a single ubatch")
++            ids = ids.to(torch.int64).contiguous()
++            weights = weights.contiguous()
+         received, counts, handle, _, hook = self.buffer.low_latency_dispatch(
+@@ -246,2 +276,4 @@ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+         expected_t = self.max_tokens_per_rank * self.num_dispatchers()
++        if overlap is not None:
++            self._combine_overlap_route = (ids, weights, handle, counts)
+         if self.preserve_agrs_quantization:
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+index 5686b38..b89b266 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_runtime.py
+@@ -152,7 +152,15 @@ def make_prepare(moe,descriptor,routing_tables,config=None):
+     if backend == 'deepep_low_latency' and config is not None:
++        from vllm.model_executor.layers.fused_moe.all2all_utils import get_ep_all2all_manager
+         from hcu_vllm_das.dspark_backend import native_draft_ll_requested
+ 
++        from .ct_w4a8_sbo import make_overlap_manager
++
+         shared_ipc = native_draft_ll_requested(config)
++        overlap_manager = make_overlap_manager(
++            moe, config, get_ep_all2all_manager, lambda: get_ops().gemm_masked,
++            shared_ipc=shared_ipc,
++        )
++        if overlap_manager is not None:
++            factory_args['all2all_manager'] = overlap_manager
+         if shared_ipc:
+-            from vllm.model_executor.layers.fused_moe.all2all_utils import get_ep_all2all_manager
+             from hcu_vllm_das.dspark_ll import SharedIPCManager
+@@ -435,3 +443,21 @@ class HcuCTMaskedExperts(_Experts):
+ 
++class HcuCTMaskedOverlapExperts(HcuCTMaskedExperts):
++    def __init__(self, moe, quant, weights, ops, prepare):
++        super().__init__(
++            moe, quant, weights, ops,
++            prepare.max_num_tokens_per_rank(), prepare.num_dispatchers(),
++        )
++        self.combine_overlap = prepare.combine_overlap
++
++    def _masked_gemm(self, inputs, weights, output, counts, hint, use_hint):
++        if weights[0] is self.weights[1]:
++            return self.combine_overlap.launch_w2(
++                self.ops.gemm_masked, inputs, weights, output, counts, hint,
++            )
++        return super()._masked_gemm(inputs, weights, output, counts, hint, use_hint)
++
++
+ def make_experts(moe,quant,weights,ops,prepare):
++    if getattr(prepare, "combine_overlap", None) is not None:
++        return HcuCTMaskedOverlapExperts(moe, quant, weights, ops, prepare)
+     if prepare.activation_format==mk.FusedMoEActivationFormat.BatchedExperts:
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_sbo.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_sbo.py
+new file mode 100644
+index 0000000..8cf9427
+--- /dev/null
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_sbo.py
+@@ -0,0 +1,162 @@
++# SPDX-License-Identifier: Apache-2.0
++"""TRA-111 overlap for the single-node DSV4.1 W4A8 target."""
++
++import inspect
++import logging
++import os
++
++import torch
++
++from ..dspark_ll import validate_legacy_ipc
++
++
++ENV_FLAG = "VLLM_HCU_DEEPEP_COMBINE_OVERLAP"
++_SIGNAL_ROWS = 64
++_COMBINE_SEND_CTAS = 3
++# The persistent BM16 HIPC kernel signals each completed 64-row band.
++_W2_CONFIG = {"MODE": 1017}
++_logger = logging.getLogger("vllm." + __name__)
++
++
++def _accepts_keywords(function, names):
++    try:
++        parameters = inspect.signature(function).parameters
++    except (TypeError, ValueError):
++        return False
++    return all(
++        name in parameters and parameters[name].kind in (
++            inspect.Parameter.POSITIONAL_OR_KEYWORD,
++            inspect.Parameter.KEYWORD_ONLY,
++        )
++        for name in names
++    )
++
++
++def make_overlap_manager(moe, config, get_manager, get_gemm, *, shared_ipc):
++    if os.environ.get(ENV_FLAG) != "1":
++        return None
++    if (moe.moe_parallel_config.ep_size, moe.num_experts, moe.num_local_experts,
++            moe.experts_per_token, moe.hidden_dim,
++            moe.intermediate_size_per_partition) != (8, 384, 48, 6, 5120, 2304):
++        return None
++    if shared_ipc:
++        raise ValueError(
++            f"{ENV_FLAG}=1 requires an exclusive DeepEP LL Buffer for the target. "
++            "Native DSpark draft LL shares the buffer and rocSHMEM backend. "
++            'For an AG/RS draft comparison, set '
++            '--additional-config \'{"hcu_dsv41_dspark_draft_backend":"allgather_reducescatter"}\'.'
++        )
++    if config.parallel_config.use_ubatching:
++        _logger.warning("W4A8 LL-SBO disabled with ubatching")
++        return None
++
++    from deep_ep import Buffer
++
++    if not (
++        _accepts_keywords(Buffer, ("enable_combine_overlap",))
++        and _accepts_keywords(
++            getattr(Buffer, "low_latency_combine", None),
++            ("packed_recv_count", "comp_signal", "block_m", "threshold", "num_sms"),
++        )
++        and _accepts_keywords(get_gemm(), ("config", "enable_overlap", "signal"))
++    ):
++        _logger.warning("W4A8 LL-SBO disabled because the provider lacks the overlap ABI")
++        return None
++
++    native = get_manager()
++    if (native.internode or native.world_size != 8 or native.dp_world_size != 8
++            or native.support_fault_tolerance):
++        return None
++    try:
++        validate_legacy_ipc(Buffer, native.world_size)
++    except ValueError as exc:
++        _logger.warning("W4A8 LL-SBO disabled: %s", exc)
++        return None
++
++    device = torch.cuda.current_device()
++    props = torch.cuda.get_device_properties(device)
++    arch = getattr(props, "gcnArchName", "").split(":", 1)[0]
++    if arch not in ("gfx936", "gfx938") or props.multi_processor_count <= _COMBINE_SEND_CTAS:
++        _logger.warning("W4A8 LL-SBO disabled for device %s", arch)
++        return None
++    return OverlapManager(native, Buffer, device)
++
++
++class OverlapManager:
++    """Keep one native cache entry for the target's overlap wire format."""
++
++    def __init__(self, native, buffer_cls, device):
++        self.native = native
++        self.world_size = native.world_size
++        self.buffer_cls = buffer_cls
++        self.device = device
++
++    def get_handle(self, kwargs):
++        options = self.native._make_all2all_kwargs(**kwargs)
++        options["enable_combine_overlap"] = True
++
++        def create_buffer(**options):
++            experts = kwargs["num_local_experts"]
++            capacity = kwargs["max_num_tokens_per_dp_rank"] * self.world_size
++            overlap = CombineOverlap(self.device, experts, capacity)
++            buffer = self.buffer_cls(**options)
++            buffer._hcu_w4a8_combine_overlap = overlap
++            _logger.info(
++                "W4A8 LL-SBO enabled for %d local experts, %d rows/expert, %d combine send CTAs",
++                experts, capacity, _COMBINE_SEND_CTAS,
++            )
++            return buffer
++
++        return self.native.handle_cache.get_or_create(options, create_buffer)
++
++
++class CombineOverlap:
++    def __init__(self, device, experts, capacity):
++        self.stream = torch.cuda.Stream(device=device)
++        self.ready = torch.cuda.Event()
++        self.done = torch.cuda.Event()
++        self.signal = torch.empty(
++            experts * ((capacity + _SIGNAL_ROWS - 1) // _SIGNAL_ROWS),
++            device=device, dtype=torch.int32,
++        )
++        main = torch.cuda.current_stream(device)
++        # torch.cuda.Event creates its device handle lazily on first record.
++        self.ready.record(main)
++        self.done.record(main)
++        self._layout = None
++
++    def launch_w2(self, gemm, inputs, weights, output, counts, hint):
++        self._layout = None
++        self.signal.zero_()
++        # Fork after quantization and zeroing so combine can run during W2.
++        self.ready.record(torch.cuda.current_stream(output.device))
++        block_m, threshold = gemm(
++            inputs, weights, output, counts, hint, config=_W2_CONFIG,
++            enable_overlap=True, signal=self.signal,
++        )
++        if (type(block_m) is not int or block_m != _SIGNAL_ROWS
++                or type(threshold) is not int or threshold <= 0):
++            raise RuntimeError("DeepGEMM W4A8 LL-SBO returned an incompatible signal layout")
++        self._layout = (output, counts, block_m, threshold)
++
++    def combine(self, buffer, route, expert_output, output):
++        layout, self._layout = self._layout, None
++        ids, weights, handle, counts = route
++        if layout is None or layout[0] is not expert_output or layout[1] is not counts:
++            raise RuntimeError("W4A8 LL-SBO combine requires the matching W2 and dispatch")
++        _, _, block_m, threshold = layout
++        main = torch.cuda.current_stream(output.device)
++        with torch.cuda.stream(self.stream):
++            self.stream.wait_event(self.ready)
++            try:
++                _, _, recv = buffer.low_latency_combine(
++                    expert_output, ids, weights, handle,
++                    packed_recv_count=counts, comp_signal=self.signal,
++                    block_m=block_m, threshold=threshold, num_sms=_COMBINE_SEND_CTAS,
++                    zero_copy=False, async_finish=False, return_recv_hook=True,
++                    out=output,
++                )
++                recv()
++            finally:
++                self.done.record(self.stream)
++                main.wait_event(self.done)

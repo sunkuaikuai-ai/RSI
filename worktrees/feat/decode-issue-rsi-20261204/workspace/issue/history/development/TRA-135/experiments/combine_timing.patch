@@ -1,0 +1,85 @@
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py
+index cbc7956..7ef5898 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_overlap.py
+@@ -23,8 +23,8 @@ _VERIFIED_LEGACY_SBO_WHEELS: dict[str, int] = {}
+ 
+ def shared_mode():
+     mode = os.environ.get("HCU_DSV41_LL_SHARED_OVERLAP", "off").strip().lower()
+-    if mode not in ("off", "dispatch", "aux"):
+-        raise ValueError("HCU_DSV41_LL_SHARED_OVERLAP must be off, dispatch or aux")
++    if mode not in ("off", "dispatch", "aux", "after_router", "combine"):
++        raise ValueError("HCU_DSV41_LL_SHARED_OVERLAP must be off, dispatch, aux, after_router or combine")
+     return mode
+ 
+ 
+@@ -99,7 +99,9 @@ def apply_ll_overlap(kernel, kwargs):
+     shared_input = kwargs["shared_experts_input"]
+     branch = getattr(shared, "_hcu_ct_dispatch_branch", None)
+     launch = None
+-    if branch is not None and shared_mode() == "dispatch":
++    mode = shared_mode()
++    if branch is not None and (mode in ("dispatch", "after_router") or
++                               (mode == "combine" and getattr(prepare, "sbo", None) is None)):
+         from vllm.model_executor.layers.fused_moe.runner.shared_experts import SharedExpertsOrder
+         from vllm.v1.worker.ubatching import dbo_enabled
+ 
+@@ -114,8 +116,12 @@ def apply_ll_overlap(kernel, kwargs):
+         return kernel.apply(**kwargs)
+ 
+     main = torch.cuda.current_stream(kwargs["hidden_states"].device)
+-    forward = LLForward(prepare, main, launch)
++    forward = LLForward(prepare, main, launch, shared_phase=mode)
+     with forward.scope():
++        if launch is not None and mode == "after_router":
++            # CT received the route IDs and weights on main. Start the independent
++            # shared projection here so its GEMM can overlap dispatch and combine.
++            forward.launch_shared()
+         output = kernel.apply(**kwargs)
+     if launch is not None:
+         if forward.shared_output is None or shared._output[shared._output_idx] is not None:
+@@ -127,10 +133,11 @@ def apply_ll_overlap(kernel, kwargs):
+ class LLForward:
+     """Carry each dispatch's routing tensors and split-phase combine through MK."""
+ 
+-    def __init__(self, prepare, main, shared=None):
++    def __init__(self, prepare, main, shared=None, shared_phase="dispatch"):
+         self.prepare = prepare
+         self.main = main
+         self.shared = shared
++        self.shared_phase = shared_phase
+         self.shared_output = None
+         self._shared_pending = False
+         self._combine_recv = None
+diff --git a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+index d606bbe..c95dcd1 100644
+--- a/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
++++ b/adapter_extension/src/hcu_vllm_das/moe/ct_w4a8_prepare.py
+@@ -300,7 +300,7 @@ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+ 
+         if sbo is not None:
+             forward.route = (ids, weights, handle, counts)
+-        if forward is not None and forward.shared is not None:
++        if forward is not None and forward.shared is not None and forward.shared_phase == "dispatch":
+             def receive_after_shared_launch():
+                 try:
+                     forward.launch_shared()
+@@ -310,6 +310,18 @@ class HcuCTLLPrepareAndFinalize(DeepEPLLPrepareAndFinalize):
+             return receive_after_shared_launch, receiver
+         return hook, receiver
+ 
++    def _finalize(self, output, fused_expert_output, topk_weights, topk_ids,
++                  apply_router_weight_on_input, weight_and_reduce_impl, do_async):
++        forward = active_forward()
++        if (forward is not None and forward.prepare is self and forward.shared is not None
++                and forward.shared_phase == "combine"):
++            # The routed output is ready. Run the independent shared branch on
++            # its own stream while the main stream sends and reduces routed rows.
++            # LLForward.scope joins both before the runner consumes shared_output.
++            forward.launch_shared()
++        return super()._finalize(output, fused_expert_output, topk_weights, topk_ids,
++                                 apply_router_weight_on_input, weight_and_reduce_impl, do_async)
++
+     def finalize_async(self, output, fused_expert_output, topk_weights, topk_ids,
+                        apply_router_weight_on_input, weight_and_reduce_impl):
+         if getattr(self, "sbo", None) is not None:

@@ -1,0 +1,129 @@
+diff --git a/csrc/kernels/gated_activation/fuse_silu_mul_clamp_quant.cu b/csrc/kernels/gated_activation/fuse_silu_mul_clamp_quant.cu
+index 6bda4461..93ccf804 100644
+--- a/csrc/kernels/gated_activation/fuse_silu_mul_clamp_quant.cu
++++ b/csrc/kernels/gated_activation/fuse_silu_mul_clamp_quant.cu
+@@ -384,6 +384,85 @@ static bool prepare_gelu_bf16_table(cudaStream_t stream) {
+   C10_CUDA_CHECK(cudaStreamWaitEvent(stream, found->second, 0));
+   return true;
+ }
++
++template <int kHidden, int kWaves>
++__global__ void swiglu_clamp_quant_2d_wave_kernel(
++    const c10::BFloat16* __restrict__ input,
++    int8_t* __restrict__ output,
++    float* __restrict__ scales,
++    int64_t max_rows,
++    float limit,
++    const int32_t* __restrict__ mask_m) {
++  static_assert(kHidden % 256 == 0, "kHidden must be a multiple of 256");
++  using BF16 = c10::BFloat16;
++  constexpr int kVec = 4;
++  constexpr int kChunks = kHidden / (64 * kVec);
++  struct alignas(8) InputVec4 {
++    BF16 v[kVec];
++  };
++  struct alignas(4) OutputVec4 {
++    int8_t v[kVec];
++  };
++
++  int64_t valid_rows = max_rows;
++  if (mask_m != nullptr) {
++    int64_t m = static_cast<int64_t>(mask_m[0]);
++    if (m < 0) m = 0;
++    if (m < valid_rows) valid_rows = m;
++  }
++
++  const int wave = threadIdx.x >> 6;
++  const int lane = threadIdx.x & 63;
++  const int64_t row_stride = static_cast<int64_t>(gridDim.x) * kWaves;
++
++  for (int64_t row = static_cast<int64_t>(blockIdx.x) * kWaves + wave;
++       row < valid_rows; row += row_stride) {
++    const int64_t in_base = row * (2 * kHidden);
++    const int64_t out_base = row * kHidden;
++    BF16 vals[kChunks][kVec];
++    float row_max = 0.0f;
++
++#pragma unroll
++    for (int c = 0; c < kChunks; ++c) {
++      const int col = (c * 64 + lane) * kVec;
++      const InputVec4 g =
++          *reinterpret_cast<const InputVec4*>(input + in_base + col);
++      const InputVec4 u =
++          *reinterpret_cast<const InputVec4*>(input + in_base + kHidden + col);
++#pragma unroll
++      for (int j = 0; j < kVec; ++j) {
++        const BF16 v =
++            swiglu_clamp_value<BF16, false, true>(g.v[j], u.v[j], limit);
++        vals[c][j] = v;
++        row_max = fmaxf(row_max, fabsf(static_cast<float>(v)));
++      }
++    }
++
++#pragma unroll
++    for (int delta = 32; delta > 0; delta >>= 1) {
++      row_max = fmaxf(row_max, __shfl_xor(row_max, delta, 64));
++    }
++
++    row_max = fmaxf(row_max, 1.0e-10f);
++    if (lane == 0) {
++      scales[row] = row_max / 127.0f;
++    }
++    const float inv_scale = 127.0f / row_max;
++
++#pragma unroll
++    for (int c = 0; c < kChunks; ++c) {
++      const int col = (c * 64 + lane) * kVec;
++      OutputVec4 q;
++#pragma unroll
++      for (int j = 0; j < kVec; ++j) {
++        float x = rintf(static_cast<float>(vals[c][j]) * inv_scale);
++        x = x < -128.0f ? -128.0f : (x > 127.0f ? 127.0f : x);
++        q.v[j] = static_cast<int8_t>(x);
++      }
++      *reinterpret_cast<OutputVec4*>(output + out_base + col) = q;
++    }
++  }
++}
+ #endif
+ 
+ template <typename scalar_t, bool ep, bool use_gelu, bool apply_smooth, bool round_silu>
+@@ -399,6 +478,38 @@ void launch_swiglu_clamp_quant(
+     dim3 grid,
+     cudaStream_t stream) {
+ #ifdef USE_ROCM
++  if constexpr (std::is_same_v<scalar_t, c10::BFloat16> && !ep && !use_gelu &&
++                !apply_smooth && round_silu) {
++    if (input.size(0) >= 8192 && (d == 2304 || d == 2048 || d == 1536) &&
++        reinterpret_cast<uintptr_t>(input.data_ptr()) % 8 == 0 &&
++        reinterpret_cast<uintptr_t>(output.data_ptr()) % 4 == 0) {
++      constexpr int kWaves = 4;
++      const int64_t max_rows = input.size(0);
++      const int64_t need_blocks = (max_rows + kWaves - 1) / kWaves;
++      const int64_t cap = mask_m != nullptr ? std::max<int64_t>(grid.x, 4096) : need_blocks;
++      const uint32_t blocks = static_cast<uint32_t>(
++          std::max<int64_t>(1, std::min<int64_t>(need_blocks, cap)));
++      if (d == 2304) {
++        swiglu_clamp_quant_2d_wave_kernel<2304, kWaves>
++            <<<blocks, kWaves * 64, 0, stream>>>(
++                input.data_ptr<c10::BFloat16>(), output.data_ptr<int8_t>(),
++                scales.data_ptr<float>(), max_rows, limit, mask_m);
++        return;
++      } else if (d == 2048) {
++        swiglu_clamp_quant_2d_wave_kernel<2048, kWaves>
++            <<<blocks, kWaves * 64, 0, stream>>>(
++                input.data_ptr<c10::BFloat16>(), output.data_ptr<int8_t>(),
++                scales.data_ptr<float>(), max_rows, limit, mask_m);
++        return;
++      } else if (d == 1536) {
++        swiglu_clamp_quant_2d_wave_kernel<1536, kWaves>
++            <<<blocks, kWaves * 64, 0, stream>>>(
++                input.data_ptr<c10::BFloat16>(), output.data_ptr<int8_t>(),
++                scales.data_ptr<float>(), max_rows, limit, mask_m);
++        return;
++      }
++    }
++  }
+   if constexpr (std::is_same_v<scalar_t, c10::BFloat16> && ep && use_gelu) {
+     if (d == 1024 && tokens_per_expert >= 8192 && prepare_gelu_bf16_table(stream)) {
+       constexpr int kWaves = 4;

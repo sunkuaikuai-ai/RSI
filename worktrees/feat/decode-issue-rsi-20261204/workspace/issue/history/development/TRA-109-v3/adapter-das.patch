@@ -1,0 +1,972 @@
+diff --git a/hcu_adapter/bridges/vllm_scaled_mm.py b/hcu_adapter/bridges/vllm_scaled_mm.py
+index b40b66a..c7376bb 100644
+--- a/hcu_adapter/bridges/vllm_scaled_mm.py
++++ b/hcu_adapter/bridges/vllm_scaled_mm.py
+@@ -12,11 +12,35 @@ from __future__ import annotations
+ from importlib import import_module
+ import inspect
+ import logging
++import sys
+ 
+ _LOG = logging.getLogger('hcu.adapter')
+ _MARKER = '_hcu_lightop_scaled_mm'
+ 
+ 
++def _piecewise_capture_group() -> int:
++    """Share one hipBLASLt capture handle per stream across serial PIECEWISE segments.
++
++    Under FULL_AND_PIECEWISE, vLLM captures ~20 PIECEWISE sizes (~41 graph
++    segments each) before FULL graphs. Grouping those strictly serial segments
++    prevents PIECEWISE capture from exhausting the capture-handle budget before
++    Target FULL and Draft FULL graphs are recorded.
++    """
++    bcg = sys.modules.get('vllm.compilation.breakable_cudagraph')
++    if bcg is not None:
++        cls = getattr(bcg, 'BreakableCUDAGraphCapture', None)
++        if cls is not None and cls.is_active():
++            return 1
++    fc_mod = sys.modules.get('vllm.forward_context')
++    if fc_mod is not None:
++        is_avail = getattr(fc_mod, 'is_forward_context_available', None)
++        if callable(is_avail) and is_avail():
++            mode = getattr(fc_mod.get_forward_context(), 'cudagraph_runtime_mode', None)
++            if getattr(mode, 'name', None) == 'PIECEWISE':
++                return 1
++    return 0
++
++
+ def install() -> bool:
+     from hcu_adapter.infra import registry
+     from hcu_adapter.infra import hcu_config
+@@ -74,6 +98,10 @@ def install() -> bool:
+     from hcu_adapter.kernels.scaled_mm_lightop import scaled_mm, supported
+     from hcu_adapter.kernels.fp8_scaled_mm_cpp import try_scaled_mm
+     from hcu_adapter.kernels.int8_scaled_mm_cpp import try_scaled_mm as try_int8_scaled_mm
++    from hcu_adapter.kernels.int8_small_m_triton import (
++        prefers_triton_small_m,
++        try_small_m_scaled_mm,
++    )
+ 
+     architecture = detection.architecture
+     native_warmed_devices = set()
+@@ -90,7 +118,26 @@ def install() -> bool:
+                     if out_dtype == torch.bfloat16 and bias is None:
+                         sa = As.reshape(-1, 1).expand(A.shape[0], 1).contiguous()
+                         sb = Bs.reshape(-1, 1).expand(B.shape[1], 1).contiguous()
+-                        optimized = try_int8_scaled_mm(A, B.t(), sa, sb)
++                        w_nk = B.t()
++                        if prefers_triton_small_m(A.shape[0], B.shape[1], A.shape[1]):
++                            optimized = try_small_m_scaled_mm(A, w_nk, sa, sb)
++                            if optimized is not None:
++                                return optimized
++                        capture_group = (
++                            _piecewise_capture_group()
++                            if torch.cuda.is_current_stream_capturing()
++                            else 0
++                        )
++                        optimized = (
++                            try_int8_scaled_mm(
++                                A, w_nk, sa, sb, capture_group=capture_group
++                            )
++                            if capture_group
++                            else try_int8_scaled_mm(A, w_nk, sa, sb)
++                        )
++                        if optimized is not None:
++                            return optimized
++                        optimized = try_small_m_scaled_mm(A, w_nk, sa, sb)
+                         if optimized is not None:
+                             return optimized
+                     # Never enter the installed legacy INT8 dispatch on a miss:
+diff --git a/hcu_adapter/kernels/dsv41_grouped_int8_triton.py b/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+index 9d25277..c514465 100644
+--- a/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
++++ b/hcu_adapter/kernels/dsv41_grouped_int8_triton.py
+@@ -5,10 +5,141 @@ from functools import lru_cache
+ import torch
+ import triton
+ import triton.language as tl
++from triton.language.extra import libdevice
+ 
+ from .indexer_topk_post_triton import _supported_device
+ 
+ 
++@triton.jit
++def _fast_in_quant_int8(x_ptr, xq_ptr, scale_ptr, N: tl.constexpr, BLOCK: tl.constexpr):
++    row_id = tl.program_id(0)
++    cols = tl.arange(0, BLOCK)
++    x = tl.load(x_ptr + row_id.to(tl.int64) * N + cols).to(tl.float32)
++    absmax = tl.maximum(tl.max(tl.abs(x)), 1e-10)
++    scale_x = absmax / 127
++    x_q = x * (127 / absmax)
++    x_q = libdevice.nearbyint(x_q).to(tl.int8)
++    tl.store(xq_ptr + row_id.to(tl.int64) * N + cols, x_q)
++    tl.store(scale_ptr + row_id, scale_x)
++
++
++@triton.jit
++def _grouped_int8_decode_sk1(
++    codes, weight, row_scale, channel_scale, out, rows,
++    groups: tl.constexpr, rank: tl.constexpr, width: tl.constexpr,
++    bm: tl.constexpr, bn: tl.constexpr, bk: tl.constexpr,
++):
++    m = tl.program_id(0) * bm + tl.arange(0, bm)
++    n = tl.program_id(1) * bn + tl.arange(0, bn)
++    group = tl.program_id(2)
++    k = tl.arange(0, bk)
++    mask_m = m < rows
++    a = codes + (m[:, None].to(tl.int64) * groups + group) * width + k[None, :].to(tl.int64)
++    b = weight + (group * rank + n[None, :].to(tl.int64)) * width + k[:, None].to(tl.int64)
++    acc = tl.zeros((bm, bn), dtype=tl.int32)
++    for _ in range(width // bk):
++        av = tl.load(a, mask=mask_m[:, None], other=0)
++        bv = tl.load(b)
++        acc = tl.dot(av, bv, acc, out_dtype=tl.int32)
++        a += bk
++        b += bk
++    xs = tl.load(row_scale + m * groups + group, mask=mask_m, other=0.0).to(tl.float32)
++    ws = tl.load(channel_scale + group * rank + n).to(tl.float32)
++    v = (acc.to(tl.float32) * xs[:, None] * ws[None, :]).to(tl.bfloat16)
++    tl.store(
++        out + (m[:, None].to(tl.int64) * groups + group) * rank + n[None, :].to(tl.int64),
++        v, mask=mask_m[:, None],
++    )
++
++
++@triton.jit
++def _grouped_int8_splitk_s1(
++    codes, weight, partial, rows,
++    groups: tl.constexpr, rank: tl.constexpr, width: tl.constexpr,
++    bm: tl.constexpr, bn: tl.constexpr, bk: tl.constexpr, split_k: tl.constexpr,
++):
++    pid_mn = tl.program_id(0)
++    group = tl.program_id(1)
++    pid_k = tl.program_id(2)
++    num_n = rank // bn
++    pid_m = pid_mn // num_n
++    pid_n = pid_mn % num_n
++
++    k_tiles = width // bk
++    t_start = (pid_k * k_tiles) // split_k
++    t_end = ((pid_k + 1) * k_tiles) // split_k
++
++    m = pid_m * bm + tl.arange(0, bm)
++    n = pid_n * bn + tl.arange(0, bn)
++    k = tl.arange(0, bk)
++    mask_m = m < rows
++
++    base_k = t_start * bk
++    a = codes + (m[:, None].to(tl.int64) * groups + group) * width + (base_k + k[None, :]).to(tl.int64)
++    b = weight + (group * rank + n[None, :].to(tl.int64)) * width + (base_k + k[:, None]).to(tl.int64)
++    acc = tl.zeros((bm, bn), dtype=tl.int32)
++    for _ in range(t_start, t_end):
++        av = tl.load(a, mask=mask_m[:, None], other=0)
++        bv = tl.load(b)
++        acc = tl.dot(av, bv, acc, out_dtype=tl.int32)
++        a += bk
++        b += bk
++
++    out_cols = groups * rank
++    p_base = pid_k.to(tl.int64) * rows * out_cols
++    p_ptrs = partial + p_base + (m[:, None].to(tl.int64) * groups + group) * rank + n[None, :].to(tl.int64)
++    tl.store(p_ptrs, acc, mask=mask_m[:, None])
++
++
++@triton.jit
++def _grouped_int8_splitk_s2_bf16(
++    partial, row_scale, channel_scale, out, rows,
++    groups: tl.constexpr, rank: tl.constexpr, split_k: tl.constexpr, block_n: tl.constexpr,
++):
++    row = tl.program_id(0)
++    pid_n = tl.program_id(1)
++    group = tl.program_id(2)
++    n = pid_n * block_n + tl.arange(0, block_n)
++    out_cols = groups * rank
++    stride_s = tl.full((), 1, tl.int64) * rows * out_cols
++    base = (row.to(tl.int64) * groups + group) * rank + n.to(tl.int64)
++    acc = tl.zeros((block_n,), dtype=tl.int32)
++    for s in tl.static_range(split_k):
++        acc += tl.load(partial + s * stride_s + base)
++    xs = tl.load(row_scale + row * groups + group).to(tl.float32)
++    ws = tl.load(channel_scale + group * rank + n).to(tl.float32)
++    v = (acc.to(tl.float32) * xs * ws).to(tl.bfloat16)
++    tl.store(out + base, v)
++
++
++@triton.jit
++def _grouped_int8_splitk_s2_quant(
++    partial, row_scale, channel_scale, z_q, z_s, rows,
++    groups: tl.constexpr, rank: tl.constexpr, split_k: tl.constexpr,
++):
++    row = tl.program_id(0)
++    OUT_COLS: tl.constexpr = groups * rank
++    cols = tl.arange(0, OUT_COLS)
++    grp = cols // rank
++
++    stride_s = tl.full((), 1, tl.int64) * rows * OUT_COLS
++    base = row.to(tl.int64) * OUT_COLS + cols.to(tl.int64)
++    acc = tl.zeros((OUT_COLS,), dtype=tl.int32)
++    for s in tl.static_range(split_k):
++        acc += tl.load(partial + s * stride_s + base)
++    xs = tl.load(row_scale + row * groups + grp).to(tl.float32)
++    ws = tl.load(channel_scale + cols).to(tl.float32)
++    # Match unfused BF16 WO-A output followed by symmetric dynamic per-token INT8 quant.
++    v = (acc.to(tl.float32) * xs * ws).to(tl.bfloat16).to(tl.float32)
++    absmax = tl.max(tl.abs(v), axis=0)
++    scale = absmax / 127.0
++    inv = tl.where(absmax == 0.0, 0.0, 127.0 / absmax)
++    q = libdevice.nearbyint(v * inv)
++    q = tl.minimum(tl.maximum(q, -128.0), 127.0).to(tl.int8)
++    tl.store(z_q + base, q)
++    tl.store(z_s + row, scale)
++
++
+ @triton.jit
+ def _grouped_int8(codes, weight, row_scale, channel_scale, out, rows,
+                   pitch: tl.constexpr, groups: tl.constexpr, rank: tl.constexpr,
+@@ -81,11 +212,84 @@ def try_grouped_projection(x, weight, scale):
+     return out
+ 
+ 
++def _decode_wo_a_eligible(x, weight, scale):
++    return (
++        x.is_cuda
++        and x.ndim == 3
++        and x.shape[1:] == (8, 4096)
++        and 1 <= x.shape[0] <= 48
++        and x.dtype == torch.bfloat16
++        and x.is_contiguous()
++        and weight.shape == (8192, 4096)
++        and weight.dtype == torch.int8
++        and weight.is_contiguous()
++        and scale.shape in ((8192, 1), (8192,))
++        and scale.dtype == torch.float32
++        and scale.is_contiguous()
++        and x.device == weight.device == scale.device
++        and _supported_device(x.device.index)
++    )
++
++
++def grouped_projection_quantized(x, weight, scale):
++    """Fused WO-A grouped INT8 projection + per-token dynamic INT8 output quant.
++
++    Returns ``(z_q [M, 8192] int8, z_s [M, 1] fp32)`` bit-identical to running
++    ``grouped_projection(x, weight, scale).flatten(1)`` followed by symmetric
++    dynamic per-token INT8 quantization, eliminating the intermediate BF16 HBM
++    round-trip and separate WO-B activation quantization launch. Returns None
++    when inputs fall outside the verified gfx938 decode contract.
++    """
++    if not _decode_wo_a_eligible(x, weight, scale):
++        return None
++    rows = x.shape[0]
++    bm = 16 if rows <= 16 else 32 if rows <= 32 else 64
++    codes = torch.empty((rows * 8, 4096), dtype=torch.int8, device=x.device)
++    scales = torch.empty((rows * 8,), dtype=torch.float32, device=x.device)
++    _fast_in_quant_int8[(rows * 8,)](x, codes, scales, 4096, 4096, num_warps=4, num_stages=1)
++    split_k, bn, bk = 2, 128, 256
++    partial = torch.empty((split_k, rows, 8192), dtype=torch.int32, device=x.device)
++    _grouped_int8_splitk_s1[(triton.cdiv(rows, bm) * (1024 // bn), 8, split_k)](
++        codes, weight, partial, rows, 8, 1024, 4096, bm, bn, bk, split_k,
++        num_warps=4, num_stages=1, matrix_instr_nonkdim=16,
++    )
++    z_q = torch.empty((rows, 8192), dtype=torch.int8, device=x.device)
++    z_s = torch.empty((rows, 1), dtype=torch.float32, device=x.device)
++    _grouped_int8_splitk_s2_quant[(rows,)](
++        partial, scales, scale, z_q, z_s, rows, 8, 1024, split_k,
++        num_warps=8, num_stages=1,
++    )
++    return z_q, z_s
++
++
+ def grouped_projection(x, weight, scale):
+     from lightop.quant import per_token_quant_int8
+ 
+     rows, groups, width = x.shape
+     rank = weight.shape[0] // groups
++    if _decode_wo_a_eligible(x, weight, scale):
++        bm = 16 if rows <= 16 else 32 if rows <= 32 else 64
++        codes = torch.empty((rows * 8, 4096), dtype=torch.int8, device=x.device)
++        scales = torch.empty((rows * 8,), dtype=torch.float32, device=x.device)
++        _fast_in_quant_int8[(rows * 8,)](x, codes, scales, 4096, 4096, num_warps=4, num_stages=1)
++        result = x.new_empty((rows, 8, 1024))
++        if rows <= 16:
++            split_k, bn, bk = 2, 128, 256
++            partial = torch.empty((split_k, rows, 8192), dtype=torch.int32, device=x.device)
++            _grouped_int8_splitk_s1[(triton.cdiv(rows, bm) * (1024 // bn), 8, split_k)](
++                codes, weight, partial, rows, 8, 1024, 4096, bm, bn, bk, split_k,
++                num_warps=4, num_stages=1, matrix_instr_nonkdim=16,
++            )
++            _grouped_int8_splitk_s2_bf16[(rows, 1024 // 256, 8)](
++                partial, scales, scale, result, rows, 8, 1024, split_k, 256,
++                num_warps=4, num_stages=1,
++            )
++        else:
++            _grouped_int8_decode_sk1[(triton.cdiv(rows, bm), 1024 // 64, 8)](
++                codes, weight, scales, scale, result, rows, 8, 1024, 4096, bm, 64, 256,
++                num_warps=4, num_stages=2, matrix_instr_nonkdim=16,
++            )
++        return result
+     result = x.new_empty((rows, groups, rank))
+     if rows:
+         codes, scales = per_token_quant_int8(x.reshape(rows * groups, width).contiguous())
+diff --git a/hcu_adapter/kernels/dsv41_int8_markov_triton.py b/hcu_adapter/kernels/dsv41_int8_markov_triton.py
+new file mode 100644
+index 0000000..fc586c2
+--- /dev/null
++++ b/hcu_adapter/kernels/dsv41_int8_markov_triton.py
+@@ -0,0 +1,261 @@
++# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
++# SPDX-License-Identifier: Apache-2.0
++"""Fused Draft INT8 Markov Head (K=256, V=129280) + BaseAdd + Online ArgMax for gfx938.
++
++Eliminates the per-step [M, V] BF16 HBM round-trips for bias projection,
++base-logit addition, and ArgMax, and fuses the next-step embedding gather plus
++symmetric dynamic per-token INT8 quantization into the tiny tile-merge launch.
++Preserves exact unfused BF16 rounding and left-tie-break / NaN ArgMax parity.
++"""
++from __future__ import annotations
++
++import torch
++import triton
++import triton.language as tl
++from triton.language.extra import libdevice
++
++from .indexer_topk_post_triton import _supported_device
++
++
++@triton.jit
++def _embed_quant_int8_kernel(
++    token_ids_ptr, w1_ptr, q_out_ptr, s_out_ptr,
++    R: tl.constexpr,
++):
++    row = tl.program_id(0)
++    tok = tl.load(token_ids_ptr + row).to(tl.int64)
++    k = tl.arange(0, R)
++    x = tl.load(w1_ptr + tok * R + k).to(tl.float32)
++    absmax = tl.max(tl.abs(x), axis=0)
++    scale = absmax / 127.0
++    inv = tl.where(absmax == 0.0, 0.0, 127.0 / absmax)
++    q = libdevice.nearbyint(x * inv)
++    q = tl.minimum(tl.maximum(q, -128.0), 127.0).to(tl.int8)
++    tl.store(q_out_ptr + row * R + k, q)
++    tl.store(s_out_ptr + row, scale)
++
++
++@triton.jit
++def _int8_markov_gemm_argmax_tile(
++    q_ptr, w2_ptr, sq_ptr, sw2_ptr, base_ptr,
++    tile_max_ptr, tile_idx_ptr,
++    M, V, K, base_row_stride, num_tiles,
++    BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr,
++    HAS_BASE: tl.constexpr,
++):
++    pid_n = tl.program_id(0)
++    pid_m = tl.program_id(1)
++    offs_m = pid_m * BM + tl.arange(0, BM)
++    offs_n = pid_n * BN + tl.arange(0, BN)
++    offs_k = tl.arange(0, BK)
++    mask_m = offs_m < M
++    mask_n = offs_n < V
++
++    a_ptrs = q_ptr + offs_m[:, None].to(tl.int64) * K + offs_k[None, :].to(tl.int64)
++    w_ptrs = w2_ptr + offs_n[None, :].to(tl.int64) * K + offs_k[:, None].to(tl.int64)
++    acc = tl.zeros((BM, BN), dtype=tl.int32)
++    for _ in range(0, tl.cdiv(K, BK)):
++        a = tl.load(a_ptrs, mask=mask_m[:, None], other=0)
++        w = tl.load(w_ptrs, mask=mask_n[None, :], other=0)
++        acc = tl.dot(a, w, acc, out_dtype=tl.int32)
++        a_ptrs += BK
++        w_ptrs += BK
++
++    sa = tl.load(sq_ptr + offs_m, mask=mask_m, other=0.0).to(tl.float32)
++    sw = tl.load(sw2_ptr + offs_n, mask=mask_n, other=0.0).to(tl.float32)
++    bias = (acc.to(tl.float32) * sa[:, None] * sw[None, :]).to(tl.bfloat16).to(tl.float32)
++    if HAS_BASE:
++        base = tl.load(
++            base_ptr + offs_m[:, None].to(tl.int64) * base_row_stride + offs_n[None, :].to(tl.int64),
++            mask=mask_m[:, None] & mask_n[None, :], other=0.0,
++        ).to(tl.float32)
++        logits = (base + bias).to(tl.bfloat16).to(tl.float32)
++    else:
++        logits = bias
++
++    valid = mask_n[None, :]
++    cols = tl.broadcast_to(offs_n[None, :], (BM, BN))
++    is_nan = valid & (logits != logits)
++    nan_id = tl.min(tl.where(is_nan, cols, 2147483647), axis=1)
++    clean = tl.where(valid & (~is_nan), logits, -float("inf"))
++    vmax = tl.max(clean, axis=1)
++    vidx = tl.min(tl.where(valid & (clean == vmax[:, None]), cols, 2147483647), axis=1)
++    has_nan = nan_id != 2147483647
++    vmax = tl.where(has_nan, float("nan"), vmax)
++    vidx = tl.where(has_nan, nan_id, vidx)
++
++    out_off = offs_m * num_tiles + pid_n
++    tl.store(tile_max_ptr + out_off, vmax, mask=mask_m)
++    tl.store(tile_idx_ptr + out_off, vidx, mask=mask_m)
++
++
++@triton.jit
++def _markov_merge_and_quant_next(
++    tile_max_ptr, tile_idx_ptr, w1_ptr,
++    out_tok_ptr, out_tok_stride,
++    next_q_ptr, next_s_ptr,
++    num_tiles: tl.constexpr, NT_POW2: tl.constexpr, R: tl.constexpr,
++    GATHER_NEXT: tl.constexpr,
++):
++    row = tl.program_id(0)
++    t = tl.arange(0, NT_POW2)
++    valid = t < num_tiles
++    vals = tl.load(tile_max_ptr + row * num_tiles + t, mask=valid, other=-float("inf"))
++    ids = tl.load(tile_idx_ptr + row * num_tiles + t, mask=valid, other=2147483647)
++
++    is_nan = valid & (vals != vals)
++    nan_id = tl.min(tl.where(is_nan, ids, 2147483647), axis=0)
++    clean = tl.where(valid & (~is_nan), vals, -float("inf"))
++    vmax = tl.max(clean, axis=0)
++    vidx = tl.min(tl.where(valid & (clean == vmax), ids, 2147483647), axis=0)
++    best = tl.where(nan_id != 2147483647, nan_id, vidx).to(tl.int64)
++
++    tl.store(out_tok_ptr + row * out_tok_stride, best)
++    if GATHER_NEXT:
++        k = tl.arange(0, R)
++        x = tl.load(w1_ptr + best * R + k).to(tl.float32)
++        absmax = tl.max(tl.abs(x), axis=0)
++        scale = absmax / 127.0
++        inv = tl.where(absmax == 0.0, 0.0, 127.0 / absmax)
++        q = libdevice.nearbyint(x * inv)
++        q = tl.minimum(tl.maximum(q, -128.0), 127.0).to(tl.int8)
++        tl.store(next_q_ptr + row * R + k, q)
++        tl.store(next_s_ptr + row, scale)
++
++
++def supports_int8_markov(device: torch.device) -> bool:
++    return device.type == "cuda" and _supported_device(device.index)
++
++
++@torch.inference_mode()
++def fused_int8_markov_greedy(
++    w1: torch.Tensor,
++    w2_q: torch.Tensor,
++    w2_s: torch.Tensor,
++    base_logits: torch.Tensor,
++    anchor_ids: torch.Tensor,
++    *,
++    out: torch.Tensor | None = None,
++) -> torch.Tensor:
++    """Run sequential greedy INT8 Markov drafting with fused GEMM + BaseAdd + ArgMax.
++
++    Args:
++        w1: [V, 256] BF16 contiguous Markov input embedding table.
++        w2_q: [V, 256] INT8 contiguous Markov bias projection weight.
++        w2_s: [V, 1] or [V] FP32 contiguous channel weight scales.
++        base_logits: [M, n_spec, V] BF16 base draft logits (last dim contiguous).
++        anchor_ids: [M] INT32/INT64 anchor token IDs.
++        out: Optional [M, n_spec] INT64 destination buffer.
++    """
++    if (
++        base_logits.ndim != 3
++        or base_logits.dtype != torch.bfloat16
++        or not base_logits.is_cuda
++        or base_logits.stride(2) != 1
++        or w1.dtype != torch.bfloat16
++        or w2_q.dtype != torch.int8
++        or w2_s.dtype != torch.float32
++        or not (w1.is_contiguous() and w2_q.is_contiguous() and w2_s.is_contiguous())
++        or w1.device != base_logits.device
++        or w2_q.device != base_logits.device
++        or w2_s.device != base_logits.device
++        or anchor_ids.device != base_logits.device
++    ):
++        raise ValueError("Unsupported inputs for fused_int8_markov_greedy")
++    m, n_spec, v = base_logits.shape
++    k = w2_q.shape[1]
++    if (
++        not (1 <= m <= 64 and n_spec >= 1 and 1 <= v <= 262144 and k == 256)
++        or w1.shape != (v, k)
++        or w2_q.shape != (v, k)
++        or w2_s.numel() != v
++        or anchor_ids.shape != (m,)
++        or anchor_ids.dtype not in (torch.int32, torch.int64)
++    ):
++        raise ValueError("Invalid shapes/dtypes for fused_int8_markov_greedy")
++
++    if out is None:
++        out = torch.empty((m, n_spec), device=base_logits.device, dtype=torch.int64)
++    if (
++        out.shape != (m, n_spec)
++        or out.dtype != torch.int64
++        or out.device != base_logits.device
++        or out.stride(1) != 1
++    ):
++        raise ValueError("Invalid output tensor for fused_int8_markov_greedy")
++
++    bm = 16 if m <= 16 else 32
++    bn, bk, num_stages = (128, 128, 1) if m == 1 else (128, 64, 2)
++    num_tiles = triton.cdiv(v, bn)
++    nt_pow2 = triton.next_power_of_2(num_tiles)
++    grid_m = triton.cdiv(m, bm)
++
++    q_buf = torch.empty((m, k), device=base_logits.device, dtype=torch.int8)
++    s_buf = torch.empty((m,), device=base_logits.device, dtype=torch.float32)
++    tile_max = torch.empty((m, num_tiles), device=base_logits.device, dtype=torch.float32)
++    tile_idx = torch.empty((m, num_tiles), device=base_logits.device, dtype=torch.int32)
++
++    _embed_quant_int8_kernel[(m,)](
++        anchor_ids, w1, q_buf, s_buf, R=k, num_warps=4, num_stages=1,
++    )
++    for step in range(n_spec):
++        _int8_markov_gemm_argmax_tile[(num_tiles, grid_m)](
++            q_buf, w2_q, s_buf, w2_s, base_logits[:, step],
++            tile_max, tile_idx,
++            m, v, k, base_logits.stride(0), num_tiles,
++            BM=bm, BN=bn, BK=bk, HAS_BASE=True,
++            num_warps=4, num_stages=num_stages,
++            matrix_instr_nonkdim=16,
++        )
++        _markov_merge_and_quant_next[(m,)](
++            tile_max, tile_idx, w1,
++            out[:, step], out.stride(0),
++            q_buf, s_buf,
++            num_tiles=num_tiles, NT_POW2=nt_pow2, R=k,
++            GATHER_NEXT=(step < n_spec - 1),
++            num_warps=4, num_stages=1,
++        )
++    return out
++
++
++@torch.inference_mode()
++def fused_int8_markov_argmax(
++    q_embed: torch.Tensor,
++    w2_q: torch.Tensor,
++    s_embed: torch.Tensor,
++    w2_s: torch.Tensor,
++    *,
++    base_logits: torch.Tensor | None = None,
++) -> torch.Tensor:
++    """Single-step fused INT8 Markov GEMM [+ base_logits add] + Online ArgMax."""
++    m, k = q_embed.shape
++    v = w2_q.shape[0]
++    if not (1 <= m <= 64 and k == 256 and w2_q.shape == (v, k) and 1 <= v <= 262144):
++        raise ValueError("Invalid shapes for fused_int8_markov_argmax")
++    bm = 16 if m <= 16 else 32
++    bn, bk, num_stages = (128, 128, 1) if m == 1 else (128, 64, 2)
++    num_tiles = triton.cdiv(v, bn)
++    nt_pow2 = triton.next_power_of_2(num_tiles)
++    grid_m = triton.cdiv(m, bm)
++
++    tile_max = torch.empty((m, num_tiles), device=q_embed.device, dtype=torch.float32)
++    tile_idx = torch.empty((m, num_tiles), device=q_embed.device, dtype=torch.int32)
++    out = torch.empty((m,), device=q_embed.device, dtype=torch.int64)
++    has_base = base_logits is not None
++    base_ptr = base_logits if has_base else q_embed
++    base_stride = base_logits.stride(0) if has_base else 0
++    _int8_markov_gemm_argmax_tile[(num_tiles, grid_m)](
++        q_embed, w2_q, s_embed, w2_s, base_ptr,
++        tile_max, tile_idx,
++        m, v, k, base_stride, num_tiles,
++        BM=bm, BN=bn, BK=bk, HAS_BASE=has_base,
++        num_warps=4, num_stages=num_stages,
++        matrix_instr_nonkdim=16,
++    )
++    _markov_merge_and_quant_next[(m,)](
++        tile_max, tile_idx, q_embed,
++        out, 1, q_embed, s_embed,
++        num_tiles=num_tiles, NT_POW2=nt_pow2, R=k,
++        GATHER_NEXT=False, num_warps=4, num_stages=1,
++    )
++    return out
+diff --git a/hcu_adapter/kernels/int8_scaled_mm_cpp.cpp b/hcu_adapter/kernels/int8_scaled_mm_cpp.cpp
+index 4d25954..b47352f 100644
+--- a/hcu_adapter/kernels/int8_scaled_mm_cpp.cpp
++++ b/hcu_adapter/kernels/int8_scaled_mm_cpp.cpp
+@@ -247,8 +247,8 @@ constexpr int max_capture_handles=128;
+ 
+ // Weak ownership here is essential: thread exit must not destroy a handle
+ // that a live graph can replay on another thread or stream.
+-using CaptureKey=std::tuple<int,unsigned long long,StreamKey>;
+-struct CaptureHandle {Handle* handle;};
++using CaptureKey=std::tuple<int,bool,unsigned long long,StreamKey>;
++struct CaptureHandle {Handle* handle;hipGraph_t last_graph=nullptr;};
+ thread_local std::map<CaptureKey,std::weak_ptr<CaptureHandle>> captures;
+ 
+ void prune_captures() {
+@@ -272,13 +272,28 @@ int capture_count(int device) {
+ void release_capture_token(void* raw) {
+     delete static_cast<std::shared_ptr<CaptureHandle>*>(raw);
+ }
++void attach_capture_token(hipGraph_t graph,const std::shared_ptr<CaptureHandle>& token) {
++    auto* owner=new std::shared_ptr<CaptureHandle>(token);
++    hipUserObject_t object=nullptr;
++    const auto created=hipUserObjectCreate(&object,owner,release_capture_token,1,
++                                          hipUserObjectNoDestructorSync);
++    if(created!=hipSuccess) {delete owner;hip_check(created);}
++    const auto retained=hipGraphRetainUserObject(graph,object,1,hipGraphUserObjectMove);
++    if(retained!=hipSuccess) {(void)hipUserObjectRelease(object,1);hip_check(retained);}
++}
+ Handle* capture_handle(int device,unsigned long long id,hipGraph_t graph,
+-                       const StreamKey& stream_id) {
+-    const CaptureKey key{device,id,stream_id};
++                       const StreamKey& stream_id,bool shared_group) {
++    const CaptureKey key{device,shared_group,id,stream_id};
+     auto entry=captures.find(key);
+     if(entry!=captures.end()) {
+         auto token=entry->second.lock();
+-        if(token)return token->handle;
++        if(token) {
++            if(shared_group && token->last_graph!=graph) {
++                attach_capture_token(graph,token);
++                token->last_graph=graph;
++            }
++            return token->handle;
++        }
+         captures.erase(entry);
+     }
+     if(capture_count(device)>=max_capture_handles)return nullptr;
+@@ -293,19 +308,13 @@ Handle* capture_handle(int device,unsigned long long id,hipGraph_t graph,
+     // Construct host bookkeeping before transferring the spare. On failure,
+     // its deleter returns the handle to the warm pool without any HIP calls.
+     auto retired=std::make_unique<RetiredHandle>(RetiredHandle{device,nullptr});
+-    auto value=std::make_unique<CaptureHandle>(CaptureHandle{spare.get()});
++    auto value=std::make_unique<CaptureHandle>(CaptureHandle{spare.get(),graph});
+     auto* item=retired.release();spare.release();donor->second.capture_spares.pop_back();
+     auto token=std::shared_ptr<CaptureHandle>(value.release(),
+         [item](CaptureHandle* value) {
+             item->handle=value->handle;retire_graph_handle(item);delete value;
+         });
+-    auto* owner=new std::shared_ptr<CaptureHandle>(token);
+-    hipUserObject_t object=nullptr;
+-    const auto created=hipUserObjectCreate(&object,owner,release_capture_token,1,
+-                                          hipUserObjectNoDestructorSync);
+-    if(created!=hipSuccess) {delete owner;hip_check(created);}
+-    const auto retained=hipGraphRetainUserObject(graph,object,1,hipGraphUserObjectMove);
+-    if(retained!=hipSuccess) {(void)hipUserObjectRelease(object,1);hip_check(retained);}
++    attach_capture_token(graph,token);
+     captures.emplace(key,token);
+     return token->handle;
+ }
+@@ -346,9 +355,9 @@ StreamKey stream_key(int device,hipStream_t stream) {
+ }
+ 
+ // 0=fallback without touching output; 1=executed; negative=execution failure.
+-extern "C" int hcu_int8_lt_run(int m,int n,int k,const void* a,const void* w,
++extern "C" int hcu_int8_lt_run_grouped(int m,int n,int k,const void* a,const void* w,
+         const void* sa,const void* sw,void* out,void* raw_stream,
+-        const char* cache_directory,int allow_tune) {
++        const char* cache_directory,int allow_tune,unsigned long long capture_group) {
+     try {
+         int device;hip_check(hipGetDevice(&device));
+         auto stream=static_cast<hipStream_t>(raw_stream);
+@@ -381,7 +390,9 @@ extern "C" int hcu_int8_lt_run(int m,int n,int k,const void* a,const void* w,
+                 }
+             }
+             if(!state)return 0;
+-            auto* owned=capture_handle(device,capture_id,graph,stream_id);
++            const bool shared_group=capture_group!=0;
++            auto* owned=capture_handle(device,shared_group ? capture_group : capture_id,
++                                       graph,stream_id,shared_group);
+             if(!owned)return 0;
+             state->scales(sa,sw);
+             state->run(owned->value,state->algo,a,w,out,stream);return 1;
+@@ -436,6 +447,12 @@ extern "C" int hcu_int8_lt_run(int m,int n,int k,const void* a,const void* w,
+     } catch(...) {return -1;}
+ }
+ 
++extern "C" int hcu_int8_lt_run(int m,int n,int k,const void* a,const void* w,
++        const void* sa,const void* sw,void* out,void* raw_stream,
++        const char* cache_directory,int allow_tune) {
++    return hcu_int8_lt_run_grouped(m,n,k,a,w,sa,sw,out,raw_stream,cache_directory,allow_tune,0);
++}
++
+ extern "C" int hcu_int8_lt_name(int device,int m,int n,int k,char* output,size_t size) {
+     try {
+         const auto key=std::make_tuple(m,n,k);
+diff --git a/hcu_adapter/kernels/int8_scaled_mm_cpp.py b/hcu_adapter/kernels/int8_scaled_mm_cpp.py
+index 4cde197..9e12874 100644
+--- a/hcu_adapter/kernels/int8_scaled_mm_cpp.py
++++ b/hcu_adapter/kernels/int8_scaled_mm_cpp.py
+@@ -66,6 +66,9 @@ def _load_library():
+     lib=ctypes.CDLL(str(target));fn=lib.hcu_int8_lt_run
+     fn.argtypes=[ctypes.c_int]*3+[ctypes.c_void_p]*6+[ctypes.c_char_p,ctypes.c_int]
+     fn.restype=ctypes.c_int
++    fn_grouped=lib.hcu_int8_lt_run_grouped
++    fn_grouped.argtypes=[ctypes.c_int]*3+[ctypes.c_void_p]*6+[ctypes.c_char_p,ctypes.c_int,ctypes.c_ulonglong]
++    fn_grouped.restype=ctypes.c_int
+     lib.plan_root=directory/'plans'
+     return lib
+ 
+@@ -86,12 +89,15 @@ def _device_supported(device):
+     properties=torch.cuda.get_device_properties(device)
+     return str(getattr(properties,'gcnArchName','')).split(':')[0]=='gfx938'
+ 
+-def try_scaled_mm(a,w,sa,sw,*,tune=False):
++def try_scaled_mm(a,w,sa,sw,*,tune=False,capture_group=0):
+     """a[M,K], w[N,K], FP32 token/channel scales; output BF16 or None.
+ 
+     Shape families are bounded by the vendor tile domain, never by one batch
+     size or request length. Capture uses device-warmed plans and separate
+     graph/stream handles, including auxiliary streams absent during warmup.
++    Pass a nonzero ``capture_group`` only for strictly serial piecewise graph
++    segments on the same stream so they share one handle instead of exhausting
++    the capture-handle reserve before FULL graphs are captured.
+     Cold shapes and exhausted handle reserves or budgets use the fallback.
+     Pass tune=True only during independent offline tuning; serving reads its
+     cached solution or uses the current vendor default without benchmarking.
+@@ -119,7 +125,12 @@ def try_scaled_mm(a,w,sa,sw,*,tune=False):
+         directory=b'' if capturing else _plan_directory(lib.plan_root,a.device)
+         allow_tune=0 if capturing else (2 if tune else 1)
+         out=torch.empty((m,n),device=a.device,dtype=torch.bfloat16)
+-        result=lib.hcu_int8_lt_run(m,n,k,a.data_ptr(),w.data_ptr(),sa.data_ptr(),sw.data_ptr(),
+-            out.data_ptr(),torch.cuda.current_stream(a.device).cuda_stream,directory,allow_tune)
++        if capture_group:
++            result=lib.hcu_int8_lt_run_grouped(m,n,k,a.data_ptr(),w.data_ptr(),sa.data_ptr(),sw.data_ptr(),
++                out.data_ptr(),torch.cuda.current_stream(a.device).cuda_stream,directory,allow_tune,
++                int(capture_group))
++        else:
++            result=lib.hcu_int8_lt_run(m,n,k,a.data_ptr(),w.data_ptr(),sa.data_ptr(),sw.data_ptr(),
++                out.data_ptr(),torch.cuda.current_stream(a.device).cuda_stream,directory,allow_tune)
+         if result<0:raise RuntimeError('INT8 vendor heuristic execution failed')
+         return out if result else None
+diff --git a/hcu_adapter/kernels/int8_small_m_triton.py b/hcu_adapter/kernels/int8_small_m_triton.py
+new file mode 100644
+index 0000000..25430b3
+--- /dev/null
++++ b/hcu_adapter/kernels/int8_small_m_triton.py
+@@ -0,0 +1,238 @@
++# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
++# SPDX-License-Identifier: Apache-2.0
++"""Exact small-M and Split-K channel-INT8 Triton GEMM for gfx938 (BW1100).
++
++All integer dot products accumulate in INT32, and Split-K sums partial INT32
++tiles before a single FP32 token/channel rescale and BF16 cast, preserving
++bit-exact integer reduction parity (max_abs_err == 0).
++"""
++from __future__ import annotations
++
++import torch
++import triton
++import triton.language as tl
++
++
++@triton.jit
++def _int8_gemm_single_k(
++    a_ptr, w_ptr, sa_ptr, sw_ptr, out_ptr,
++    M, N, K,
++    BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr,
++):
++    pid = tl.program_id(0)
++    num_pid_n = tl.cdiv(N, BN)
++    pid_m = pid // num_pid_n
++    pid_n = pid % num_pid_n
++
++    offs_m = pid_m * BM + tl.arange(0, BM)
++    offs_n = pid_n * BN + tl.arange(0, BN)
++    offs_k = tl.arange(0, BK)
++
++    mask_m = offs_m < M
++    mask_n = offs_n < N
++
++    a_ptrs = a_ptr + offs_m[:, None].to(tl.int64) * K + offs_k[None, :].to(tl.int64)
++    w_ptrs = w_ptr + offs_n[None, :].to(tl.int64) * K + offs_k[:, None].to(tl.int64)
++
++    acc = tl.zeros((BM, BN), dtype=tl.int32)
++    num_k = tl.cdiv(K, BK)
++    for ki in range(0, num_k):
++        if K % BK == 0:
++            a = tl.load(a_ptrs, mask=mask_m[:, None], other=0)
++            w = tl.load(w_ptrs, mask=mask_n[None, :], other=0)
++        else:
++            k_mask = (ki * BK + offs_k) < K
++            a = tl.load(a_ptrs, mask=mask_m[:, None] & k_mask[None, :], other=0)
++            w = tl.load(w_ptrs, mask=k_mask[:, None] & mask_n[None, :], other=0)
++        acc = tl.dot(a, w, acc, out_dtype=tl.int32)
++        a_ptrs += BK
++        w_ptrs += BK
++
++    sa = tl.load(sa_ptr + offs_m, mask=mask_m, other=0.0).to(tl.float32)
++    sw = tl.load(sw_ptr + offs_n, mask=mask_n, other=0.0).to(tl.float32)
++    c = (acc.to(tl.float32) * sa[:, None] * sw[None, :]).to(tl.bfloat16)
++    out_ptrs = out_ptr + offs_m[:, None].to(tl.int64) * N + offs_n[None, :].to(tl.int64)
++    tl.store(out_ptrs, c, mask=mask_m[:, None] & mask_n[None, :])
++
++
++@triton.jit
++def _int8_gemm_splitk_stage1(
++    a_ptr, w_ptr, partial_ptr,
++    M, N, K,
++    BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, SPLIT_K: tl.constexpr,
++):
++    pid_mn = tl.program_id(0)
++    pid_k = tl.program_id(1)
++    num_pid_n = tl.cdiv(N, BN)
++    pid_m = pid_mn // num_pid_n
++    pid_n = pid_mn % num_pid_n
++
++    k_tiles = tl.cdiv(K, BK)
++    start_tile = (pid_k * k_tiles) // SPLIT_K
++    end_tile = ((pid_k + 1) * k_tiles) // SPLIT_K
++
++    offs_m = pid_m * BM + tl.arange(0, BM)
++    offs_n = pid_n * BN + tl.arange(0, BN)
++    offs_k = tl.arange(0, BK)
++
++    mask_m = offs_m < M
++    mask_n = offs_n < N
++
++    base_k = start_tile * BK
++    a_ptrs = a_ptr + offs_m[:, None].to(tl.int64) * K + (base_k + offs_k[None, :]).to(tl.int64)
++    w_ptrs = w_ptr + offs_n[None, :].to(tl.int64) * K + (base_k + offs_k[:, None]).to(tl.int64)
++
++    acc = tl.zeros((BM, BN), dtype=tl.int32)
++    for ki in range(start_tile, end_tile):
++        if K % BK == 0:
++            a = tl.load(a_ptrs, mask=mask_m[:, None], other=0)
++            w = tl.load(w_ptrs, mask=mask_n[None, :], other=0)
++        else:
++            k_mask = (ki * BK + offs_k) < K
++            a = tl.load(a_ptrs, mask=mask_m[:, None] & k_mask[None, :], other=0)
++            w = tl.load(w_ptrs, mask=k_mask[:, None] & mask_n[None, :], other=0)
++        acc = tl.dot(a, w, acc, out_dtype=tl.int32)
++        a_ptrs += BK
++        w_ptrs += BK
++
++    p_base = pid_k.to(tl.int64) * M * N
++    p_ptrs = partial_ptr + p_base + offs_m[:, None].to(tl.int64) * N + offs_n[None, :].to(tl.int64)
++    tl.store(p_ptrs, acc, mask=mask_m[:, None] & mask_n[None, :])
++
++
++@triton.jit
++def _int8_gemm_splitk_stage2(
++    partial_ptr, sa_ptr, sw_ptr, out_ptr,
++    M, N,
++    SPLIT_K: tl.constexpr, BLOCK_N: tl.constexpr,
++):
++    row = tl.program_id(0)
++    pid_n = tl.program_id(1)
++    offs_n = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)
++    mask_n = offs_n < N
++
++    stride_s = tl.full((), 1, tl.int64) * M * N
++    base = row.to(tl.int64) * N + offs_n.to(tl.int64)
++    acc = tl.zeros((BLOCK_N,), dtype=tl.int32)
++    for s in tl.static_range(SPLIT_K):
++        acc += tl.load(partial_ptr + s * stride_s + base, mask=mask_n, other=0)
++    sa = tl.load(sa_ptr + row).to(tl.float32)
++    sw = tl.load(sw_ptr + offs_n, mask=mask_n, other=0.0).to(tl.float32)
++    c = (acc.to(tl.float32) * sa * sw).to(tl.bfloat16)
++    tl.store(out_ptr + base, c, mask=mask_n)
++
++
++# Shapes where Triton strictly beats hipBLASLt at small M on gfx938 (BW1100).
++_WIDE_SHAPES = frozenset((
++    (32768, 1280),   # WQ-B
++    (25600, 6144),   # Engram WKV
++    (129280, 5120),  # LM Head
++    (129280, 256),   # DSpark Markov Head
++))
++
++
++def prefers_triton_small_m(m: int, n: int, k: int) -> bool:
++    """True when this exact Triton kernel beats hipBLASLt in cold-L2 graph replay."""
++    if not (1 <= m <= 48):
++        return False
++    shape = (n, k)
++    if shape in _WIDE_SHAPES:
++        return True
++    if shape == (5120, 8192) and 17 <= m <= 32:
++        return True
++    if shape == (4608, 5120) and 17 <= m <= 42:
++        return True
++    if shape == (4096, 1280) and 33 <= m <= 48:
++        return True
++    return False
++
++
++def select_config(m: int, n: int, k: int) -> tuple[int, int, int, int, int, int] | None:
++    """Return (bm, bn, bk, split_k, num_warps, num_stages) for admitted small-M shapes."""
++    if not (1 <= m <= 48):
++        return None
++    bm = 16 if m <= 16 else 32 if m <= 32 else 64
++    shape = (n, k)
++    if shape == (32768, 1280):  # WQ-B
++        if bm == 16:
++            return (16, 128, 256, 1, 4, 2)
++        if bm == 32:
++            return (32, 64, 256, 1, 4, 2)
++        return (64, 128, 128, 1, 4, 2)
++    if shape == (25600, 6144):  # Engram WKV
++        return (bm, 128, 256, 1, 4, 1 if bm == 64 else 2)
++    if shape == (129280, 5120):  # LM Head
++        return (bm, 128, 256, 1, 4, 1 if bm == 64 else 2)
++    if shape == (129280, 256):  # DSpark Markov Head
++        return (bm, 128 if bm == 16 else 64, 128, 1, 4, 1)
++    if shape == (1792, 5120):  # Q/KV-A (fast Split-K fallback)
++        return (bm, 64, 256, 4, 4, 2)
++    if shape in ((5120, 8192), (4608, 5120), (5120, 2304)):  # WO-B, Shared Gate/Up, Shared Down
++        return (bm, 64, 128, 4, 4, 2)
++    if shape == (4096, 1280):  # Indexer WQ-B
++        return (bm, 32, 256, 1, 4, 2)
++    return None
++
++
++def try_small_m_scaled_mm(
++    a: torch.Tensor,
++    w: torch.Tensor,
++    sa: torch.Tensor,
++    sw: torch.Tensor,
++) -> torch.Tensor | None:
++    """Run exact small-M INT8 GEMM for a[M, K], w[N, K] -> BF16 [M, N], or None."""
++    if (
++        not isinstance(a, torch.Tensor)
++        or not isinstance(w, torch.Tensor)
++        or not isinstance(sa, torch.Tensor)
++        or not isinstance(sw, torch.Tensor)
++        or not a.is_cuda
++        or a.dtype != torch.int8
++        or w.dtype != torch.int8
++        or a.ndim != 2
++        or w.ndim != 2
++        or not a.is_contiguous()
++        or not w.is_contiguous()
++        or w.device != a.device
++        or sa.dtype != torch.float32
++        or sw.dtype != torch.float32
++        or sa.device != a.device
++        or sw.device != a.device
++        or not sa.is_contiguous()
++        or not sw.is_contiguous()
++    ):
++        return None
++    m, k = a.shape
++    n = w.shape[0]
++    if w.shape[1] != k or sa.numel() != m or sw.numel() != n:
++        return None
++    cfg = select_config(m, n, k)
++    if cfg is None:
++        return None
++    bm, bn, bk, split_k, num_warps, num_stages = cfg
++    out = torch.empty((m, n), device=a.device, dtype=torch.bfloat16)
++    if split_k == 1:
++        grid = (triton.cdiv(m, bm) * triton.cdiv(n, bn),)
++        _int8_gemm_single_k[grid](
++            a, w, sa, sw, out, m, n, k,
++            BM=bm, BN=bn, BK=bk,
++            num_warps=num_warps, num_stages=num_stages,
++            matrix_instr_nonkdim=16,
++        )
++        return out
++    partial = torch.empty((split_k, m, n), device=a.device, dtype=torch.int32)
++    grid1 = (triton.cdiv(m, bm) * triton.cdiv(n, bn), split_k)
++    _int8_gemm_splitk_stage1[grid1](
++        a, w, partial, m, n, k,
++        BM=bm, BN=bn, BK=bk, SPLIT_K=split_k,
++        num_warps=num_warps, num_stages=num_stages,
++        matrix_instr_nonkdim=16,
++    )
++    block_red = 256 if n >= 256 else 128
++    grid2 = (m, triton.cdiv(n, block_red))
++    _int8_gemm_splitk_stage2[grid2](
++        partial, sa, sw, out, m, n,
++        SPLIT_K=split_k, BLOCK_N=block_red,
++        num_warps=4, num_stages=1,
++    )
++    return out

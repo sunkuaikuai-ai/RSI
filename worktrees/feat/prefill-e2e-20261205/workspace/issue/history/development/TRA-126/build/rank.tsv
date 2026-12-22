@@ -1,0 +1,201 @@
+run	full_step	axis	group	count	sum_gpu_ms
+20261208_203631_c2yeyp	0	total	ALL	4071	657.619609
+20261208_203631_c2yeyp	0	family	Main GEMM / attention	613	309.590628
+20261208_203631_c2yeyp	0	scope	Routed modular HT path (replaced)	760	225.639670
+20261208_203631_c2yeyp	0	family	Collective + notification	273	170.931895
+20261208_203631_c2yeyp	0	scope	Other	960	133.234086
+20261208_203631_c2yeyp	0	scope	LayerSplit sparse reader	440	62.952784
+20261208_203631_c2yeyp	0	scope	LayerSplit page exchange	141	60.837244
+20261208_203631_c2yeyp	0	scope	FP4 reader including TopK	947	54.779805
+20261208_203631_c2yeyp	0	scope	Other MoE incl shared / router	440	54.308464
+20261208_203631_c2yeyp	0	scope	mHC	259	52.187693
+20261208_203631_c2yeyp	0	family	HT expert layout / permute	200	25.285374
+20261208_203631_c2yeyp	0	family	Indexer TopK / candidates	369	24.240097
+20261208_203631_c2yeyp	0	family	INT8 input quant	291	23.137924
+20261208_203631_c2yeyp	0	family	activation / gated quant	80	23.057338
+20261208_203631_c2yeyp	0	family	RoPE / RMSNorm + insert	259	22.813004
+20261208_203631_c2yeyp	0	family	mHC reduce / mix / post	171	17.168290
+20261208_203631_c2yeyp	0	family	KV / selector / page gather	312	11.984637
+20261208_203631_c2yeyp	0	scope	Engram	17	9.866053
+20261208_203631_c2yeyp	0	family	indexed movement	87	7.424541
+20261208_203631_c2yeyp	0	family	other elementwise	442	4.769954
+20261208_203631_c2yeyp	0	family	Memcpy DtoD	215	3.340900
+20261208_203631_c2yeyp	0	family	Engram hash / lookup / gate	4	2.876632
+20261208_203631_c2yeyp	0	family	Fill / sentinel	427	2.567891
+20261208_203631_c2yeyp	0	scope	TRA-126 rotate_bf16	96	2.386942
+20261208_203631_c2yeyp	0	family	MoE router / EPLB	80	2.164876
+20261208_203631_c2yeyp	0	family	other reductions / metadata	134	2.003385
+20261208_203631_c2yeyp	0	family	contiguous materialization	8	1.550711
+20261208_203631_c2yeyp	0	scope	Compressor projection	11	1.426868
+20261208_203631_c2yeyp	0	family	dtype/device conversion	59	0.928259
+20261208_203631_c2yeyp	0	family	cat / stack	18	0.677422
+20261208_203631_c2yeyp	0	family	clone kernel	4	0.561596
+20261208_203631_c2yeyp	0	family	Memcpy HtoD	15	0.306665
+20261208_203631_c2yeyp	0	family	other copy_ kernel	10	0.237590
+20261208_203631_c2yeyp	1	total	ALL	5189	810.913399
+20261208_203631_c2yeyp	1	family	Main GEMM / attention	637	311.648527
+20261208_203631_c2yeyp	1	family	Collective + notification	395	280.766873
+20261208_203631_c2yeyp	1	scope	Routed modular HT path (replaced)	760	248.867330
+20261208_203631_c2yeyp	1	scope	LayerSplit page exchange	937	168.877871
+20261208_203631_c2yeyp	1	scope	Other	998	146.208996
+20261208_203631_c2yeyp	1	scope	LayerSplit sparse reader	470	63.958028
+20261208_203631_c2yeyp	1	scope	FP4 reader including TopK	1191	61.352196
+20261208_203631_c2yeyp	1	scope	mHC	259	53.459370
+20261208_203631_c2yeyp	1	scope	Other MoE incl shared / router	440	53.170555
+20261208_203631_c2yeyp	1	family	Indexer TopK / candidates	485	27.778053
+20261208_203631_c2yeyp	1	family	HT expert layout / permute	200	25.653539
+20261208_203631_c2yeyp	1	family	indexed movement	207	24.823284
+20261208_203631_c2yeyp	1	family	INT8 input quant	291	23.745602
+20261208_203631_c2yeyp	1	family	activation / gated quant	80	23.745177
+20261208_203631_c2yeyp	1	family	RoPE / RMSNorm + insert	259	23.201806
+20261208_203631_c2yeyp	1	family	mHC reduce / mix / post	171	17.546213
+20261208_203631_c2yeyp	1	family	Memcpy DtoH	298	14.917367
+20261208_203631_c2yeyp	1	family	KV / selector / page gather	335	13.219495
+20261208_203631_c2yeyp	1	scope	Engram	27	11.123643
+20261208_203631_c2yeyp	1	family	other elementwise	471	5.055525
+20261208_203631_c2yeyp	1	family	Fill / sentinel	608	3.405784
+20261208_203631_c2yeyp	1	family	Memcpy DtoD	239	3.397197
+20261208_203631_c2yeyp	1	family	Engram hash / lookup / gate	4	2.868792
+20261208_203631_c2yeyp	1	scope	TRA-126 rotate_bf16	96	2.456382
+20261208_203631_c2yeyp	1	family	other reductions / metadata	144	2.244014
+20261208_203631_c2yeyp	1	family	MoE router / EPLB	80	2.012399
+20261208_203631_c2yeyp	1	family	contiguous materialization	8	1.547511
+20261208_203631_c2yeyp	1	scope	Compressor projection	11	1.439028
+20261208_203631_c2yeyp	1	family	dtype/device conversion	59	0.938501
+20261208_203631_c2yeyp	1	family	Memcpy HtoD	186	0.894094
+20261208_203631_c2yeyp	1	family	cat / stack	18	0.715981
+20261208_203631_c2yeyp	1	family	clone kernel	4	0.561115
+20261208_203631_c2yeyp	1	family	other copy_ kernel	10	0.226550
+20261208_203631_c2yeyp	2	total	ALL	5193	744.459840
+20261208_203631_c2yeyp	2	family	Main GEMM / attention	637	314.103725
+20261208_203631_c2yeyp	2	scope	Routed modular HT path (replaced)	760	232.452305
+20261208_203631_c2yeyp	2	family	Collective + notification	395	212.607879
+20261208_203631_c2yeyp	2	scope	Other	1002	137.414119
+20261208_203631_c2yeyp	2	scope	LayerSplit page exchange	937	126.496145
+20261208_203631_c2yeyp	2	scope	LayerSplit sparse reader	470	64.174195
+20261208_203631_c2yeyp	2	scope	FP4 reader including TopK	1191	61.895869
+20261208_203631_c2yeyp	2	scope	Other MoE incl shared / router	440	54.509423
+20261208_203631_c2yeyp	2	scope	mHC	259	53.504490
+20261208_203631_c2yeyp	2	family	Indexer TopK / candidates	485	27.958212
+20261208_203631_c2yeyp	2	family	HT expert layout / permute	200	25.662015
+20261208_203631_c2yeyp	2	family	indexed movement	207	24.729696
+20261208_203631_c2yeyp	2	family	activation / gated quant	80	23.879735
+20261208_203631_c2yeyp	2	family	INT8 input quant	291	23.820969
+20261208_203631_c2yeyp	2	family	RoPE / RMSNorm + insert	259	23.233805
+20261208_203631_c2yeyp	2	family	mHC reduce / mix / post	171	17.535967
+20261208_203631_c2yeyp	2	family	Memcpy DtoH	298	14.201845
+20261208_203631_c2yeyp	2	family	KV / selector / page gather	335	13.127648
+20261208_203631_c2yeyp	2	scope	Engram	27	10.102045
+20261208_203631_c2yeyp	2	family	other elementwise	472	4.931205
+20261208_203631_c2yeyp	2	family	Memcpy DtoD	239	3.425835
+20261208_203631_c2yeyp	2	family	Fill / sentinel	609	3.219870
+20261208_203631_c2yeyp	2	family	Engram hash / lookup / gate	4	2.869593
+20261208_203631_c2yeyp	2	scope	TRA-126 rotate_bf16	96	2.462781
+20261208_203631_c2yeyp	2	family	other reductions / metadata	146	2.172652
+20261208_203631_c2yeyp	2	family	MoE router / EPLB	80	2.010318
+20261208_203631_c2yeyp	2	family	contiguous materialization	8	1.546071
+20261208_203631_c2yeyp	2	scope	Compressor projection	11	1.448468
+20261208_203631_c2yeyp	2	family	Memcpy HtoD	186	0.980814
+20261208_203631_c2yeyp	2	family	dtype/device conversion	59	0.943140
+20261208_203631_c2yeyp	2	family	cat / stack	18	0.712941
+20261208_203631_c2yeyp	2	family	clone kernel	4	0.559835
+20261208_203631_c2yeyp	2	family	other copy_ kernel	10	0.226070
+20261208_205917_WVzNWl	0	total	ALL	4071	674.760988
+20261208_205917_WVzNWl	0	family	Main GEMM / attention	613	310.148429
+20261208_205917_WVzNWl	0	scope	Routed modular HT path (replaced)	760	226.217795
+20261208_205917_WVzNWl	0	family	Collective + notification	273	187.059906
+20261208_205917_WVzNWl	0	scope	Other	960	147.514739
+20261208_205917_WVzNWl	0	scope	LayerSplit sparse reader	440	62.950872
+20261208_205917_WVzNWl	0	scope	LayerSplit page exchange	141	60.915333
+20261208_205917_WVzNWl	0	scope	FP4 reader including TopK	947	54.981734
+20261208_205917_WVzNWl	0	scope	Other MoE incl shared / router	440	54.880472
+20261208_205917_WVzNWl	0	scope	mHC	259	52.247381
+20261208_205917_WVzNWl	0	family	HT expert layout / permute	200	25.296741
+20261208_205917_WVzNWl	0	family	Indexer TopK / candidates	369	24.433858
+20261208_205917_WVzNWl	0	family	INT8 input quant	291	23.177615
+20261208_205917_WVzNWl	0	family	activation / gated quant	80	23.095423
+20261208_205917_WVzNWl	0	family	RoPE / RMSNorm + insert	259	22.800043
+20261208_205917_WVzNWl	0	family	mHC reduce / mix / post	171	17.189096
+20261208_205917_WVzNWl	0	family	KV / selector / page gather	312	11.966241
+20261208_205917_WVzNWl	0	scope	Engram	17	11.189575
+20261208_205917_WVzNWl	0	family	indexed movement	87	7.435109
+20261208_205917_WVzNWl	0	family	other elementwise	442	4.825315
+20261208_205917_WVzNWl	0	family	Memcpy DtoD	215	3.357701
+20261208_205917_WVzNWl	0	family	Engram hash / lookup / gate	4	2.842074
+20261208_205917_WVzNWl	0	family	Fill / sentinel	427	2.618611
+20261208_205917_WVzNWl	0	scope	TRA-126 rotate_bf16	96	2.411100
+20261208_205917_WVzNWl	0	family	MoE router / EPLB	80	2.190159
+20261208_205917_WVzNWl	0	family	other reductions / metadata	134	2.050265
+20261208_205917_WVzNWl	0	family	contiguous materialization	8	1.553431
+20261208_205917_WVzNWl	0	scope	Compressor projection	11	1.451987
+20261208_205917_WVzNWl	0	family	dtype/device conversion	59	0.926341
+20261208_205917_WVzNWl	0	family	cat / stack	18	0.699180
+20261208_205917_WVzNWl	0	family	clone kernel	4	0.562556
+20261208_205917_WVzNWl	0	family	Memcpy HtoD	15	0.298185
+20261208_205917_WVzNWl	0	family	other copy_ kernel	10	0.234709
+20261208_205917_WVzNWl	1	total	ALL	4284	656.833269
+20261208_205917_WVzNWl	1	family	Main GEMM / attention	637	313.735289
+20261208_205917_WVzNWl	1	scope	Routed modular HT path (replaced)	760	252.963856
+20261208_205917_WVzNWl	1	family	Collective + notification	254	161.435467
+20261208_205917_WVzNWl	1	scope	Other	1001	136.605259
+20261208_205917_WVzNWl	1	scope	LayerSplit sparse reader	440	63.919674
+20261208_205917_WVzNWl	1	scope	FP4 reader including TopK	1191	61.240520
+20261208_205917_WVzNWl	1	scope	Other MoE incl shared / router	440	55.051682
+20261208_205917_WVzNWl	1	scope	mHC	259	53.397618
+20261208_205917_WVzNWl	1	family	Indexer TopK / candidates	485	27.529572
+20261208_205917_WVzNWl	1	family	HT expert layout / permute	200	25.670178
+20261208_205917_WVzNWl	1	family	RoPE / RMSNorm + insert	259	24.478603
+20261208_205917_WVzNWl	1	family	INT8 input quant	291	23.807695
+20261208_205917_WVzNWl	1	family	activation / gated quant	80	23.598465
+20261208_205917_WVzNWl	1	scope	LayerSplit page exchange	69	19.799118
+20261208_205917_WVzNWl	1	family	mHC reduce / mix / post	171	17.557899
+20261208_205917_WVzNWl	1	family	KV / selector / page gather	320	13.024632
+20261208_205917_WVzNWl	1	scope	Engram	17	9.920774
+20261208_205917_WVzNWl	1	family	other elementwise	469	5.118091
+20261208_205917_WVzNWl	1	family	Memcpy DtoD	239	3.586796
+20261208_205917_WVzNWl	1	family	indexed movement	68	2.890328
+20261208_205917_WVzNWl	1	family	Fill / sentinel	473	2.888485
+20261208_205917_WVzNWl	1	family	Engram hash / lookup / gate	4	2.852954
+20261208_205917_WVzNWl	1	scope	TRA-126 rotate_bf16	96	2.481021
+20261208_205917_WVzNWl	1	family	other reductions / metadata	140	2.277777
+20261208_205917_WVzNWl	1	family	MoE router / EPLB	80	2.188877
+20261208_205917_WVzNWl	1	family	contiguous materialization	8	1.553751
+20261208_205917_WVzNWl	1	scope	Compressor projection	11	1.453747
+20261208_205917_WVzNWl	1	family	dtype/device conversion	59	0.948579
+20261208_205917_WVzNWl	1	family	cat / stack	18	0.711822
+20261208_205917_WVzNWl	1	family	clone kernel	4	0.563034
+20261208_205917_WVzNWl	1	family	other copy_ kernel	10	0.243030
+20261208_205917_WVzNWl	1	family	Memcpy HtoD	15	0.171945
+20261208_205917_WVzNWl	2	total	ALL	4288	657.629269
+20261208_205917_WVzNWl	2	family	Main GEMM / attention	637	314.865377
+20261208_205917_WVzNWl	2	scope	Routed modular HT path (replaced)	760	253.120173
+20261208_205917_WVzNWl	2	family	Collective + notification	254	160.125223
+20261208_205917_WVzNWl	2	scope	Other	1005	135.805416
+20261208_205917_WVzNWl	2	scope	LayerSplit sparse reader	440	64.112313
+20261208_205917_WVzNWl	2	scope	FP4 reader including TopK	1191	62.282285
+20261208_205917_WVzNWl	2	scope	Other MoE incl shared / router	440	55.501601
+20261208_205917_WVzNWl	2	scope	mHC	259	53.376981
+20261208_205917_WVzNWl	2	family	Indexer TopK / candidates	485	28.140454
+20261208_205917_WVzNWl	2	family	HT expert layout / permute	200	25.730498
+20261208_205917_WVzNWl	2	family	RoPE / RMSNorm + insert	259	24.521163
+20261208_205917_WVzNWl	2	family	INT8 input quant	291	23.921927
+20261208_205917_WVzNWl	2	family	activation / gated quant	80	23.764066
+20261208_205917_WVzNWl	2	scope	LayerSplit page exchange	69	19.633356
+20261208_205917_WVzNWl	2	family	mHC reduce / mix / post	171	17.520458
+20261208_205917_WVzNWl	2	family	KV / selector / page gather	320	13.062072
+20261208_205917_WVzNWl	2	scope	Engram	17	9.870215
+20261208_205917_WVzNWl	2	family	other elementwise	470	5.142405
+20261208_205917_WVzNWl	2	family	Memcpy DtoD	239	3.629679
+20261208_205917_WVzNWl	2	family	indexed movement	68	2.875929
+20261208_205917_WVzNWl	2	family	Fill / sentinel	474	2.864484
+20261208_205917_WVzNWl	2	family	Engram hash / lookup / gate	4	2.845113
+20261208_205917_WVzNWl	2	scope	TRA-126 rotate_bf16	96	2.496542
+20261208_205917_WVzNWl	2	family	other reductions / metadata	142	2.272337
+20261208_205917_WVzNWl	2	family	MoE router / EPLB	80	2.154160
+20261208_205917_WVzNWl	2	family	contiguous materialization	8	1.554391
+20261208_205917_WVzNWl	2	scope	Compressor projection	11	1.430387
+20261208_205917_WVzNWl	2	family	dtype/device conversion	59	0.946340
+20261208_205917_WVzNWl	2	family	cat / stack	18	0.722542
+20261208_205917_WVzNWl	2	family	clone kernel	4	0.561916
+20261208_205917_WVzNWl	2	family	other copy_ kernel	10	0.244150
+20261208_205917_WVzNWl	2	family	Memcpy HtoD	15	0.164585

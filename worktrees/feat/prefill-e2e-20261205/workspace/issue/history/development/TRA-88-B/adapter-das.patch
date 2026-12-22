@@ -1,0 +1,82 @@
+diff --git a/hcu_adapter/kernels/mla_sparse_prefill_dtk.py b/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
+index 771595d..496e1e5 100644
+--- a/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
++++ b/hcu_adapter/kernels/mla_sparse_prefill_dtk.py
+@@ -8,6 +8,9 @@ metadata returns False before touching output; vendor launch errors propagate.
+ """
+ from __future__ import annotations
+ 
++from contextlib import contextmanager
++from contextvars import ContextVar
++import os
+ import sys
+ 
+ import torch
+@@ -16,6 +19,29 @@ import triton.language as tl
+ 
+ SUPPORTED_ARCHES = frozenset({'gfx936', 'gfx938'})
+ SUPPORTED_HEADS = frozenset({4, 8, 16, 64, 128})
++_ZERO_COPY_ROOT: ContextVar[torch.Tensor | None] = ContextVar(
++    'hcu_mla_prefill_zero_copy_root', default=None)
++
++
++def can_swap_prefill_output(output: torch.Tensor) -> bool:
++    return (os.environ.get('HCU_MLA_PREFILL_ZERO_COPY', '1').strip().lower()
++            not in ('0', 'false', 'off', 'no')
++            and output.is_cuda and output.ndim == 3
++            and output.shape[1:] == (64, 512) and output.dtype == torch.bfloat16
++            and output._base is None and output.is_contiguous()
++            and output.storage_offset() == 0
++            and not torch.is_grad_enabled() and not torch.compiler.is_compiling()
++            and not torch.cuda.is_current_stream_capturing())
++
++
++@contextmanager
++def zero_copy_output_scope(root: torch.Tensor):
++    """Carry the exact PCP-owned output through the native prefill slices."""
++    token = _ZERO_COPY_ROOT.set(root)
++    try:
++        yield
++    finally:
++        _ZERO_COPY_ROOT.reset(token)
+ 
+ 
+ def _supported_device(q):
+@@ -103,5 +129,14 @@ def try_prefill(q, kv, indices, topk_length, scale, head_dim, nope_head_dim,
+     sink = None if attn_sink is None else attn_sink[:q.shape[1]].contiguous()
+     result, _, _ = provider(q, kv, dense, scale, 512, sink,
+                            None if topk_length is None else topk_length.contiguous())
+-    output.copy_(result)
++    root = _ZERO_COPY_ROOT.get()
++    if (root is not None and output.shape == root.shape
++            and output.stride() == root.stride()
++            and output.data_ptr() == root.data_ptr()
++            and result.shape == root.shape and result.stride() == root.stride()
++            and result.dtype == root.dtype and result.device == root.device
++            and result.storage_offset() == 0):
++        root.set_(result)
++    else:
++        output.copy_(result)
+     return True
+diff --git a/hcu_adapter/kernels/pcp_fork.py b/hcu_adapter/kernels/pcp_fork.py
+index 972e140..9beb876 100644
+--- a/hcu_adapter/kernels/pcp_fork.py
++++ b/hcu_adapter/kernels/pcp_fork.py
+@@ -530,6 +530,17 @@ def build_classes():
+                 # Collectives already ran during preparation, including on empty ranks.
+                 # AMD inverse RoPE sees only initialized, actual local query rows.
+                 output[count:].zero_()
++                if (count and count == output.shape[0] and not swa.num_decodes
++                        and not swa.num_decode_tokens
++                        and getattr(self, "_hcu_flashmla_prefill_storage_swap", False)):
++                    from .mla_sparse_prefill_dtk import (
++                        can_swap_prefill_output, zero_copy_output_scope,
++                    )
++                    if can_swap_prefill_output(output):
++                        # Native inverse RoPE reads this Tensor after prefill.
++                        # Keep its identity so it sees the replacement storage.
++                        with zero_copy_output_scope(output):
++                            return forward_mqa_impl(self, q, kv, positions, output)
+                 if count:
+                     return forward_mqa_impl(
+                         self, q[:count], kv[:count], positions[:count], output[:count]

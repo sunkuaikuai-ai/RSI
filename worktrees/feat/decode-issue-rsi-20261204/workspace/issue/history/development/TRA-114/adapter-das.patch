@@ -1,0 +1,109 @@
+diff --git a/hcu_adapter/kernels/mhc_boundary_triton.py b/hcu_adapter/kernels/mhc_boundary_triton.py
+index 8ecd0a7..c238dce 100644
+--- a/hcu_adapter/kernels/mhc_boundary_triton.py
++++ b/hcu_adapter/kernels/mhc_boundary_triton.py
+@@ -71,8 +71,7 @@ def _mix_row(
+     EPS: tl.constexpr,
+     POST_MULT: tl.constexpr,
+ ):
+-    """_hc_mix_reduce_sinkhorn_kernel for one row with a tree fixed by NUM_SLICES; scratch_ptr
+-    ([m, 32] fp32) round-trips the reduced mixes so the sinkhorn starts from a plain layout."""
++    """Reduce the split statistics and produce the gates for one row."""
+     j = tl.arange(0, HC)
+     jj = j[:, None]
+     kk = j[None, :]
+@@ -109,14 +108,16 @@ def _mix_row(
+         axis=0,
+     )
+     sq = tl.sum(tl.load(part_sq_ptr + s_idx * m + row, mask=s_ok, other=0.0), axis=0)
+-    sp = scratch_ptr + row * 32
+-    tl.store(sp + j, a_pre)
+-    tl.store(sp + HC + j, a_post)
+-    tl.store(sp + 2 * HC + jj * HC + kk, a_comb)
+-    tl.debug_barrier()
+-    a_pre = tl.load(sp + j)
+-    a_post = tl.load(sp + HC + j)
+-    a_comb = tl.load(sp + 2 * HC + jj * HC + kk)
++    if scratch_ptr is not None:
++        # Keep the serving layout for the other launch configurations.
++        sp = scratch_ptr + row * 32
++        tl.store(sp + j, a_pre)
++        tl.store(sp + HC + j, a_post)
++        tl.store(sp + 2 * HC + jj * HC + kk, a_comb)
++        tl.debug_barrier()
++        a_pre = tl.load(sp + j)
++        a_post = tl.load(sp + HC + j)
++        a_comb = tl.load(sp + 2 * HC + jj * HC + kk)
+     rsqrt = tl.rsqrt(sq * inv_k + rms_eps)
+ 
+     s0 = tl.load(scale_ptr + 0)
+@@ -133,8 +134,18 @@ def _mix_row(
+     comb = comb / tl.sum(comb, axis=1)[:, None] + EPS
+     comb = comb / (tl.sum(comb, axis=0)[None, :] + EPS)
+     for _ in tl.static_range(ITERS - 1):
+-        comb = comb / (tl.sum(comb, axis=1)[:, None] + EPS)
+-        comb = comb / (tl.sum(comb, axis=0)[None, :] + EPS)
++        row_sum = tl.sum(comb, axis=1) + EPS
++        if scratch_ptr is None:
++            # The initial softmax and epsilon keep these sums positive and
++            # their squares in FP32 range for the small-M serving epsilon.
++            comb *= tl.rsqrt(row_sum * row_sum)[:, None]
++        else:
++            comb = comb / row_sum[:, None]
++        col_sum = tl.sum(comb, axis=0) + EPS
++        if scratch_ptr is None:
++            comb *= tl.rsqrt(col_sum * col_sum)[None, :]
++        else:
++            comb = comb / col_sum[None, :]
+     tl.store(comb_ptr + row * HC * HC + jj * HC + kk, comb)
+ 
+ 
+@@ -274,16 +285,18 @@ def _boundary_partials(
+                 vb,
+                 mask=m2,
+             )
+-            xt = vb.to(tl.float32)
+         else:
+-            xt = tl.load(
++            vb = tl.load(
+                 x_ptr + offs_m[:, None] * x_stride_m + k * H + offs_h[None, :],
+                 mask=m2,
+                 other=0.0,
+-            ).to(tl.float32)
++            )
++        xt = vb.to(tl.float32)
+         if HAS_COMBINE:
+             pp = tl.sum(tl.where((pj == k)[None, :], pre_tile, 0.0), axis=1)
+             y += pp[:, None] * xt
++        elif k == 0:
++            tl.store(y_ptr + offs_m[:, None] * H + offs_h[None, :], vb, mask=m2)
+         if k == 0:
+             w_tile = w0
+         elif k == 1:
+@@ -332,6 +345,9 @@ def boundary(residual, fn, scale, base, previous, x=None, post_in=None, comb_in=
+     tensors = [residual, fn, scale, base] + ([previous] if previous is not None else [])
+     tensors += [x,post_in,comb_in] if has_post else []
+     assert all(value.device == residual.device and value.is_contiguous() for value in tensors)
++    # A wave can finish the 4x4 Sinkhorn in registers for the small Decode
++    # buckets. Keep the projection tiling and other reduction configs.
++    small_decode = has_post and 30 <= m <= 42 and block_k == 64 and warps == 4 and eps == 1e-6
+     slices = h // block_k
+     mix = torch.empty((slices,m,24),device=residual.device,dtype=torch.float32)
+     square = torch.empty((slices,m),device=residual.device,dtype=torch.float32)
+@@ -345,13 +361,12 @@ def boundary(residual, fn, scale, base, previous, x=None, post_in=None, comb_in=
+         HC=4,MIX=24,MIX_PAD=32,BLOCK_M=16,BLOCK_K=block_k,DOT_PRECISION='ieee',
+         HAS_POST=has_post,HAS_COMBINE=previous is not None,num_warps=warps,
+         num_stages=1,enable_fp_fusion=False)
+-    if previous is None:
+-        layer = updated[:,0].clone()
+-    scratch = torch.empty((m,32),device=residual.device,dtype=torch.float32)
++    scratch = None if small_decode else torch.empty((m,32),device=residual.device,dtype=torch.float32)
+     pre = torch.empty((m,4),device=residual.device,dtype=torch.float32)
+     post = torch.empty((m,4,1),device=residual.device,dtype=torch.float32)
+     comb = torch.empty((m,4,4),device=residual.device,dtype=torch.float32)
+     _mix_reduce[(m,)](mix,square,scratch,scale,base,pre,post,comb,m,1./20480,rms_eps,
+         MIX=24,HC=4,NUM_SLICES=slices,SLICES_PAD=triton.next_power_of_2(slices),
+-        ITERS=repeat,EPS=eps,POST_MULT=post_mult,num_warps=4,enable_fp_fusion=False)
++        ITERS=repeat,EPS=eps,POST_MULT=post_mult,num_warps=1 if small_decode else 4,
++        enable_fp_fusion=False)
+     return updated,post,comb,layer,pre
